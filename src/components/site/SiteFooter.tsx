@@ -1,0 +1,76 @@
+import { Link } from "@tanstack/react-router";
+import { useLang } from "@/i18n/LanguageProvider";
+
+export function SiteFooter() {
+  const { t } = useLang();
+  const year = new Date().getFullYear();
+
+  const links = [
+    { to: "/about", label: t.nav.about },
+    { to: "/career-paths", label: t.nav.paths },
+    { to: "/academies", label: t.nav.academies },
+    { to: "/simulation", label: t.nav.simulation },
+    { to: "/assessment", label: t.nav.assessment },
+    { to: "/jobs", label: t.nav.jobs },
+    { to: "/for-organizations", label: t.nav.organizations },
+    { to: "/contact", label: t.nav.contact },
+  ] as const;
+
+  return (
+    <footer className="mt-24 border-t border-border/40 bg-navy-deep/60">
+      <div className="mx-auto max-w-7xl px-4 lg:px-8 py-12 grid gap-10 md:grid-cols-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-md bg-gold text-navy-deep font-bold">
+              A
+            </span>
+            <span className="font-display text-lg font-bold text-cream">
+              {t.footer.company}
+            </span>
+          </div>
+          <p className="mt-4 text-sm text-cream/70 leading-relaxed">
+            {t.site.tagline}
+          </p>
+          <p className="mt-1 text-xs text-cream/50 italic">
+            {t.site.taglineEn}
+          </p>
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-gold uppercase tracking-wider">
+            {t.footer.sections}
+          </h4>
+          <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
+            {links.map((l) => (
+              <li key={l.to}>
+                <Link
+                  to={l.to}
+                  className="text-cream/70 hover:text-gold transition-colors"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-gold uppercase tracking-wider">
+            ACCOUNTECH
+          </h4>
+          <p className="mt-4 text-sm text-cream/70 leading-relaxed">
+            {t.about.intro.slice(0, 160)}…
+          </p>
+        </div>
+      </div>
+      <div className="border-t border-border/40">
+        <div className="mx-auto max-w-7xl px-4 lg:px-8 py-4 text-xs text-cream/50 flex flex-wrap justify-between gap-2">
+          <span>
+            © {year} ACCOUNTECH. {t.footer.rights}.
+          </span>
+          <span>From Learning to Professional Experience</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

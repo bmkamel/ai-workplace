@@ -1,0 +1,598 @@
+export type Lang = "ar" | "en";
+
+export const translations = {
+  ar: {
+    site: {
+      name: "ACCOUNTECH",
+      tagline: "من التعلم إلى الخبرة المهنية",
+      taglineEn: "From Learning to Professional Experience",
+    },
+    nav: {
+      home: "الرئيسية",
+      about: "عن المنصة",
+      paths: "المسارات المهنية",
+      academies: "الأكاديميات",
+      simulation: "بيئات المحاكاة",
+      assessment: "التقييم والشهادات",
+      jobs: "سوق الوظائف",
+      organizations: "للمؤسسات",
+      contact: "تواصل معنا",
+      cta: "ابدأ الآن",
+    },
+    home: {
+      heroEyebrow: "المنصة العربية الأولى للمحاكاة المهنية",
+      heroTitle: "تدرّب داخل شركات افتراضية واكتسب خبرة محاسبية حقيقية",
+      heroSubtitle:
+        "ACCOUNTECH تسد الفجوة بين التعليم الأكاديمي وسوق العمل من خلال محاكاة واقعية للأنظمة المحاسبية والمالية والضرائب والتدقيق.",
+      ctaPrimary: "اكتشف المسارات المهنية",
+      ctaSecondary: "تعرّف على بيئات المحاكاة",
+      statsTitle: "منظومة تدريب متكاملة",
+      stats: [
+        { value: "18+", label: "مساراً مهنياً" },
+        { value: "6", label: "قطاعات محاكاة" },
+        { value: "IFRS / IPSAS", label: "أكاديميتان متخصصتان" },
+        { value: "100%", label: "تطبيق عملي" },
+      ],
+      problemTitle: "المشكلة التي نعالجها",
+      problemSubtitle:
+        "آلاف الطلاب والمحاسبين يواجهون فجوة حقيقية بين ما تعلموه وما يطلبه سوق العمل.",
+      problems: [
+        "الاعتماد على التعليم النظري وقلّة التطبيق العملي.",
+        "ضعف الخبرة المطلوبة للحصول على وظيفة.",
+        "محدودية المعرفة بالأنظمة المحاسبية وERP.",
+        "صعوبة فهم وتطبيق معايير IFRS و IPSAS.",
+        "ضعف الاستعداد للمقابلات الوظيفية.",
+        "محدودية فرص التدريب العملي الحقيقي.",
+      ],
+      solutionTitle: "الحل: تعلّم بالممارسة",
+      solutionText:
+        "بيئة تدريب متكاملة تسمح لك بالعمل داخل شركات افتراضية وأنظمة محاسبية تحاكي الواقع، مع تدرّج من التعلم النظري إلى التطبيق العملي ثم التقييم المهني وإصدار شهادة وخبرة افتراضية قابلة للإثبات.",
+      pillars: [
+        {
+          title: "محاكاة واقعية",
+          text: "شركات افتراضية بقطاعات متنوعة وعمليات يومية فعلية.",
+        },
+        {
+          title: "مسارات مهنية",
+          text: "اختر تخصصك وامضِ من المبتدئ إلى المحترف خطوة بخطوة.",
+        },
+        {
+          title: "أكاديميات معايير",
+          text: "IFRS و IPSAS بشرح مبسّط وتطبيقات داخل النظام.",
+        },
+        {
+          title: "خبرة قابلة للقياس",
+          text: "سجل مهني رقمي يعكس مستواك الفعلي ويصدر مع الشهادات.",
+        },
+      ],
+      audienceTitle: "من تخدم المنصة؟",
+      individuals: "الأفراد",
+      individualsList: [
+        "طلاب المحاسبة والمالية",
+        "الخريجون الجدد",
+        "المحاسبون المبتدئون",
+        "الراغبون في تغيير التخصص",
+        "الباحثون عن عمل",
+      ],
+      organizations: "المؤسسات",
+      organizationsList: [
+        "الشركات ومكاتب التدقيق",
+        "الجامعات والمعاهد المهنية",
+        "الجهات الحكومية",
+        "برامج التأهيل المؤسسي",
+      ],
+      finalCtaTitle: "ابدأ رحلتك من التعلم إلى الخبرة المهنية",
+      finalCtaText:
+        "انضم إلى منظومة رقمية متكاملة تجعلك جاهزاً لسوق العمل من خلال التعلم والتطبيق والمحاكاة والتقييم المستمر.",
+    },
+    about: {
+      title: "عن ACCOUNTECH",
+      intro:
+        "منصة رقمية متخصصة تسد الفجوة بين التعليم الأكاديمي ومتطلبات سوق العمل في مجالات المحاسبة والمالية والتدقيق والضرائب والمشتريات والأنظمة المالية. نعتمد على مفهوم \"التعلم بالممارسة\" من خلال بيئات محاكاة واقعية وشركات افتراضية وأنظمة محاسبية تفاعلية ومسارات مهنية متخصصة.",
+      vision: "الرؤية",
+      visionText:
+        "أن تصبح ACCOUNTECH المرجع المهني الأول في العالم العربي لتطوير وتأهيل الكفاءات المحاسبية والمالية من خلال التدريب العملي والمحاكاة الذكية وربط التعلم بمتطلبات سوق العمل.",
+      mission: "الرسالة",
+      missionText:
+        "تمكين الأفراد من اكتساب المهارات والخبرات العملية المطلوبة للنجاح المهني، من خلال بيئة تدريبية تفاعلية تحاكي الواقع وتجمع بين المعرفة الأكاديمية والتطبيق العملي.",
+      valueTitle: "القيمة المضافة",
+      valueText:
+        "لا نقدّم محتوى تعليمياً فقط، بل تجربة مهنية متكاملة تجعل المستخدم يعيش بيئة العمل الحقيقية ويكتسب خبرة عملية قابلة للقياس والتقييم. الهدف النهائي هو تحويل الطالب أو الخريج أو المحاسب المبتدئ إلى محترف جاهز لسوق العمل.",
+    },
+    paths: {
+      title: "المسارات المهنية",
+      subtitle:
+        "نعتمد على مفهوم Career Paths بدلاً من الدورات التقليدية — اختر مسارك واتبع التوجيه خطوة بخطوة حتى الاحتراف.",
+      accountingTitle: "المسارات المحاسبية",
+      financialTitle: "المسارات المالية والإدارية",
+      accounting: [
+        { name: "محاسب مبتدئ", level: "Entry" },
+        { name: "محاسب عام", level: "Core" },
+        { name: "محاسب المدفوعات", level: "Specialist" },
+        { name: "محاسب المقبوضات", level: "Specialist" },
+        { name: "محاسب الرواتب", level: "Specialist" },
+        { name: "محاسب الضرائب", level: "Specialist" },
+        { name: "محاسب الأصول الثابتة", level: "Specialist" },
+        { name: "محاسب المخزون", level: "Specialist" },
+        { name: "محاسب البنوك والخزينة", level: "Specialist" },
+        { name: "رئيس حسابات", level: "Senior" },
+        { name: "مدير مالي", level: "Manager" },
+        { name: "مدير مالي تنفيذي CFO", level: "Executive" },
+      ],
+      financial: [
+        { name: "محلل مالي", level: "Specialist" },
+        { name: "موظف مشتريات", level: "Specialist" },
+        { name: "مسؤول مخازن", level: "Specialist" },
+        { name: "مسؤول عقود", level: "Specialist" },
+        { name: "مسؤول موازنات", level: "Specialist" },
+        { name: "موظف موارد بشرية", level: "Specialist" },
+      ],
+    },
+    academies: {
+      title: "أكاديمية المعايير الدولية",
+      subtitle:
+        "شرح مبسّط وتطبيقي للمعايير المهنية مع أمثلة واقعية واختبارات تقييم وتطبيقات داخل النظام.",
+      ifrsTitle: "أكاديمية IFRS",
+      ifrsText:
+        "تغطية شاملة لمعايير التقارير المالية الدولية مع شرح تفاعلي لكل معيار، أمثلة عملية، حالات واقعية، اختبارات تقييم، وتطبيقات داخل بيئة المحاكاة.",
+      ifrsFeatures: [
+        "شرح تفاعلي لكل معيار",
+        "أمثلة عملية وحالات واقعية",
+        "اختبارات تقييم تفصيلية",
+        "تطبيق المعايير داخل النظام",
+      ],
+      ipsasTitle: "أكاديمية IPSAS",
+      ipsasText:
+        "معايير المحاسبة الدولية للقطاع العام مع تركيز على المحاسبة الحكومية والتقارير المالية والموازنات وإدارة الأصول الحكومية.",
+      ipsasFeatures: [
+        "المحاسبة الحكومية",
+        "التقارير المالية الحكومية",
+        "إعداد الموازنات",
+        "إدارة الأصول الحكومية",
+        "المعاملات الخاصة بالقطاع العام",
+      ],
+    },
+    simulation: {
+      title: "بيئات المحاكاة العملية",
+      subtitle:
+        "العنصر الأساسي في المنصة — تدرّب داخل شركات افتراضية تمثل قطاعات مختلفة وتؤدي مهامك اليومية كموظف فعلي.",
+      sectorsTitle: "قطاعات الشركات الافتراضية",
+      sectors: [
+        "شركة تجارية",
+        "شركة خدمات",
+        "شركة تصنيع",
+        "شركة مقاولات",
+        "شركة توزيع",
+        "مؤسسة حكومية",
+      ],
+      labs: [
+        {
+          title: "محاكاة العمليات المحاسبية",
+          items: [
+            "تسجيل القيود",
+            "إدارة العملاء والموردين",
+            "إدارة المخزون والأصول الثابتة",
+            "معالجة الرواتب",
+            "التسويات البنكية",
+            "الإقفالات الشهرية وإعداد القوائم المالية",
+          ],
+        },
+        {
+          title: "محاكاة الأنظمة المحاسبية و ERP",
+          items: [
+            "إنشاء الشركات وإعداد الحسابات",
+            "تسجيل المعاملات وإعداد التقارير",
+            "إدارة العمليات المالية الكاملة",
+            "محاكي تدريبي خاص بالمنصة بدون الحاجة للأنظمة الأصلية",
+          ],
+        },
+        {
+          title: "مختبر Excel و Power BI",
+          items: [
+            "Excel للمحاسبين والتحليل المالي",
+            "Power Query و Pivot Tables",
+            "Dashboards تفاعلية",
+            "Power BI لإعداد التقارير",
+          ],
+        },
+        {
+          title: "مختبر الضرائب",
+          items: [
+            "ضريبة القيمة المضافة",
+            "ضريبة الشركات",
+            "الضرائب غير المباشرة",
+            "إعداد الإقرارات الضريبية",
+            "الفحص الضريبي",
+          ],
+        },
+        {
+          title: "محاكاة التدقيق والمراجعة",
+          items: [
+            "مراجعة الحسابات وتحليل الأخطاء",
+            "اختبار الضوابط والمطابقات البنكية",
+            "إعداد أوراق العمل",
+            "إصدار تقارير التدقيق",
+          ],
+        },
+        {
+          title: "محاكاة المقابلات الوظيفية بالذكاء الاصطناعي",
+          items: [
+            "أسئلة محاسبية وفنية",
+            "أسئلة IFRS و Excel",
+            "أسئلة الأنظمة المحاسبية",
+            "تقييم تفصيلي للأداء",
+          ],
+        },
+      ],
+    },
+    assessment: {
+      title: "التقييم والخبرة الافتراضية والشهادات",
+      subtitle:
+        "نظام متكامل يقيس مستواك باستمرار، ويمنحك سجلاً مهنياً رقمياً قابلاً للقياس والإثبات.",
+      assessmentTitle: "نظام التقييم المهني",
+      assessmentText:
+        "قياس مستمر لمستواك في المحاسبة والمعايير الدولية والضرائب و Excel والأنظمة المحاسبية والتحليل المالي، مع خطة تطوير مهنية مخصصة لكل مستخدم.",
+      experienceTitle: "نظام الخبرة الافتراضية",
+      experienceText:
+        "خبرة عملية رقمية قابلة للقياس — عدد القيود المنفذة، الفواتير المعالجة، عمليات الإقفال، حالات IFRS المنجزة، وساعات المحاكاة. سجل مهني يعكس مستواك الفعلي.",
+      certsTitle: "الشهادات المهنية",
+      certs: [
+        "شهادات إتمام المسارات",
+        "شهادات المهارات",
+        "شهادات التخصص",
+        "تقارير الأداء التفصيلية",
+        "سجل الخبرة الافتراضية",
+      ],
+    },
+    jobs: {
+      title: "سوق الوظائف",
+      subtitle:
+        "منصة توظيف تربط الشركات بالمستخدمين بناءً على الأداء الحقيقي وليس السيرة الذاتية فقط.",
+      employerSees: "ما يطّلع عليه أصحاب العمل:",
+      list: [
+        "المهارات المكتسبة فعلياً",
+        "نتائج الاختبارات",
+        "ساعات التدريب",
+        "الإنجازات العملية",
+        "مستوى الكفاءة الموثّق",
+      ],
+      tagline: "توظيف مبني على الأداء، لا على الورق.",
+    },
+    organizations: {
+      title: "للمؤسسات",
+      subtitle:
+        "حلول مخصصة للشركات والجامعات والمعاهد والجهات الحكومية لتأهيل الكوادر المحاسبية والمالية.",
+      audienceTitle: "الجهات المستفيدة",
+      audience: [
+        "الشركات",
+        "مكاتب المحاسبة والتدقيق",
+        "الجامعات",
+        "المعاهد المهنية",
+        "الجهات الحكومية",
+      ],
+      revenueTitle: "نموذج الاشتراك",
+      revenue: [
+        "اشتراكات شهرية للأفراد",
+        "اشتراكات الشركات",
+        "اشتراكات الجامعات والمعاهد",
+        "برامج التدريب المؤسسي",
+        "الاختبارات والشهادات الاحترافية",
+        "خدمات التوظيف والاستقطاب",
+      ],
+      cta: "اطلب عرضاً مؤسسياً",
+    },
+    contact: {
+      title: "تواصل معنا",
+      subtitle: "نسعد بتلقي استفساراتك وطلبات التعاون.",
+      name: "الاسم",
+      email: "البريد الإلكتروني",
+      organization: "الجهة (اختياري)",
+      message: "رسالتك",
+      send: "إرسال",
+      note: "هذا نموذج تجريبي — لن يتم إرسال البيانات في هذه المرحلة.",
+    },
+    footer: {
+      rights: "جميع الحقوق محفوظة",
+      sections: "أقسام المنصة",
+      company: "ACCOUNTECH",
+    },
+  },
+  en: {
+    site: {
+      name: "ACCOUNTECH",
+      tagline: "From Learning to Professional Experience",
+      taglineEn: "From Learning to Professional Experience",
+    },
+    nav: {
+      home: "Home",
+      about: "About",
+      paths: "Career Paths",
+      academies: "Academies",
+      simulation: "Simulation",
+      assessment: "Assessment",
+      jobs: "Job Market",
+      organizations: "For Organizations",
+      contact: "Contact",
+      cta: "Get Started",
+    },
+    home: {
+      heroEyebrow: "The leading Arab platform for professional accounting simulation",
+      heroTitle: "Train inside virtual companies and gain real accounting experience",
+      heroSubtitle:
+        "ACCOUNTECH bridges the gap between academic education and the job market through realistic simulation of accounting, finance, tax and audit systems.",
+      ctaPrimary: "Explore career paths",
+      ctaSecondary: "See simulation labs",
+      statsTitle: "A complete training ecosystem",
+      stats: [
+        { value: "18+", label: "Career paths" },
+        { value: "6", label: "Simulated sectors" },
+        { value: "IFRS / IPSAS", label: "Two specialised academies" },
+        { value: "100%", label: "Hands-on application" },
+      ],
+      problemTitle: "The problem we solve",
+      problemSubtitle:
+        "Thousands of students and accountants face a real gap between what they learned and what the market demands.",
+      problems: [
+        "Heavy reliance on theory with little practice.",
+        "Lack of the experience required to land a job.",
+        "Limited exposure to accounting systems and ERPs.",
+        "Difficulty understanding and applying IFRS and IPSAS.",
+        "Poor preparation for job interviews.",
+        "Few opportunities for real practical training.",
+      ],
+      solutionTitle: "The solution: learn by doing",
+      solutionText:
+        "An integrated training environment where you work inside virtual companies and accounting systems that mirror reality — progressing from theory to practice, then professional assessment and a verifiable virtual-experience certificate.",
+      pillars: [
+        {
+          title: "Realistic simulation",
+          text: "Virtual companies across sectors with real daily operations.",
+        },
+        {
+          title: "Career paths",
+          text: "Pick your specialty and move from entry to expert, step by step.",
+        },
+        {
+          title: "Standards academies",
+          text: "IFRS and IPSAS, simplified and applied inside the system.",
+        },
+        {
+          title: "Measurable experience",
+          text: "A digital professional record that reflects your real level.",
+        },
+      ],
+      audienceTitle: "Who is it for?",
+      individuals: "Individuals",
+      individualsList: [
+        "Accounting and finance students",
+        "Fresh graduates",
+        "Junior accountants",
+        "Career switchers",
+        "Job seekers",
+      ],
+      organizations: "Organizations",
+      organizationsList: [
+        "Companies and audit firms",
+        "Universities and vocational institutes",
+        "Government entities",
+        "Corporate training programs",
+      ],
+      finalCtaTitle: "Start your journey from learning to professional experience",
+      finalCtaText:
+        "Join a complete digital ecosystem that makes you job-ready through learning, practice, simulation and continuous assessment.",
+    },
+    about: {
+      title: "About ACCOUNTECH",
+      intro:
+        "A specialised digital platform that bridges academic education and the job market in accounting, finance, audit, tax, procurement and financial systems. We rely on learning-by-doing through realistic simulation environments, virtual companies, interactive accounting systems and specialised career paths.",
+      vision: "Vision",
+      visionText:
+        "To become the leading professional reference in the Arab world for developing accounting and finance talent through practical training, smart simulation and market-aligned learning.",
+      mission: "Mission",
+      missionText:
+        "Empowering individuals to acquire the practical skills and experience needed for professional success through an interactive training environment that mirrors reality.",
+      valueTitle: "Our added value",
+      valueText:
+        "We don't only deliver content — we deliver an integrated professional experience that puts the user inside a real workplace and produces measurable, evaluable experience. The end goal: turning a student, graduate or junior accountant into a market-ready professional.",
+    },
+    paths: {
+      title: "Career Paths",
+      subtitle:
+        "We use Career Paths instead of traditional courses — pick yours and follow guided steps all the way to mastery.",
+      accountingTitle: "Accounting paths",
+      financialTitle: "Finance & Administrative paths",
+      accounting: [
+        { name: "Junior Accountant", level: "Entry" },
+        { name: "General Accountant", level: "Core" },
+        { name: "Payables Accountant", level: "Specialist" },
+        { name: "Receivables Accountant", level: "Specialist" },
+        { name: "Payroll Accountant", level: "Specialist" },
+        { name: "Tax Accountant", level: "Specialist" },
+        { name: "Fixed Assets Accountant", level: "Specialist" },
+        { name: "Inventory Accountant", level: "Specialist" },
+        { name: "Bank & Treasury Accountant", level: "Specialist" },
+        { name: "Chief Accountant", level: "Senior" },
+        { name: "Finance Manager", level: "Manager" },
+        { name: "CFO", level: "Executive" },
+      ],
+      financial: [
+        { name: "Financial Analyst", level: "Specialist" },
+        { name: "Procurement Officer", level: "Specialist" },
+        { name: "Warehouse Officer", level: "Specialist" },
+        { name: "Contracts Officer", level: "Specialist" },
+        { name: "Budget Officer", level: "Specialist" },
+        { name: "HR Officer", level: "Specialist" },
+      ],
+    },
+    academies: {
+      title: "International Standards Academies",
+      subtitle:
+        "Simplified, applied teaching of professional standards with real cases, assessments and in-system practice.",
+      ifrsTitle: "IFRS Academy",
+      ifrsText:
+        "Full coverage of International Financial Reporting Standards with interactive explanations, practical examples, real cases, detailed assessments and in-system application.",
+      ifrsFeatures: [
+        "Interactive walkthrough per standard",
+        "Practical examples and real cases",
+        "Detailed assessments",
+        "Applying standards inside the system",
+      ],
+      ipsasTitle: "IPSAS Academy",
+      ipsasText:
+        "International public sector accounting standards focused on government accounting, financial reporting, budgets and public-sector asset management.",
+      ipsasFeatures: [
+        "Government accounting",
+        "Government financial reporting",
+        "Budget preparation",
+        "Government asset management",
+        "Public-sector transactions",
+      ],
+    },
+    simulation: {
+      title: "Practical Simulation Environments",
+      subtitle:
+        "The heart of the platform — train inside virtual companies across sectors and perform daily tasks as if you were a real employee.",
+      sectorsTitle: "Virtual company sectors",
+      sectors: [
+        "Trading company",
+        "Services company",
+        "Manufacturing company",
+        "Construction company",
+        "Distribution company",
+        "Government entity",
+      ],
+      labs: [
+        {
+          title: "Accounting operations simulation",
+          items: [
+            "Recording journal entries",
+            "Customer and vendor management",
+            "Inventory and fixed assets",
+            "Payroll processing",
+            "Bank reconciliations",
+            "Monthly closing and financial statements",
+          ],
+        },
+        {
+          title: "Accounting systems & ERP simulation",
+          items: [
+            "Creating companies and chart of accounts",
+            "Recording transactions and producing reports",
+            "End-to-end financial operations",
+            "Built-in training simulator — no original system required",
+          ],
+        },
+        {
+          title: "Excel & Power BI lab",
+          items: [
+            "Excel for accountants and financial analysis",
+            "Power Query and Pivot Tables",
+            "Interactive dashboards",
+            "Power BI reporting",
+          ],
+        },
+        {
+          title: "Tax lab",
+          items: [
+            "Value Added Tax",
+            "Corporate income tax",
+            "Indirect taxes",
+            "Tax return preparation",
+            "Tax audit",
+          ],
+        },
+        {
+          title: "Audit & assurance simulation",
+          items: [
+            "Account review and error analysis",
+            "Control testing and reconciliations",
+            "Workpaper preparation",
+            "Audit report issuance",
+          ],
+        },
+        {
+          title: "AI-powered interview simulation",
+          items: [
+            "Accounting and technical questions",
+            "IFRS and Excel questions",
+            "Accounting systems questions",
+            "Detailed performance evaluation",
+          ],
+        },
+      ],
+    },
+    assessment: {
+      title: "Assessment, Virtual Experience & Certificates",
+      subtitle:
+        "An integrated system that continuously measures your level and gives you a verifiable digital professional record.",
+      assessmentTitle: "Professional assessment system",
+      assessmentText:
+        "Continuous measurement across accounting, international standards, tax, Excel, accounting systems and financial analysis — with a personalised development plan for every user.",
+      experienceTitle: "Virtual experience system",
+      experienceText:
+        "Measurable digital experience — entries posted, invoices processed, closing cycles, IFRS cases completed and simulation hours. A professional record that reflects your real level.",
+      certsTitle: "Professional certificates",
+      certs: [
+        "Path completion certificates",
+        "Skill certificates",
+        "Specialisation certificates",
+        "Detailed performance reports",
+        "Virtual experience transcript",
+      ],
+    },
+    jobs: {
+      title: "Job Market",
+      subtitle:
+        "A hiring marketplace that connects companies with users based on real performance, not just résumés.",
+      employerSees: "What employers can see:",
+      list: [
+        "Skills genuinely acquired",
+        "Assessment results",
+        "Training hours",
+        "Practical achievements",
+        "Documented competency level",
+      ],
+      tagline: "Hiring built on performance, not paper.",
+    },
+    organizations: {
+      title: "For Organizations",
+      subtitle:
+        "Tailored solutions for companies, universities, institutes and government entities to qualify accounting and finance talent.",
+      audienceTitle: "Who we serve",
+      audience: [
+        "Companies",
+        "Accounting & audit firms",
+        "Universities",
+        "Vocational institutes",
+        "Government entities",
+      ],
+      revenueTitle: "Subscription model",
+      revenue: [
+        "Monthly individual subscriptions",
+        "Corporate subscriptions",
+        "University & institute subscriptions",
+        "Corporate training programs",
+        "Professional assessments & certificates",
+        "Recruitment & talent services",
+      ],
+      cta: "Request an enterprise demo",
+    },
+    contact: {
+      title: "Contact Us",
+      subtitle: "We'd love to hear from you.",
+      name: "Name",
+      email: "Email",
+      organization: "Organization (optional)",
+      message: "Your message",
+      send: "Send",
+      note: "This is a demo form — data is not submitted at this stage.",
+    },
+    footer: {
+      rights: "All rights reserved",
+      sections: "Platform sections",
+      company: "ACCOUNTECH",
+    },
+  },
+} as const;
+
+export type Translations = (typeof translations)["ar"];

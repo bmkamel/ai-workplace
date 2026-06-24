@@ -1,0 +1,97 @@
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Menu, X, Languages } from "lucide-react";
+import { useLang } from "@/i18n/LanguageProvider";
+
+export function SiteHeader() {
+  const { t, lang, toggle } = useLang();
+  const [open, setOpen] = useState(false);
+
+  const links = [
+    { to: "/", label: t.nav.home },
+    { to: "/about", label: t.nav.about },
+    { to: "/career-paths", label: t.nav.paths },
+    { to: "/academies", label: t.nav.academies },
+    { to: "/simulation", label: t.nav.simulation },
+    { to: "/assessment", label: t.nav.assessment },
+    { to: "/jobs", label: t.nav.jobs },
+    { to: "/for-organizations", label: t.nav.organizations },
+  ] as const;
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border/40 bg-navy-deep/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
+        <Link to="/" className="flex items-center gap-2 group">
+          <span className="grid h-9 w-9 place-items-center rounded-md bg-gold text-navy-deep font-bold">
+            A
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight text-cream">
+            ACCOUNTECH
+          </span>
+        </Link>
+
+        <nav className="hidden lg:flex items-center gap-1 text-sm">
+          {links.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              className="px-3 py-2 rounded-md text-cream/80 hover:text-gold hover:bg-white/5 transition-colors"
+              activeProps={{ className: "text-gold bg-white/5" }}
+              activeOptions={{ exact: l.to === "/" }}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggle}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs font-medium text-cream/90 hover:border-gold hover:text-gold transition-colors"
+            aria-label="Toggle language"
+          >
+            <Languages className="h-3.5 w-3.5" />
+            {lang === "ar" ? "EN" : "عربي"}
+          </button>
+          <Link
+            to="/contact"
+            className="hidden md:inline-flex items-center rounded-md bg-gold px-4 py-1.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
+          >
+            {t.nav.cta}
+          </Link>
+          <button
+            className="lg:hidden p-2 text-cream"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menu"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <nav className="lg:hidden border-t border-border/40 bg-navy-deep/95 px-4 py-3 flex flex-col gap-1">
+          {links.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              onClick={() => setOpen(false)}
+              className="px-3 py-2 rounded-md text-cream/90 hover:bg-white/5"
+              activeProps={{ className: "text-gold" }}
+              activeOptions={{ exact: l.to === "/" }}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <Link
+            to="/contact"
+            onClick={() => setOpen(false)}
+            className="mt-2 rounded-md bg-gold px-4 py-2 text-center text-sm font-semibold text-navy-deep"
+          >
+            {t.nav.cta}
+          </Link>
+        </nav>
+      )}
+    </header>
+  );
+}
