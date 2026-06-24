@@ -1,6 +1,6 @@
 export type Lang = "ar" | "en";
 
-export const translations = {
+const _translations = {
   ar: {
     site: {
       name: "ACCOUNTECH",
