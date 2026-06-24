@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "ACCOUNTECH" },
       { property: "og:site_name", content: "ACCOUNTECH" },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "ACCOUNTECH — من التعلم إلى الخبرة المهنية" },
+      { property: "og:title", content: "ACCOUNTECH — المنصة العربية الأولى للمحاكاة المهنية" },
       {
         property: "og:description",
         content:
@@ -95,6 +95,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0c2340" },
+      { name: "twitter:title", content: "ACCOUNTECH — المنصة العربية الأولى للمحاكاة المهنية" },
+      { name: "description", content: "ACCOUNTECH Pro is a professional simulation and practical training platform for accountants and finance professionals." },
+      { property: "og:description", content: "ACCOUNTECH Pro is a professional simulation and practical training platform for accountants and finance professionals." },
+      { name: "twitter:description", content: "ACCOUNTECH Pro is a professional simulation and practical training platform for accountants and finance professionals." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/97f29157-931e-4d57-b342-adc0739ce187/id-preview-0ac236af--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app-1782308670988.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/97f29157-931e-4d57-b342-adc0739ce187/id-preview-0ac236af--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app-1782308670988.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
