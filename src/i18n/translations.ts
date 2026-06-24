@@ -595,4 +595,6 @@ const _translations = {
   },
 } as const;
 
-export type Translations = (typeof translations)["ar"];
+export type Translations = (typeof _translations)["ar"];
+export const translations: Record<Lang, Translations> = _translations as unknown as Record<Lang, Translations>;
+
