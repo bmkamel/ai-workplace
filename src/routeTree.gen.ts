@@ -10,18 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulationRouteImport } from './routes/simulation'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CareerPathsRouteImport } from './routes/career-paths'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
 const SimulationRoute = SimulationRouteImport.update({
   id: '/simulation',
   path: '/simulation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsRoute = JobsRouteImport.update({
@@ -44,6 +53,11 @@ const CareerPathsRoute = CareerPathsRouteImport.update({
   path: '/career-paths',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
@@ -59,10 +73,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -70,34 +93,44 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/academies': typeof AcademiesRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-paths': typeof CareerPathsRoute
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academies': typeof AcademiesRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-paths': typeof CareerPathsRoute
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/academies': typeof AcademiesRoute
   '/assessment': typeof AssessmentRoute
+  '/auth': typeof AuthRoute
   '/career-paths': typeof CareerPathsRoute
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,44 +139,57 @@ export interface FileRouteTypes {
     | '/about'
     | '/academies'
     | '/assessment'
+    | '/auth'
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/jobs'
+    | '/reset-password'
     | '/simulation'
+    | '/dashboard'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/academies'
     | '/assessment'
+    | '/auth'
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/jobs'
+    | '/reset-password'
     | '/simulation'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/about'
     | '/academies'
     | '/assessment'
+    | '/auth'
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/jobs'
+    | '/reset-password'
     | '/simulation'
+    | '/_authenticated/dashboard'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AcademiesRoute: typeof AcademiesRoute
   AssessmentRoute: typeof AssessmentRoute
+  AuthRoute: typeof AuthRoute
   CareerPathsRoute: typeof CareerPathsRoute
   ContactRoute: typeof ContactRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   JobsRoute: typeof JobsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
 }
 
@@ -154,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/simulation'
       fullPath: '/simulation'
       preLoaderRoute: typeof SimulationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs': {
@@ -184,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareerPathsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assessment': {
       id: '/assessment'
       path: '/assessment'
@@ -205,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -212,18 +279,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AcademiesRoute: AcademiesRoute,
   AssessmentRoute: AssessmentRoute,
+  AuthRoute: AuthRoute,
   CareerPathsRoute: CareerPathsRoute,
   ContactRoute: ContactRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   JobsRoute: JobsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
 }
 export const routeTree = rootRouteImport
