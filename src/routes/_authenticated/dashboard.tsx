@@ -126,6 +126,11 @@ function Dashboard() {
         <div className="mt-4 flex flex-wrap gap-2">
           <a href="/career-paths" className="rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft">{t.paths}</a>
           <a href="/simulation" className="rounded-md border border-border/60 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.sim}</a>
+          {roles.includes("admin") && (
+            <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
+              <Users className="h-4 w-4" /> {lang === "ar" ? "إدارة المستخدمين" : "Manage users"}
+            </Link>
+          )}
         </div>
       </div>
     </div>
