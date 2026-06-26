@@ -7,7 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
+  }
 
   const links = [
     { to: "/", label: t.nav.home },
