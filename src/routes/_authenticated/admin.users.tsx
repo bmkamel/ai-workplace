@@ -10,8 +10,8 @@ export const Route = createFileRoute("/_authenticated/admin/users")({
   component: AdminUsersPage,
 });
 
-type AppRole = "admin" | "company" | "accountant" | "student";
-const ALL_ROLES: AppRole[] = ["admin", "company", "accountant", "student"];
+type AppRole = "admin" | "organization" | "accountant" | "student";
+const ALL_ROLES: AppRole[] = ["admin", "organization", "accountant", "student"];
 
 type UserRow = {
   id: string;
