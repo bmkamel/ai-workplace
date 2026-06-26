@@ -47,7 +47,7 @@ function AdminUsersPage() {
           denied: "هذه الصفحة مخصصة للمشرفين فقط",
           saved: "تم تحديث الدور",
           failed: "فشل تحديث الدور",
-          roles: { admin: "مشرف", company: "شركة", accountant: "محاسب", student: "طالب" } as Record<AppRole, string>,
+          roles: { admin: "مشرف", organization: "شركة", accountant: "محاسب", student: "طالب" } as Record<AppRole, string>,
           total: "إجمالي المستخدمين",
         }
       : {
@@ -64,7 +64,7 @@ function AdminUsersPage() {
           denied: "This page is restricted to administrators",
           saved: "Role updated",
           failed: "Failed to update role",
-          roles: { admin: "Admin", company: "Company", accountant: "Accountant", student: "Student" } as Record<AppRole, string>,
+          roles: { admin: "Admin", organization: "Organization", accountant: "Accountant", student: "Student" } as Record<AppRole, string>,
           total: "Total users",
         };
 
