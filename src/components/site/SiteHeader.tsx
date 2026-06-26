@@ -62,12 +62,31 @@ export function SiteHeader() {
             <Languages className="h-3.5 w-3.5" />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
-          <Link
-            to="/contact"
-            className="hidden md:inline-flex items-center rounded-md bg-gold px-4 py-1.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
-          >
-            {t.nav.cta}
-          </Link>
+          {user ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-gold/60 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-gold/10"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                {lang === "ar" ? "لوحتي" : "Dashboard"}
+              </Link>
+              <button
+                onClick={signOut}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs text-cream/90 hover:border-gold hover:text-gold"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              className="hidden md:inline-flex items-center rounded-md bg-gold px-4 py-1.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
+            >
+              {lang === "ar" ? "تسجيل الدخول" : "Sign in"}
+            </Link>
+          )}
           <button
             className="lg:hidden p-2 text-cream"
             onClick={() => setOpen((v) => !v)}
