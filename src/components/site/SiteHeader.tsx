@@ -111,13 +111,34 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link
-            to="/contact"
-            onClick={() => setOpen(false)}
-            className="mt-2 rounded-md bg-gold px-4 py-2 text-center text-sm font-semibold text-navy-deep"
-          >
-            {t.nav.cta}
-          </Link>
+          {user ? (
+            <>
+              <Link
+                to="/dashboard"
+                onClick={() => setOpen(false)}
+                className="mt-2 rounded-md border border-gold/60 px-4 py-2 text-center text-sm font-semibold text-gold"
+              >
+                {lang === "ar" ? "لوحتي" : "Dashboard"}
+              </Link>
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  void signOut();
+                }}
+                className="rounded-md border border-border/60 px-4 py-2 text-sm text-cream"
+              >
+                {lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="mt-2 rounded-md bg-gold px-4 py-2 text-center text-sm font-semibold text-navy-deep"
+            >
+              {lang === "ar" ? "تسجيل الدخول" : "Sign in"}
+            </Link>
+          )}
         </nav>
       )}
     </header>
