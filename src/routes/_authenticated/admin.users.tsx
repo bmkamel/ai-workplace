@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, useCallback } from "react";
-import { ArrowLeft, Shield, Search, Loader2 } from "lucide-react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { ArrowLeft, Shield, Search, Loader2, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
@@ -23,12 +23,21 @@ type UserRow = {
   roles: AppRole[];
 };
 
+type SortKey = "full_name" | "email" | "country" | "role" | "created_at";
+type SortDir = "asc" | "desc";
+
 function AdminUsersPage() {
   const { lang } = useLang();
+  const isRTL = lang === "ar";
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [query, setQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<AppRole | "all">("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [sortKey, setSortKey] = useState<SortKey>("created_at");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const t =
@@ -38,6 +47,8 @@ function AdminUsersPage() {
           subtitle: "عرض المستخدمين وإدارة الأدوار والصلاحيات",
           back: "العودة للوحة",
           search: "ابحث بالاسم أو البريد…",
+          filterRole: "تصفية حسب الدور",
+          allRoles: "جميع الأدوار",
           name: "الاسم",
           email: "البريد",
           role: "الدور",
@@ -49,12 +60,20 @@ function AdminUsersPage() {
           failed: "فشل تحديث الدور",
           roles: { admin: "مشرف", organization: "شركة", accountant: "محاسب", student: "طالب" } as Record<AppRole, string>,
           total: "إجمالي المستخدمين",
+          showing: "عرض",
+          of: "من",
+          perPage: "في الصفحة",
+          prev: "السابق",
+          next: "التالي",
+          page: "صفحة",
         }
       : {
           title: "User Management",
           subtitle: "View users and manage roles and permissions",
           back: "Back to dashboard",
           search: "Search by name or email…",
+          filterRole: "Filter by role",
+          allRoles: "All roles",
           name: "Name",
           email: "Email",
           role: "Role",
@@ -66,6 +85,12 @@ function AdminUsersPage() {
           failed: "Failed to update role",
           roles: { admin: "Admin", organization: "Organization", accountant: "Accountant", student: "Student" } as Record<AppRole, string>,
           total: "Total users",
+          showing: "Showing",
+          of: "of",
+          perPage: "per page",
+          prev: "Previous",
+          next: "Next",
+          page: "Page",
         };
 
   const load = useCallback(async () => {
@@ -135,6 +160,91 @@ function AdminUsersPage() {
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, roles: [role] } : u)));
   }
 
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
+
+  const filtered = useMemo(() => {
+    let list = users.filter((u) => {
+      if (!query && roleFilter === "all") return true;
+      const q = query.toLowerCase();
+      const matchesQuery =
+        !query ||
+        (u.full_name ?? "").toLowerCase().includes(q) ||
+        (u.email ?? "").toLowerCase().includes(q);
+      const matchesRole = roleFilter === "all" || u.roles.includes(roleFilter);
+      return matchesQuery && matchesRole;
+    });
+
+    list.sort((a, b) => {
+      const dir = sortDir === "asc" ? 1 : -1;
+      switch (sortKey) {
+        case "full_name": {
+          const av = (a.full_name ?? "").toLowerCase();
+          const bv = (b.full_name ?? "").toLowerCase();
+          return av.localeCompare(bv) * dir;
+        }
+        case "email": {
+          const av = (a.email ?? "").toLowerCase();
+          const bv = (b.email ?? "").toLowerCase();
+          return av.localeCompare(bv) * dir;
+        }
+        case "country": {
+          const av = (a.country ?? "").toLowerCase();
+          const bv = (b.country ?? "").toLowerCase();
+          return av.localeCompare(bv) * dir;
+        }
+        case "role": {
+          const av = a.roles[0] ?? "";
+          const bv = b.roles[0] ?? "";
+          return av.localeCompare(bv) * dir;
+        }
+        case "created_at": {
+          return (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) * dir;
+        }
+        default:
+          return 0;
+      }
+    });
+
+    return list;
+  }, [users, query, roleFilter, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginated = filtered.slice(startIndex, startIndex + pageSize);
+
+  const pageNumbers = useMemo(() => {
+    const pages: (number | string)[] = [];
+    const maxVisible = 5;
+    if (totalPages <= maxVisible + 2) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+      return pages;
+    }
+    pages.push(1);
+    let start = Math.max(2, safePage - 1);
+    let end = Math.min(totalPages - 1, safePage + 1);
+    if (safePage <= 3) {
+      start = 2;
+      end = Math.min(totalPages - 1, 4);
+    } else if (safePage >= totalPages - 2) {
+      start = totalPages - 3;
+      end = totalPages - 1;
+    }
+    if (start > 2) pages.push("...");
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < totalPages - 1) pages.push("...");
+    pages.push(totalPages);
+    return pages;
+  }, [totalPages, safePage]);
+
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 lg:px-8 py-16 text-cream/70 flex items-center gap-2">
@@ -155,14 +265,20 @@ function AdminUsersPage() {
     );
   }
 
-  const filtered = users.filter((u) => {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    return (
-      (u.full_name ?? "").toLowerCase().includes(q) ||
-      (u.email ?? "").toLowerCase().includes(q)
-    );
-  });
+  const SortIcon = ({ column }: { column: SortKey }) => {
+    if (sortKey !== column) return <ChevronUp className="h-3 w-3 opacity-30" />;
+    return sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />;
+  };
+
+  const headerBtn = (label: string, column: SortKey) => (
+    <button
+      onClick={() => handleSort(column)}
+      className="inline-flex items-center gap-1 hover:text-gold transition-colors cursor-pointer"
+    >
+      {label}
+      <SortIcon column={column} />
+    </button>
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-12">
@@ -179,34 +295,52 @@ function AdminUsersPage() {
         </div>
       </div>
 
-      <div className="relative mb-4">
-        <Search className="h-4 w-4 text-cream/50 absolute top-1/2 -translate-y-1/2 start-3" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.search}
-          className="w-full rounded-md border border-border/60 bg-card/40 ps-9 pe-3 py-2 text-sm text-cream placeholder:text-cream/40 focus:outline-none focus:border-gold"
-        />
+      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-cream/50 absolute top-1/2 -translate-y-1/2 start-3" />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder={t.search}
+            className="w-full rounded-md border border-border/60 bg-card/40 ps-9 pe-3 py-2 text-sm text-cream placeholder:text-cream/40 focus:outline-none focus:border-gold"
+          />
+        </div>
+        <select
+          value={roleFilter}
+          onChange={(e) => {
+            setRoleFilter(e.target.value as AppRole | "all");
+            setPage(1);
+          }}
+          className="rounded-md border border-border/60 bg-card/40 px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold"
+        >
+          <option value="all">{t.allRoles}</option>
+          {ALL_ROLES.map((r) => (
+            <option key={r} value={r}>{t.roles[r]}</option>
+          ))}
+        </select>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border/40 bg-card/30">
         <table className="w-full text-sm">
           <thead className="bg-navy-deep/60 text-gold text-xs uppercase tracking-wider">
             <tr>
-              <th className="text-start px-4 py-3 font-semibold">{t.name}</th>
-              <th className="text-start px-4 py-3 font-semibold">{t.email}</th>
-              <th className="text-start px-4 py-3 font-semibold">{t.country}</th>
-              <th className="text-start px-4 py-3 font-semibold">{t.role}</th>
-              <th className="text-start px-4 py-3 font-semibold">{t.joined}</th>
+              <th className="text-start px-4 py-3 font-semibold">{headerBtn(t.name, "full_name")}</th>
+              <th className="text-start px-4 py-3 font-semibold">{headerBtn(t.email, "email")}</th>
+              <th className="text-start px-4 py-3 font-semibold">{headerBtn(t.country, "country")}</th>
+              <th className="text-start px-4 py-3 font-semibold">{headerBtn(t.role, "role")}</th>
+              <th className="text-start px-4 py-3 font-semibold">{headerBtn(t.joined, "created_at")}</th>
             </tr>
           </thead>
           <tbody>
-            {filtered.length === 0 && (
+            {paginated.length === 0 && (
               <tr>
                 <td colSpan={5} className="text-center py-10 text-cream/60">{t.empty}</td>
               </tr>
             )}
-            {filtered.map((u) => {
+            {paginated.map((u) => {
               const currentRole = u.roles[0] ?? "student";
               return (
                 <tr key={u.id} className="border-t border-border/30 hover:bg-navy-deep/30">
@@ -226,13 +360,75 @@ function AdminUsersPage() {
                     </select>
                   </td>
                   <td className="px-4 py-3 text-cream/60 text-xs">
-                    {new Date(u.created_at).toLocaleDateString(lang === "ar" ? "ar" : "en")}
+                    {new Date(u.created_at).toLocaleDateString(isRTL ? "ar" : "en")}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
+        <div className="text-xs text-cream/60">
+          {t.showing} <span className="text-gold font-medium">{filtered.length > 0 ? startIndex + 1 : 0}-{Math.min(startIndex + pageSize, filtered.length)}</span> {t.of} <span className="text-gold font-medium">{filtered.length}</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={safePage <= 1}
+            className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-card/40 px-2.5 py-1.5 text-xs text-cream hover:bg-navy-deep/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {isRTL ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+            {t.prev}
+          </button>
+
+          <div className="flex items-center gap-1">
+            {pageNumbers.map((p, i) =>
+              p === "..." ? (
+                <span key={`ellipsis-${i}`} className="px-2 text-cream/40 text-xs">…</span>
+              ) : (
+                <button
+                  key={p}
+                  onClick={() => setPage(p as number)}
+                  className={`h-8 min-w-[2rem] rounded-md px-2 text-xs font-medium transition-colors cursor-pointer ${
+                    safePage === p
+                      ? "bg-gold text-navy-deep"
+                      : "border border-border/60 bg-card/40 text-cream hover:bg-navy-deep/40"
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
+          </div>
+
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safePage >= totalPages}
+            className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-card/40 px-2.5 py-1.5 text-xs text-cream hover:bg-navy-deep/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {t.next}
+            {isRTL ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-cream/60">
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+            className="rounded-md border border-border/60 bg-card/40 px-2 py-1 text-xs text-cream focus:outline-none focus:border-gold"
+          >
+            {[10, 25, 50].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+          <span>{t.perPage}</span>
+        </div>
       </div>
     </div>
   );
