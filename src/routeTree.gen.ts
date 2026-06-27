@@ -21,6 +21,8 @@ import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
+import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 
@@ -83,6 +85,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CareerPathsSlugRoute = CareerPathsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CareerPathsRoute,
+} as any)
+const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AcademiesRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -97,31 +109,35 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRoute
+  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRoute
+  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/academies/$slug': typeof AcademiesSlugRoute
+  '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRoute
+  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRoute
+  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/academies/$slug': typeof AcademiesSlugRoute
+  '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
 }
 export interface FileRoutesById {
@@ -129,16 +145,18 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRoute
+  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRoute
+  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/academies/$slug': typeof AcademiesSlugRoute
+  '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
 }
 export interface FileRouteTypes {
@@ -156,6 +174,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/dashboard'
+    | '/academies/$slug'
+    | '/career-paths/$slug'
     | '/admin/users'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -171,6 +191,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/dashboard'
+    | '/academies/$slug'
+    | '/career-paths/$slug'
     | '/admin/users'
   id:
     | '__root__'
@@ -187,6 +209,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/_authenticated/dashboard'
+    | '/academies/$slug'
+    | '/career-paths/$slug'
     | '/_authenticated/admin/users'
   fileRoutesById: FileRoutesById
 }
@@ -194,10 +218,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  AcademiesRoute: typeof AcademiesRoute
+  AcademiesRoute: typeof AcademiesRouteWithChildren
   AssessmentRoute: typeof AssessmentRoute
   AuthRoute: typeof AuthRoute
-  CareerPathsRoute: typeof CareerPathsRoute
+  CareerPathsRoute: typeof CareerPathsRouteWithChildren
   ContactRoute: typeof ContactRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   JobsRoute: typeof JobsRoute
@@ -291,6 +315,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/career-paths/$slug': {
+      id: '/career-paths/$slug'
+      path: '/$slug'
+      fullPath: '/career-paths/$slug'
+      preLoaderRoute: typeof CareerPathsSlugRouteImport
+      parentRoute: typeof CareerPathsRoute
+    }
+    '/academies/$slug': {
+      id: '/academies/$slug'
+      path: '/$slug'
+      fullPath: '/academies/$slug'
+      preLoaderRoute: typeof AcademiesSlugRouteImport
+      parentRoute: typeof AcademiesRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -321,14 +359,38 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AcademiesRouteChildren {
+  AcademiesSlugRoute: typeof AcademiesSlugRoute
+}
+
+const AcademiesRouteChildren: AcademiesRouteChildren = {
+  AcademiesSlugRoute: AcademiesSlugRoute,
+}
+
+const AcademiesRouteWithChildren = AcademiesRoute._addFileChildren(
+  AcademiesRouteChildren,
+)
+
+interface CareerPathsRouteChildren {
+  CareerPathsSlugRoute: typeof CareerPathsSlugRoute
+}
+
+const CareerPathsRouteChildren: CareerPathsRouteChildren = {
+  CareerPathsSlugRoute: CareerPathsSlugRoute,
+}
+
+const CareerPathsRouteWithChildren = CareerPathsRoute._addFileChildren(
+  CareerPathsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  AcademiesRoute: AcademiesRoute,
+  AcademiesRoute: AcademiesRouteWithChildren,
   AssessmentRoute: AssessmentRoute,
   AuthRoute: AuthRoute,
-  CareerPathsRoute: CareerPathsRoute,
+  CareerPathsRoute: CareerPathsRouteWithChildren,
   ContactRoute: ContactRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   JobsRoute: JobsRoute,

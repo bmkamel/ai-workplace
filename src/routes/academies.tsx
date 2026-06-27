@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Landmark } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { BookOpen, Landmark, ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
+import { academies } from "@/data/academies";
 
 export const Route = createFileRoute("/academies")({
   head: () => ({
@@ -23,40 +24,51 @@ export const Route = createFileRoute("/academies")({
   component: AcademiesPage,
 });
 
+const ICONS: Record<string, React.ReactNode> = {
+  ifrs: <BookOpen className="h-5 w-5" />,
+  ipsas: <Landmark className="h-5 w-5" />,
+};
+
 function AcademiesPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const isAr = lang === "ar";
+
   return (
     <>
       <PageHeader title={t.academies.title} subtitle={t.academies.subtitle} />
       <Section>
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="card-elevated p-8">
-            <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-md bg-gold/15 text-gold">
-                <BookOpen className="h-5 w-5" />
+          {academies.map((a) => {
+            const features =
+              a.slug === "ifrs" ? t.academies.ifrsFeatures : t.academies.ipsasFeatures;
+            return (
+              <div key={a.slug} className="card-elevated p-8 flex flex-col">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-md bg-gold/15 text-gold">
+                    {ICONS[a.slug]}
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-cream">
+                    {isAr ? a.name.ar : a.name.en}
+                  </h3>
+                </div>
+                <p className="mt-4 text-cream/75 leading-relaxed">
+                  {isAr ? a.overview.ar : a.overview.en}
+                </p>
+                <div className="gold-divider my-5" />
+                <BulletList items={features} />
+                <div className="mt-auto pt-6">
+                  <Link
+                    to="/academies/$slug"
+                    params={{ slug: a.slug }}
+                    className="inline-flex items-center gap-2 bg-gold text-navy-deep px-5 py-2.5 rounded-md font-semibold text-sm hover:bg-gold/90 transition-colors"
+                  >
+                    {isAr ? "تفاصيل الأكاديمية" : "Academy details"}
+                    <ArrowRight className={`h-4 w-4 ${isAr ? "rotate-180" : ""}`} />
+                  </Link>
+                </div>
               </div>
-              <h3 className="font-display text-2xl font-bold text-cream">
-                {t.academies.ifrsTitle}
-              </h3>
-            </div>
-            <p className="mt-4 text-cream/75 leading-relaxed">{t.academies.ifrsText}</p>
-            <div className="gold-divider my-5" />
-            <BulletList items={t.academies.ifrsFeatures} />
-          </div>
-
-          <div className="card-elevated p-8">
-            <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-md bg-gold/15 text-gold">
-                <Landmark className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-cream">
-                {t.academies.ipsasTitle}
-              </h3>
-            </div>
-            <p className="mt-4 text-cream/75 leading-relaxed">{t.academies.ipsasText}</p>
-            <div className="gold-divider my-5" />
-            <BulletList items={t.academies.ipsasFeatures} />
-          </div>
+            );
+          })}
         </div>
       </Section>
     </>
