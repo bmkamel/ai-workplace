@@ -150,9 +150,44 @@ function VirtualJobsPage() {
         <h1 className="font-display text-3xl md:text-4xl font-bold text-cream">{t.title}</h1>
         <p className="text-cream/70 mt-2">{t.subtitle}</p>
         {level && (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">
-            <Briefcase className="h-3.5 w-3.5" /> {t.targetLevel}: {ar ? level.name_ar : level.name_en}
-          </p>
+          <div className="mt-4 space-y-3">
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">
+              <Briefcase className="h-3.5 w-3.5" /> {t.targetLevel}: {ar ? level.name_ar : level.name_en}
+            </p>
+            <div className="rounded-xl border border-gold/30 bg-gradient-to-br from-navy-deep/60 to-card/40 p-5">
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+                <h2 className="font-display text-base text-gold flex items-center gap-2"><GraduationCap className="h-4 w-4" /> {t.reqHeader}</h2>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 border border-gold/30 px-3 py-1 text-xs text-gold">
+                  <Clock className="h-3 w-3" /> {t.yearsLabel}: {t.years(req.minYears, req.maxYears)}
+                </span>
+              </div>
+              {(ar ? level.description_ar : level.description_en) && (
+                <p className="text-xs text-cream/70 mb-3 leading-relaxed">{ar ? level.description_ar : level.description_en}</p>
+              )}
+              <div className="grid sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <p className="text-cream/60 mb-1 uppercase tracking-wider text-[10px]">{t.scopeLabel}</p>
+                  <p className="text-cream/85 leading-relaxed">{ar ? req.scope.ar : req.scope.en}</p>
+                </div>
+                <div>
+                  <p className="text-cream/60 mb-1 uppercase tracking-wider text-[10px]">{t.skillsLabel}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(ar ? req.mustHaveSkills.ar : req.mustHaveSkills.en).map((s) => (
+                      <span key={s} className="rounded-full bg-white/5 border border-border/40 px-2 py-0.5 text-cream/80">{s}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-cream/60 mb-1 uppercase tracking-wider text-[10px]">{t.respLabel}</p>
+                  <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-cream/85">
+                    {(ar ? req.responsibilities.ar : req.responsibilities.en).map((r) => (
+                      <li key={r} className="flex items-start gap-1.5"><CheckCircle2 className="h-3 w-3 text-gold mt-0.5 shrink-0" /><span>{r}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </header>
 
