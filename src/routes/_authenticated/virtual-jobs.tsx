@@ -33,6 +33,8 @@ function VirtualJobsPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [level, setLevel] = useState<Level | null>(null);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [starting, setStarting] = useState<string | null>(null);
+  const callStart = useServerFn(startInterview);
 
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
