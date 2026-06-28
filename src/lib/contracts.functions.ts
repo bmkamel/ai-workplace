@@ -105,16 +105,25 @@ export const analyzeContract = createServerFn({ method: "POST" })
     });
     const safe = JSON.parse(JSON.stringify(parsed ?? {}));
 
-    const update: Record<string, unknown> = {
+    const update: {
+      source_text: string;
+      ai_summary: string | null;
+      ai_clauses: unknown;
+      ai_risk_flags: unknown;
+      value?: number;
+      currency?: string;
+      start_date?: string;
+      end_date?: string;
+    } = {
       source_text: data.sourceText,
       ai_summary: safe.summary ?? null,
       ai_clauses: safe.key_clauses ?? [],
       ai_risk_flags: safe.risk_flags ?? [],
     };
-    if (safe.suggested_value != null) update.value = safe.suggested_value;
-    if (safe.suggested_currency) update.currency = safe.suggested_currency;
-    if (safe.suggested_start_date) update.start_date = safe.suggested_start_date;
-    if (safe.suggested_end_date) update.end_date = safe.suggested_end_date;
+    if (safe.suggested_value != null) update.value = Number(safe.suggested_value);
+    if (safe.suggested_currency) update.currency = String(safe.suggested_currency);
+    if (safe.suggested_start_date) update.start_date = String(safe.suggested_start_date);
+    if (safe.suggested_end_date) update.end_date = String(safe.suggested_end_date);
 
     const { error: e1 } = await context.supabase.from("contracts").update(update).eq("id", data.id);
     if (e1) throw e1;
