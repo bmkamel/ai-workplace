@@ -61,6 +61,7 @@ import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
 import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
+import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
@@ -386,6 +387,11 @@ const AuthenticatedFinancialRatiosRoute =
 const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
   id: '/esg',
   path: '/esg',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpSapRoute = AuthenticatedErpSapRouteImport.update({
+  id: '/erp-sap',
+  path: '/erp-sap',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
@@ -714,6 +720,7 @@ export interface FileRoutesByFullPath {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-sap': typeof AuthenticatedErpSapRoute
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
@@ -816,6 +823,7 @@ export interface FileRoutesByTo {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-sap': typeof AuthenticatedErpSapRoute
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
@@ -922,6 +930,7 @@ export interface FileRoutesById {
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
+  '/_authenticated/erp-sap': typeof AuthenticatedErpSapRoute
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
   '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/_authenticated/financial-reports': typeof AuthenticatedFinancialReportsRoute
@@ -1028,6 +1037,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-sap'
     | '/esg'
     | '/financial-ratios'
     | '/financial-reports'
@@ -1130,6 +1140,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-sap'
     | '/esg'
     | '/financial-ratios'
     | '/financial-reports'
@@ -1235,6 +1246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/documents'
     | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
+    | '/_authenticated/erp-sap'
     | '/_authenticated/esg'
     | '/_authenticated/financial-ratios'
     | '/_authenticated/financial-reports'
@@ -1691,6 +1703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEsgRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/erp-sap': {
+      id: '/_authenticated/erp-sap'
+      path: '/erp-sap'
+      fullPath: '/erp-sap'
+      preLoaderRoute: typeof AuthenticatedErpSapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/erp': {
       id: '/_authenticated/erp'
       path: '/erp'
@@ -2127,6 +2146,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
+  AuthenticatedErpSapRoute: typeof AuthenticatedErpSapRoute
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
   AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
   AuthenticatedFinancialReportsRoute: typeof AuthenticatedFinancialReportsRoute
@@ -2208,6 +2228,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
+  AuthenticatedErpSapRoute: AuthenticatedErpSapRoute,
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
   AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
   AuthenticatedFinancialReportsRoute: AuthenticatedFinancialReportsRoute,
