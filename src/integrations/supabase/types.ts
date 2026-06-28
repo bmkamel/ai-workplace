@@ -688,6 +688,89 @@ export type Database = {
         }
         Relationships: []
       }
+      bom_headers: {
+        Row: {
+          created_at: string
+          id: string
+          labor_cost: number | null
+          notes: string | null
+          output_qty: number
+          overhead_cost: number | null
+          product_code: string
+          product_name: string
+          status: string
+          unit: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          labor_cost?: number | null
+          notes?: string | null
+          output_qty?: number
+          overhead_cost?: number | null
+          product_code: string
+          product_name: string
+          status?: string
+          unit?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          labor_cost?: number | null
+          notes?: string | null
+          output_qty?: number
+          overhead_cost?: number | null
+          product_code?: string
+          product_name?: string
+          status?: string
+          unit?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bom_lines: {
+        Row: {
+          bom_id: string
+          created_at: string
+          id: string
+          material: string
+          quantity: number
+          unit_cost: number
+          user_id: string
+        }
+        Insert: {
+          bom_id: string
+          created_at?: string
+          id?: string
+          material: string
+          quantity?: number
+          unit_cost?: number
+          user_id: string
+        }
+        Update: {
+          bom_id?: string
+          created_at?: string
+          id?: string
+          material?: string
+          quantity?: number
+          unit_cost?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bom_lines_bom_id_fkey"
+            columns: ["bom_id"]
+            isOneToOne: false
+            referencedRelation: "bom_headers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       budgets: {
         Row: {
           account: string
@@ -1298,6 +1381,57 @@ export type Database = {
           risk_flags?: Json | null
           source_text?: string
           title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      documents_registry: {
+        Row: {
+          created_at: string
+          doc_date: string
+          doc_no: string
+          doc_type: string
+          expiry_date: string | null
+          file_url: string | null
+          id: string
+          notes: string | null
+          party: string | null
+          status: string
+          tags: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          doc_date?: string
+          doc_no: string
+          doc_type: string
+          expiry_date?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          party?: string | null
+          status?: string
+          tags?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          doc_date?: string
+          doc_no?: string
+          doc_type?: string
+          expiry_date?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          party?: string | null
+          status?: string
+          tags?: string | null
+          title?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -2616,6 +2750,89 @@ export type Database = {
           id?: string
           metadata?: Json | null
           reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pos_sale_lines: {
+        Row: {
+          created_at: string
+          id: string
+          item: string
+          line_total: number
+          qty: number
+          sale_id: string
+          unit_price: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item: string
+          line_total?: number
+          qty?: number
+          sale_id: string
+          unit_price?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item?: string
+          line_total?: number
+          qty?: number
+          sale_id?: string
+          unit_price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_sale_lines_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "pos_sales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pos_sales: {
+        Row: {
+          created_at: string
+          currency: string | null
+          customer: string | null
+          id: string
+          payment_method: string | null
+          receipt_no: string
+          sale_date: string
+          subtotal: number
+          tax: number
+          total: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          customer?: string | null
+          id?: string
+          payment_method?: string | null
+          receipt_no: string
+          sale_date?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          customer?: string | null
+          id?: string
+          payment_method?: string | null
+          receipt_no?: string
+          sale_date?: string
+          subtotal?: number
+          tax?: number
+          total?: number
           user_id?: string
         }
         Relationships: []

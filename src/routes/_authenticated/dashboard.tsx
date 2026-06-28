@@ -214,6 +214,9 @@ function Dashboard() {
         <Link to="/loans" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "القروض" : "Loans"}</Link>
         <Link to="/investments" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الاستثمارات" : "Investments"}</Link>
         <Link to="/esg" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الاستدامة" : "ESG"}</Link>
+        <Link to="/manufacturing" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "التصنيع" : "Manufacturing"}</Link>
+        <Link to="/pos" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "نقاط البيع" : "POS"}</Link>
+        <Link to="/document-registry" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أرشيف المستندات" : "Doc Registry"}</Link>
         <Link to="/office-skills" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مهارات Office" : "Office Skills"}</Link>
         <Link to="/assistant" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
           <Sparkles className="h-4 w-4" /> {ar ? "المساعد الذكي" : "AI Assistant"}
