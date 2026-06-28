@@ -24,9 +24,8 @@ import { awardQuestXP } from "@/lib/quests.functions";
 
 export const Route = createFileRoute("/_authenticated/policies/$slug")({
   loader: ({ params }) => {
-    const policy = getPolicyBySlug(params.slug);
-    if (!policy) throw notFound();
-    return { policy };
+    if (!getPolicyBySlug(params.slug)) throw notFound();
+    return { slug: params.slug };
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-cream">Error: {error.message}</div>
@@ -40,7 +39,8 @@ export const Route = createFileRoute("/_authenticated/policies/$slug")({
 function PolicyDetail() {
   const { lang } = useLang();
   const ar = lang === "ar";
-  const { policy } = Route.useLoaderData();
+  const { slug } = Route.useLoaderData();
+  const policy = getPolicyBySlug(slug) as Policy;
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
