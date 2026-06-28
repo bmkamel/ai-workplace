@@ -17,6 +17,7 @@ const _translations = {
       jobs: "سوق الوظائف",
       organizations: "للمؤسسات",
       contact: "تواصل معنا",
+      ip: "شروط الملكية الفكرية",
       cta: "ابدأ الآن",
     },
     home: {
