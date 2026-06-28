@@ -31,11 +31,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-border/40 bg-navy-deep/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" className="flex items-center gap-2 group">
-          <span className="grid h-9 w-9 place-items-center rounded-md bg-gold text-navy-deep font-bold">
-            A
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight text-cream">
+          <span className="grid h-9 min-w-9 px-2 place-items-center rounded-md bg-gold text-navy-deep font-bold text-sm">
             BMK
+          </span>
+          <span className="font-display text-sm md:text-base font-bold tracking-tight text-cream truncate max-w-[180px] md:max-w-none">
+            {lang === "ar" ? "محاكاة المسارات المهنية" : "Career Simulation"}
           </span>
         </Link>
 
