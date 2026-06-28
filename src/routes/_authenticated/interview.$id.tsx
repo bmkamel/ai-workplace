@@ -72,12 +72,15 @@ function InterviewChatPage() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [ttsOn, setTtsOn] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const micStreamRef = useRef<MediaStream | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const spokenIdsRef = useRef<Set<string>>(new Set());
 
   const t = ar
     ? {
