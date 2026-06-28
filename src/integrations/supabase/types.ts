@@ -775,6 +775,48 @@ export type Database = {
         }
         Relationships: []
       }
+      compliance_checks: {
+        Row: {
+          control_ref: string
+          control_title: string
+          created_at: string
+          evidence: string | null
+          framework: string
+          id: string
+          last_reviewed_at: string | null
+          notes: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          control_ref: string
+          control_title: string
+          created_at?: string
+          evidence?: string | null
+          framework: string
+          id?: string
+          last_reviewed_at?: string | null
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          control_ref?: string
+          control_title?: string
+          created_at?: string
+          evidence?: string | null
+          framework?: string
+          id?: string
+          last_reviewed_at?: string | null
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cost_centers: {
         Row: {
           budget: number
@@ -2339,6 +2381,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      risk_register: {
+        Row: {
+          ai_assessment: Json | null
+          category: string
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          impact: number
+          likelihood: number
+          mitigation: string | null
+          owner: string | null
+          risk_score: number | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_assessment?: Json | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          impact?: number
+          likelihood?: number
+          mitigation?: string | null
+          owner?: string | null
+          risk_score?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_assessment?: Json | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          impact?: number
+          likelihood?: number
+          mitigation?: string | null
+          owner?: string | null
+          risk_score?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       sales_invoices: {
         Row: {
