@@ -14,7 +14,7 @@ export const evaluatePromotion = createServerFn({ method: "POST" })
       supabase.from("user_career_progression").select("level_code, promoted_at").eq("user_id", userId).order("promoted_at", { ascending: false }).limit(1),
       supabase.from("user_competency_scores").select("current_level").eq("user_id", userId),
       supabase.from("work_tasks").select("id, status").eq("user_id", userId).eq("status", "completed"),
-      supabase.from("erp_journal_entries").select("id").eq("created_by", userId),
+      supabase.from("erp_journal_entries").select("id").eq("user_id", userId),
     ]);
 
     const sortedLevels = levels ?? [];
@@ -73,12 +73,12 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const [tasks, journals, invoices, emails, meetings, reviews, certs, progression, scores] = await Promise.all([
       supabase.from("work_tasks").select("id, status").eq("user_id", userId),
-      supabase.from("erp_journal_entries").select("id, entry_date").eq("created_by", userId),
-      supabase.from("sales_invoices").select("id").eq("created_by", userId),
-      supabase.from("internal_emails").select("id").eq("from_user", userId),
+      supabase.from("erp_journal_entries").select("id, entry_date").eq("user_id", userId),
+      supabase.from("sales_invoices").select("id").eq("user_id", userId),
+      supabase.from("internal_emails").select("id").eq("user_id", userId),
       supabase.from("weekly_meetings").select("id").eq("user_id", userId),
-      supabase.from("performance_reviews").select("id, overall_score, period").eq("user_id", userId),
-      supabase.from("certificates").select("id, reference, title_en").eq("user_id", userId),
+      supabase.from("performance_reviews").select("id, overall_score").eq("user_id", userId),
+      supabase.from("certificates").select("id, reference_no, title_en").eq("user_id", userId),
       supabase.from("user_career_progression").select("level_code, promoted_at, reason").eq("user_id", userId).order("promoted_at"),
       supabase.from("user_competency_scores").select("current_level, competencies(name_en, category)").eq("user_id", userId),
     ]);
@@ -125,5 +125,5 @@ export const runScenario = createServerFn({ method: "POST" })
       artifacts: { submission: data.submission, evaluation: eval_ } as never,
     }).select().single();
     if (error) throw error;
-    return { run, score, evaluation: eval_ };
+    return { run, score, evaluation: JSON.parse(JSON.stringify(eval_ ?? {})) as Record<string, unknown> };
   });

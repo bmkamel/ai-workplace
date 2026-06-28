@@ -75,10 +75,10 @@ function TranscriptPage() {
       <section>
         <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Award className="h-4 w-4" />{ar ? "الشهادات" : "Certificates"}</h2>
         <div className="grid sm:grid-cols-2 gap-3">
-          {data.certificates.map((c) => (
+          {(data.certificates as unknown as Array<{ id: string; title_en: string; reference_no: string }>).map((c) => (
             <div key={c.id} className="rounded-lg border border-gold/30 bg-gold/5 p-3">
               <div className="text-cream font-semibold">{c.title_en}</div>
-              <div className="text-xs text-gold font-mono mt-1">{c.reference}</div>
+              <div className="text-xs text-gold font-mono mt-1">{c.reference_no}</div>
             </div>
           ))}
           {data.certificates.length === 0 && <p className="text-cream/50 text-sm">{ar ? "لا توجد شهادات بعد" : "No certificates yet"}</p>}
