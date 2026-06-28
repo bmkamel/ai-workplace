@@ -41,29 +41,37 @@ export const runFraudScan = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 60 * 86400000).toISOString();
     const { data: entries } = await supabase
       .from("erp_journal_entries")
-      .select("id, entry_date, description, total_debit, total_credit")
+      .select("id, entry_date, description, total_amount")
       .eq("user_id", userId)
       .gte("entry_date", since.slice(0, 10))
       .order("entry_date", { ascending: false })
       .limit(200);
 
-    const list = entries ?? [];
+    type Entry = { id: string; entry_date: string; description: string | null; total_amount: number };
+    const list = (entries ?? []) as Entry[];
     if (list.length === 0) return { ok: true, scanned: 0, alerts: 0 };
 
-    // Heuristics
     const created: { rule: string; severity: string; finding: string; entry_id: string; details: Record<string, unknown> }[] = [];
-    const roundCount = list.filter((e: { total_debit: number }) => Number(e.total_debit) % 1000 === 0 && Number(e.total_debit) >= 1000).length;
+    const roundCount = list.filter((e) => Number(e.total_amount) % 1000 === 0 && Number(e.total_amount) >= 1000).length;
     if (roundCount / list.length > 0.4) {
       created.push({ rule: "round_amount_cluster", severity: "medium", finding: `${roundCount} of ${list.length} entries are exact thousands`, entry_id: list[0].id, details: { roundCount, total: list.length } });
     }
-    for (const e of list) {
-      if (Number(e.total_debit) !== Number(e.total_credit)) {
-        created.push({ rule: "unbalanced_entry", severity: "high", finding: `Entry not balanced: ${e.total_debit} vs ${e.total_credit}`, entry_id: e.id, details: e as Record<string, unknown> });
+    // Verify line balance per entry
+    const { data: lines } = await supabase.from("erp_journal_lines").select("entry_id, debit, credit").in("entry_id", list.map((e) => e.id));
+    type Line = { entry_id: string; debit: number; credit: number };
+    const balances = new Map<string, { d: number; c: number }>();
+    for (const ln of ((lines ?? []) as Line[])) {
+      const b = balances.get(ln.entry_id) ?? { d: 0, c: 0 };
+      b.d += Number(ln.debit ?? 0); b.c += Number(ln.credit ?? 0);
+      balances.set(ln.entry_id, b);
+    }
+    for (const [eid, b] of balances) {
+      if (Math.abs(b.d - b.c) > 0.01) {
+        created.push({ rule: "unbalanced_entry", severity: "high", finding: `Entry not balanced: debit ${b.d} vs credit ${b.c}`, entry_id: eid, details: { debit: b.d, credit: b.c } });
       }
     }
 
-    // AI narrative scan over recent descriptions
-    const text = list.slice(0, 30).map((e: { entry_date: string; description: string; total_debit: number }) => `${e.entry_date} | ${e.description ?? ""} | ${e.total_debit}`).join("\n");
+    const text = list.slice(0, 30).map((e) => `${e.entry_date} | ${e.description ?? ""} | ${e.total_amount}`).join("\n");
     const ai = await aiChat({
       messages: [
         { role: "system", content: "You are a forensic accountant. From a list of journal entries, return JSON {alerts:[{severity,rule,finding}]} only when something is suspicious (duplicates, weekend posting, vague descriptions, just-below-threshold splits)." },
