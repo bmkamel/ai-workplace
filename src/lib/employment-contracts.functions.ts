@@ -182,3 +182,65 @@ export const signContractAndStartWork = createServerFn({ method: "POST" })
 
     return { ok: true, sessionId };
   });
+
+// ============= resignFromJob =============
+// Allows a user to resign from their current active workspace session / contract,
+// ending the session, terminating the contract, and closing the career history row
+// so the user is free to apply for a new virtual job.
+export const resignFromJob = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    sessionId: z.string().uuid(),
+    reason: z.string().max(1000).optional(),
+    lastWorkingDate: z.string().optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    const { data: session, error: sErr } = await supabase
+      .from("workspace_sessions")
+      .select("id,user_id,virtual_company_id,job_title,status")
+      .eq("id", data.sessionId)
+      .maybeSingle();
+    if (sErr || !session) throw new Error("Session not found");
+    if (session.user_id !== userId) throw new Error("Forbidden");
+
+    const endedAt = new Date().toISOString();
+    const lastDay = data.lastWorkingDate ?? endedAt.slice(0, 10);
+
+    // 1) End workspace session
+    await supabase
+      .from("workspace_sessions")
+      .update({ status: "ended", ended_at: endedAt })
+      .eq("id", session.id);
+
+    // 2) Terminate any active employment contract for the same company
+    if (session.virtual_company_id) {
+      await supabase
+        .from("employment_contracts")
+        .update({ status: "terminated", end_date: lastDay })
+        .eq("user_id", userId)
+        .eq("virtual_company_id", session.virtual_company_id)
+        .in("status", ["pending_signature", "signed", "active"]);
+    }
+
+    // 3) Close current career history row (best-effort)
+    await supabase
+      .from("user_career_history")
+      .update({ end_date: lastDay })
+      .eq("user_id", userId)
+      .is("end_date", null);
+
+    // 4) Log a manager message documenting the resignation (best-effort)
+    await supabase.from("manager_messages").insert({
+      session_id: session.id,
+      user_id: userId,
+      role: "user",
+      content: data.reason?.trim()
+        ? `Resignation submitted. Reason: ${data.reason.trim()}`
+        : "Resignation submitted.",
+    });
+
+    return { ok: true };
+  });
+
