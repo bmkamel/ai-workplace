@@ -1,0 +1,102 @@
+name: E2E Tests (Playwright)
+
+# نشغّل اختبارات المساعد الذكي + حفظ المحادثات على كل push/PR وعند الطلب اليدوي.
+# يتطلب ضبط الأسرار التالية في GitHub → Settings → Secrets and variables → Actions:
+#   - VITE_SUPABASE_URL              (نفس قيمة .env المحلي)
+#   - VITE_SUPABASE_PUBLISHABLE_KEY  (المفتاح العام anon/publishable)
+#   - SUPABASE_SERVICE_ROLE_KEY      (مفتاح service_role — سرّي، لإنشاء مستخدم الاختبار وقراءة الجداول)
+#   - LOVABLE_API_KEY                (لتشغيل بوابة AI أثناء الاختبار)
+# اختياري:
+#   - TEST_USER_EMAIL / TEST_USER_PASSWORD (افتراضياً playwright-test@bmk.local)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      LOVABLE_API_KEY: ${{ secrets.LOVABLE_API_KEY }}
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL || 'playwright-test@bmk.local' }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD || 'PlaywrightTest!2026' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify required secrets
+        run: |
+          missing=()
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LOVABLE_API_KEY; do
+            if [ -z "${!v}" ]; then missing+=("$v"); fi
+          done
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required GitHub secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "All required secrets are configured."
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install JS dependencies
+        run: bun install --frozen-lockfile
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright (Python) + Chromium
+        run: |
+          pip install --upgrade pip
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start dev server
+        run: |
+          bun run dev > /tmp/devserver.log 2>&1 &
+          echo $! > /tmp/devserver.pid
+          # انتظر حتى يستجيب الخادم على المنفذ 8080
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080 >/dev/null; then
+              echo "dev server is up"; exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::dev server failed to start"; tail -200 /tmp/devserver.log; exit 1
+
+      - name: Run assistant test
+        run: python tests/e2e/test_assistant.py
+
+      - name: Run persistence test
+        run: python tests/e2e/test_persistence.py
+
+      - name: Stop dev server
+        if: always()
+        run: |
+          if [ -f /tmp/devserver.pid ]; then kill "$(cat /tmp/devserver.pid)" 2>/dev/null || true; fi
+
+      - name: Upload screenshots & logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            tests/e2e/screenshots/**
+            tests/e2e/screenshots_persist/**
+            /tmp/devserver.log
+          if-no-files-found: ignore
+          retention-days: 7
