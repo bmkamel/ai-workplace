@@ -186,6 +186,12 @@ function Dashboard() {
         <Link to="/academy/$slug" params={{ slug: "ifrs" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IFRS" : "IFRS Academy"}</Link>
         <Link to="/academy/$slug" params={{ slug: "ipsas" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IPSAS" : "IPSAS Academy"}</Link>
         <Link to="/certificates" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "شهاداتي" : "Certificates"}</Link>
+        <Link to="/tax" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الضرائب" : "Tax"}</Link>
+        <Link to="/payroll" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الرواتب" : "Payroll"}</Link>
+        <Link to="/treasury" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الخزينة" : "Treasury"}</Link>
+        <Link to="/workflows" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الموافقات" : "Workflows"}</Link>
+        <Link to="/analytics" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليلات" : "Analytics"}</Link>
+        <Link to="/notifications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الإشعارات" : "Notifications"}</Link>
         <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
         {roles.includes("admin") && (
           <>

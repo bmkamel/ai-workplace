@@ -965,6 +965,92 @@ export type Database = {
         }
         Relationships: []
       }
+      payroll_items: {
+        Row: {
+          allowances: number
+          basic_salary: number
+          created_at: string
+          deductions: number
+          employee_name: string
+          id: string
+          job_title: string | null
+          net_pay: number
+          run_id: string
+          tax: number
+          user_id: string
+        }
+        Insert: {
+          allowances?: number
+          basic_salary?: number
+          created_at?: string
+          deductions?: number
+          employee_name: string
+          id?: string
+          job_title?: string | null
+          net_pay?: number
+          run_id: string
+          tax?: number
+          user_id: string
+        }
+        Update: {
+          allowances?: number
+          basic_salary?: number
+          created_at?: string
+          deductions?: number
+          employee_name?: string
+          id?: string
+          job_title?: string | null
+          net_pay?: number
+          run_id?: string
+          tax?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_items_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_runs: {
+        Row: {
+          created_at: string
+          deductions_total: number
+          gross_total: number
+          id: string
+          net_total: number
+          period: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deductions_total?: number
+          gross_total?: number
+          id?: string
+          net_total?: number
+          period: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deductions_total?: number
+          gross_total?: number
+          id?: string
+          net_total?: number
+          period?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       points_ledger: {
         Row: {
           created_at: string
@@ -1027,6 +1113,125 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      tax_returns: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          period: string
+          status: string
+          tax_due: number
+          tax_rate: number
+          tax_type: string
+          taxable_amount: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          period: string
+          status?: string
+          tax_due?: number
+          tax_rate?: number
+          tax_type: string
+          taxable_amount?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          period?: string
+          status?: string
+          tax_due?: number
+          tax_rate?: number
+          tax_type?: string
+          taxable_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      treasury_accounts: {
+        Row: {
+          balance: number
+          bank: string | null
+          created_at: string
+          currency: string
+          id: string
+          name: string
+          opening_balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          bank?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          name: string
+          opening_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          bank?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          name?: string
+          opening_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      treasury_transactions: {
+        Row: {
+          account_id: string
+          amount: number
+          created_at: string
+          description: string | null
+          direction: string
+          id: string
+          tx_date: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          created_at?: string
+          description?: string | null
+          direction: string
+          id?: string
+          tx_date?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          created_at?: string
+          description?: string | null
+          direction?: string
+          id?: string
+          tx_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treasury_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "treasury_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_onboarding: {
         Row: {
@@ -1307,6 +1512,89 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      workflow_approvals: {
+        Row: {
+          approver_role: string
+          comment: string | null
+          created_at: string
+          decision: string
+          id: string
+          request_id: string
+          step: number
+          user_id: string
+        }
+        Insert: {
+          approver_role: string
+          comment?: string | null
+          created_at?: string
+          decision: string
+          id?: string
+          request_id: string
+          step: number
+          user_id: string
+        }
+        Update: {
+          approver_role?: string
+          comment?: string | null
+          created_at?: string
+          decision?: string
+          id?: string
+          request_id?: string
+          step?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_approvals_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflow_requests: {
+        Row: {
+          amount: number | null
+          created_at: string
+          current_step: number
+          id: string
+          payload: Json
+          request_type: string
+          status: string
+          title: string
+          total_steps: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          current_step?: number
+          id?: string
+          payload?: Json
+          request_type: string
+          status?: string
+          title: string
+          total_steps?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          current_step?: number
+          id?: string
+          payload?: Json
+          request_type?: string
+          status?: string
+          title?: string
+          total_steps?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       workspace_sessions: {
         Row: {
