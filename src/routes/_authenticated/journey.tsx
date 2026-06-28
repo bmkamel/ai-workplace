@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkles,
   Trophy,
@@ -16,9 +18,11 @@ import {
   Zap,
   Star,
   CheckCircle2,
+  CheckCheck,
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
+import { getJourneyProgress } from "@/lib/journey-progress.functions";
 
 export const Route = createFileRoute("/_authenticated/journey")({
   head: () => ({ meta: [{ title: "رحلتك في BMK — Your Journey" }] }),
