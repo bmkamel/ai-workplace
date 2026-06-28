@@ -129,6 +129,36 @@ export type Database = {
           },
         ]
       }
+      achievement_types: {
+        Row: {
+          category: string
+          code: string
+          icon: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          unit: string
+        }
+        Insert: {
+          category?: string
+          code: string
+          icon?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          unit?: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          icon?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          unit?: string
+        }
+        Relationships: []
+      }
       ai_agent_skills: {
         Row: {
           agent_id: string
@@ -210,6 +240,39 @@ export type Database = {
           system_prompt?: string | null
           updated_at?: string
           version?: string
+        }
+        Relationships: []
+      }
+      ai_providers: {
+        Row: {
+          base_url: string | null
+          code: string
+          config: Json
+          created_at: string
+          default_model: string | null
+          id: string
+          name: string
+          status: string
+        }
+        Insert: {
+          base_url?: string | null
+          code: string
+          config?: Json
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          name: string
+          status?: string
+        }
+        Update: {
+          base_url?: string | null
+          code?: string
+          config?: Json
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          name?: string
+          status?: string
         }
         Relationships: []
       }
@@ -485,6 +548,41 @@ export type Database = {
         }
         Relationships: []
       }
+      business_units: {
+        Row: {
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_units_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           id: string
@@ -520,6 +618,121 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      company_documents: {
+        Row: {
+          access_role: string
+          category: string
+          company_id: string
+          content: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          access_role?: string
+          category?: string
+          company_id: string
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          access_role?: string
+          category?: string
+          company_id?: string
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competencies: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        Insert: {
+          category: string
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: []
+      }
+      cost_centers: {
+        Row: {
+          budget: number
+          code: string
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: number
+          code: string
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number
+          code?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_centers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       countries: {
         Row: {
@@ -646,6 +859,84 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      daily_schedules: {
+        Row: {
+          created_at: string
+          generated_by: string
+          id: string
+          items: Json
+          schedule_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          generated_by?: string
+          id?: string
+          items?: Json
+          schedule_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          generated_by?: string
+          id?: string
+          items?: Json
+          schedule_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      departments: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          id: string
+          manager_name: string | null
+          name_ar: string
+          name_en: string
+          parent_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          id?: string
+          manager_name?: string | null
+          name_ar: string
+          name_en: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          manager_name?: string | null
+          name_ar?: string
+          name_en?: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "departments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_accounts: {
         Row: {
@@ -936,6 +1227,74 @@ export type Database = {
           },
         ]
       }
+      interview_scorecards: {
+        Row: {
+          accounting_score: number
+          behavioral_score: number
+          communication_score: number
+          created_at: string
+          erp_score: number
+          id: string
+          ifrs_score: number
+          interview_id: string
+          ipsas_score: number
+          language_score: number
+          overall_score: number
+          recommendation: string | null
+          recommended_path: Json | null
+          strengths: string[] | null
+          technical_score: number
+          user_id: string
+          weaknesses: string[] | null
+        }
+        Insert: {
+          accounting_score?: number
+          behavioral_score?: number
+          communication_score?: number
+          created_at?: string
+          erp_score?: number
+          id?: string
+          ifrs_score?: number
+          interview_id: string
+          ipsas_score?: number
+          language_score?: number
+          overall_score?: number
+          recommendation?: string | null
+          recommended_path?: Json | null
+          strengths?: string[] | null
+          technical_score?: number
+          user_id: string
+          weaknesses?: string[] | null
+        }
+        Update: {
+          accounting_score?: number
+          behavioral_score?: number
+          communication_score?: number
+          created_at?: string
+          erp_score?: number
+          id?: string
+          ifrs_score?: number
+          interview_id?: string
+          ipsas_score?: number
+          language_score?: number
+          overall_score?: number
+          recommendation?: string | null
+          recommended_path?: Json | null
+          strengths?: string[] | null
+          technical_score?: number
+          user_id?: string
+          weaknesses?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_scorecards_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: true
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interviews: {
         Row: {
           communication_score: number | null
@@ -1056,6 +1415,149 @@ export type Database = {
         }
         Relationships: []
       }
+      job_applications: {
+        Row: {
+          ai_analysis: Json | null
+          ai_score: number | null
+          cover_letter: string | null
+          created_at: string
+          id: string
+          interview_id: string | null
+          resume_text: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          vacancy_id: string
+        }
+        Insert: {
+          ai_analysis?: Json | null
+          ai_score?: number | null
+          cover_letter?: string | null
+          created_at?: string
+          id?: string
+          interview_id?: string | null
+          resume_text?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          vacancy_id: string
+        }
+        Update: {
+          ai_analysis?: Json | null
+          ai_score?: number | null
+          cover_letter?: string | null
+          created_at?: string
+          id?: string
+          interview_id?: string | null
+          resume_text?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          vacancy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "job_vacancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_competency_requirements: {
+        Row: {
+          competency_id: string
+          created_at: string
+          id: string
+          job_level_id: string
+          required_level: number
+        }
+        Insert: {
+          competency_id: string
+          created_at?: string
+          id?: string
+          job_level_id: string
+          required_level?: number
+        }
+        Update: {
+          competency_id?: string
+          created_at?: string
+          id?: string
+          job_level_id?: string
+          required_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_competency_requirements_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_competency_requirements_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_grades: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          level: number
+          max_salary: number
+          min_salary: number
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level: number
+          max_salary?: number
+          min_salary?: number
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level?: number
+          max_salary?: number
+          min_salary?: number
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_grades_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_levels: {
         Row: {
           category: string | null
@@ -1094,6 +1596,69 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      job_vacancies: {
+        Row: {
+          closes_at: string | null
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          job_level_id: string | null
+          posted_at: string
+          requirements: string[] | null
+          responsibilities: string[] | null
+          status: string
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          closes_at?: string | null
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_level_id?: string | null
+          posted_at?: string
+          requirements?: string[] | null
+          responsibilities?: string[] | null
+          status?: string
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string | null
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_level_id?: string | null
+          posted_at?: string
+          requirements?: string[] | null
+          responsibilities?: string[] | null
+          status?: string
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_vacancies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_vacancies_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       manager_messages: {
         Row: {
@@ -1165,6 +1730,106 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      offer_letters: {
+        Row: {
+          application_id: string
+          created_at: string
+          currency: string
+          id: string
+          reference_no: string
+          salary: number
+          signed_at: string | null
+          start_date: string
+          status: string
+          terms: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          reference_no: string
+          salary: number
+          signed_at?: string | null
+          start_date: string
+          status?: string
+          terms?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          reference_no?: string
+          salary?: number
+          signed_at?: string | null
+          start_date?: string
+          status?: string
+          terms?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_letters_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_calendar_events: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          description: string | null
+          ends_at: string
+          event_type: string
+          id: string
+          location: string | null
+          starts_at: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          starts_at: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          starts_at?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_calendar_events_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payroll_items: {
         Row: {
@@ -1248,6 +1913,45 @@ export type Database = {
           period?: string
           status?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      performance_reviews: {
+        Row: {
+          ai_assessment: string | null
+          created_at: string
+          id: string
+          manager_feedback: string | null
+          next_level: number | null
+          overall_score: number | null
+          period_end: string
+          period_start: string
+          promotion_recommended: boolean
+          user_id: string
+        }
+        Insert: {
+          ai_assessment?: string | null
+          created_at?: string
+          id?: string
+          manager_feedback?: string | null
+          next_level?: number | null
+          overall_score?: number | null
+          period_end: string
+          period_start: string
+          promotion_recommended?: boolean
+          user_id: string
+        }
+        Update: {
+          ai_assessment?: string | null
+          created_at?: string
+          id?: string
+          manager_feedback?: string | null
+          next_level?: number | null
+          overall_score?: number | null
+          period_end?: string
+          period_start?: string
+          promotion_recommended?: boolean
           user_id?: string
         }
         Relationships: []
@@ -1353,6 +2057,38 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      public_holidays: {
+        Row: {
+          company_id: string
+          created_at: string
+          holiday_date: string
+          id: string
+          name: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          holiday_date: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          holiday_date?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_holidays_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sales_invoices: {
         Row: {
@@ -1518,6 +2254,146 @@ export type Database = {
           },
         ]
       }
+      user_achievements: {
+        Row: {
+          achievement_code: string
+          amount: number
+          created_at: string
+          evidence_ref: string | null
+          evidence_type: string | null
+          id: string
+          occurred_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_code: string
+          amount?: number
+          created_at?: string
+          evidence_ref?: string | null
+          evidence_type?: string | null
+          id?: string
+          occurred_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_code?: string
+          amount?: number
+          created_at?: string
+          evidence_ref?: string | null
+          evidence_type?: string | null
+          id?: string
+          occurred_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_code_fkey"
+            columns: ["achievement_code"]
+            isOneToOne: false
+            referencedRelation: "achievement_types"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      user_career_history: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          end_date: string | null
+          grade_id: string | null
+          id: string
+          job_level_id: string | null
+          notes: string | null
+          performance_score: number | null
+          start_date: string
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          grade_id?: string | null
+          id?: string
+          job_level_id?: string | null
+          notes?: string | null
+          performance_score?: number | null
+          start_date?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          grade_id?: string | null
+          id?: string
+          job_level_id?: string | null
+          notes?: string | null
+          performance_score?: number | null
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_career_history_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_history_grade_id_fkey"
+            columns: ["grade_id"]
+            isOneToOne: false
+            referencedRelation: "job_grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_history_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_competency_scores: {
+        Row: {
+          accuracy_score: number
+          competency_id: string
+          current_level: number
+          evidence_count: number
+          id: string
+          last_updated: string
+          user_id: string
+        }
+        Insert: {
+          accuracy_score?: number
+          competency_id: string
+          current_level?: number
+          evidence_count?: number
+          id?: string
+          last_updated?: string
+          user_id: string
+        }
+        Update: {
+          accuracy_score?: number
+          competency_id?: string
+          current_level?: number
+          evidence_count?: number
+          id?: string
+          last_updated?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_competency_scores_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_onboarding: {
         Row: {
           completed: boolean
@@ -1602,46 +2478,73 @@ export type Database = {
       }
       virtual_companies: {
         Row: {
+          branding: Json
           country_id: string | null
           created_at: string
+          currency: string
           description_ar: string | null
           description_en: string | null
+          fiscal_year_start: string
+          framework: string
           id: string
           industry_id: string | null
           is_active: boolean
           logo: string | null
           name_ar: string
           name_en: string
+          org_chart: Json
+          policies: Json
           size: string | null
           slug: string
+          updated_at: string
+          working_days: string[]
+          working_hours: Json
         }
         Insert: {
+          branding?: Json
           country_id?: string | null
           created_at?: string
+          currency?: string
           description_ar?: string | null
           description_en?: string | null
+          fiscal_year_start?: string
+          framework?: string
           id?: string
           industry_id?: string | null
           is_active?: boolean
           logo?: string | null
           name_ar: string
           name_en: string
+          org_chart?: Json
+          policies?: Json
           size?: string | null
           slug: string
+          updated_at?: string
+          working_days?: string[]
+          working_hours?: Json
         }
         Update: {
+          branding?: Json
           country_id?: string | null
           created_at?: string
+          currency?: string
           description_ar?: string | null
           description_en?: string | null
+          fiscal_year_start?: string
+          framework?: string
           id?: string
           industry_id?: string | null
           is_active?: boolean
           logo?: string | null
           name_ar?: string
           name_en?: string
+          org_chart?: Json
+          policies?: Json
           size?: string | null
           slug?: string
+          updated_at?: string
+          working_days?: string[]
+          working_hours?: Json
         }
         Relationships: [
           {
@@ -1729,6 +2632,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      weekly_meetings: {
+        Row: {
+          action_items: Json | null
+          agenda: string | null
+          ai_summary: string | null
+          created_at: string
+          id: string
+          meeting_date: string
+          user_id: string
+        }
+        Insert: {
+          action_items?: Json | null
+          agenda?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          meeting_date?: string
+          user_id: string
+        }
+        Update: {
+          action_items?: Json | null
+          agenda?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          meeting_date?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       work_tasks: {
         Row: {

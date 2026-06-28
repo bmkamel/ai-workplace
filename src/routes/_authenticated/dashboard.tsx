@@ -181,6 +181,8 @@ function Dashboard() {
       <div className="mt-6 flex flex-wrap gap-2">
         <Link to="/virtual-jobs" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.jobs}</Link>
         <Link to="/virtual-offers" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "عروض العمل" : "Offers"}</Link>
+        <Link to="/vacancies" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الشواغر" : "Vacancies"}</Link>
+        <Link to="/applications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "طلباتي" : "Applications"}</Link>
         <Link to="/workspace" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المكتب الافتراضي" : "Workspace"}</Link>
         <Link to="/erp" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "محاكي ERP" : "ERP Simulator"}</Link>
         <Link to="/academy/$slug" params={{ slug: "ifrs" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IFRS" : "IFRS Academy"}</Link>
@@ -200,6 +202,9 @@ function Dashboard() {
         <Link to="/analytics" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليلات" : "Analytics"}</Link>
         <Link to="/notifications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الإشعارات" : "Notifications"}</Link>
         <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
+        <Link to="/career-progression" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مساري المهني" : "My Career"}</Link>
+        <Link to="/office" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المكتب الرقمي" : "Digital Office"}</Link>
+        <Link to="/achievements" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "إنجازاتي" : "Achievements"}</Link>
         {roles.includes("admin") && (
           <>
             <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
@@ -208,7 +213,13 @@ function Dashboard() {
             <Link to="/admin/ai-skills" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مهارات AI" : "AI Skills"}</Link>
             <Link to="/admin/ai-agents" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "وكلاء AI" : "AI Agents"}</Link>
             <Link to="/admin/modules" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل الوحدات" : "Modules"}</Link>
+            <Link to="/admin/ai-providers" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مزوّدو AI" : "AI Providers"}</Link>
             <Link to="/admin/audit-logs" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل التدقيق" : "Audit Logs"}</Link>
+            <Link to="/admin/companies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشركات" : "Companies"}</Link>
+            <Link to="/admin/departments" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الأقسام" : "Departments"}</Link>
+            <Link to="/admin/job-grades" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الدرجات" : "Grades"}</Link>
+            <Link to="/admin/competencies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الكفاءات" : "Competencies"}</Link>
+            <Link to="/admin/vacancies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشواغر" : "Vacancies"}</Link>
           </>
         )}
       </div>
