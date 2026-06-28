@@ -234,38 +234,71 @@ function InterviewChatPage() {
     return () => {
       stopRecording();
       stopCamera();
-      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+      try { audioRef.current?.pause(); } catch { /* ignore */ }
+      audioRef.current = null;
     };
   }, []);
 
-  // Speak the latest interviewer message aloud in voice/video modes
+  // Speak the latest interviewer message aloud using Lovable AI TTS
+  // (real human voice with country-specific dialect).
   useEffect(() => {
     if (!ttsOn) return;
     if (mode !== "voice" && mode !== "video") return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const last = [...messages].reverse().find((m) => m.role === "assistant");
     if (!last || spokenIdsRef.current.has(last.id)) return;
     spokenIdsRef.current.add(last.id);
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(last.content);
-      u.lang = ar ? "ar-SA" : "en-US";
-      u.rate = 1;
-      u.pitch = 1;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(u);
-    } catch {
-      /* ignore */
-    }
-  }, [messages, mode, ttsOn, ar]);
+
+    const persona = detectPersona(last.content);
+    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" =
+      persona.name === "Sarah" ? "sarah"
+      : persona.name === "Bassem Kamel" ? "bassem"
+      : persona.name === "Khaled" ? "khaled"
+      : "neutral";
+    const voice =
+      personaKey === "sarah" ? "coral"
+      : personaKey === "bassem" ? "onyx"
+      : personaKey === "khaled" ? "verse"
+      : "alloy";
+
+    // Strip the leading "[Name]:" / "[الاسم]:" tag so it isn't read aloud.
+    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF]+\s*\]?\s*:\s*/u, "").trim() || last.content;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        setSpeaking(true);
+        const { audio, mime } = await tts({
+          data: {
+            text: spokenText.slice(0, 3500),
+            voice,
+            language: ar ? "ar" : "en",
+            countryCode,
+            persona: personaKey,
+          },
+        });
+        if (cancelled) return;
+        try { audioRef.current?.pause(); } catch { /* ignore */ }
+        const el = new Audio(`data:${mime};base64,${audio}`);
+        audioRef.current = el;
+        el.onended = () => setSpeaking(false);
+        el.onerror = () => setSpeaking(false);
+        await el.play();
+      } catch (e) {
+        setSpeaking(false);
+        console.warn("TTS failed", e);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [messages, mode, ttsOn, ar, countryCode, tts]);
 
   function toggleTts() {
     setTtsOn((v) => {
       const next = !v;
       if (!next) {
-        try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+        try { audioRef.current?.pause(); } catch { /* ignore */ }
         setSpeaking(false);
       }
       return next;
