@@ -1,26 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiChat } from "@/lib/ai-gateway.server";
 
 async function callAI(prompt: string, system: string, jsonMode = false): Promise<string> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("Missing LOVABLE_API_KEY");
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-    }),
+  const { content } = await aiChat({
+    messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
+    jsonMode,
   });
-  if (!res.ok) {
-    if (res.status === 429) throw new Error("AI rate limit");
-    if (res.status === 402) throw new Error("AI credits exhausted");
-    throw new Error(`AI error ${res.status}`);
-  }
-  const p = await res.json();
-  return p?.choices?.[0]?.message?.content ?? "";
+  return content;
 }
 
 export const generateDailySchedule = createServerFn({ method: "POST" })
