@@ -179,6 +179,8 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        <Link to="/virtual-jobs" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.jobs}</Link>
+        <Link to="/virtual-offers" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "عروض العمل" : "Offers"}</Link>
         <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
         <Link to="/simulation" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.sim}</Link>
         {roles.includes("admin") && (
