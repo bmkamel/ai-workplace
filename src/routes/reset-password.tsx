@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Loader2, Lock } from "lucide-react";
@@ -15,11 +15,25 @@ function ResetPasswordPage() {
   const { lang } = useLang();
   const t =
     lang === "ar"
-      ? { title: "تعيين كلمة مرور جديدة", pw: "كلمة المرور الجديدة", save: "حفظ", ok: "تم التحديث" }
-      : { title: "Set a new password", pw: "New password", save: "Save", ok: "Updated" };
+      ? { title: "تعيين كلمة مرور جديدة", pw: "كلمة المرور الجديدة", save: "حفظ", ok: "تم التحديث", expired: "الرابط منتهي الصلاحية أو غير صالح. اطلب رابطاً جديداً.", back: "العودة لتسجيل الدخول" }
+      : { title: "Set a new password", pw: "New password", save: "Save", ok: "Updated", expired: "This link is invalid or has expired. Request a new one.", back: "Back to sign in" };
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sessionState, setSessionState] = useState<"checking" | "ok" | "expired">("checking");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Supabase parses the recovery token from the URL hash and emits PASSWORD_RECOVERY.
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setSessionState("ok");
+    });
+    // Fallback: if a session already exists (link freshly clicked), allow update.
+    supabase.auth.getSession().then(({ data }) => {
+      setSessionState((s) => (s === "checking" ? (data.session ? "ok" : "expired") : s));
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
