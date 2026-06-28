@@ -1,0 +1,316 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const POINTS_TASK_BASE = 30;
+
+type Msg = { role: "system" | "assistant" | "user"; content: string };
+
+async function callAI(messages: Msg[], jsonMode = false): Promise<string> {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) throw new Error("Missing LOVABLE_API_KEY");
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: "google/gemini-3-flash-preview",
+      messages,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    }),
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    if (res.status === 429) throw new Error("AI rate limit. Try again shortly.");
+    if (res.status === 402) throw new Error("AI credits exhausted. Contact admin.");
+    throw new Error(`AI error ${res.status}: ${txt.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content ?? "";
+}
+
+function tryJson<T>(s: string): T | null {
+  try {
+    const m = s.match(/\{[\s\S]*\}/);
+    return JSON.parse(m ? m[0] : s) as T;
+  } catch { return null; }
+}
+
+// ============= startWorkspaceSession =============
+export const startWorkspaceSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    virtualCompanyId: z.string().uuid(),
+    jobLevelId: z.string().uuid(),
+    jobTitle: z.string().min(2),
+    language: z.enum(["ar", "en"]).default("ar"),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const ar = data.language === "ar";
+
+    // Re-use active session if exists for same company
+    const { data: existing } = await supabase
+      .from("workspace_sessions")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("virtual_company_id", data.virtualCompanyId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (existing) return { sessionId: existing.id, resumed: true };
+
+    const { data: session, error } = await supabase
+      .from("workspace_sessions")
+      .insert({
+        user_id: userId,
+        virtual_company_id: data.virtualCompanyId,
+        job_level_id: data.jobLevelId,
+        job_title: data.jobTitle,
+        status: "active",
+      })
+      .select("id")
+      .single();
+    if (error || !session) throw new Error(error?.message ?? "Failed to start session");
+
+    // Get company name for welcome content
+    const { data: co } = await supabase
+      .from("virtual_companies")
+      .select("name_ar,name_en")
+      .eq("id", data.virtualCompanyId)
+      .maybeSingle();
+    const companyName = co ? (ar ? co.name_ar : co.name_en) : "the company";
+
+    // Welcome email from HR
+    await supabase.from("internal_emails").insert([
+      {
+        session_id: session.id,
+        user_id: userId,
+        direction: "inbound",
+        from_name: ar ? "نورة العتيبي" : "Noura Al-Otaibi",
+        from_role: "HR",
+        to_name: ar ? "أنت" : "You",
+        subject: ar ? `أهلاً بك في ${companyName}` : `Welcome to ${companyName}`,
+        body: ar
+          ? `مرحباً،\n\nيسرّنا انضمامك إلى فريق ${companyName} في منصب ${data.jobTitle}. ستجد في صندوق الوارد رسائل من مديرك المباشر تتضمن مهامك الأولى.\n\nبالتوفيق،\nنورة — إدارة الموارد البشرية`
+          : `Hi,\n\nWelcome to the ${companyName} team as ${data.jobTitle}. You will find messages from your direct manager in your inbox with your initial tasks.\n\nBest,\nNoura — HR`,
+      },
+      {
+        session_id: session.id,
+        user_id: userId,
+        direction: "inbound",
+        from_name: ar ? "خالد المنصور" : "Khaled Al-Mansour",
+        from_role: "Manager",
+        to_name: ar ? "أنت" : "You",
+        subject: ar ? "أول مهامك معنا" : "Your first assignment",
+        body: ar
+          ? `أهلاً،\n\nأنا خالد، مديرك المباشر. سأرسل لك مهامك من خلال لوحة المهام. ابدأ بأول مهمة وأخبرني إذا احتجت توضيحاً عبر الدردشة الداخلية.\n\nخالد`
+          : `Hi,\n\nI'm Khaled, your direct manager. I'll assign tasks via the Tasks board. Start with the first one and message me on chat if anything is unclear.\n\nKhaled`,
+      },
+    ]);
+
+    // Generate first task via AI
+    await generateNextTaskInternal(supabase, userId, session.id, data.language, data.jobTitle, companyName);
+
+    return { sessionId: session.id, resumed: false };
+  });
+
+// ============= generateNextTask =============
+async function generateNextTaskInternal(
+  supabase: { from: (t: string) => { insert: (d: unknown) => Promise<{ error: { message: string } | null }> } },
+  userId: string,
+  sessionId: string,
+  language: "ar" | "en",
+  jobTitle: string,
+  companyName: string,
+) {
+  const ar = language === "ar";
+  const sys =
+    "You design realistic on-the-job accounting/finance tasks for an employee at a virtual company. Output STRICT JSON only.";
+  const user = ar
+    ? `الموظف: ${jobTitle} في ${companyName}.
+أنشئ مهمة عمل واقعية واحدة بصيغة JSON بالحقول:
+{
+  "title": "عنوان قصير",
+  "description": "وصف تفصيلي للمهمة مع البيانات (أرقام، أسماء حسابات، تواريخ) كي يقدّمها الموظف في إجابة نصية.",
+  "category": "journal|reconciliation|report|analysis|communication",
+  "difficulty": "easy|medium|hard"
+}
+لا تضف أي نص خارج JSON.`
+    : `Employee: ${jobTitle} at ${companyName}.
+Design ONE realistic work task as JSON with fields:
+{ "title": "...", "description": "Detailed brief with data (numbers, account names, dates) so the employee can submit a text answer.", "category": "journal|reconciliation|report|analysis|communication", "difficulty": "easy|medium|hard" }
+No prose outside JSON.`;
+
+  const out = await callAI([{ role: "system", content: sys }, { role: "user", content: user }], true);
+  const parsed = tryJson<{ title: string; description: string; category: string; difficulty: string }>(out);
+  if (!parsed?.title) throw new Error("AI failed to generate a task");
+
+  await supabase.from("work_tasks").insert({
+    session_id: sessionId,
+    user_id: userId,
+    title: parsed.title.slice(0, 200),
+    description: parsed.description,
+    category: parsed.category || "analysis",
+    difficulty: ["easy", "medium", "hard"].includes(parsed.difficulty) ? parsed.difficulty : "medium",
+    status: "pending",
+  });
+}
+
+export const generateNextTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ sessionId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: s } = await supabase
+      .from("workspace_sessions")
+      .select("id,job_title,virtual_companies(name_ar,name_en)")
+      .eq("id", data.sessionId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!s) throw new Error("Session not found");
+    type Co = { name_ar: string; name_en: string };
+    const co = s.virtual_companies as Co | Co[] | null;
+    const company = Array.isArray(co) ? co[0] : co;
+    const name = company?.name_ar ?? "Company";
+    await generateNextTaskInternal(supabase as never, userId, data.sessionId, "ar", s.job_title as string, name);
+    return { ok: true };
+  });
+
+// ============= submitTask =============
+export const submitTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    taskId: z.string().uuid(),
+    submission: z.string().min(5),
+    language: z.enum(["ar", "en"]).default("ar"),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const ar = data.language === "ar";
+
+    const { data: task, error } = await supabase
+      .from("work_tasks")
+      .select("id,session_id,title,description,category,difficulty,status")
+      .eq("id", data.taskId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error || !task) throw new Error("Task not found");
+    if (task.status === "reviewed") throw new Error("Task already reviewed");
+
+    // AI evaluation
+    const sys =
+      "You are a senior finance manager evaluating an employee's submitted work. Output STRICT JSON.";
+    const prompt = ar
+      ? `المهمة: ${task.title}\nالوصف: ${task.description}\n\nإجابة الموظف:\n${data.submission}\n\nقيّم الإجابة وأعد JSON فقط:\n{ "score": 0-100, "feedback": "ملاحظات بناءة وقصيرة للموظف بالعربية" }`
+      : `Task: ${task.title}\nBrief: ${task.description}\n\nEmployee submission:\n${data.submission}\n\nEvaluate and return JSON ONLY:\n{ "score": 0-100, "feedback": "Short constructive feedback in English" }`;
+
+    const out = await callAI([{ role: "system", content: sys }, { role: "user", content: prompt }], true);
+    const parsed = tryJson<{ score: number; feedback: string }>(out) ?? { score: 60, feedback: out.slice(0, 500) };
+    const score = Math.max(0, Math.min(100, Math.round(parsed.score)));
+    const diffMul = task.difficulty === "hard" ? 1.5 : task.difficulty === "easy" ? 0.8 : 1;
+    const points = Math.round(POINTS_TASK_BASE * diffMul * (score / 100));
+
+    await supabase.from("work_tasks").update({
+      submission: data.submission,
+      ai_feedback: parsed.feedback,
+      score,
+      points_awarded: points,
+      status: "reviewed",
+      submitted_at: new Date().toISOString(),
+      reviewed_at: new Date().toISOString(),
+    }).eq("id", task.id);
+
+    // Increment session counters
+    const { data: sess } = await supabase
+      .from("workspace_sessions")
+      .select("tasks_completed,performance_score")
+      .eq("id", task.session_id)
+      .maybeSingle();
+    const completed = (sess?.tasks_completed ?? 0) + 1;
+    const newAvg = sess?.performance_score
+      ? Math.round(((Number(sess.performance_score) * (completed - 1)) + score) / completed)
+      : score;
+    await supabase.from("workspace_sessions").update({
+      tasks_completed: completed,
+      performance_score: newAvg,
+    }).eq("id", task.session_id);
+
+    // Manager email reply
+    await supabase.from("internal_emails").insert({
+      session_id: task.session_id,
+      user_id: userId,
+      direction: "inbound",
+      from_name: ar ? "خالد المنصور" : "Khaled Al-Mansour",
+      from_role: "Manager",
+      to_name: ar ? "أنت" : "You",
+      subject: ar ? `مراجعة: ${task.title}` : `Review: ${task.title}`,
+      body: `${ar ? "النتيجة" : "Score"}: ${score}/100\n\n${parsed.feedback}`,
+      related_task_id: task.id,
+    });
+
+    // Points ledger
+    if (points > 0) {
+      await supabase.from("points_ledger").insert({
+        user_id: userId,
+        delta: points,
+        reason: ar ? `إنجاز مهمة: ${task.title}` : `Task completed: ${task.title}`,
+        metadata: { task_id: task.id, score },
+      });
+    }
+
+    return { score, feedback: parsed.feedback, points };
+  });
+
+// ============= sendManagerMessage =============
+export const sendManagerMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    sessionId: z.string().uuid(),
+    content: z.string().min(1).max(2000),
+    language: z.enum(["ar", "en"]).default("ar"),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const ar = data.language === "ar";
+
+    const { data: sess } = await supabase
+      .from("workspace_sessions")
+      .select("id,job_title,virtual_companies(name_ar,name_en)")
+      .eq("id", data.sessionId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!sess) throw new Error("Session not found");
+
+    await supabase.from("manager_messages").insert({
+      session_id: data.sessionId, user_id: userId, role: "user", content: data.content,
+    });
+
+    const { data: history } = await supabase
+      .from("manager_messages")
+      .select("role,content")
+      .eq("session_id", data.sessionId)
+      .order("created_at", { ascending: true })
+      .limit(30);
+
+    type Co = { name_ar: string; name_en: string };
+    const co = sess.virtual_companies as Co | Co[] | null;
+    const company = Array.isArray(co) ? co[0] : co;
+    const companyName = company ? (ar ? company.name_ar : company.name_en) : "the company";
+
+    const sys = ar
+      ? `أنت "خالد المنصور"، مدير مالي مباشر للموظف في شركة ${companyName}. الموظف يعمل بصفة ${sess.job_title}. كن داعماً، مهنياً، مختصراً، واطرح أسئلة موجِّهة عند الحاجة. أجب بالعربية فقط.`
+      : `You are "Khaled Al-Mansour", direct finance manager at ${companyName}. The employee works as ${sess.job_title}. Be supportive, professional, concise, ask guiding questions when needed. Reply in English only.`;
+
+    const msgs: Msg[] = [
+      { role: "system", content: sys },
+      ...((history ?? []) as { role: string; content: string }[]).map((m) => ({
+        role: (m.role === "manager" ? "assistant" : m.role === "user" ? "user" : "system") as Msg["role"],
+        content: m.content,
+      })),
+    ];
+
+    const reply = await callAI(msgs);
+    await supabase.from("manager_messages").insert({
+      session_id: data.sessionId, user_id: userId, role: "manager", content: reply,
+    });
+    return { reply };
+  });
