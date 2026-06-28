@@ -1036,6 +1036,51 @@ export type Database = {
           },
         ]
       }
+      career_levels: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          min_competency_score: number | null
+          min_transactions: number | null
+          min_work_hours: number | null
+          name_ar: string
+          name_en: string
+          rank: number
+          unlocks: Json | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          min_competency_score?: number | null
+          min_transactions?: number | null
+          min_work_hours?: number | null
+          name_ar: string
+          name_en: string
+          rank: number
+          unlocks?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          min_competency_score?: number | null
+          min_transactions?: number | null
+          min_work_hours?: number | null
+          name_ar?: string
+          name_en?: string
+          rank?: number
+          unlocks?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           id: string
@@ -3840,6 +3885,60 @@ export type Database = {
         }
         Relationships: []
       }
+      simulation_scenarios: {
+        Row: {
+          category: string
+          code: string
+          competencies_tested: string[] | null
+          created_at: string
+          description: string | null
+          difficulty: string
+          duration_minutes: number | null
+          expected_outcomes: Json | null
+          id: string
+          is_active: boolean
+          steps: Json
+          title_ar: string
+          title_en: string
+          trigger_conditions: Json | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          code: string
+          competencies_tested?: string[] | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          duration_minutes?: number | null
+          expected_outcomes?: Json | null
+          id?: string
+          is_active?: boolean
+          steps?: Json
+          title_ar: string
+          title_en: string
+          trigger_conditions?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          competencies_tested?: string[] | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          duration_minutes?: number | null
+          expected_outcomes?: Json | null
+          id?: string
+          is_active?: boolean
+          steps?: Json
+          title_ar?: string
+          title_en?: string
+          trigger_conditions?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tax_returns: {
         Row: {
           created_at: string
@@ -4061,6 +4160,39 @@ export type Database = {
           },
         ]
       }
+      user_career_progression: {
+        Row: {
+          competency_snapshot: Json | null
+          created_at: string
+          id: string
+          level_code: string
+          promoted_at: string
+          promoted_by: string | null
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          competency_snapshot?: Json | null
+          created_at?: string
+          id?: string
+          level_code: string
+          promoted_at?: string
+          promoted_by?: string | null
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          competency_snapshot?: Json | null
+          created_at?: string
+          id?: string
+          level_code?: string
+          promoted_at?: string
+          promoted_by?: string | null
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_competency_scores: {
         Row: {
           accuracy_score: number
@@ -4180,6 +4312,53 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_scenario_runs: {
+        Row: {
+          ai_feedback: string | null
+          artifacts: Json | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          scenario_id: string
+          score: number | null
+          started_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          ai_feedback?: string | null
+          artifacts?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          scenario_id: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          artifacts?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          scenario_id?: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_scenario_runs_scenario_id_fkey"
+            columns: ["scenario_id"]
+            isOneToOne: false
+            referencedRelation: "simulation_scenarios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       virtual_companies: {
         Row: {
