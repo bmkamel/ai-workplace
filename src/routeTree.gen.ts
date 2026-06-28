@@ -26,6 +26,7 @@ import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 
 const SimulationRoute = SimulationRouteImport.update({
@@ -113,6 +114,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInterviewIdRoute =
+  AuthenticatedInterviewIdRouteImport.update({
+    id: '/interview/$id',
+    path: '/interview/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/interview/$id': typeof AuthenticatedInterviewIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/interview/$id': typeof AuthenticatedInterviewIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
+    | '/interview/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
+    | '/interview/$id'
   id:
     | '__root__'
     | '/'
@@ -237,6 +249,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/_authenticated/admin/users'
+    | '/_authenticated/interview/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -375,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/interview/$id': {
+      id: '/_authenticated/interview/$id'
+      path: '/interview/$id'
+      fullPath: '/interview/$id'
+      preLoaderRoute: typeof AuthenticatedInterviewIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/admin/users'
@@ -390,6 +410,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -397,6 +418,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+  AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

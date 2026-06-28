@@ -1,0 +1,92 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Briefcase, CheckCircle2, Calendar, DollarSign } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/i18n/LanguageProvider";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/virtual-offers")({
+  head: () => ({ meta: [{ title: "عروض العمل الافتراضية — ACCOUNTECH" }] }),
+  component: VirtualOffersPage,
+});
+
+type Offer = {
+  id: string;
+  job_title: string;
+  virtual_salary: number | null;
+  currency: string | null;
+  start_date: string | null;
+  status: string;
+  contract_text: string | null;
+  created_at: string;
+  virtual_companies: { name_en: string; name_ar: string } | null;
+};
+
+function VirtualOffersPage() {
+  const { lang } = useLang();
+  const ar = lang === "ar";
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const t = ar
+    ? { title: "عروض العمل الافتراضية", none: "لا توجد عروض بعد. أكمل مقابلة افتراضية لتحصل على عرض.", accept: "قبول العرض", accepted: "مقبول", decline: "رفض", declined: "مرفوض", pending: "بانتظار قرارك", salary: "الراتب الافتراضي", start: "تاريخ البدء", contract: "ملخص العقد", company: "الشركة" }
+    : { title: "Virtual Job Offers", none: "No offers yet. Complete a virtual interview to receive one.", accept: "Accept Offer", accepted: "Accepted", decline: "Decline", declined: "Declined", pending: "Awaiting your decision", salary: "Virtual salary", start: "Start date", contract: "Contract summary", company: "Company" };
+
+  async function load() {
+    const { data } = await supabase
+      .from("virtual_offers")
+      .select("id,job_title,virtual_salary,currency,start_date,status,contract_text,created_at,virtual_companies(name_en,name_ar)")
+      .order("created_at", { ascending: false });
+    setOffers((data ?? []) as unknown as Offer[]);
+    setLoading(false);
+  }
+  useEffect(() => { load(); }, []);
+
+  async function setStatus(id: string, status: "accepted" | "declined") {
+    const { error } = await supabase.from("virtual_offers").update({ status }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(ar ? "تم التحديث" : "Updated");
+    load();
+  }
+
+  if (loading) return <div className="mx-auto max-w-3xl px-4 py-16 text-cream/60">…</div>;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 lg:px-8 py-12">
+      <h1 className="font-display text-3xl text-cream mb-6">{t.title}</h1>
+      {offers.length === 0 ? (
+        <div className="rounded-xl border border-border/40 bg-card/40 p-8 text-center text-cream/70">
+          {t.none}
+          <div className="mt-4"><Link to="/virtual-jobs" className="text-gold hover:underline">→</Link></div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {offers.map((o) => (
+            <div key={o.id} className="rounded-xl border border-gold/30 bg-gradient-to-br from-navy-deep to-card/40 p-6">
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div>
+                  <h3 className="font-display text-lg text-gold flex items-center gap-2"><Briefcase className="h-4 w-4" /> {o.job_title}</h3>
+                  <p className="text-cream/70 text-sm mt-1">{t.company}: {o.virtual_companies ? (ar ? o.virtual_companies.name_ar : o.virtual_companies.name_en) : "—"}</p>
+                </div>
+                <span className={`text-xs rounded-full px-3 py-1 border ${o.status === "accepted" ? "border-emerald-400/40 text-emerald-400 bg-emerald-400/10" : o.status === "declined" ? "border-red-400/40 text-red-400 bg-red-400/10" : "border-gold/40 text-gold bg-gold/10"}`}>
+                  {o.status === "accepted" ? t.accepted : o.status === "declined" ? t.declined : t.pending}
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3 text-sm text-cream/80 mb-3">
+                <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-gold" /> {t.salary}: {o.virtual_salary} {o.currency}</div>
+                <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-gold" /> {t.start}: {o.start_date}</div>
+              </div>
+              {o.contract_text && <p className="text-xs text-cream/60 leading-relaxed border-t border-border/30 pt-3 mb-3">{o.contract_text}</p>}
+              {o.status === "pending" && (
+                <div className="flex gap-2">
+                  <button onClick={() => setStatus(o.id, "accepted")} className="inline-flex items-center gap-1 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-navy-deep hover:bg-gold-soft"><CheckCircle2 className="h-3.5 w-3.5" />{t.accept}</button>
+                  <button onClick={() => setStatus(o.id, "declined")} className="rounded-md border border-border/60 px-4 py-2 text-xs text-cream hover:border-red-400 hover:text-red-400">{t.decline}</button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
