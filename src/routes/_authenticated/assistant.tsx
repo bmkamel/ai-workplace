@@ -213,7 +213,7 @@ function AssistantPage() {
                   </div>
                 </div>
               )}
-              {messages.map((m) => (
+              {messages.filter((m) => m.role !== "system").map((m) => (
                 <div key={m.id} className={`flex ${m.role === "user" ? (ar ? "justify-start" : "justify-end") : (ar ? "justify-end" : "justify-start")}`}>
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
