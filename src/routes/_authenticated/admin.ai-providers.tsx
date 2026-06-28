@@ -2,7 +2,6 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useUserRoles } from "@/lib/useUserRoles";
 import { toast } from "sonner";
 import { Cpu } from "lucide-react";
 
@@ -16,16 +15,25 @@ type Provider = { id: string; code: string; name: string; base_url: string | nul
 function AdminProviders() {
   const { lang } = useLang();
   const ar = lang === "ar";
-  const { roles, loading } = useUserRoles();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Provider[]>([]);
 
   useEffect(() => {
-    if (!roles.includes("admin")) return;
-    supabase.from("ai_providers").select("*").order("code").then(({ data }) => setRows((data ?? []) as Provider[]));
-  }, [roles]);
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) { setIsAdmin(false); return; }
+      const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
+      const admin = (r ?? []).some((x: { role: string }) => x.role === "admin");
+      setIsAdmin(admin);
+      if (admin) {
+        const { data } = await supabase.from("ai_providers").select("*").order("code");
+        setRows((data ?? []) as Provider[]);
+      }
+    })();
+  }, []);
 
-  if (loading) return <div className="p-8 text-cream/60">…</div>;
-  if (!roles.includes("admin")) return <Navigate to="/dashboard" />;
+  if (isAdmin === null) return <div className="p-8 text-cream/60">…</div>;
+  if (!isAdmin) return <Navigate to="/dashboard" />;
 
   async function setStatus(id: string, status: string) {
     const { error } = await supabase.from("ai_providers").update({ status }).eq("id", id);
