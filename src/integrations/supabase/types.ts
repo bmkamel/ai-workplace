@@ -537,6 +537,106 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_statement_lines: {
+        Row: {
+          created_at: string
+          credit: number | null
+          debit: number | null
+          description: string | null
+          id: string
+          line_date: string
+          matched: boolean
+          matched_entry_id: string | null
+          reference: string | null
+          statement_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credit?: number | null
+          debit?: number | null
+          description?: string | null
+          id?: string
+          line_date: string
+          matched?: boolean
+          matched_entry_id?: string | null
+          reference?: string | null
+          statement_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credit?: number | null
+          debit?: number | null
+          description?: string | null
+          id?: string
+          line_date?: string
+          matched?: boolean
+          matched_entry_id?: string | null
+          reference?: string | null
+          statement_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_statement_lines_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "bank_statements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_statements: {
+        Row: {
+          account_id: string | null
+          closing_balance: number | null
+          created_at: string
+          currency: string | null
+          id: string
+          notes: string | null
+          opening_balance: number | null
+          statement_date: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          closing_balance?: number | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          opening_balance?: number | null
+          statement_date: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          closing_balance?: number | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          opening_balance?: number | null
+          statement_date?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_statements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "treasury_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bmk_modules: {
         Row: {
           category: string
@@ -1316,6 +1416,42 @@ export type Database = {
           },
         ]
       }
+      esg_metrics: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          metric: string
+          notes: string | null
+          period: string
+          unit: string | null
+          user_id: string
+          value: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          metric: string
+          notes?: string | null
+          period: string
+          unit?: string | null
+          user_id: string
+          value?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          metric?: string
+          notes?: string | null
+          period?: string
+          unit?: string | null
+          user_id?: string
+          value?: number
+        }
+        Relationships: []
+      }
       fixed_assets: {
         Row: {
           accumulated_depreciation: number
@@ -1723,6 +1859,57 @@ export type Database = {
         }
         Relationships: []
       }
+      investments: {
+        Row: {
+          amount_invested: number
+          asset_class: string
+          created_at: string
+          currency: string | null
+          current_value: number | null
+          expected_return: number | null
+          id: string
+          instrument: string
+          maturity_date: string | null
+          notes: string | null
+          purchase_date: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_invested: number
+          asset_class?: string
+          created_at?: string
+          currency?: string | null
+          current_value?: number | null
+          expected_return?: number | null
+          id?: string
+          instrument: string
+          maturity_date?: string | null
+          notes?: string | null
+          purchase_date?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_invested?: number
+          asset_class?: string
+          created_at?: string
+          currency?: string | null
+          current_value?: number | null
+          expected_return?: number | null
+          id?: string
+          instrument?: string
+          maturity_date?: string | null
+          notes?: string | null
+          purchase_date?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       job_applications: {
         Row: {
           ai_analysis: Json | null
@@ -1967,6 +2154,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      loans: {
+        Row: {
+          created_at: string
+          currency: string | null
+          id: string
+          interest_rate: number | null
+          lender: string
+          loan_type: string
+          notes: string | null
+          outstanding: number | null
+          principal: number
+          start_date: string
+          status: string
+          term_months: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          id?: string
+          interest_rate?: number | null
+          lender: string
+          loan_type?: string
+          notes?: string | null
+          outstanding?: number | null
+          principal: number
+          start_date?: string
+          status?: string
+          term_months?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          id?: string
+          interest_rate?: number | null
+          lender?: string
+          loan_type?: string
+          notes?: string | null
+          outstanding?: number | null
+          principal?: number
+          start_date?: string
+          status?: string
+          term_months?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       manager_messages: {
         Row: {
@@ -2454,6 +2692,101 @@ export type Database = {
           id?: string
           professional_title?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      project_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          id: string
+          project_id: string
+          txn_date: string
+          txn_type: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          project_id: string
+          txn_date?: string
+          txn_type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          project_id?: string
+          txn_date?: string
+          txn_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_transactions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          actual_cost: number | null
+          actual_revenue: number | null
+          budget_amount: number | null
+          client: string | null
+          code: string
+          created_at: string
+          currency: string | null
+          description: string | null
+          end_date: string | null
+          id: string
+          name: string
+          start_date: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          actual_cost?: number | null
+          actual_revenue?: number | null
+          budget_amount?: number | null
+          client?: string | null
+          code: string
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          actual_cost?: number | null
+          actual_revenue?: number | null
+          budget_amount?: number | null
+          client?: string | null
+          code?: string
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          name?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
