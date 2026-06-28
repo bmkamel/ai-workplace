@@ -31,6 +31,7 @@ import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
 import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
+import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -178,6 +179,11 @@ const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
 const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
   id: '/sales',
   path: '/sales',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
+  id: '/risk',
+  path: '/risk',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProcurementRoute =
@@ -424,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
@@ -484,6 +491,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
@@ -546,6 +554,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
+  '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/tax': typeof AuthenticatedTaxRoute
   '/_authenticated/treasury': typeof AuthenticatedTreasuryRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payroll'
     | '/procurement'
+    | '/risk'
     | '/sales'
     | '/tax'
     | '/treasury'
@@ -668,6 +678,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payroll'
     | '/procurement'
+    | '/risk'
     | '/sales'
     | '/tax'
     | '/treasury'
@@ -729,6 +740,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
     | '/_authenticated/procurement'
+    | '/_authenticated/risk'
     | '/_authenticated/sales'
     | '/_authenticated/tax'
     | '/_authenticated/treasury'
@@ -927,6 +939,13 @@ declare module '@tanstack/react-router' {
       path: '/sales'
       fullPath: '/sales'
       preLoaderRoute: typeof AuthenticatedSalesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/risk': {
+      id: '/_authenticated/risk'
+      path: '/risk'
+      fullPath: '/risk'
+      preLoaderRoute: typeof AuthenticatedRiskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/procurement': {
@@ -1228,6 +1247,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
+  AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
   AuthenticatedTreasuryRoute: typeof AuthenticatedTreasuryRoute
@@ -1274,6 +1294,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
+  AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedTaxRoute: AuthenticatedTaxRoute,
   AuthenticatedTreasuryRoute: AuthenticatedTreasuryRoute,
