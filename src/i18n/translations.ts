@@ -294,12 +294,12 @@ const _translations = {
     footer: {
       rights: "جميع الحقوق محفوظة",
       sections: "أقسام المنصة",
-      company: "BMK",
+      company: "محاكاة المسارات المهنية BMK",
     },
   },
   en: {
     site: {
-      name: "BMK",
+      name: "BMK Enterprise Career Simulation Platform",
       tagline: "From Learning to Professional Experience",
       taglineEn: "From Learning to Professional Experience",
     },
