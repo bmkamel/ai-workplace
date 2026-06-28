@@ -183,12 +183,28 @@ async function logUsage(row: {
   }
 }
 
+async function resolveApiKey(providerCode: string, envKey: string | undefined): Promise<string | undefined> {
+  const fromEnv = envKey ? process.env[envKey] : undefined;
+  if (fromEnv) return fromEnv;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("ai_provider_keys")
+      .select("api_key")
+      .eq("code", providerCode)
+      .maybeSingle();
+    return (data as { api_key?: string } | null)?.api_key ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const providerCode = opts.provider ?? "lovable";
   const cfg = PROVIDER_DEFAULTS[providerCode];
   if (!cfg) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown AI provider: ${providerCode}`, provider: providerCode });
-  const apiKey = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing env var ${cfg.envKey}`, provider: providerCode });
+  const apiKey = await resolveApiKey(providerCode, cfg.envKey);
+  if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing API key for ${providerCode}`, provider: providerCode });
 
   const model = opts.model ?? cfg.model;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
