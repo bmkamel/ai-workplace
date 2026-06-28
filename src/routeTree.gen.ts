@@ -38,6 +38,7 @@ import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
+import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
@@ -253,6 +254,11 @@ const AuthenticatedProcurementRoute =
 const AuthenticatedPosRoute = AuthenticatedPosRouteImport.update({
   id: '/pos',
   path: '/pos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
@@ -694,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/policies': typeof AuthenticatedPoliciesRoute
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -792,6 +799,7 @@ export interface FileRoutesByTo {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/policies': typeof AuthenticatedPoliciesRoute
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -892,6 +900,7 @@ export interface FileRoutesById {
   '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
+  '/_authenticated/policies': typeof AuthenticatedPoliciesRoute
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
   '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -992,6 +1001,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/policies'
     | '/pos'
     | '/procurement'
     | '/profit-centers'
@@ -1090,6 +1100,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/policies'
     | '/pos'
     | '/procurement'
     | '/profit-centers'
@@ -1189,6 +1200,7 @@ export interface FileRouteTypes {
     | '/_authenticated/office-skills'
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
+    | '/_authenticated/policies'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
     | '/_authenticated/profit-centers'
@@ -1457,6 +1469,13 @@ declare module '@tanstack/react-router' {
       path: '/pos'
       fullPath: '/pos'
       preLoaderRoute: typeof AuthenticatedPosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/policies': {
+      id: '/_authenticated/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/payroll': {
@@ -2020,6 +2039,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
+  AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRoute
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
   AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
@@ -2099,6 +2119,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
+  AuthenticatedPoliciesRoute: AuthenticatedPoliciesRoute,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
   AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
