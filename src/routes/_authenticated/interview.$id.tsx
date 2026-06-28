@@ -32,6 +32,7 @@ function detectPersona(content: string): { avatar: string | null; name: string }
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
+import { synthesizeSpeech } from "@/lib/tts.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/interview/$id")({
