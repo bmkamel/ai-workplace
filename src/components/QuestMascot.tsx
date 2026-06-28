@@ -90,18 +90,18 @@ const DAILY_TASKS: DailyTask[] = [
     xp: 20,
   },
   {
+    key: "read_policy",
+    ar: "اقرأ سياسة شركة واحدة (مثل: صرف فاتورة)",
+    en: "Read one company policy (e.g. Invoice Payment)",
+    to: "/policies",
+    xp: 30,
+  },
+  {
     key: "mini_challenge",
     ar: "حل تحدٍّ مصغّر واحد (IFRS أو قيد محاسبي)",
     en: "Solve one mini challenge (IFRS or a journal entry)",
     to: "/challenges",
     xp: 50,
-  },
-  {
-    key: "academy_lesson",
-    ar: "افتح درسًا واحدًا في الأكاديمية",
-    en: "Open one academy lesson",
-    to: "/academies",
-    xp: 40,
   },
   {
     key: "workspace_task",

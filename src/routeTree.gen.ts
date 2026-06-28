@@ -38,6 +38,7 @@ import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
+import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
@@ -84,6 +85,7 @@ import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhoo
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
+import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
@@ -253,6 +255,11 @@ const AuthenticatedProcurementRoute =
 const AuthenticatedPosRoute = AuthenticatedPosRouteImport.update({
   id: '/pos',
   path: '/pos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
@@ -510,6 +517,12 @@ const AuthenticatedTrainingPlanOfferIdRoute =
     path: '/training-plan/$offerId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPoliciesSlugRoute =
+  AuthenticatedPoliciesSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedPoliciesRoute,
+  } as any)
 const AuthenticatedJourneyStageRoute =
   AuthenticatedJourneyStageRouteImport.update({
     id: '/$stage',
@@ -694,6 +707,7 @@ export interface FileRoutesByFullPath {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -731,6 +745,7 @@ export interface FileRoutesByFullPath {
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -792,6 +807,7 @@ export interface FileRoutesByTo {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -829,6 +845,7 @@ export interface FileRoutesByTo {
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -892,6 +909,7 @@ export interface FileRoutesById {
   '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
+  '/_authenticated/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
   '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
@@ -929,6 +947,7 @@ export interface FileRoutesById {
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -992,6 +1011,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/policies'
     | '/pos'
     | '/procurement'
     | '/profit-centers'
@@ -1029,6 +1049,7 @@ export interface FileRouteTypes {
     | '/contract/$id'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1090,6 +1111,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/policies'
     | '/pos'
     | '/procurement'
     | '/profit-centers'
@@ -1127,6 +1149,7 @@ export interface FileRouteTypes {
     | '/contract/$id'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1189,6 +1212,7 @@ export interface FileRouteTypes {
     | '/_authenticated/office-skills'
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
+    | '/_authenticated/policies'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
     | '/_authenticated/profit-centers'
@@ -1226,6 +1250,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contract/$id'
     | '/_authenticated/interview/$id'
     | '/_authenticated/journey/$stage'
+    | '/_authenticated/policies/$slug'
     | '/_authenticated/training-plan/$offerId'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
@@ -1457,6 +1482,13 @@ declare module '@tanstack/react-router' {
       path: '/pos'
       fullPath: '/pos'
       preLoaderRoute: typeof AuthenticatedPosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/policies': {
+      id: '/_authenticated/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/payroll': {
@@ -1781,6 +1813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrainingPlanOfferIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/policies/$slug': {
+      id: '/_authenticated/policies/$slug'
+      path: '/$slug'
+      fullPath: '/policies/$slug'
+      preLoaderRoute: typeof AuthenticatedPoliciesSlugRouteImport
+      parentRoute: typeof AuthenticatedPoliciesRoute
+    }
     '/_authenticated/journey/$stage': {
       id: '/_authenticated/journey/$stage'
       path: '/$stage'
@@ -1963,6 +2002,19 @@ const AuthenticatedJourneyRouteChildren: AuthenticatedJourneyRouteChildren = {
 const AuthenticatedJourneyRouteWithChildren =
   AuthenticatedJourneyRoute._addFileChildren(AuthenticatedJourneyRouteChildren)
 
+interface AuthenticatedPoliciesRouteChildren {
+  AuthenticatedPoliciesSlugRoute: typeof AuthenticatedPoliciesSlugRoute
+}
+
+const AuthenticatedPoliciesRouteChildren: AuthenticatedPoliciesRouteChildren = {
+  AuthenticatedPoliciesSlugRoute: AuthenticatedPoliciesSlugRoute,
+}
+
+const AuthenticatedPoliciesRouteWithChildren =
+  AuthenticatedPoliciesRoute._addFileChildren(
+    AuthenticatedPoliciesRouteChildren,
+  )
+
 interface AuthenticatedInterviewIdRouteChildren {
   AuthenticatedInterviewIdScorecardRoute: typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -2020,6 +2072,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
+  AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRouteWithChildren
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
   AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
@@ -2099,6 +2152,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
+  AuthenticatedPoliciesRoute: AuthenticatedPoliciesRouteWithChildren,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
   AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
