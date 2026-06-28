@@ -5,6 +5,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import bmkLogo from "@/assets/bmk-logo.png";
+import { NotificationsBell } from "@/components/site/NotificationsBell";
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
