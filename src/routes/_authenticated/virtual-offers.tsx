@@ -1,11 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Briefcase, CheckCircle2, Calendar, DollarSign, FileSignature } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { acceptOfferAndCreateContract } from "@/lib/employment-contracts.functions";
 
 export const Route = createFileRoute("/_authenticated/virtual-offers")({
   head: () => ({ meta: [{ title: "عروض العمل الافتراضية — BMK" }] }),
