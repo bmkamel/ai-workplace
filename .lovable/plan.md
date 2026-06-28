@@ -1,112 +1,118 @@
-# خطة تنفيذ منصة ACCOUNTECH — بيئة العمل الافتراضية الكاملة
+# BMK Phase 2 — Enterprise Career Simulation Foundation
 
-ما طلبته منصة ضخمة جداً (محاكي ERP طبق الأصل + ذكاء اصطناعي للمقابلات والمدير الافتراضي + بريد داخلي + HR + شركات افتراضية متعددة المجالات + شهادات + تطبيقات موبايل + لوحة أدمن كاملة). لا يمكن بناؤها في تكرار واحد، لكن يمكن بناؤها بشكل تدريجي مع إطار تقني يستوعب كل الميزات لاحقاً. أقترح تقسيمها إلى **7 مراحل**، كل مرحلة قابلة للإطلاق بمفردها.
+نطاق ضخم (9 محركات + هندسة كاملة). سأنفذ على 4 دفعات تراكمية بدون تكسير ما هو قائم.
 
----
+## ما هو موجود فعلاً (سأبني فوقه لا أعيد إنشائه)
 
-## المرحلة 1 — البنية التحتية والـ Onboarding (نبدأ بها الآن)
+- `virtual_companies` → سيتحول إلى Company Engine كامل
+- `interviews` / `interview_messages` / `virtual_offers` → نواة Interview + Recruitment
+- `workspace_sessions` / `work_tasks` / `manager_messages` / `internal_emails` → نواة Digital Office + AI Manager
+- `points_ledger` / `certificates` → نواة Achievement + Competency
+- `ai_agents` / `ai_skills` (110 مهارة) / `ai_skill_usage` → AI Gateway موجود
+- `bmk_modules` / `audit_logs` → Admin Center + Audit Logging
 
-**الهدف:** الأساس الذي تُبنى عليه كل المراحل التالية.
+## الدفعات
 
-- اختيار الدولة (مصر، السعودية، الإمارات، الأردن… مع قوانين ضرائب لكل دولة لاحقاً).
-- رفع السيرة الذاتية → تحليل بالـ AI (استخراج المهارات، سنوات الخبرة، المجالات).
-- اختيار مجال الشركة الافتراضية (صناعية، عقارات، مقاولات، تجارة، مطاعم، مدارس، …).
-- اختيار المستوى الوظيفي المستهدف (محاسبة لغير المحاسبين → مدير مالي مجموعة).
-- صفحة "الوظائف الافتراضية المتاحة" بناءً على اختيارات المستخدم.
-- نظام النقاط (Points/XP) وملف المستخدم الكامل.
-- جداول قاعدة البيانات: `countries`, `virtual_companies`, `industries`, `job_levels`, `user_onboarding`, `cv_analyses`, `points_ledger`.
+### الدفعة 1 — Company Engine + Career Engine (أساس كل شيء)
 
-## المرحلة 2 — المقابلة الافتراضية بالذكاء الاصطناعي
+**جداول جديدة**:
+- `companies` (توسعة virtual_companies): country, framework (IFRS/IPSAS/GAAP), fiscal_year_start, working_days, working_hours, currency, branding (logo, colors, slogan), policies (jsonb)
+- `departments` (company_id, name, parent_id, manager_id)
+- `cost_centers` (company_id, code, name, budget)
+- `business_units` (company_id, name)
+- `public_holidays` (company_id, date, name)
+- `job_grades` (company_id, level, title, min_salary, max_salary)
+- `competencies` (code, name, category: technical/erp/accounting/communication/behavior)
+- `job_competency_requirements` (job_id, competency_id, required_level 1-5)
+- `user_career_history` (user_id, company_id, job_id, grade_id, start_date, end_date, performance_score)
+- `user_competency_scores` (user_id, competency_id, current_level, evidence_count, last_updated)
 
-- جدولة موعد للمقابلة + خيار البدء الفوري.
-- مقابلة صوتية 30 دقيقة عبر **Lovable AI** (Gemini مع TTS/STT).
-- لجنة افتراضية متعددة الشخصيات (HR + Technical + Manager).
-- أسئلة مخصصة حسب الوظيفة والسيرة الذاتية.
-- تقييم تلقائي: نقاط القوة/الضعف، خطة تدريبية، قرار (مقبول / يحتاج تدريب).
-- إصدار **عرض عمل افتراضي + عقد عمل** للمقبولين.
+**صفحات إدارية**:
+- `/admin/companies` — CRUD كامل + branding + policies
+- `/admin/departments`, `/admin/cost-centers`, `/admin/job-grades`
+- `/admin/competencies` + ربط بالوظائف
+- `/career/progression` — مسار المستخدم + المستوى الحالي
 
-## المرحلة 3 — بيئة العمل الافتراضية (Virtual Workspace)
+### الدفعة 2 — Recruitment + Interview Engines
 
-- **سطح مكتب افتراضي** داخل المتصفح: مجلدات، ملفات، أيقونات تطبيقات.
-- **بريد عمل داخلي** (Inbox/Sent/Drafts) — رسائل من المدير، HR، عملاء، موردين.
-- **المدير الافتراضي بالـ AI**: يرسل مهام يومية، يقيّم، يعقد اجتماعات أسبوعية.
-- **HR افتراضي**: حضور/انصراف، إجازات، اجتماع تعريفي يوم أول.
-- **زملاء وعملاء وموردين افتراضيون** (شخصيات AI لها أسماء وأدوار ثابتة).
-- اجتماعات افتراضية مجدولة (نصية الآن، صوتية لاحقاً).
-- نظام إنذارات (تأخير، غياب، عدم إنجاز مهمة → خصم نقاط).
+**جداول جديدة**:
+- `job_vacancies` (company_id, job_id, status, requirements, posted_at, closes_at)
+- `job_applications` (vacancy_id, user_id, resume_url, status, ai_score, ai_analysis jsonb)
+- `interview_scorecards` (interview_id, behavioral, technical, accounting, erp, ifrs, ipsas, language, communication — كل قسم 0-100, strengths text[], weaknesses text[], recommended_path jsonb)
+- `offer_letters` (application_id, salary, start_date, signed_at, contract_url)
 
-## المرحلة 4 — محاكيات البرامج المحاسبية (ERP Simulators)
+**سيرفر** (`src/lib/recruitment.functions.ts`):
+- `analyzeResume` — Lovable AI Gateway (gemini-3-flash) → استخراج المهارات + درجة الجاهزية
+- `generateInterviewQuestions` — مزيج behavioral + technical حسب الوظيفة
+- `scoreInterview` — توليد scorecard من messages + توصية مسار تعلم
+- `issueOffer` — توليد عرض رسمي مع رقم تحقق
 
-أصعب جزء وأهمه. لكل برنامج محاكي **طبق الأصل** للواجهة:
-- **QuickBooks Simulator** (الأبسط — نبدأ به).
-- **Zoho Books Simulator**.
-- **Microsoft Dynamics GP Simulator**.
-- **Oracle Fusion / NetSuite Simulator**.
-- **SAP S/4HANA Simulator** (الأعقد — آخر واحد).
+**صفحات**:
+- `/jobs` (تعديل virtual-jobs لتقديم application)
+- `/applications` — لوحة المتقدم
+- `/admin/vacancies` — إدارة الشواغر
+- `/interview/$id/scorecard` — نتيجة المقابلة
 
-كل محاكي يحتوي:
-- شاشات دخول البيانات (فواتير، قيود يومية، عملاء، موردين، أصول، بنوك).
-- داتا افتراضية جاهزة (chart of accounts، أرصدة افتتاحية، حركات سابقة).
-- **عرض الأثر المالي** الفوري لكل عملية (Journal Entry generated + GL impact).
-- تقارير (ميزان مراجعة، قائمة دخل، مركز مالي، AR/AP aging).
-- مهام محاكاة: "أدخل فاتورة المبيعات هذه"، "اعمل مطابقة بنكية"، "احسب الإهلاك".
+### الدفعة 3 — Digital Office + AI Manager (توسعة workspace)
 
-## المرحلة 5 — مسارات التعلم والمكتبة التدريبية
+**جداول جديدة**:
+- `office_calendar_events` (user_id, company_id, title, start, end, type: meeting/deadline/holiday)
+- `company_documents` (company_id, name, url, category, access_role)
+- `daily_schedules` (user_id, date, items jsonb)
+- `weekly_meetings` (user_id, manager_id, date, agenda, ai_summary, action_items)
+- `performance_reviews` (user_id, period, score, manager_feedback, ai_assessment, promotion_recommended)
 
-- **مسارات**: محاسبة من الصفر، IFRS، IPSAS، تحليل مالي، Excel/Word/PowerPoint، Outlook، صياغة إيميلات احترافية.
-- دروس فيديو/نصية + اختبارات تفاعلية.
-- مهام عملية: ارفع ملف Excel/Word/PowerPoint → الـ AI يقيّم ويعطي ملاحظات.
-- بنك دوال Excel + اختبارات.
-- شريط تقدم لكل مسار.
+**سيرفر** (`src/lib/office.functions.ts` + توسعة `workspace.functions.ts`):
+- `runWeeklyMeeting` — AI Manager يلخص الأسبوع + ملاحظات
+- `evaluatePerformance` — يقرأ work_tasks + competency_scores + يوصي بترقية
+- `assignDailyTasks` — AI يولّد جدول يومي حسب الدور
 
-## المرحلة 6 — الشهادات والتقييم النهائي
+**صفحات**:
+- `/office` — Desktop شامل: Inbox, Calendar, Tasks, Documents, Manager Chat, HR Chat
+- `/office/calendar`, `/office/documents`, `/office/reviews`
 
-- شهادة PDF تلقائية في نهاية كل مرحلة تتضمن:
-  - ساعات التدريب الفعلية، المسارات المكتملة.
-  - عدد القيود/الفواتير/المطابقات/التقارير المنجزة.
-  - مستوى الإتقان لكل مهارة، تقييم المدير الافتراضي.
-  - QR للتحقق من صحتها.
-- ترقيات وظيفية افتراضية بناءً على التقييم.
+### الدفعة 4 — Competency + Achievement + AI Gateway abstraction + RBAC/Audit
 
-## المرحلة 7 — لوحة الأدمن الكاملة + Themes + Mobile
+**جداول جديدة**:
+- `user_actions_log` (user_id, action_type, entity, points, competency_codes, metadata) — أحداث ذرّية لكل فعل
+- `achievements` (user_id, type, evidence_url, count, last_at) — Journal Entries, POs, Invoices, Reconciliations…
+- `permissions` + `role_permissions` (RBAC granular فوق app_role القائم)
+- `ai_gateway_logs` (request_id, agent_id, model, provider, latency, tokens, cost)
 
-- **Admin CMS كامل**: تعديل كل محتوى المنصة (المسارات، الشركات الافتراضية، المهام، الأسئلة، السياسات، النصوص، الأسعار).
-- **نظام Themes**: 4-5 هويات بصرية جاهزة + تخصيص ألوان.
-- **i18n كامل**: ترجمة فورية عربي/إنجليزي لكل المحتوى الديناميكي عبر AI.
-- **نظام الدفع والاشتراكات** (المرحلة الأولى مجانية، ثم مدفوع لكل مسار/برنامج).
-- **تطبيقات Mobile** (Android/iOS) — بعد استقرار الويب، عبر Capacitor أو React Native.
-- **حماية**: RLS صارم، 2FA، audit logs، rate limiting، تشفير، حماية من النسخ.
+**سيرفر** (`src/lib/competency.functions.ts`):
+- `recordAction` — يُستدعى من ERP/Sales/Procurement/Workspace → يحدّث competency_scores + achievements
+- `computeCompetencyLevel` — خوارزمية: evidence_count + accuracy + speed → level 1-5
 
----
+**AI Gateway Abstraction** (`src/lib/ai-gateway.server.ts`):
+- يقرأ من `ai_agents` (provider, model, system_prompt)
+- يدعم: OpenAI, Anthropic, Gemini, Groq, OpenRouter, DeepSeek, Ollama عبر openai-compatible URLs
+- يسجّل كل استدعاء في `ai_gateway_logs`
 
-## التقنيات
+**صفحات**:
+- `/competency` — لوحة شخصية: 8 مهارات + رسم raدار
+- `/achievements` — كل إنجاز موثّق
+- `/admin/permissions` — مصفوفة الصلاحيات
+- `/admin/ai-gateway-logs` — مراقبة الاستهلاك
 
-- **Frontend**: TanStack Start + React + TypeScript + Tailwind + shadcn/ui (الموجود).
-- **Backend**: Lovable Cloud (Supabase) — Postgres + RLS + Auth + Storage + Realtime.
-- **AI**: Lovable AI Gateway (Gemini 3 Flash للمحادثات والتحليل، TTS/STT للمقابلات الصوتية، Gemini Pro للتقييم).
-- **محاكيات ERP**: React components ديناميكية + state في Postgres لكل user_company.
-- **PDF الشهادات**: server function تولّد PDF موقّع.
-- **Mobile**: Capacitor (لاحقاً) لإعادة استخدام نفس الكود.
+## القواعد المعمارية المطبّقة
 
----
+- **Clean Architecture**: UI (routes) → Services (`src/lib/*.functions.ts`) → Data (Supabase)
+- **Repository Pattern**: كل engine له ملف functions موحّد
+- **RLS كل جدول**: user يرى بياناته، admin يرى الكل
+- **Audit Logging**: كل create/update/delete يُحقن في `audit_logs` عبر triggers
+- **Event-driven**: triggers على erp_journal_entries/sales_invoices تستدعي recordAction
+- **No hardcoded data**: كل قائمة (industries, countries, frameworks…) من جدول
+- **AI Gateway only**: لا استدعاء مباشر — كله عبر `ai-gateway.server.ts`
 
-## ماذا أبدأ به الآن (هذا التكرار)
+## ما لن أفعله في هذه المرحلة
 
-أقترح **تنفيذ المرحلة 1 كاملة** هذا التكرار:
-1. جداول قاعدة البيانات: countries, industries, virtual_companies, job_levels, user_onboarding, cv_analyses, points_ledger.
-2. صفحة `/onboarding` متعددة الخطوات (دولة → رفع CV → تحليل AI → مجال شركة → مستوى وظيفي).
-3. صفحة `/virtual-jobs` تعرض الوظائف الافتراضية المرشحة.
-4. تحديث `/dashboard` ليعرض حالة الـ onboarding ونقاط المستخدم.
-5. ربط تحليل السيرة الذاتية بـ Lovable AI (Gemini).
-6. بذر بيانات أولية: 5 دول، 10 مجالات، 20 شركة افتراضية، 15 مستوى وظيفي.
+- Voice interviews (يحتاج Realtime API + WebRTC — اقتراح: مرحلة لاحقة)
+- Offline-first كامل (يحتاج Service Worker + IndexedDB sync — اقتراح: مرحلة لاحقة)
+- إعادة تصميم UI (محظور بنص الطلب)
+- Contract PDF generation متقدم (سيكون HTML قابل للطباعة كما هو حال الشهادات)
 
-بعد اعتمادك للمرحلة 1، ننتقل للمرحلة 2 (المقابلة بالـ AI)، وهكذا.
+## الترتيب التنفيذي
 
----
+سأنفّذ الدفعة 1 فوراً بعد موافقتك، ثم 2، ثم 3، ثم 4 — كل دفعة برسالة واحدة (migration + ملفات + ربط في dashboard). كل دفعة قابلة للاستخدام مستقلة.
 
-## أسئلة قبل البدء
-
-1. **هل أبدأ بالمرحلة 1 كاملة كما هي موصوفة أعلاه؟** أم تريد تعديل ترتيب المراحل؟
-2. **الدول المستهدفة الآن**: مصر، السعودية، الإمارات، الأردن، الكويت، قطر — أم قائمة أخرى؟
-3. **أول محاكي ERP نبنيه (المرحلة 4)**: QuickBooks أم Zoho أم SAP؟ (أنصح بـ QuickBooks لأنه الأبسط ويسمح ببناء النمط الذي نكرره لاحقاً).
-4. **Themes الهويات البصرية**: هل الهوية الحالية (أزرق داكن + ذهبي) تبقى كـ default، ونضيف 3 ثيمات أخرى (فاتح، أخضر مالي، بنفسجي حديث)؟
+**هل أبدأ بالدفعة 1 الآن، أم تريد تعديلاً على الخطة؟**
