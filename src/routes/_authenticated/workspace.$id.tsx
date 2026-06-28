@@ -103,13 +103,24 @@ function WorkspacePage() {
             <p className="text-[11px] uppercase tracking-wider text-gold/70">{t.company}</p>
             <h1 className="font-display text-2xl text-cream">{companyName}</h1>
             <p className="text-gold text-sm mt-1">{session.job_title}</p>
+            {session.status === "ended" && (
+              <p className="text-xs text-rose-300 mt-1">{ar ? "تم إنهاء هذه الوظيفة — يمكنك التقدم لوظيفة جديدة" : "This position has ended — you can apply for a new job"}</p>
+            )}
           </div>
-          <div className="flex gap-2 text-center">
+          <div className="flex gap-2 text-center items-center flex-wrap">
             <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-2"><div className="text-xl font-bold text-gold">{session.tasks_completed ?? 0}</div><div className="text-[10px] uppercase text-cream/60">{t.tasks}</div></div>
             <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-2"><div className="text-xl font-bold text-gold">{session.performance_score ?? "—"}</div><div className="text-[10px] uppercase text-cream/60">{ar ? "أداء" : "Perf"}</div></div>
+            {session.status === "active" ? (
+              <ResignButton sessionId={id} ar={ar} onDone={refresh} />
+            ) : (
+              <Link to="/virtual-jobs" className="rounded-lg bg-gold text-navy-deep px-4 py-2 text-sm font-semibold hover:bg-gold/90">
+                {ar ? "تقدّم لوظيفة جديدة" : "Apply for a new job"}
+              </Link>
+            )}
           </div>
         </div>
       </div>
+
 
       {/* Tabs */}
       <div className="flex gap-1 rounded-lg bg-card/40 border border-border/40 p-1 mb-4 flex-wrap">
