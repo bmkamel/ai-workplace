@@ -50,6 +50,7 @@ import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_a
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
+import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenticated/fiscal-years'
 import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
 import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
@@ -66,6 +67,7 @@ import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authent
 import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
+import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
 import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedAskFinanceRouteImport } from './routes/_authenticated/ask-finance'
@@ -312,6 +314,12 @@ const AuthenticatedFixedAssetsRoute =
     path: '/fixed-assets',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFiscalYearsRoute =
+  AuthenticatedFiscalYearsRouteImport.update({
+    id: '/fiscal-years',
+    path: '/fiscal-years',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFinancialReportsRoute =
   AuthenticatedFinancialReportsRouteImport.update({
     id: '/financial-reports',
@@ -398,6 +406,11 @@ const AuthenticatedCareerProgressionRoute =
 const AuthenticatedBudgetsRoute = AuthenticatedBudgetsRouteImport.update({
   id: '/budgets',
   path: '/budgets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBankReconciliationRoute =
@@ -582,6 +595,7 @@ export interface FileRoutesByFullPath {
   '/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
+  '/branches': typeof AuthenticatedBranchesRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
@@ -598,6 +612,7 @@ export interface FileRoutesByFullPath {
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
+  '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
@@ -668,6 +683,7 @@ export interface FileRoutesByTo {
   '/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
+  '/branches': typeof AuthenticatedBranchesRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
@@ -684,6 +700,7 @@ export interface FileRoutesByTo {
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
+  '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
@@ -756,6 +773,7 @@ export interface FileRoutesById {
   '/_authenticated/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
+  '/_authenticated/branches': typeof AuthenticatedBranchesRoute
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/_authenticated/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
@@ -772,6 +790,7 @@ export interface FileRoutesById {
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
   '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/_authenticated/financial-reports': typeof AuthenticatedFinancialReportsRoute
+  '/_authenticated/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
@@ -844,6 +863,7 @@ export interface FileRouteTypes {
     | '/ask-finance'
     | '/assistant'
     | '/bank-reconciliation'
+    | '/branches'
     | '/budgets'
     | '/career-progression'
     | '/cash-flow-forecast'
@@ -860,6 +880,7 @@ export interface FileRouteTypes {
     | '/esg'
     | '/financial-ratios'
     | '/financial-reports'
+    | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
@@ -930,6 +951,7 @@ export interface FileRouteTypes {
     | '/ask-finance'
     | '/assistant'
     | '/bank-reconciliation'
+    | '/branches'
     | '/budgets'
     | '/career-progression'
     | '/cash-flow-forecast'
@@ -946,6 +968,7 @@ export interface FileRouteTypes {
     | '/esg'
     | '/financial-ratios'
     | '/financial-reports'
+    | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
@@ -1017,6 +1040,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ask-finance'
     | '/_authenticated/assistant'
     | '/_authenticated/bank-reconciliation'
+    | '/_authenticated/branches'
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
     | '/_authenticated/cash-flow-forecast'
@@ -1033,6 +1057,7 @@ export interface FileRouteTypes {
     | '/_authenticated/esg'
     | '/_authenticated/financial-ratios'
     | '/_authenticated/financial-reports'
+    | '/_authenticated/fiscal-years'
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/inventory'
@@ -1392,6 +1417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFixedAssetsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fiscal-years': {
+      id: '/_authenticated/fiscal-years'
+      path: '/fiscal-years'
+      fullPath: '/fiscal-years'
+      preLoaderRoute: typeof AuthenticatedFiscalYearsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/financial-reports': {
       id: '/_authenticated/financial-reports'
       path: '/financial-reports'
@@ -1502,6 +1534,13 @@ declare module '@tanstack/react-router' {
       path: '/budgets'
       fullPath: '/budgets'
       preLoaderRoute: typeof AuthenticatedBudgetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/branches': {
+      id: '/_authenticated/branches'
+      path: '/branches'
+      fullPath: '/branches'
+      preLoaderRoute: typeof AuthenticatedBranchesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bank-reconciliation': {
@@ -1726,6 +1765,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAskFinanceRoute: typeof AuthenticatedAskFinanceRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBankReconciliationRoute: typeof AuthenticatedBankReconciliationRoute
+  AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
   AuthenticatedCashFlowForecastRoute: typeof AuthenticatedCashFlowForecastRoute
@@ -1742,6 +1782,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
   AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
   AuthenticatedFinancialReportsRoute: typeof AuthenticatedFinancialReportsRoute
+  AuthenticatedFiscalYearsRoute: typeof AuthenticatedFiscalYearsRoute
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
@@ -1796,6 +1837,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAskFinanceRoute: AuthenticatedAskFinanceRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBankReconciliationRoute: AuthenticatedBankReconciliationRoute,
+  AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
   AuthenticatedCashFlowForecastRoute: AuthenticatedCashFlowForecastRoute,
@@ -1812,6 +1854,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
   AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
   AuthenticatedFinancialReportsRoute: AuthenticatedFinancialReportsRoute,
+  AuthenticatedFiscalYearsRoute: AuthenticatedFiscalYearsRoute,
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
