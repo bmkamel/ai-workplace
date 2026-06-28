@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut, User as UserIcon, Shield, Users } from "lucide-react";
+import { LogOut, User as UserIcon, Shield, Users, Sparkles, Briefcase, Award, ArrowLeft, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
@@ -20,51 +20,71 @@ type Profile = {
 
 function Dashboard() {
   const { lang } = useLang();
+  const ar = lang === "ar";
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
+  const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
+  const [points, setPoints] = useState<number>(0);
 
-  const t =
-    lang === "ar"
-      ? {
-          welcome: "مرحباً",
-          overview: "نظرة عامة على حسابك",
-          email: "البريد",
-          title: "المسمى المهني",
-          country: "الدولة",
-          role: "الدور",
-          logout: "تسجيل الخروج",
-          loggedOut: "تم تسجيل الخروج",
-          next: "ابدأ رحلتك",
-          nextText: "استكشف المسارات المهنية وبيئات المحاكاة لاكتساب خبرة عملية حقيقية.",
-          paths: "المسارات المهنية",
-          sim: "بيئات المحاكاة",
-        }
-      : {
-          welcome: "Welcome",
-          overview: "Account overview",
-          email: "Email",
-          title: "Professional title",
-          country: "Country",
-          role: "Role",
-          logout: "Sign out",
-          loggedOut: "Signed out",
-          next: "Start your journey",
-          nextText: "Explore career paths and simulation environments to gain real practical experience.",
-          paths: "Career paths",
-          sim: "Simulations",
-        };
+  const Arrow = ar ? ArrowLeft : ArrowRight;
+
+  const t = ar
+    ? {
+        welcome: "مرحباً",
+        overview: "نظرة عامة على حسابك",
+        email: "البريد",
+        title: "المسمى المهني",
+        country: "الدولة",
+        role: "الدور",
+        logout: "تسجيل الخروج",
+        loggedOut: "تم تسجيل الخروج",
+        startJourney: "ابدأ رحلتك المهنية",
+        startJourneyText: "أكمل الإعداد الأولي للحصول على بيئة عمل افتراضية مخصّصة وعروض وظائف افتراضية مناسبة لمستواك.",
+        startCta: "ابدأ الإعداد الأولي",
+        readyTitle: "بيئة العمل الافتراضية جاهزة",
+        readyText: "استعرض الوظائف الافتراضية المتاحة لك وابدأ مقابلة العمل الافتراضية.",
+        jobs: "الوظائف الافتراضية",
+        points: "النقاط",
+        paths: "المسارات المهنية",
+        sim: "بيئات المحاكاة",
+        admin: "إدارة المستخدمين",
+      }
+    : {
+        welcome: "Welcome",
+        overview: "Account overview",
+        email: "Email",
+        title: "Professional title",
+        country: "Country",
+        role: "Role",
+        logout: "Sign out",
+        loggedOut: "Signed out",
+        startJourney: "Start your professional journey",
+        startJourneyText: "Complete onboarding to get a customized virtual workplace and matching virtual job offers.",
+        startCta: "Start onboarding",
+        readyTitle: "Your virtual workplace is ready",
+        readyText: "Browse the virtual jobs available to you and start the AI interview.",
+        jobs: "Virtual jobs",
+        points: "Points",
+        paths: "Career paths",
+        sim: "Simulations",
+        admin: "Manage users",
+      };
 
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const [{ data: p }, { data: r }] = await Promise.all([
+      const [{ data: p }, { data: r }, { data: ob }, { data: pts }] = await Promise.all([
         supabase.from("profiles").select("full_name,email,avatar_url,professional_title,country").eq("id", u.user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", u.user.id),
+        supabase.from("user_onboarding").select("completed").eq("user_id", u.user.id).maybeSingle(),
+        supabase.from("points_ledger").select("delta").eq("user_id", u.user.id),
       ]);
       setProfile(p as Profile);
       setRoles((r ?? []).map((x: { role: string }) => x.role));
+      setOnboardingDone(!!ob?.completed);
+      setPoints((pts ?? []).reduce((s: number, x: { delta: number }) => s + x.delta, 0));
     })();
   }, []);
 
@@ -84,13 +104,51 @@ function Dashboard() {
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
-        <button
-          onClick={signOut}
-          className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold"
-        >
-          <LogOut className="h-4 w-4" /> {t.logout}
-        </button>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 text-sm font-semibold text-gold">
+            <Award className="h-4 w-4" /> {points} {t.points}
+          </div>
+          <button
+            onClick={signOut}
+            className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold"
+          >
+            <LogOut className="h-4 w-4" /> {t.logout}
+          </button>
+        </div>
       </div>
+
+      {/* Onboarding / Ready banner */}
+      {onboardingDone === false && (
+        <div className="mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/10 to-navy-deep p-6">
+          <div className="flex items-center gap-2 text-gold mb-2">
+            <Sparkles className="h-5 w-5" />
+            <h2 className="font-display text-xl text-cream">{t.startJourney}</h2>
+          </div>
+          <p className="text-cream/75 text-sm leading-relaxed mb-4 max-w-2xl">{t.startJourneyText}</p>
+          <Link
+            to="/onboarding"
+            className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+          >
+            {t.startCta} <Arrow className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
+      {onboardingDone && (
+        <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
+          <div className="flex items-center gap-2 text-gold mb-2">
+            <Briefcase className="h-5 w-5" />
+            <h2 className="font-display text-xl text-cream">{t.readyTitle}</h2>
+          </div>
+          <p className="text-cream/75 text-sm leading-relaxed mb-4 max-w-2xl">{t.readyText}</p>
+          <Link
+            to="/virtual-jobs"
+            className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+          >
+            {t.jobs} <Arrow className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="rounded-xl border border-border/40 bg-card/40 p-5">
@@ -120,18 +178,14 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="mt-8 rounded-xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
-        <h2 className="font-display text-xl text-cream">{t.next}</h2>
-        <p className="text-cream/70 mt-1 text-sm">{t.nextText}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href="/career-paths" className="rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft">{t.paths}</a>
-          <a href="/simulation" className="rounded-md border border-border/60 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.sim}</a>
-          {roles.includes("admin") && (
-            <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
-              <Users className="h-4 w-4" /> {lang === "ar" ? "إدارة المستخدمين" : "Manage users"}
-            </Link>
-          )}
-        </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
+        <Link to="/simulation" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.sim}</Link>
+        {roles.includes("admin") && (
+          <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
+            <Users className="h-4 w-4" /> {t.admin}
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -23,6 +23,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
+import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 
@@ -95,6 +97,17 @@ const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AcademiesRoute,
 } as any)
+const AuthenticatedVirtualJobsRoute =
+  AuthenticatedVirtualJobsRouteImport.update({
+    id: '/virtual-jobs',
+    path: '/virtual-jobs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -119,6 +132,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -136,6 +151,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -155,6 +172,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -174,6 +193,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/dashboard'
+    | '/onboarding'
+    | '/virtual-jobs'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
@@ -191,6 +212,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/dashboard'
+    | '/onboarding'
+    | '/virtual-jobs'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
@@ -209,6 +232,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/_authenticated/dashboard'
+    | '/_authenticated/onboarding'
+    | '/_authenticated/virtual-jobs'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/_authenticated/admin/users'
@@ -329,6 +354,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademiesSlugRouteImport
       parentRoute: typeof AcademiesRoute
     }
+    '/_authenticated/virtual-jobs': {
+      id: '/_authenticated/virtual-jobs'
+      path: '/virtual-jobs'
+      fullPath: '/virtual-jobs'
+      preLoaderRoute: typeof AuthenticatedVirtualJobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -348,11 +387,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
 }
 
