@@ -257,7 +257,8 @@ function JourneyPage() {
           {STAGES.map((s, i) => {
             const SIcon = s.icon;
             const isActive = i === active;
-            const isSeen = !!seen[s.key];
+            const isSeen = !!completed[s.key];
+            const isDone = !!liveProgress?.[s.key as keyof typeof liveProgress];
             return (
               <button
                 key={s.key}
@@ -279,6 +280,12 @@ function JourneyPage() {
                   </div>
                   <div className="text-[11px] text-cream/60 flex items-center gap-1">
                     <Star className="w-3 h-3 text-gold" /> +{s.rewardPts} XP
+                    {isDone && (
+                      <span className="ms-1 inline-flex items-center gap-0.5 text-emerald-400">
+                        · <CheckCheck className="w-3 h-3" />
+                        {ar ? "مكتمل فعلياً" : "Done"}
+                      </span>
+                    )}
                   </div>
                 </div>
                 {isSeen && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
