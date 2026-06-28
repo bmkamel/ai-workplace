@@ -162,6 +162,37 @@ export const generateNextTask = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// ============= ensureDailyTasks (auto on workspace open) =============
+export const ensureDailyTasks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ sessionId: z.string().uuid(), language: z.enum(["ar", "en"]).default("ar") }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: s } = await supabase
+      .from("workspace_sessions")
+      .select("id,job_title,status,virtual_companies(name_ar,name_en)")
+      .eq("id", data.sessionId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!s) throw new Error("Session not found");
+    if (s.status !== "active") return { generated: 0, existing: 0 };
+    type Co = { name_ar: string; name_en: string };
+    const co = s.virtual_companies as Co | Co[] | null;
+    const company = Array.isArray(co) ? co[0] : co;
+    const ar = data.language === "ar";
+    const companyName = company ? (ar ? company.name_ar : company.name_en) : "Company";
+    const { ensureDailyTasksForSession } = await import("@/lib/workspace-daily.server");
+    return ensureDailyTasksForSession(supabase, {
+      userId,
+      sessionId: data.sessionId,
+      jobTitle: s.job_title as string,
+      companyName,
+      language: data.language,
+    });
+  });
+
 // ============= submitTask =============
 export const submitTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
