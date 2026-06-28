@@ -1,28 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiJSON } from "@/lib/ai-gateway.server";
 
 async function callAIJson(prompt: string, system: string): Promise<unknown> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("Missing LOVABLE_API_KEY");
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-    }),
+  const { data } = await aiJSON({
+    messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
   });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    if (res.status === 429) throw new Error("AI rate limit. Try again shortly.");
-    if (res.status === 402) throw new Error("AI credits exhausted.");
-    throw new Error(`AI error ${res.status}: ${text.slice(0, 200)}`);
-  }
-  const payload = await res.json();
-  const content = payload?.choices?.[0]?.message?.content ?? "{}";
-  try { return JSON.parse(content); } catch { return {}; }
+  return data ?? {};
 }
 
 export const analyzeResume = createServerFn({ method: "POST" })
