@@ -85,10 +85,11 @@ export const requireAuthOrTest = createMiddleware({ type: "function" }).server(a
         userId: testUserId,
         claims: {
           sub: testUserId,
+          id: testUserId,
           email: "playwright-test@bmk.local",
           role: "authenticated",
           aud: "authenticated",
-        },
+        } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"],
       },
     });
   }
