@@ -170,7 +170,11 @@ function InterviewChatPage() {
 
   async function refresh() {
     const [{ data: iv }, { data: ms }] = await Promise.all([
-      supabase.from("interviews").select("*").eq("id", id).maybeSingle(),
+      supabase
+        .from("interviews")
+        .select("*, virtual_companies(countries(code))")
+        .eq("id", id)
+        .maybeSingle(),
       supabase
         .from("interview_messages")
         .select("id,role,content,created_at")
@@ -178,6 +182,9 @@ function InterviewChatPage() {
         .order("created_at", { ascending: true }),
     ]);
     setInterview(iv as Interview | null);
+    const cc = (iv as { virtual_companies?: { countries?: { code?: string } | null } | null } | null)
+      ?.virtual_companies?.countries?.code;
+    if (cc) setCountryCode(cc);
     setMessages(((ms ?? []) as Msg[]).filter((m) => m.role !== "system"));
     setLoading(false);
   }
