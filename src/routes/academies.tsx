@@ -3,6 +3,8 @@ import { BookOpen, Landmark, ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { academies } from "@/data/academies";
+import { VideoHero } from "@/components/VideoHero";
+import explainer from "@/assets/academy-explainer.mp4.asset.json";
 
 export const Route = createFileRoute("/academies")({
   head: () => ({
@@ -37,6 +39,23 @@ function AcademiesPage() {
     <>
       <PageHeader title={t.academies.title} subtitle={t.academies.subtitle} />
       <Section>
+        <div className="mx-auto max-w-4xl mb-10">
+          <VideoHero
+            src={explainer.url}
+            overlay={
+              <div className="absolute bottom-4 start-4 max-w-md">
+                <div className="text-xs uppercase tracking-wider text-gold/90 font-display mb-1">
+                  {isAr ? "كيف يعمل المسار التعليمي؟" : "How the learning path works"}
+                </div>
+                <div className="text-cream text-sm leading-snug">
+                  {isAr
+                    ? "دروس، محاكاة، اختبارات، ثم شهادة موثّقة — كل خطوة موثّقة بدليل إنجاز."
+                    : "Lessons, simulations, quizzes, then a verified certificate — every step backed by evidence."}
+                </div>
+              </div>
+            }
+          />
+        </div>
         <div className="grid md:grid-cols-2 gap-6">
           {academies.map((a) => {
             const features =

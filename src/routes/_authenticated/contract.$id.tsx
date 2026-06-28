@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { signContractAndStartWork } from "@/lib/employment-contracts.functions";
+import { VideoHero } from "@/components/VideoHero";
+import companyTour from "@/assets/company-tour.mp4.asset.json";
 
 export const Route = createFileRoute("/_authenticated/contract/$id")({
   head: () => ({ meta: [{ title: "عقد العمل — BMK" }] }),
@@ -134,6 +136,34 @@ function ContractPage() {
           {isSigned && <span className="ml-auto text-xs rounded-full px-3 py-1 border border-emerald-400/40 text-emerald-400 bg-emerald-400/10">✓ {ar ? "موقّع" : "Signed"}</span>}
         </div>
         <p className="text-cream/70 text-sm mb-6 leading-relaxed">{t.intro}</p>
+
+        {isSigned && (
+          <div className="mb-6">
+            <div className="mb-2 flex items-center gap-2 text-sm text-gold">
+              <Building2 className="h-4 w-4" />
+              <span className="font-semibold">
+                {ar ? `جولة ترحيبية في ${companyName}` : `Welcome tour of ${companyName}`}
+              </span>
+            </div>
+            <VideoHero
+              src={companyTour.url}
+              autoPlay
+              loop
+              overlay={
+                <div className="absolute bottom-4 start-4 max-w-md">
+                  <div className="text-xs uppercase tracking-wider text-gold/90 font-display mb-1">
+                    {ar ? "أهلاً بك في فريقك الجديد" : "Welcome to your new team"}
+                  </div>
+                  <div className="text-cream text-sm leading-snug">
+                    {ar
+                      ? "تعرّف على مكتبك، زملائك الافتراضيين، والإدارات التي ستتعامل معها يومياً."
+                      : "Meet your office, your virtual colleagues, and the departments you'll work with daily."}
+                  </div>
+                </div>
+              }
+            />
+          </div>
+        )}
 
         <div className="grid sm:grid-cols-2 gap-4 mb-6">
           <Field icon={<Briefcase className="h-4 w-4" />} label={t.position} value={contract.job_title} />
