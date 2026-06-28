@@ -938,6 +938,42 @@ export type Database = {
           },
         ]
       }
+      document_analyses: {
+        Row: {
+          ai_summary: string | null
+          created_at: string
+          doc_type: string
+          extracted: Json | null
+          id: string
+          risk_flags: Json | null
+          source_text: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          ai_summary?: string | null
+          created_at?: string
+          doc_type?: string
+          extracted?: Json | null
+          id?: string
+          risk_flags?: Json | null
+          source_text: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          ai_summary?: string | null
+          created_at?: string
+          doc_type?: string
+          extracted?: Json | null
+          id?: string
+          risk_flags?: Json | null
+          source_text?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       erp_accounts: {
         Row: {
           code: string
@@ -1099,6 +1135,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      fraud_alerts: {
+        Row: {
+          created_at: string
+          details: Json | null
+          entry_id: string | null
+          finding: string
+          id: string
+          rule: string
+          severity: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          entry_id?: string | null
+          finding: string
+          id?: string
+          rule: string
+          severity?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          entry_id?: string | null
+          finding?: string
+          id?: string
+          rule?: string
+          severity?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fraud_alerts_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       industries: {
         Row: {
@@ -1827,6 +1907,97 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_exercises: {
+        Row: {
+          app: string
+          brief_ar: string
+          brief_en: string
+          competency_code: string | null
+          difficulty: string
+          estimated_minutes: number
+          id: string
+          slug: string
+          sort_order: number
+          title_ar: string
+          title_en: string
+        }
+        Insert: {
+          app: string
+          brief_ar: string
+          brief_en: string
+          competency_code?: string | null
+          difficulty?: string
+          estimated_minutes?: number
+          id?: string
+          slug: string
+          sort_order?: number
+          title_ar: string
+          title_en: string
+        }
+        Update: {
+          app?: string
+          brief_ar?: string
+          brief_en?: string
+          competency_code?: string | null
+          difficulty?: string
+          estimated_minutes?: number
+          id?: string
+          slug?: string
+          sort_order?: number
+          title_ar?: string
+          title_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_exercises_competency_code_fkey"
+            columns: ["competency_code"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      office_submissions: {
+        Row: {
+          ai_feedback: string | null
+          ai_score: number | null
+          created_at: string
+          exercise_id: string
+          id: string
+          status: string
+          submission: string
+          user_id: string
+        }
+        Insert: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          exercise_id: string
+          id?: string
+          status?: string
+          submission: string
+          user_id: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          exercise_id?: string
+          id?: string
+          status?: string
+          submission?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_submissions_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "office_exercises"
             referencedColumns: ["id"]
           },
         ]
