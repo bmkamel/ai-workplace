@@ -24,7 +24,7 @@ import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
 
 function detectPersona(content: string): { avatar: string | null; name: string } {
   if (/^\s*\[?\s*Sarah\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
-  if (/^\s*\[?\s*Mohamed\b/i.test(content)) return { avatar: mohamedAvatar, name: "Mohamed" };
+  if (/^\s*\[?\s*Bassem\b/i.test(content)) return { avatar: mohamedAvatar, name: "Bassem" };
   if (/^\s*\[?\s*Khaled\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
   return { avatar: null, name: "Panel" };
 }
