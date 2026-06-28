@@ -3,7 +3,7 @@ export type Lang = "ar" | "en";
 const _translations = {
   ar: {
     site: {
-      name: "BMK",
+      name: "محاكاة المسارات المهنية BMK",
       tagline: "من التعلم إلى الخبرة المهنية",
       taglineEn: "From Learning to Professional Experience",
     },
