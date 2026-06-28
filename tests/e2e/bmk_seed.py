@@ -73,7 +73,7 @@ def seed_onboarding(user_id: str, refs: dict[str, str]) -> dict:
         "current_step": 4,
         "completed": True,
     }, on_conflict="user_id")
-    return _first(f"/user_onboarding?user_id=eq.{user_id}&select=id&limit=1") or {"id": None}
+    return _first(f"/user_onboarding?user_id=eq.{user_id}&select=user_id&limit=1") or {"user_id": user_id}
 
 
 def seed_career_history(user_id: str, refs: dict[str, str]) -> dict:
