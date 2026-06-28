@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Section, SectionHeading, FeatureCard, BulletList } from "@/components/site/Section";
+import { VideoHero } from "@/components/VideoHero";
+import heroVideo from "@/assets/hero-marketing.mp4.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -73,14 +75,23 @@ function HomePage() {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="card-elevated p-6 grid grid-cols-2 gap-4">
+          <div className="lg:col-span-5 space-y-4">
+            <VideoHero
+              src={heroVideo.url}
+              aspect="aspect-video"
+              overlay={
+                <div className="absolute bottom-4 start-4 text-xs uppercase tracking-wider text-gold/90 font-display">
+                  BMK · Career Simulation
+                </div>
+              }
+            />
+            <div className="card-elevated p-4 grid grid-cols-2 gap-3">
               {t.home.stats.map((s) => (
                 <div
                   key={s.label}
-                  className="rounded-lg border border-border/60 bg-navy-deep/40 p-5 text-center"
+                  className="rounded-lg border border-border/60 bg-navy-deep/40 p-4 text-center"
                 >
-                  <div className="font-display text-2xl md:text-3xl font-bold text-gold">
+                  <div className="font-display text-xl md:text-2xl font-bold text-gold">
                     {s.value}
                   </div>
                   <div className="mt-1 text-xs text-cream/70 leading-snug">
