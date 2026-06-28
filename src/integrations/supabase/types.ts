@@ -1783,6 +1783,65 @@ export type Database = {
         }
         Relationships: []
       }
+      employee_identities: {
+        Row: {
+          badge_no: string
+          corp_email: string
+          created_at: string
+          department_name: string
+          employee_no: string
+          hire_date: string
+          id: string
+          laptop_id: string
+          manager_email: string
+          manager_name: string
+          office_location: string | null
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          badge_no: string
+          corp_email: string
+          created_at?: string
+          department_name: string
+          employee_no: string
+          hire_date?: string
+          id?: string
+          laptop_id: string
+          manager_email: string
+          manager_name: string
+          office_location?: string | null
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          badge_no?: string
+          corp_email?: string
+          created_at?: string
+          department_name?: string
+          employee_no?: string
+          hire_date?: string
+          id?: string
+          laptop_id?: string
+          manager_email?: string
+          manager_name?: string
+          office_location?: string | null
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_identities_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employment_contracts: {
         Row: {
           benefits: Json | null

@@ -67,18 +67,24 @@ function WorkspaceIndex() {
         return;
       }
       let created = 0;
+      let firstNewId: string | null = null;
       for (const o of offers) {
         const already = sessions.find((s) => s.status === "active");
         if (already) break;
-        await callStart({ data: {
+        const res = await callStart({ data: {
           virtualCompanyId: o.virtual_company_id as string,
           jobLevelId: ob.job_level_id,
           jobTitle: o.job_title,
           language: ar ? "ar" : "en",
         }});
+        if (!res.resumed && !firstNewId) firstNewId = res.sessionId;
         created++;
       }
       if (created) toast.success(ar ? `تم إنشاء ${created} جلسة` : `${created} session(s) created`);
+      if (firstNewId) {
+        navigate({ to: "/welcome/$sessionId", params: { sessionId: firstNewId } });
+        return;
+      }
       load();
     } catch (e) {
       toast.error((e as Error).message);
