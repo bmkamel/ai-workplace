@@ -1,7 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, ArrowLeft, ArrowRight, Mail, CheckCircle2, Clock } from "lucide-react";
+import {
+  Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, ArrowLeft, ArrowRight, Mail, CheckCircle2, Clock,
+  AppWindow, Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
+  FileSpreadsheet, ShieldAlert, FileSignature, Workflow, BookOpen, Calculator, Landmark, GraduationCap, Bot,
+  Banknote, FileCheck2, PieChart, Sparkles,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { generateNextTask, submitTask, sendManagerMessage } from "@/lib/workspace.functions";
