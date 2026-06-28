@@ -14,11 +14,9 @@ export type ProviderKeyStatus = {
   baseUrl: string;
 };
 
-async function assertAdmin(context: { supabase: ReturnType<typeof import("@supabase/supabase-js").createClient<never, never>> | any; userId: string }): Promise<void> {
-  const { data: isAdmin } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
+async function assertAdmin(context: { supabase: { rpc: (...args: never[]) => unknown }; userId: string }): Promise<void> {
+  const rpc = context.supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown }>;
+  const { data: isAdmin } = await rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!isAdmin) throw new Error("Forbidden");
 }
 
