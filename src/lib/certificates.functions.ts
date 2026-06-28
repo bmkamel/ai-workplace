@@ -36,7 +36,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
         title_en: data.title_en,
         title_ar: data.title_ar,
         recipient_name: profile?.full_name || profile?.email || "Recipient",
-        metadata: data.metadata ?? {},
+        metadata: (data.metadata ?? {}) as never,
       })
       .select()
       .single();
