@@ -3,6 +3,8 @@ import { BookOpen, Landmark, ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { academies } from "@/data/academies";
+import { VideoHero } from "@/components/VideoHero";
+import explainer from "@/assets/academy-explainer.mp4.asset.json";
 
 export const Route = createFileRoute("/academies")({
   head: () => ({
