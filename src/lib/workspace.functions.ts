@@ -114,8 +114,11 @@ export const startWorkspaceSession = createServerFn({ method: "POST" })
   });
 
 // ============= generateNextTask =============
+// Using a loose type for supabase here because we only call .from(...).insert(...)
+// and don't need full typing for this internal helper.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function generateNextTaskInternal(
-  supabase: { from: (t: string) => { insert: (d: Record<string, unknown>) => Promise<{ error: { message: string } | null }> } },
+  supabase: any,
   userId: string,
   sessionId: string,
   language: "ar" | "en",
