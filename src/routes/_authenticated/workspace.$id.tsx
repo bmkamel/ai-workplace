@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { generateNextTask, submitTask, sendManagerMessage } from "@/lib/workspace.functions";
+import { generateNextTask, submitTask, sendManagerMessage, ensureDailyTasks } from "@/lib/workspace.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/workspace/$id")({
@@ -59,7 +59,27 @@ function WorkspacePage() {
     setMgrMsgs((mm.data ?? []) as MgrMsg[]);
     setLoading(false);
   }
-  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [id]);
+  const callEnsureDaily = useServerFn(ensureDailyTasks);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await refresh();
+      if (cancelled) return;
+      try {
+        const res = await callEnsureDaily({ data: { sessionId: id, language: ar ? "ar" : "en" } });
+        if (!cancelled && res && (res as { generated?: number }).generated && (res as { generated: number }).generated > 0) {
+          await refresh();
+          toast.success(ar ? `تم توليد ${(res as { generated: number }).generated} مهام لليوم` : `${(res as { generated: number }).generated} new tasks for today`);
+        }
+      } catch {
+        /* silent — manual New Task button still works */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [id]);
 
   if (loading || !session) {
     return <div className="mx-auto max-w-6xl px-4 py-16 text-cream/60">…</div>;
