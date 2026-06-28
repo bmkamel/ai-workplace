@@ -1,33 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 
 const MAX_USER_TURNS = 8;
 const POINTS_INTERVIEW_COMPLETE = 150;
 const POINTS_INTERVIEW_ACCEPTED = 250;
 
-type Msg = { role: "system" | "assistant" | "user"; content: string };
+type Msg = AIMessage;
 
 async function callAI(messages: Msg[], jsonMode = false): Promise<string> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("Missing LOVABLE_API_KEY");
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages,
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-    }),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    if (res.status === 429) throw new Error("AI rate limit. Try again shortly.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Contact admin.");
-    throw new Error(`AI error ${res.status}: ${text.slice(0, 200)}`);
-  }
-  const payload = await res.json();
-  return payload?.choices?.[0]?.message?.content ?? "";
+  const { content } = await aiChat({ messages, jsonMode });
+  return content;
 }
 
 function buildSystemPrompt(opts: {
