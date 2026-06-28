@@ -34,12 +34,15 @@ import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
 import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
+import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
 import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
+import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
@@ -192,6 +195,12 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOfficeSkillsRoute =
+  AuthenticatedOfficeSkillsRouteImport.update({
+    id: '/office-skills',
+    path: '/office-skills',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOfficeRoute = AuthenticatedOfficeRouteImport.update({
   id: '/office',
   path: '/office',
@@ -208,6 +217,12 @@ const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
   path: '/inventory',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFraudDetectionRoute =
+  AuthenticatedFraudDetectionRouteImport.update({
+    id: '/fraud-detection',
+    path: '/fraud-detection',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFixedAssetsRoute =
   AuthenticatedFixedAssetsRouteImport.update({
     id: '/fixed-assets',
@@ -223,6 +238,11 @@ const AuthenticatedFinancialReportsRoute =
 const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
   id: '/erp',
   path: '/erp',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -385,12 +405,15 @@ export interface FileRoutesByFullPath {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documents': typeof AuthenticatedDocumentsRoute
   '/erp': typeof AuthenticatedErpRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
+  '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
+  '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -441,12 +464,15 @@ export interface FileRoutesByTo {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documents': typeof AuthenticatedDocumentsRoute
   '/erp': typeof AuthenticatedErpRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
+  '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
+  '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -499,12 +525,15 @@ export interface FileRoutesById {
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
   '/_authenticated/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
+  '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/office': typeof AuthenticatedOfficeRoute
+  '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
@@ -557,12 +586,15 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/crm'
     | '/dashboard'
+    | '/documents'
     | '/erp'
     | '/financial-reports'
     | '/fixed-assets'
+    | '/fraud-detection'
     | '/inventory'
     | '/notifications'
     | '/office'
+    | '/office-skills'
     | '/onboarding'
     | '/payroll'
     | '/procurement'
@@ -613,12 +645,15 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/crm'
     | '/dashboard'
+    | '/documents'
     | '/erp'
     | '/financial-reports'
     | '/fixed-assets'
+    | '/fraud-detection'
     | '/inventory'
     | '/notifications'
     | '/office'
+    | '/office-skills'
     | '/onboarding'
     | '/payroll'
     | '/procurement'
@@ -670,12 +705,15 @@ export interface FileRouteTypes {
     | '/_authenticated/certificates'
     | '/_authenticated/crm'
     | '/_authenticated/dashboard'
+    | '/_authenticated/documents'
     | '/_authenticated/erp'
     | '/_authenticated/financial-reports'
     | '/_authenticated/fixed-assets'
+    | '/_authenticated/fraud-detection'
     | '/_authenticated/inventory'
     | '/_authenticated/notifications'
     | '/_authenticated/office'
+    | '/_authenticated/office-skills'
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
     | '/_authenticated/procurement'
@@ -900,6 +938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/office-skills': {
+      id: '/_authenticated/office-skills'
+      path: '/office-skills'
+      fullPath: '/office-skills'
+      preLoaderRoute: typeof AuthenticatedOfficeSkillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/office': {
       id: '/_authenticated/office'
       path: '/office'
@@ -921,6 +966,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventoryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fraud-detection': {
+      id: '/_authenticated/fraud-detection'
+      path: '/fraud-detection'
+      fullPath: '/fraud-detection'
+      preLoaderRoute: typeof AuthenticatedFraudDetectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/fixed-assets': {
       id: '/_authenticated/fixed-assets'
       path: '/fixed-assets'
@@ -940,6 +992,13 @@ declare module '@tanstack/react-router' {
       path: '/erp'
       fullPath: '/erp'
       preLoaderRoute: typeof AuthenticatedErpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -1137,12 +1196,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
   AuthenticatedFinancialReportsRoute: typeof AuthenticatedFinancialReportsRoute
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
+  AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOfficeRoute: typeof AuthenticatedOfficeRoute
+  AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
@@ -1179,12 +1241,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
   AuthenticatedFinancialReportsRoute: AuthenticatedFinancialReportsRoute,
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
+  AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOfficeRoute: AuthenticatedOfficeRoute,
+  AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
