@@ -203,6 +203,8 @@ function Dashboard() {
         <Link to="/notifications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الإشعارات" : "Notifications"}</Link>
         <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
         <Link to="/career-progression" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مساري المهني" : "My Career"}</Link>
+        <Link to="/office" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المكتب الرقمي" : "Digital Office"}</Link>
+        <Link to="/achievements" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "إنجازاتي" : "Achievements"}</Link>
         {roles.includes("admin") && (
           <>
             <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
