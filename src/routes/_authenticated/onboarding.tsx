@@ -192,18 +192,39 @@ function OnboardingPage() {
   async function finish() {
     setSaving(true);
     try {
-      await persistStep(steps.length - 1, true);
+      const { error: upErr } = await supabase.from("user_onboarding").upsert(
+        {
+          user_id: (await supabase.auth.getUser()).data.user!.id,
+          country_id: countryId,
+          industry_id: industryId,
+          job_level_id: levelId,
+          current_step: steps.length,
+          completed: true,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+      if (upErr) {
+        console.error("onboarding upsert error", upErr);
+        toast.error(ar ? "تعذّر حفظ الإعداد" : "Failed to save onboarding");
+        return;
+      }
+      // Best-effort points award; do NOT block navigation on failure
       const { data: u } = await supabase.auth.getUser();
       if (u.user) {
-        await supabase.from("points_ledger").insert({
+        const { error: pErr } = await supabase.from("points_ledger").insert({
           user_id: u.user.id,
           delta: 100,
           reason: "onboarding_completed",
           metadata: { country_id: countryId, industry_id: industryId, job_level_id: levelId },
         });
+        if (pErr) console.warn("points award skipped", pErr.message);
       }
       toast.success(ar ? "+100 نقطة 🎉" : "+100 points 🎉");
       navigate({ to: "/virtual-jobs" });
+    } catch (e) {
+      console.error(e);
+      toast.error((e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -218,6 +239,14 @@ function OnboardingPage() {
   function goBack() {
     setStep(Math.max(step - 1, 0));
   }
+
+  // Auto-finish & navigate as soon as user lands on the "Done" step with all required selections.
+  useEffect(() => {
+    if (step === 4 && countryId && industryId && levelId && !saving) {
+      finish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const canNext =
     (step === 0 && !!countryId) ||
@@ -367,7 +396,7 @@ function OnboardingPage() {
               {levels.map((l) => (
                 <button
                   key={l.id}
-                  onClick={async () => { setLevelId(l.id); await persistStep(4); setStep(4); }}
+                  onClick={async () => { setLevelId(l.id); setStep(4); await new Promise(r => setTimeout(r, 50)); }}
                   className={`text-start rounded-xl border p-4 transition-all ${
                     levelId === l.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
