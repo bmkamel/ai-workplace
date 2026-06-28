@@ -72,6 +72,17 @@ export interface AIChatOptions {
   temperature?: number;
   /** Max retries on 429/5xx (default 2 → up to 3 attempts). */
   maxRetries?: number;
+  /** Logging context (written to public.ai_gateway_logs). */
+  userId?: string;
+  agentCode?: string;
+  operation?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface AIUsage {
+  promptTokens?: number;
+  completionTokens?: number;
+  totalTokens?: number;
 }
 
 export interface AIChatResult {
@@ -79,6 +90,8 @@ export interface AIChatResult {
   provider: string;
   model: string;
   attempts: number;
+  usage?: AIUsage;
+  latencyMs: number;
 }
 
 const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string }> = {
