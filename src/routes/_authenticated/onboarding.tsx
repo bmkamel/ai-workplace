@@ -388,7 +388,7 @@ function OnboardingPage() {
               {levels.map((l) => (
                 <button
                   key={l.id}
-                  onClick={async () => { setLevelId(l.id); await persistStep(4); setStep(4); }}
+                  onClick={async () => { setLevelId(l.id); setStep(4); await new Promise(r => setTimeout(r, 50)); }}
                   className={`text-start rounded-xl border p-4 transition-all ${
                     levelId === l.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
