@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 
 const MAX_USER_TURNS = 8;
@@ -68,7 +68,7 @@ const StartInput = z.object({
 });
 
 export const startInterview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => StartInput.parse(i))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -146,7 +146,7 @@ const SendInput = z.object({
 });
 
 export const sendInterviewMessage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => SendInput.parse(i))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
