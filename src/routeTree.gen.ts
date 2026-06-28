@@ -27,6 +27,7 @@ import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
+import { Route as AuthenticatedWorkforceRouteImport } from './routes/_authenticated/workforce'
 import { Route as AuthenticatedWorkflowsRouteImport } from './routes/_authenticated/workflows'
 import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
@@ -208,6 +209,11 @@ const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => AcademiesRoute,
+} as any)
+const AuthenticatedWorkforceRoute = AuthenticatedWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
   id: '/workflows',
@@ -794,6 +800,7 @@ export interface FileRoutesByFullPath {
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
+  '/workforce': typeof AuthenticatedWorkforceRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -903,6 +910,7 @@ export interface FileRoutesByTo {
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
+  '/workforce': typeof AuthenticatedWorkforceRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -1016,6 +1024,7 @@ export interface FileRoutesById {
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/_authenticated/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/_authenticated/workflows': typeof AuthenticatedWorkflowsRoute
+  '/_authenticated/workforce': typeof AuthenticatedWorkforceRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -1129,6 +1138,7 @@ export interface FileRouteTypes {
     | '/virtual-jobs'
     | '/virtual-offers'
     | '/workflows'
+    | '/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -1238,6 +1248,7 @@ export interface FileRouteTypes {
     | '/virtual-jobs'
     | '/virtual-offers'
     | '/workflows'
+    | '/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -1350,6 +1361,7 @@ export interface FileRouteTypes {
     | '/_authenticated/virtual-jobs'
     | '/_authenticated/virtual-offers'
     | '/_authenticated/workflows'
+    | '/_authenticated/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -1539,6 +1551,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/academies/$slug'
       preLoaderRoute: typeof AcademiesSlugRouteImport
       parentRoute: typeof AcademiesRoute
+    }
+    '/_authenticated/workforce': {
+      id: '/_authenticated/workforce'
+      path: '/workforce'
+      fullPath: '/workforce'
+      preLoaderRoute: typeof AuthenticatedWorkforceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/workflows': {
       id: '/_authenticated/workflows'
@@ -2319,6 +2338,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedVirtualOffersRoute: typeof AuthenticatedVirtualOffersRoute
   AuthenticatedWorkflowsRoute: typeof AuthenticatedWorkflowsRoute
+  AuthenticatedWorkforceRoute: typeof AuthenticatedWorkforceRoute
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
   AuthenticatedAdminAiGatewayLogsRoute: typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -2401,6 +2421,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedVirtualOffersRoute: AuthenticatedVirtualOffersRoute,
   AuthenticatedWorkflowsRoute: AuthenticatedWorkflowsRoute,
+  AuthenticatedWorkforceRoute: AuthenticatedWorkforceRoute,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
   AuthenticatedAdminAiGatewayLogsRoute: AuthenticatedAdminAiGatewayLogsRoute,
