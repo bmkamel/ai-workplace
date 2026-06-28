@@ -8,6 +8,9 @@ import {
   ArrowRight,
   Sparkles,
   Briefcase,
+  Mail,
+  Phone,
+  MessageCircle,
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Section, SectionHeading, FeatureCard, BulletList } from "@/components/site/Section";
