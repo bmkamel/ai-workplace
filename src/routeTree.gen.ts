@@ -63,15 +63,19 @@ import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/cr
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
 import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
+import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
 import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
+import { Route as AuthenticatedAskFinanceRouteImport } from './routes/_authenticated/ask-finance'
 import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
+import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
+import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
@@ -379,6 +383,12 @@ const AuthenticatedCertificatesRoute =
     path: '/certificates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCashFlowForecastRoute =
+  AuthenticatedCashFlowForecastRouteImport.update({
+    id: '/cash-flow-forecast',
+    path: '/cash-flow-forecast',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCareerProgressionRoute =
   AuthenticatedCareerProgressionRouteImport.update({
     id: '/career-progression',
@@ -399,6 +409,11 @@ const AuthenticatedBankReconciliationRoute =
 const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAskFinanceRoute = AuthenticatedAskFinanceRouteImport.update({
+  id: '/ask-finance',
+  path: '/ask-finance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedApplicationsRoute =
@@ -430,6 +445,16 @@ const AuthenticatedWorkspaceIndexRoute =
     path: '/workspace/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicWebhookRoute = ApiPublicWebhookRouteImport.update({
+  id: '/api/public/webhook',
+  path: '/api/public/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStatsRoute = ApiPublicStatsRouteImport.update({
+  id: '/api/public/stats',
+  path: '/api/public/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedWorkspaceIdRoute =
   AuthenticatedWorkspaceIdRouteImport.update({
     id: '/workspace/$id',
@@ -554,10 +579,12 @@ export interface FileRoutesByFullPath {
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/applications': typeof AuthenticatedApplicationsRoute
+  '/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
@@ -617,6 +644,8 @@ export interface FileRoutesByFullPath {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -636,10 +665,12 @@ export interface FileRoutesByTo {
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/applications': typeof AuthenticatedApplicationsRoute
+  '/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
@@ -699,6 +730,8 @@ export interface FileRoutesByTo {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -720,10 +753,12 @@ export interface FileRoutesById {
   '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/applications': typeof AuthenticatedApplicationsRoute
+  '/_authenticated/ask-finance': typeof AuthenticatedAskFinanceRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/_authenticated/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
@@ -783,6 +818,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -804,10 +841,12 @@ export interface FileRouteTypes {
     | '/aging-reports'
     | '/analytics'
     | '/applications'
+    | '/ask-finance'
     | '/assistant'
     | '/bank-reconciliation'
     | '/budgets'
     | '/career-progression'
+    | '/cash-flow-forecast'
     | '/certificates'
     | '/commitments'
     | '/contracts'
@@ -867,6 +906,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/interview/$id'
     | '/workspace/$id'
+    | '/api/public/stats'
+    | '/api/public/webhook'
     | '/workspace/'
     | '/interview/$id/scorecard'
   fileRoutesByTo: FileRoutesByTo
@@ -886,10 +927,12 @@ export interface FileRouteTypes {
     | '/aging-reports'
     | '/analytics'
     | '/applications'
+    | '/ask-finance'
     | '/assistant'
     | '/bank-reconciliation'
     | '/budgets'
     | '/career-progression'
+    | '/cash-flow-forecast'
     | '/certificates'
     | '/commitments'
     | '/contracts'
@@ -949,6 +992,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/interview/$id'
     | '/workspace/$id'
+    | '/api/public/stats'
+    | '/api/public/webhook'
     | '/workspace'
     | '/interview/$id/scorecard'
   id:
@@ -969,10 +1014,12 @@ export interface FileRouteTypes {
     | '/_authenticated/aging-reports'
     | '/_authenticated/analytics'
     | '/_authenticated/applications'
+    | '/_authenticated/ask-finance'
     | '/_authenticated/assistant'
     | '/_authenticated/bank-reconciliation'
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
+    | '/_authenticated/cash-flow-forecast'
     | '/_authenticated/certificates'
     | '/_authenticated/commitments'
     | '/_authenticated/contracts'
@@ -1032,6 +1079,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/interview/$id'
     | '/_authenticated/workspace/$id'
+    | '/api/public/stats'
+    | '/api/public/webhook'
     | '/_authenticated/workspace/'
     | '/_authenticated/interview/$id/scorecard'
   fileRoutesById: FileRoutesById
@@ -1050,6 +1099,8 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
   VerifyRefRoute: typeof VerifyRefRoute
+  ApiPublicStatsRoute: typeof ApiPublicStatsRoute
+  ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1432,6 +1483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cash-flow-forecast': {
+      id: '/_authenticated/cash-flow-forecast'
+      path: '/cash-flow-forecast'
+      fullPath: '/cash-flow-forecast'
+      preLoaderRoute: typeof AuthenticatedCashFlowForecastRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/career-progression': {
       id: '/_authenticated/career-progression'
       path: '/career-progression'
@@ -1458,6 +1516,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ask-finance': {
+      id: '/_authenticated/ask-finance'
+      path: '/ask-finance'
+      fullPath: '/ask-finance'
+      preLoaderRoute: typeof AuthenticatedAskFinanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/applications': {
@@ -1494,6 +1559,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspace/'
       preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/webhook': {
+      id: '/api/public/webhook'
+      path: '/api/public/webhook'
+      fullPath: '/api/public/webhook'
+      preLoaderRoute: typeof ApiPublicWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/stats': {
+      id: '/api/public/stats'
+      path: '/api/public/stats'
+      fullPath: '/api/public/stats'
+      preLoaderRoute: typeof ApiPublicStatsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/workspace/$id': {
       id: '/_authenticated/workspace/$id'
@@ -1644,10 +1723,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgingReportsRoute: typeof AuthenticatedAgingReportsRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedApplicationsRoute: typeof AuthenticatedApplicationsRoute
+  AuthenticatedAskFinanceRoute: typeof AuthenticatedAskFinanceRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBankReconciliationRoute: typeof AuthenticatedBankReconciliationRoute
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
+  AuthenticatedCashFlowForecastRoute: typeof AuthenticatedCashFlowForecastRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
@@ -1712,10 +1793,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgingReportsRoute: AuthenticatedAgingReportsRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedApplicationsRoute: AuthenticatedApplicationsRoute,
+  AuthenticatedAskFinanceRoute: AuthenticatedAskFinanceRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBankReconciliationRoute: AuthenticatedBankReconciliationRoute,
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
+  AuthenticatedCashFlowForecastRoute: AuthenticatedCashFlowForecastRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
@@ -1816,6 +1899,8 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
   VerifyRefRoute: VerifyRefRoute,
+  ApiPublicStatsRoute: ApiPublicStatsRoute,
+  ApiPublicWebhookRoute: ApiPublicWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
