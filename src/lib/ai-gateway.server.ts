@@ -110,7 +110,7 @@ async function callOnce(
   providerCode: string,
   body: Record<string, unknown>,
   headers: Record<string, string>,
-): Promise<{ content: string }> {
+): Promise<{ content: string; usage?: AIUsage }> {
   let res: Response;
   try {
     res = await fetch(cfg.url, { method: "POST", headers, body: JSON.stringify(body) });
@@ -130,7 +130,48 @@ async function callOnce(
     throw new AIGatewayError({ code: "upstream_error", message: `AI ${res.status}: ${text.slice(0, 200)}`, provider: providerCode, status: res.status, retryable: false });
   }
   const payload = await res.json();
-  return { content: payload?.choices?.[0]?.message?.content ?? "" };
+  const u = payload?.usage ?? {};
+  const usage: AIUsage = {
+    promptTokens: u.prompt_tokens,
+    completionTokens: u.completion_tokens,
+    totalTokens: u.total_tokens,
+  };
+  return { content: payload?.choices?.[0]?.message?.content ?? "", usage };
+}
+
+/** Best-effort insert into ai_gateway_logs — never throws, never blocks the caller. */
+async function logUsage(row: {
+  user_id?: string;
+  agent_code?: string;
+  provider: string;
+  model: string;
+  operation?: string;
+  latency_ms: number;
+  usage?: AIUsage;
+  status: "success" | "error";
+  error_message?: string;
+  metadata?: Record<string, unknown>;
+}): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("ai_gateway_logs").insert({
+      user_id: row.user_id ?? null,
+      agent_code: row.agent_code ?? null,
+      provider: row.provider,
+      model: row.model,
+      operation: row.operation ?? "chat",
+      latency_ms: row.latency_ms,
+      prompt_tokens: row.usage?.promptTokens ?? null,
+      completion_tokens: row.usage?.completionTokens ?? null,
+      total_tokens: row.usage?.totalTokens ?? null,
+      cost_credits: 0,
+      status: row.status,
+      error_message: row.error_message ?? null,
+      metadata: row.metadata ?? {},
+    });
+  } catch {
+    // Logging failures must never break the AI call.
+  }
 }
 
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
@@ -152,18 +193,42 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
   const maxRetries = Math.max(0, opts.maxRetries ?? 2);
+  const startedAt = Date.now();
   let lastErr: unknown;
   for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
     try {
-      const { content } = await callOnce(cfg, providerCode, body, headers);
-      return { content, provider: providerCode, model, attempts: attempt };
+      const { content, usage } = await callOnce(cfg, providerCode, body, headers);
+      const latencyMs = Date.now() - startedAt;
+      void logUsage({
+        user_id: opts.userId,
+        agent_code: opts.agentCode,
+        provider: providerCode,
+        model,
+        operation: opts.operation,
+        latency_ms: latencyMs,
+        usage,
+        status: "success",
+        metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
+      });
+      return { content, provider: providerCode, model, attempts: attempt, usage, latencyMs };
     } catch (e) {
       lastErr = e;
       if (!(e instanceof AIGatewayError) || !e.retryable || attempt > maxRetries) break;
-      // Exponential backoff: 400ms, 1s, 2.4s
       await sleep(400 * Math.pow(2.5, attempt - 1));
     }
   }
+  const latencyMs = Date.now() - startedAt;
+  void logUsage({
+    user_id: opts.userId,
+    agent_code: opts.agentCode,
+    provider: providerCode,
+    model,
+    operation: opts.operation,
+    latency_ms: latencyMs,
+    status: "error",
+    error_message: lastErr instanceof Error ? lastErr.message.slice(0, 500) : String(lastErr).slice(0, 500),
+    metadata: { code: lastErr instanceof AIGatewayError ? lastErr.code : "unknown", ...(opts.metadata ?? {}) },
+  });
   throw lastErr;
 }
 
@@ -172,7 +237,6 @@ export async function aiJSON<T = unknown>(opts: AIChatOptions): Promise<{ data: 
   const result = await aiChat({ ...opts, jsonMode: true });
   let data: T | null = null;
   try {
-    // Tolerate models that wrap JSON in code fences or prose
     const match = result.content.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
     data = JSON.parse(match ? match[0] : result.content) as T;
   } catch { /* leave null */ }
