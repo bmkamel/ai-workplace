@@ -168,12 +168,23 @@ function VirtualJobsPage() {
               </div>
               <p className="mt-3 text-sm text-cream/75 leading-relaxed">{ar ? c.description_ar : c.description_en}</p>
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-[11px] text-gold/70 italic">{t.soon}</span>
+                <span className="text-[11px] text-gold/70 italic">{ar ? "مقابلة بالذكاء الاصطناعي" : "AI-powered interview"}</span>
                 <button
-                  disabled
-                  className="inline-flex items-center gap-1.5 rounded-md bg-gold/30 px-3 py-1.5 text-xs font-semibold text-navy-deep/80 cursor-not-allowed"
-                  title={t.soon}
+                  disabled={!level || starting === c.id}
+                  onClick={async () => {
+                    if (!level) return;
+                    setStarting(c.id);
+                    try {
+                      const res = await callStart({ data: { virtualCompanyId: c.id, jobLevelId: level.id, language: ar ? "ar" : "en" } });
+                      navigate({ to: "/interview/$id", params: { id: res.interviewId } });
+                    } catch (e) {
+                      toast.error((e as Error).message);
+                      setStarting(null);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-gold px-3 py-1.5 text-xs font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-50"
                 >
+                  {starting === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                   {t.apply} <Arrow className="h-3.5 w-3.5" />
                 </button>
               </div>
