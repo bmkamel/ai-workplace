@@ -134,6 +134,59 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_emails: {
+        Row: {
+          body: string
+          created_at: string
+          direction: string
+          from_name: string
+          from_role: string | null
+          id: string
+          is_read: boolean
+          related_task_id: string | null
+          session_id: string
+          subject: string
+          to_name: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          direction: string
+          from_name: string
+          from_role?: string | null
+          id?: string
+          is_read?: boolean
+          related_task_id?: string | null
+          session_id: string
+          subject: string
+          to_name: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          direction?: string
+          from_name?: string
+          from_role?: string | null
+          id?: string
+          is_read?: boolean
+          related_task_id?: string | null
+          session_id?: string
+          subject?: string
+          to_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internal_emails_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interview_messages: {
         Row: {
           content: string
@@ -288,6 +341,41 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      manager_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manager_messages_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       points_ledger: {
         Row: {
@@ -557,6 +645,137 @@ export type Database = {
           },
           {
             foreignKeyName: "virtual_offers_virtual_company_id_fkey"
+            columns: ["virtual_company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_tasks: {
+        Row: {
+          ai_feedback: string | null
+          category: string | null
+          created_at: string
+          description: string
+          difficulty: string | null
+          due_at: string | null
+          id: string
+          points_awarded: number | null
+          reviewed_at: string | null
+          score: number | null
+          session_id: string
+          status: string
+          submission: string | null
+          submitted_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_feedback?: string | null
+          category?: string | null
+          created_at?: string
+          description: string
+          difficulty?: string | null
+          due_at?: string | null
+          id?: string
+          points_awarded?: number | null
+          reviewed_at?: string | null
+          score?: number | null
+          session_id: string
+          status?: string
+          submission?: string | null
+          submitted_at?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_feedback?: string | null
+          category?: string | null
+          created_at?: string
+          description?: string
+          difficulty?: string | null
+          due_at?: string | null
+          id?: string
+          points_awarded?: number | null
+          reviewed_at?: string | null
+          score?: number | null
+          session_id?: string
+          status?: string
+          submission?: string | null
+          submitted_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_tasks_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_sessions: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          id: string
+          job_level_id: string | null
+          job_title: string
+          performance_score: number | null
+          started_at: string
+          status: string
+          tasks_completed: number | null
+          total_hours: number | null
+          updated_at: string
+          user_id: string
+          virtual_company_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          job_level_id?: string | null
+          job_title: string
+          performance_score?: number | null
+          started_at?: string
+          status?: string
+          tasks_completed?: number | null
+          total_hours?: number | null
+          updated_at?: string
+          user_id: string
+          virtual_company_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          job_level_id?: string | null
+          job_title?: string
+          performance_score?: number | null
+          started_at?: string
+          status?: string
+          tasks_completed?: number | null
+          total_hours?: number | null
+          updated_at?: string
+          user_id?: string
+          virtual_company_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_sessions_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_sessions_virtual_company_id_fkey"
             columns: ["virtual_company_id"]
             isOneToOne: false
             referencedRelation: "virtual_companies"
