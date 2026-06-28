@@ -1,0 +1,129 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiJSON } from "@/lib/ai-gateway.server";
+
+// Evaluate user's eligibility for next career level based on competency, work hours, transactions
+export const evaluatePromotion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+
+    const [{ data: levels }, { data: progression }, { data: scores }, { data: tasks }, { data: journals }] = await Promise.all([
+      supabase.from("career_levels").select("*").order("rank"),
+      supabase.from("user_career_progression").select("level_code, promoted_at").eq("user_id", userId).order("promoted_at", { ascending: false }).limit(1),
+      supabase.from("user_competency_scores").select("current_level").eq("user_id", userId),
+      supabase.from("work_tasks").select("id, status").eq("user_id", userId).eq("status", "completed"),
+      supabase.from("erp_journal_entries").select("id").eq("created_by", userId),
+    ]);
+
+    const sortedLevels = levels ?? [];
+    const current = progression?.[0]?.level_code ?? "graduate";
+    const currentIdx = sortedLevels.findIndex((l) => l.code === current);
+    const next = sortedLevels[currentIdx + 1] ?? null;
+
+    const avgCompetency = scores && scores.length > 0
+      ? (scores.reduce((s, x) => s + Number(x.current_level ?? 0), 0) / scores.length) * 20
+      : 0;
+    const workHours = (tasks?.length ?? 0) * 0.5;
+    const transactions = (journals?.length ?? 0);
+
+    const eligible = next
+      ? avgCompetency >= Number(next.min_competency_score ?? 0) &&
+        workHours >= Number(next.min_work_hours ?? 0) &&
+        transactions >= Number(next.min_transactions ?? 0)
+      : false;
+
+    return {
+      current_level: current,
+      next_level: next,
+      metrics: { competency_score: Math.round(avgCompetency), work_hours: workHours, transactions },
+      eligible,
+    };
+  });
+
+export const requestPromotion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { data: levels } = await supabase.from("career_levels").select("*").order("rank");
+    const { data: prog } = await supabase.from("user_career_progression").select("level_code").eq("user_id", userId).order("promoted_at", { ascending: false }).limit(1);
+    const currentIdx = (levels ?? []).findIndex((l) => l.code === (prog?.[0]?.level_code ?? "graduate"));
+    const next = (levels ?? [])[currentIdx + 1];
+    if (!next) throw new Error("Already at top level");
+
+    const { data: scores } = await supabase.from("user_competency_scores").select("current_level").eq("user_id", userId);
+    const avgCompetency = scores && scores.length > 0 ? (scores.reduce((s, x) => s + Number(x.current_level ?? 0), 0) / scores.length) * 20 : 0;
+
+    const { error } = await supabase.from("user_career_progression").insert({
+      user_id: userId,
+      level_code: next.code,
+      promoted_by: "ai_manager",
+      reason: `Auto-promoted based on competency ${Math.round(avgCompetency)} and performance evidence.`,
+      competency_snapshot: { competency_score: Math.round(avgCompetency) } as never,
+    });
+    if (error) throw error;
+    return { ok: true, new_level: next };
+  });
+
+// Aggregate full professional experience transcript
+export const getExperienceTranscript = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const [tasks, journals, invoices, emails, meetings, reviews, certs, progression, scores] = await Promise.all([
+      supabase.from("work_tasks").select("id, status").eq("user_id", userId),
+      supabase.from("erp_journal_entries").select("id, entry_date").eq("created_by", userId),
+      supabase.from("sales_invoices").select("id").eq("created_by", userId),
+      supabase.from("internal_emails").select("id").eq("from_user", userId),
+      supabase.from("weekly_meetings").select("id").eq("user_id", userId),
+      supabase.from("performance_reviews").select("id, overall_score, period").eq("user_id", userId),
+      supabase.from("certificates").select("id, reference, title_en").eq("user_id", userId),
+      supabase.from("user_career_progression").select("level_code, promoted_at, reason").eq("user_id", userId).order("promoted_at"),
+      supabase.from("user_competency_scores").select("current_level, competencies(name_en, category)").eq("user_id", userId),
+    ]);
+    return {
+      summary: {
+        completed_tasks: tasks.data?.filter((t) => t.status === "completed").length ?? 0,
+        journal_entries: journals.data?.length ?? 0,
+        invoices: invoices.data?.length ?? 0,
+        emails: emails.data?.length ?? 0,
+        meetings: meetings.data?.length ?? 0,
+        reviews: reviews.data?.length ?? 0,
+        certificates: certs.data?.length ?? 0,
+        work_hours: ((tasks.data?.length ?? 0) * 0.5).toFixed(1),
+      },
+      progression: progression.data ?? [],
+      reviews: reviews.data ?? [],
+      certificates: certs.data ?? [],
+      competencies: scores.data ?? [],
+    };
+  });
+
+// Run a simulation scenario with AI evaluation
+export const runScenario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ scenario_id: z.string().uuid(), submission: z.string().min(1) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: scenario } = await supabase.from("simulation_scenarios").select("*").eq("id", data.scenario_id).maybeSingle();
+    if (!scenario) throw new Error("Scenario not found");
+
+    const system = `You are a senior evaluator for accounting/finance scenarios. Return JSON: { score: number 0-100, feedback: string, strengths: string[], weaknesses: string[] }`;
+    const prompt = `Scenario: ${scenario.title_en}\nCategory: ${scenario.category}\nExpected outcomes: ${JSON.stringify(scenario.expected_outcomes)}\nSteps: ${JSON.stringify(scenario.steps)}\n\nCandidate submission:\n${data.submission}`;
+    const { data: eval_ } = await aiJSON({ messages: [{ role: "system", content: system }, { role: "user", content: prompt }] });
+    const evalObj = (eval_ ?? {}) as { score?: number; feedback?: string };
+    const score = Math.max(0, Math.min(100, Number(evalObj.score ?? 0)));
+
+    const { data: run, error } = await supabase.from("user_scenario_runs").insert({
+      user_id: userId,
+      scenario_id: data.scenario_id,
+      status: "completed",
+      score,
+      ai_feedback: evalObj.feedback ?? "",
+      completed_at: new Date().toISOString(),
+      artifacts: { submission: data.submission, evaluation: eval_ } as never,
+    }).select().single();
+    if (error) throw error;
+    return { run, score, evaluation: eval_ };
+  });
