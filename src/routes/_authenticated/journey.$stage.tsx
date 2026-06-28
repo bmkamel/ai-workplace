@@ -145,7 +145,7 @@ function StageQuestPage() {
           const bonus = await award({
             data: {
               stageKey,
-              amount: stage.bonusXp,
+              amount: stageBonus,
               reason: `journey.${stageKey}.bonus`,
             },
           });
@@ -153,8 +153,8 @@ function StageQuestPage() {
             setBonusAwarded(true);
             toast.success(
               ar
-                ? `🏆 مكافأة إكمال المرحلة: +${stage.bonusXp} XP`
-                : `🏆 Stage completion bonus: +${stage.bonusXp} XP`,
+                ? `🏆 مكافأة إكمال المرحلة: +${stageBonus} XP`
+                : `🏆 Stage completion bonus: +${stageBonus} XP`,
             );
           }
         }
