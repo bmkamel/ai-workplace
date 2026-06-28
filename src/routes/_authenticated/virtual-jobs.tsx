@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight, Loader2, CheckCircle2, Clock, GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { startInterview } from "@/lib/interview.functions";
+import { deriveRequirements } from "@/lib/job-requirements";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-jobs")({
@@ -23,7 +24,7 @@ type Company = {
   industries: { name_en: string; name_ar: string; slug: string } | null;
   countries: { name_en: string; name_ar: string; code: string } | null;
 };
-type Level = { id: string; name_en: string; name_ar: string };
+type Level = { id: string; name_en: string; name_ar: string; description_en: string | null; description_ar: string | null; rank: number | null; category: string | null };
 
 function VirtualJobsPage() {
   const { lang } = useLang();
@@ -86,7 +87,7 @@ function VirtualJobsPage() {
 
       const [{ data: lvl }, { data: cos }] = await Promise.all([
         ob.job_level_id
-          ? supabase.from("job_levels").select("id,name_en,name_ar").eq("id", ob.job_level_id).maybeSingle()
+          ? supabase.from("job_levels").select("id,name_en,name_ar,description_en,description_ar,rank,category").eq("id", ob.job_level_id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase
           .from("virtual_companies")
