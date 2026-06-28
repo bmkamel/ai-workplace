@@ -144,6 +144,14 @@ function JourneyPage() {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<Record<string, boolean>>({});
 
+  const fetchProgress = useServerFn(getJourneyProgress);
+  const { data: liveProgress } = useQuery({
+    queryKey: ["journey-progress"],
+    queryFn: () => fetchProgress(),
+    refetchOnWindowFocus: true,
+    staleTime: 30_000,
+  });
+
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem("bmk.journey.seen");
@@ -165,12 +173,25 @@ function JourneyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  // Merge: a stage counts as complete if the user actually finished it
+  // (from real DB events) OR has at least viewed it in the tour.
+  const completed = useMemo<Record<string, boolean>>(() => {
+    const merged: Record<string, boolean> = { ...seen };
+    if (liveProgress) {
+      for (const key of Object.keys(liveProgress)) {
+        if ((liveProgress as any)[key]) merged[key] = true;
+      }
+    }
+    return merged;
+  }, [seen, liveProgress]);
+
   const totalXP = useMemo(
-    () => STAGES.filter((s) => seen[s.key]).reduce((sum, s) => sum + s.rewardPts, 0),
-    [seen],
+    () => STAGES.filter((s) => completed[s.key]).reduce((sum, s) => sum + s.rewardPts, 0),
+    [completed],
   );
   const maxXP = STAGES.reduce((s, st) => s + st.rewardPts, 0);
-  const progress = Math.round((Object.values(seen).filter(Boolean).length / STAGES.length) * 100);
+  const doneCount = STAGES.filter((s) => completed[s.key]).length;
+  const progress = Math.round((doneCount / STAGES.length) * 100);
 
   const stage = STAGES[active];
   const Icon = stage.icon;
