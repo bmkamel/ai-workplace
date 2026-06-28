@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import bmkLogo from "@/assets/bmk-logo.png";
 import { NotificationsBell } from "@/components/site/NotificationsBell";
+import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
@@ -68,6 +69,7 @@ export function SiteHeader() {
             <Languages className="h-3.5 w-3.5" />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
+          <ThemeSwitcher />
           {user ? (
             <>
               <NotificationsBell />
