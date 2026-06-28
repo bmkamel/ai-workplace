@@ -1,10 +1,25 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Send, Loader2, Award, ArrowLeft, ArrowRight, Briefcase, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  Send,
+  Loader2,
+  Award,
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  CheckCircle2,
+  AlertCircle,
+  Mic,
+  Square,
+  Keyboard,
+  Video,
+  VideoOff,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { sendInterviewMessage } from "@/lib/interview.functions";
+import { transcribeAudio } from "@/lib/transcribe.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/interview/$id")({
@@ -27,6 +42,9 @@ type Interview = {
   summary: string | null;
 };
 
+type Mode = "text" | "voice" | "video";
+const MODE_STORAGE_KEY = "bmk-interview-mode";
+
 function InterviewChatPage() {
   const { id } = Route.useParams();
   const { lang } = useLang();
@@ -34,13 +52,22 @@ function InterviewChatPage() {
   const ar = lang === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const send = useServerFn(sendInterviewMessage);
+  const transcribe = useServerFn(transcribeAudio);
 
   const [interview, setInterview] = useState<Interview | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const camStreamRef = useRef<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const t = ar
     ? {
@@ -63,6 +90,24 @@ function InterviewChatPage() {
         backToJobs: "العودة للوظائف",
         you: "أنت",
         panel: "اللجنة",
+        chooseMode: "اختر طريقة إجراء المقابلة",
+        chooseModeDesc: "يمكنك تغيير الطريقة في أي وقت من شريط الأدوات أعلى المحادثة.",
+        modeText: "كتابة فقط",
+        modeTextDesc: "إجابات نصية عبر لوحة المفاتيح",
+        modeVoice: "صوت فقط",
+        modeVoiceDesc: "تحدث وسيتم تحويل الصوت إلى نص تلقائياً",
+        modeVideo: "صوت وكاميرا",
+        modeVideoDesc: "محاكاة مقابلة كاملة مع معاينة الكاميرا",
+        start: "ابدأ المقابلة",
+        record: "تسجيل",
+        stopRecord: "إيقاف",
+        listening: "جاري الاستماع...",
+        transcribing: "جاري تحويل الصوت...",
+        micDenied: "تعذّر الوصول إلى الميكروفون",
+        camDenied: "تعذّر الوصول إلى الكاميرا",
+        cameraOn: "الكاميرا مفعّلة",
+        cameraOff: "الكاميرا متوقفة",
+        switchMode: "وضع المقابلة",
       }
     : {
         loading: "Loading...",
@@ -84,12 +129,34 @@ function InterviewChatPage() {
         backToJobs: "Back to Jobs",
         you: "You",
         panel: "Panel",
+        chooseMode: "Choose how to take the interview",
+        chooseModeDesc: "You can change the mode anytime from the toolbar.",
+        modeText: "Text only",
+        modeTextDesc: "Type your answers on the keyboard",
+        modeVoice: "Voice only",
+        modeVoiceDesc: "Speak and we'll transcribe automatically",
+        modeVideo: "Voice + Camera",
+        modeVideoDesc: "Full interview simulation with camera preview",
+        start: "Start interview",
+        record: "Record",
+        stopRecord: "Stop",
+        listening: "Listening...",
+        transcribing: "Transcribing...",
+        micDenied: "Microphone access denied",
+        camDenied: "Camera access denied",
+        cameraOn: "Camera on",
+        cameraOff: "Camera off",
+        switchMode: "Interview mode",
       };
 
   async function refresh() {
     const [{ data: iv }, { data: ms }] = await Promise.all([
       supabase.from("interviews").select("*").eq("id", id).maybeSingle(),
-      supabase.from("interview_messages").select("id,role,content,created_at").eq("interview_id", id).order("created_at", { ascending: true }),
+      supabase
+        .from("interview_messages")
+        .select("id,role,content,created_at")
+        .eq("interview_id", id)
+        .order("created_at", { ascending: true }),
     ]);
     setInterview(iv as Interview | null);
     setMessages(((ms ?? []) as Msg[]).filter((m) => m.role !== "system"));
@@ -98,12 +165,140 @@ function InterviewChatPage() {
 
   useEffect(() => {
     refresh();
+    const saved = (typeof window !== "undefined" && (localStorage.getItem(MODE_STORAGE_KEY) as Mode | null)) || null;
+    if (saved === "text" || saved === "voice" || saved === "video") setMode(saved);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
+
+  // Manage camera stream when mode toggles
+  useEffect(() => {
+    let cancelled = false;
+    async function setup() {
+      stopCamera();
+      if (mode !== "video") return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        if (cancelled) {
+          stream.getTracks().forEach((tr) => tr.stop());
+          return;
+        }
+        camStreamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => undefined);
+        }
+      } catch {
+        toast.error(t.camDenied);
+      }
+    }
+    setup();
+    return () => {
+      cancelled = true;
+      stopCamera();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // Clean up on unmount
+  useEffect(() => {
+    return () => {
+      stopRecording();
+      stopCamera();
+    };
+  }, []);
+
+  function stopCamera() {
+    camStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+    camStreamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }
+
+  function stopRecording() {
+    try {
+      recorderRef.current?.state === "recording" && recorderRef.current.stop();
+    } catch {
+      /* ignore */
+    }
+    micStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+    micStreamRef.current = null;
+    recorderRef.current = null;
+  }
+
+  function pickMime(): string {
+    const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/mpeg"];
+    for (const c of candidates) {
+      if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) return c;
+    }
+    return "";
+  }
+
+  async function startRecording() {
+    if (recording || transcribing || sending) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStreamRef.current = stream;
+      const mime = pickMime();
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        const blobType = recorder.mimeType || mime || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: blobType });
+        micStreamRef.current?.getTracks().forEach((tr) => tr.stop());
+        micStreamRef.current = null;
+        recorderRef.current = null;
+        if (blob.size < 1500) {
+          toast.error(ar ? "التسجيل قصير جداً" : "Recording too short");
+          return;
+        }
+        setTranscribing(true);
+        try {
+          const buf = await blob.arrayBuffer();
+          let binary = "";
+          const bytes = new Uint8Array(buf);
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          }
+          const audioBase64 = btoa(binary);
+          const res = await transcribe({
+            data: { audioBase64, mime: blobType.split(";")[0], language: ar ? "ar" : "en" },
+          });
+          const text = (res.text ?? "").trim();
+          if (!text) {
+            toast.error(ar ? "لم يتم التعرف على الصوت" : "No speech detected");
+            return;
+          }
+          setInput((prev) => (prev ? prev + " " + text : text));
+        } catch (err) {
+          toast.error((err as Error).message);
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      toast.error(t.micDenied);
+    }
+  }
+
+  function endRecording() {
+    if (!recording) return;
+    setRecording(false);
+    try {
+      recorderRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
+  }
 
   async function onSend(e: React.FormEvent) {
     e.preventDefault();
@@ -128,25 +323,98 @@ function InterviewChatPage() {
     }
   }
 
+  function chooseMode(m: Mode) {
+    setMode(m);
+    try {
+      localStorage.setItem(MODE_STORAGE_KEY, m);
+    } catch {
+      /* ignore */
+    }
+  }
+
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-16 text-cream/60">{t.loading}</div>;
   if (!interview) return <div className="mx-auto max-w-3xl px-4 py-16 text-cream/60">404</div>;
 
   const isDone = interview.status === "completed";
 
+  // Mode selection gate (only if not yet picked and interview is in progress)
+  if (!mode && !isDone) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 lg:px-8 py-12">
+        <button
+          onClick={() => navigate({ to: "/virtual-jobs" })}
+          className="text-sm text-cream/60 hover:text-gold inline-flex items-center gap-1 mb-6"
+        >
+          <Arrow className="h-3.5 w-3.5" /> {t.backToJobs}
+        </button>
+        <h1 className="font-display text-2xl md:text-3xl text-cream mb-2">{t.chooseMode}</h1>
+        <p className="text-cream/60 text-sm mb-6">{t.chooseModeDesc}</p>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <ModeCard
+            icon={<Keyboard className="h-5 w-5" />}
+            title={t.modeText}
+            desc={t.modeTextDesc}
+            onClick={() => chooseMode("text")}
+          />
+          <ModeCard
+            icon={<Mic className="h-5 w-5" />}
+            title={t.modeVoice}
+            desc={t.modeVoiceDesc}
+            onClick={() => chooseMode("voice")}
+          />
+          <ModeCard
+            icon={<Video className="h-5 w-5" />}
+            title={t.modeVideo}
+            desc={t.modeVideoDesc}
+            onClick={() => chooseMode("video")}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 lg:px-8 py-8">
-      <button onClick={() => navigate({ to: "/virtual-jobs" })} className="text-sm text-cream/60 hover:text-gold inline-flex items-center gap-1 mb-4">
-        <Arrow className="h-3.5 w-3.5" /> {t.backToJobs}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <button
+          onClick={() => navigate({ to: "/virtual-jobs" })}
+          className="text-sm text-cream/60 hover:text-gold inline-flex items-center gap-1"
+        >
+          <Arrow className="h-3.5 w-3.5" /> {t.backToJobs}
+        </button>
+        {!isDone && (
+          <div className="flex items-center gap-1 text-xs">
+            <span className="text-cream/50 me-2">{t.switchMode}:</span>
+            <ModePill active={mode === "text"} onClick={() => chooseMode("text")} icon={<Keyboard className="h-3.5 w-3.5" />} label={t.modeText} />
+            <ModePill active={mode === "voice"} onClick={() => chooseMode("voice")} icon={<Mic className="h-3.5 w-3.5" />} label={t.modeVoice} />
+            <ModePill active={mode === "video"} onClick={() => chooseMode("video")} icon={<Video className="h-3.5 w-3.5" />} label={t.modeVideo} />
+          </div>
+        )}
+      </div>
 
-      {isDone && (
-        <Evaluation interview={interview} t={t} />
+      {isDone && <Evaluation interview={interview} t={t} />}
+
+      {!isDone && mode === "video" && (
+        <div className="mb-4 relative rounded-2xl overflow-hidden border border-gold/30 bg-black aspect-video max-h-64">
+          <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
+          <div className="absolute top-2 end-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-cream">
+            {camStreamRef.current ? <Video className="h-3 w-3 text-emerald-400" /> : <VideoOff className="h-3 w-3 text-red-400" />}
+            {camStreamRef.current ? t.cameraOn : t.cameraOff}
+          </div>
+        </div>
       )}
 
-      <div ref={scrollRef} className="rounded-2xl border border-border/40 bg-card/30 p-4 sm:p-6 h-[60vh] overflow-y-auto space-y-4">
+      <div
+        ref={scrollRef}
+        className="rounded-2xl border border-border/40 bg-card/30 p-4 sm:p-6 h-[55vh] overflow-y-auto space-y-4"
+      >
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"}`}>
+            <div
+              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"
+              }`}
+            >
               <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
                 {m.role === "user" ? t.you : t.panel}
               </div>
@@ -162,13 +430,34 @@ function InterviewChatPage() {
       </div>
 
       {!isDone && (
-        <form onSubmit={onSend} className="mt-4 flex gap-2">
+        <form onSubmit={onSend} className="mt-4 flex gap-2 items-end">
+          {(mode === "voice" || mode === "video") && (
+            <button
+              type="button"
+              onClick={recording ? endRecording : startRecording}
+              disabled={transcribing || sending}
+              className={`inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-semibold transition ${
+                recording
+                  ? "bg-red-500 text-white animate-pulse"
+                  : "bg-navy-deep border border-gold/40 text-gold hover:bg-gold/10"
+              } disabled:opacity-50`}
+              title={recording ? t.stopRecord : t.record}
+            >
+              {transcribing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : recording ? (
+                <Square className="h-4 w-4" />
+              ) : (
+                <Mic className="h-4 w-4" />
+              )}
+            </button>
+          )}
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={t.placeholder}
+            placeholder={recording ? t.listening : transcribing ? t.transcribing : t.placeholder}
             rows={2}
-            disabled={sending}
+            disabled={sending || recording || transcribing}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -179,7 +468,7 @@ function InterviewChatPage() {
           />
           <button
             type="submit"
-            disabled={sending || !input.trim()}
+            disabled={sending || !input.trim() || recording || transcribing}
             className="inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-50"
           >
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {t.send}
@@ -190,12 +479,69 @@ function InterviewChatPage() {
   );
 }
 
+function ModeCard({
+  icon,
+  title,
+  desc,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-start rounded-2xl border border-border/40 bg-card/40 p-5 hover:border-gold/60 hover:bg-card/60 transition group"
+    >
+      <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gold/15 text-gold mb-3 group-hover:bg-gold/25">
+        {icon}
+      </div>
+      <div className="font-display text-cream text-base">{title}</div>
+      <div className="text-cream/60 text-xs mt-1 leading-relaxed">{desc}</div>
+    </button>
+  );
+}
+
+function ModePill({
+  active,
+  onClick,
+  icon,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 border transition ${
+        active
+          ? "bg-gold text-navy-deep border-gold"
+          : "bg-transparent text-cream/70 border-border/50 hover:border-gold/50 hover:text-gold"
+      }`}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
 function Evaluation({ interview, t }: { interview: Interview; t: Record<string, string> }) {
   const strengths = (interview.strengths as string[] | null) ?? [];
   const weaknesses = (interview.weaknesses as string[] | null) ?? [];
   const plan = (interview.training_plan as string[] | null) ?? [];
   const decisionText =
-    interview.decision === "accepted" ? t.accepted : interview.decision === "needs_training" ? t.needsTraining : t.rejected;
+    interview.decision === "accepted"
+      ? t.accepted
+      : interview.decision === "needs_training"
+        ? t.needsTraining
+        : t.rejected;
   const Icon = interview.decision === "accepted" ? CheckCircle2 : interview.decision === "rejected" ? AlertCircle : Award;
 
   return (
@@ -225,7 +571,10 @@ function Evaluation({ interview, t }: { interview: Interview; t: Record<string, 
       </div>
 
       {(interview.decision === "accepted" || interview.decision === "needs_training") && (
-        <Link to="/virtual-offers" className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft">
+        <Link
+          to="/virtual-offers"
+          className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+        >
           <Briefcase className="h-4 w-4" /> {t.viewOffer}
         </Link>
       )}
@@ -247,7 +596,9 @@ function Box({ title, items, color }: { title: string; items: string[]; color: s
     <div className="rounded-lg border border-border/40 bg-background/40 p-3">
       <div className={`text-xs font-semibold mb-2 ${color}`}>{title}</div>
       <ul className="space-y-1 text-cream/75 text-xs leading-relaxed list-disc ps-4">
-        {items.map((s, i) => <li key={i}>{s}</li>)}
+        {items.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
       </ul>
     </div>
   );
