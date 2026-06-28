@@ -66,6 +66,7 @@ function InterviewChatPage() {
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const send = useServerFn(sendInterviewMessage);
   const transcribe = useServerFn(transcribeAudio);
+  const tts = useServerFn(synthesizeSpeech);
 
   const [interview, setInterview] = useState<Interview | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -77,12 +78,14 @@ function InterviewChatPage() {
   const [transcribing, setTranscribing] = useState(false);
   const [ttsOn, setTtsOn] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [countryCode, setCountryCode] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const micStreamRef = useRef<MediaStream | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const spokenIdsRef = useRef<Set<string>>(new Set());
 
   const t = ar
