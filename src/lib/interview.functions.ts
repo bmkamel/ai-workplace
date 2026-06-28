@@ -108,7 +108,7 @@ export const startInterview = createServerFn({ method: "POST" })
         .select("id,name_en,name_ar,industries(name_en,name_ar),countries(name_en,name_ar)")
         .eq("id", data.virtualCompanyId)
         .maybeSingle(),
-      supabase.from("job_levels").select("id,name_en,name_ar").eq("id", data.jobLevelId).maybeSingle(),
+      supabase.from("job_levels").select("id,name_en,name_ar,description_en,description_ar,rank,category").eq("id", data.jobLevelId).maybeSingle(),
       supabase
         .from("cv_analyses")
         .select("summary,skills,years_experience")
