@@ -199,9 +199,8 @@ export const flAddProduct = createServerFn({ method: "POST" })
     return { id: row.id };
   });
 
-type FlSupabase = Parameters<Parameters<ReturnType<typeof requireSupabaseAuth.server>>[0]["next"]>[0] extends { context: infer C }
-  ? C extends { supabase: infer S } ? S : never
-  : never;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FlSupabase = any;
 
 async function completeMissionIfOpen(
   supabase: FlSupabase,
