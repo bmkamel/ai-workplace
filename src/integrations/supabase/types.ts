@@ -556,6 +556,53 @@ export type Database = {
         }
         Relationships: []
       }
+      company_documents: {
+        Row: {
+          access_role: string
+          category: string
+          company_id: string
+          content: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          access_role?: string
+          category?: string
+          company_id: string
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          access_role?: string
+          category?: string
+          company_id?: string
+          content?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       competencies: {
         Row: {
           category: string
@@ -747,6 +794,33 @@ export type Database = {
           summary?: string | null
           user_id?: string
           years_experience?: number | null
+        }
+        Relationships: []
+      }
+      daily_schedules: {
+        Row: {
+          created_at: string
+          generated_by: string
+          id: string
+          items: Json
+          schedule_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          generated_by?: string
+          id?: string
+          items?: Json
+          schedule_date: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          generated_by?: string
+          id?: string
+          items?: Json
+          schedule_date?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1647,6 +1721,53 @@ export type Database = {
           },
         ]
       }
+      office_calendar_events: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          description: string | null
+          ends_at: string
+          event_type: string
+          id: string
+          location: string | null
+          starts_at: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          starts_at: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          event_type?: string
+          id?: string
+          location?: string | null
+          starts_at?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_calendar_events_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payroll_items: {
         Row: {
           allowances: number
@@ -1729,6 +1850,45 @@ export type Database = {
           period?: string
           status?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      performance_reviews: {
+        Row: {
+          ai_assessment: string | null
+          created_at: string
+          id: string
+          manager_feedback: string | null
+          next_level: number | null
+          overall_score: number | null
+          period_end: string
+          period_start: string
+          promotion_recommended: boolean
+          user_id: string
+        }
+        Insert: {
+          ai_assessment?: string | null
+          created_at?: string
+          id?: string
+          manager_feedback?: string | null
+          next_level?: number | null
+          overall_score?: number | null
+          period_end: string
+          period_start: string
+          promotion_recommended?: boolean
+          user_id: string
+        }
+        Update: {
+          ai_assessment?: string | null
+          created_at?: string
+          id?: string
+          manager_feedback?: string | null
+          next_level?: number | null
+          overall_score?: number | null
+          period_end?: string
+          period_start?: string
+          promotion_recommended?: boolean
           user_id?: string
         }
         Relationships: []
@@ -2368,6 +2528,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      weekly_meetings: {
+        Row: {
+          action_items: Json | null
+          agenda: string | null
+          ai_summary: string | null
+          created_at: string
+          id: string
+          meeting_date: string
+          user_id: string
+        }
+        Insert: {
+          action_items?: Json | null
+          agenda?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          meeting_date?: string
+          user_id: string
+        }
+        Update: {
+          action_items?: Json | null
+          agenda?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          id?: string
+          meeting_date?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       work_tasks: {
         Row: {
