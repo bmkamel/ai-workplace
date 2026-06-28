@@ -14,6 +14,192 @@ export type Database = {
   }
   public: {
     Tables: {
+      countries: {
+        Row: {
+          code: string
+          created_at: string
+          currency_code: string
+          currency_symbol: string
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          vat_rate: number | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          currency_code: string
+          currency_symbol: string
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          vat_rate?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          currency_code?: string
+          currency_symbol?: string
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          vat_rate?: number | null
+        }
+        Relationships: []
+      }
+      cv_analyses: {
+        Row: {
+          ai_feedback: string | null
+          ai_score: number | null
+          created_at: string
+          fields: Json | null
+          file_name: string | null
+          id: string
+          language: string | null
+          raw_text: string | null
+          recommended_level: string | null
+          skills: Json | null
+          summary: string | null
+          user_id: string
+          years_experience: number | null
+        }
+        Insert: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          fields?: Json | null
+          file_name?: string | null
+          id?: string
+          language?: string | null
+          raw_text?: string | null
+          recommended_level?: string | null
+          skills?: Json | null
+          summary?: string | null
+          user_id: string
+          years_experience?: number | null
+        }
+        Update: {
+          ai_feedback?: string | null
+          ai_score?: number | null
+          created_at?: string
+          fields?: Json | null
+          file_name?: string | null
+          id?: string
+          language?: string | null
+          raw_text?: string | null
+          recommended_level?: string | null
+          skills?: Json | null
+          summary?: string | null
+          user_id?: string
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
+      industries: {
+        Row: {
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      job_levels: {
+        Row: {
+          category: string | null
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          rank: number
+          slug: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          rank?: number
+          slug: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          rank?: number
+          slug?: string
+        }
+        Relationships: []
+      }
+      points_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          metadata: Json | null
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          metadata?: Json | null
+          reason: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          metadata?: Json | null
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -50,6 +236,67 @@ export type Database = {
         }
         Relationships: []
       }
+      user_onboarding: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          country_id: string | null
+          created_at: string
+          current_step: number
+          industry_id: string | null
+          job_level_id: string | null
+          target_role: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          country_id?: string | null
+          created_at?: string
+          current_step?: number
+          industry_id?: string | null
+          job_level_id?: string | null
+          target_role?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          country_id?: string | null
+          created_at?: string
+          current_step?: number
+          industry_id?: string | null
+          job_level_id?: string | null
+          target_role?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_onboarding_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_onboarding_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_onboarding_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -70,6 +317,66 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      virtual_companies: {
+        Row: {
+          country_id: string | null
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          industry_id: string | null
+          is_active: boolean
+          logo: string | null
+          name_ar: string
+          name_en: string
+          size: string | null
+          slug: string
+        }
+        Insert: {
+          country_id?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          industry_id?: string | null
+          is_active?: boolean
+          logo?: string | null
+          name_ar: string
+          name_en: string
+          size?: string | null
+          slug: string
+        }
+        Update: {
+          country_id?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          industry_id?: string | null
+          is_active?: boolean
+          logo?: string | null
+          name_ar?: string
+          name_en?: string
+          size?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_companies_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_companies_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
