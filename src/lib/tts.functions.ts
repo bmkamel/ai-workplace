@@ -80,7 +80,7 @@ function buildInstructions(opts: { lang: "ar" | "en"; countryCode?: string; coun
 export const synthesizeSpeech = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }: { data: z.infer<typeof TTSInput> }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) {
       throw new Error("TTS unavailable: server is not configured.");
