@@ -131,7 +131,7 @@ export const startInterview = createServerFn({ method: "POST" })
       companyName,
       industryName: industry ? (ar ? industry.name_ar : industry.name_en) : "—",
       countryName: country ? (ar ? country.name_ar : country.name_en) : "—",
-      levelName: ar ? level.name_ar : level.name_en,
+      level,
       cvSummary: cv?.summary ?? null,
       skills: Array.isArray(cv?.skills) ? (cv!.skills as string[]) : [],
       yearsExperience: cv?.years_experience ?? 0,
