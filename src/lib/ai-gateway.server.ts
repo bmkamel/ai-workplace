@@ -167,7 +167,7 @@ async function logUsage(row: {
       cost_credits: 0,
       status: row.status,
       error_message: row.error_message ?? null,
-      metadata: row.metadata ?? {},
+      metadata: (row.metadata ?? {}) as never,
     });
   } catch {
     // Logging failures must never break the AI call.
