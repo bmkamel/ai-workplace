@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { generateNextTask, submitTask, sendManagerMessage } from "@/lib/workspace.functions";
+import { generateNextTask, submitTask, sendManagerMessage, ensureDailyTasks } from "@/lib/workspace.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/workspace/$id")({
