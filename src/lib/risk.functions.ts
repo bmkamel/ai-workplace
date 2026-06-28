@@ -73,10 +73,11 @@ export const assessRiskAI = createServerFn({ method: "POST" })
         { role: "user", content: userMsg },
       ],
     });
+    const json = JSON.parse(JSON.stringify(parsed ?? {}));
     const { error: e2 } = await context.supabase
-      .from("risk_register").update({ ai_assessment: parsed as never }).eq("id", data.id);
+      .from("risk_register").update({ ai_assessment: json as never }).eq("id", data.id);
     if (e2) throw e2;
-    return { assessment: JSON.parse(JSON.stringify(parsed ?? {})) as Record<string, unknown> };
+    return { assessment: json as unknown as { rationale?: string; recommended_mitigations?: string[]; early_warning_indicators?: string[]; residual_risk_estimate?: string; suggested_likelihood?: number; suggested_impact?: number } };
   });
 
 // ---------- Compliance ----------
