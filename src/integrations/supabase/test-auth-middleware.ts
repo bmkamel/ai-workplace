@@ -111,15 +111,16 @@ export const requireAuthOrTest = createMiddleware({ type: "function" }).server(a
   });
 
   const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data?.user) {
+  const authedUser = data?.user;
+  if (error || !authedUser) {
     throw new Error(`Unauthorized: ${error?.message ?? "Invalid session"}`);
   }
 
   return next({
     context: {
       supabase,
-      userId: data.user.id,
-      claims: data.user,
+      userId: authedUser.id,
+      claims: authedUser,
     },
   });
 });
