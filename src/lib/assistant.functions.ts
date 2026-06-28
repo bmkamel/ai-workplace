@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 
 /** List the signed-in user's conversations. */
-export const listConversations = createServerFn({ method: "GET" })
+export const listConversations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
@@ -146,7 +146,7 @@ export const sendMessage = createServerFn({ method: "POST" })
   });
 
 /** Public list of enabled agents (slim) for the assistant picker. */
-export const listAgents = createServerFn({ method: "GET" })
+export const listAgents = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase

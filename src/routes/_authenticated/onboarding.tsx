@@ -116,15 +116,17 @@ function OnboardingPage() {
 
   useEffect(() => {
     (async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      const uid = authData.user?.id;
       const [{ data: c }, { data: i }, { data: l }, { data: u }] = await Promise.all([
         supabase.from("countries").select("id,code,name_en,name_ar,currency_symbol").eq("is_active", true).order("name_en"),
         supabase.from("industries").select("id,slug,name_en,name_ar,description_en,description_ar").eq("is_active", true).order("name_en"),
         supabase.from("job_levels").select("id,slug,name_en,name_ar,description_en,description_ar,rank,category").eq("is_active", true).order("rank"),
-        (await supabase.auth.getUser()).data.user
+        uid
           ? supabase
               .from("user_onboarding")
               .select("country_id,industry_id,job_level_id,current_step,completed")
-              .eq("user_id", (await supabase.auth.getUser()).data.user!.id)
+              .eq("user_id", uid)
               .maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
