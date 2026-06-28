@@ -240,6 +240,14 @@ function OnboardingPage() {
     setStep(Math.max(step - 1, 0));
   }
 
+  // Auto-finish & navigate as soon as user lands on the "Done" step with all required selections.
+  useEffect(() => {
+    if (step === 4 && countryId && industryId && levelId && !saving) {
+      finish();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const canNext =
     (step === 0 && !!countryId) ||
     step === 1 ||
