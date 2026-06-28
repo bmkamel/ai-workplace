@@ -125,5 +125,5 @@ export const runScenario = createServerFn({ method: "POST" })
       artifacts: { submission: data.submission, evaluation: eval_ } as never,
     }).select().single();
     if (error) throw error;
-    return { run, score, evaluation: JSON.parse(JSON.stringify(eval_ ?? {})) as Record<string, unknown> };
+    return { run, score, evaluation_json: JSON.stringify(eval_ ?? {}) };
   });
