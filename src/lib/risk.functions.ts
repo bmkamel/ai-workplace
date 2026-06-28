@@ -76,7 +76,7 @@ export const assessRiskAI = createServerFn({ method: "POST" })
     const { error: e2 } = await context.supabase
       .from("risk_register").update({ ai_assessment: parsed as never }).eq("id", data.id);
     if (e2) throw e2;
-    return { assessment: parsed };
+    return { assessment: JSON.parse(JSON.stringify(parsed ?? {})) as Record<string, unknown> };
   });
 
 // ---------- Compliance ----------
