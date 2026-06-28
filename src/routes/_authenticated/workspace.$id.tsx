@@ -26,7 +26,7 @@ type Email = { id: string; direction: string; from_name: string; from_role: stri
 type Task = { id: string; title: string; description: string; category: string | null; difficulty: string; status: string; score: number | null; ai_feedback: string | null; points_awarded: number | null; created_at: string };
 type MgrMsg = { id: string; role: string; content: string; created_at: string };
 
-type Tab = "inbox" | "tasks" | "manager";
+type Tab = "apps" | "inbox" | "tasks" | "manager";
 
 function WorkspacePage() {
   const { id } = Route.useParams();
