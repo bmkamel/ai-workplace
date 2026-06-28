@@ -24,12 +24,18 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
+import { Route as AuthenticatedWorkflowsRouteImport } from './routes/_authenticated/workflows'
 import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
+import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
+import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
+import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
+import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
@@ -113,6 +119,11 @@ const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AcademiesRoute,
 } as any)
+const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVirtualOffersRoute =
   AuthenticatedVirtualOffersRouteImport.update({
     id: '/virtual-offers',
@@ -125,11 +136,32 @@ const AuthenticatedVirtualJobsRoute =
     path: '/virtual-jobs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTreasuryRoute = AuthenticatedTreasuryRouteImport.update({
+  id: '/treasury',
+  path: '/treasury',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
+  id: '/tax',
+  path: '/tax',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
   id: '/erp',
   path: '/erp',
@@ -146,6 +178,11 @@ const AuthenticatedCertificatesRoute =
     path: '/certificates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWorkspaceIndexRoute =
   AuthenticatedWorkspaceIndexRouteImport.update({
     id: '/workspace/',
@@ -206,12 +243,18 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/analytics': typeof AuthenticatedAnalyticsRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/payroll': typeof AuthenticatedPayrollRoute
+  '/tax': typeof AuthenticatedTaxRoute
+  '/treasury': typeof AuthenticatedTreasuryRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/workflows': typeof AuthenticatedWorkflowsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -236,12 +279,18 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/analytics': typeof AuthenticatedAnalyticsRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/payroll': typeof AuthenticatedPayrollRoute
+  '/tax': typeof AuthenticatedTaxRoute
+  '/treasury': typeof AuthenticatedTreasuryRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/workflows': typeof AuthenticatedWorkflowsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -268,12 +317,18 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
+  '/_authenticated/tax': typeof AuthenticatedTaxRoute
+  '/_authenticated/treasury': typeof AuthenticatedTreasuryRoute
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/_authenticated/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/_authenticated/workflows': typeof AuthenticatedWorkflowsRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -300,12 +355,18 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/analytics'
     | '/certificates'
     | '/dashboard'
     | '/erp'
+    | '/notifications'
     | '/onboarding'
+    | '/payroll'
+    | '/tax'
+    | '/treasury'
     | '/virtual-jobs'
     | '/virtual-offers'
+    | '/workflows'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -330,12 +391,18 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/analytics'
     | '/certificates'
     | '/dashboard'
     | '/erp'
+    | '/notifications'
     | '/onboarding'
+    | '/payroll'
+    | '/tax'
+    | '/treasury'
     | '/virtual-jobs'
     | '/virtual-offers'
+    | '/workflows'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -361,12 +428,18 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/_authenticated/analytics'
     | '/_authenticated/certificates'
     | '/_authenticated/dashboard'
     | '/_authenticated/erp'
+    | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
+    | '/_authenticated/payroll'
+    | '/_authenticated/tax'
+    | '/_authenticated/treasury'
     | '/_authenticated/virtual-jobs'
     | '/_authenticated/virtual-offers'
+    | '/_authenticated/workflows'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
@@ -503,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademiesSlugRouteImport
       parentRoute: typeof AcademiesRoute
     }
+    '/_authenticated/workflows': {
+      id: '/_authenticated/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof AuthenticatedWorkflowsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/virtual-offers': {
       id: '/_authenticated/virtual-offers'
       path: '/virtual-offers'
@@ -517,11 +597,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVirtualJobsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/treasury': {
+      id: '/_authenticated/treasury'
+      path: '/treasury'
+      fullPath: '/treasury'
+      preLoaderRoute: typeof AuthenticatedTreasuryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tax': {
+      id: '/_authenticated/tax'
+      path: '/tax'
+      fullPath: '/tax'
+      preLoaderRoute: typeof AuthenticatedTaxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payroll': {
+      id: '/_authenticated/payroll'
+      path: '/payroll'
+      fullPath: '/payroll'
+      preLoaderRoute: typeof AuthenticatedPayrollRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/erp': {
@@ -543,6 +651,13 @@ declare module '@tanstack/react-router' {
       path: '/certificates'
       fullPath: '/certificates'
       preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/analytics': {
+      id: '/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/workspace/': {
@@ -605,12 +720,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
+  AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
+  AuthenticatedTreasuryRoute: typeof AuthenticatedTreasuryRoute
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedVirtualOffersRoute: typeof AuthenticatedVirtualOffersRoute
+  AuthenticatedWorkflowsRoute: typeof AuthenticatedWorkflowsRoute
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
   AuthenticatedAdminAiSkillsRoute: typeof AuthenticatedAdminAiSkillsRoute
@@ -622,12 +743,18 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
+  AuthenticatedTaxRoute: AuthenticatedTaxRoute,
+  AuthenticatedTreasuryRoute: AuthenticatedTreasuryRoute,
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedVirtualOffersRoute: AuthenticatedVirtualOffersRoute,
+  AuthenticatedWorkflowsRoute: AuthenticatedWorkflowsRoute,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
   AuthenticatedAdminAiSkillsRoute: AuthenticatedAdminAiSkillsRoute,
