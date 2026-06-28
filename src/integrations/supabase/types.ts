@@ -968,6 +968,69 @@ export type Database = {
         }
         Relationships: []
       }
+      commitments: {
+        Row: {
+          amount: number
+          budget_id: string | null
+          commitment_type: string
+          committed_at: string
+          cost_center_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          reference: string
+          released_at: string | null
+          status: string
+          used_amount: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          budget_id?: string | null
+          commitment_type?: string
+          committed_at?: string
+          cost_center_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          reference: string
+          released_at?: string | null
+          status?: string
+          used_amount?: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          budget_id?: string | null
+          commitment_type?: string
+          committed_at?: string
+          cost_center_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          reference?: string
+          released_at?: string | null
+          status?: string
+          used_amount?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commitments_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commitments_cost_center_id_fkey"
+            columns: ["cost_center_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_documents: {
         Row: {
           access_role: string
@@ -1550,6 +1613,48 @@ export type Database = {
         }
         Relationships: []
       }
+      equity_movements: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          movement_date: string
+          movement_type: string
+          other_comprehensive: number
+          period: string
+          reserves: number
+          retained_earnings: number
+          share_capital: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          movement_date?: string
+          movement_type: string
+          other_comprehensive?: number
+          period: string
+          reserves?: number
+          retained_earnings?: number
+          share_capital?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          movement_date?: string
+          movement_type?: string
+          other_comprehensive?: number
+          period?: string
+          reserves?: number
+          retained_earnings?: number
+          share_capital?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       erp_accounts: {
         Row: {
           code: string
@@ -1585,39 +1690,66 @@ export type Database = {
       }
       erp_journal_entries: {
         Row: {
+          company_id: string | null
           created_at: string
+          currency_code: string | null
           description: string
           entry_date: string
           entry_no: number
+          exchange_rate: number | null
           id: string
           posted_at: string | null
+          profit_center_id: string | null
           status: Database["public"]["Enums"]["journal_status"]
           total_amount: number
           user_id: string
         }
         Insert: {
+          company_id?: string | null
           created_at?: string
+          currency_code?: string | null
           description: string
           entry_date?: string
           entry_no?: number
+          exchange_rate?: number | null
           id?: string
           posted_at?: string | null
+          profit_center_id?: string | null
           status?: Database["public"]["Enums"]["journal_status"]
           total_amount?: number
           user_id: string
         }
         Update: {
+          company_id?: string | null
           created_at?: string
+          currency_code?: string | null
           description?: string
           entry_date?: string
           entry_no?: number
+          exchange_rate?: number | null
           id?: string
           posted_at?: string | null
+          profit_center_id?: string | null
           status?: Database["public"]["Enums"]["journal_status"]
           total_amount?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "erp_journal_entries_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_journal_entries_profit_center_id_fkey"
+            columns: ["profit_center_id"]
+            isOneToOne: false
+            referencedRelation: "profit_centers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_journal_lines: {
         Row: {
@@ -2110,6 +2242,50 @@ export type Database = {
           },
         ]
       }
+      inventory_issues: {
+        Row: {
+          cogs_amount: number
+          created_at: string
+          id: string
+          issue_date: string
+          item_id: string
+          method: string
+          quantity: number
+          reference: string | null
+          user_id: string
+        }
+        Insert: {
+          cogs_amount?: number
+          created_at?: string
+          id?: string
+          issue_date?: string
+          item_id: string
+          method?: string
+          quantity: number
+          reference?: string | null
+          user_id: string
+        }
+        Update: {
+          cogs_amount?: number
+          created_at?: string
+          id?: string
+          issue_date?: string
+          item_id?: string
+          method?: string
+          quantity?: number
+          reference?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_issues_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_items: {
         Row: {
           category: string | null
@@ -2151,6 +2327,50 @@ export type Database = {
           warehouse?: string | null
         }
         Relationships: []
+      }
+      inventory_layers: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          quantity: number
+          receipt_date: string
+          reference: string | null
+          remaining_qty: number
+          unit_cost: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          quantity: number
+          receipt_date?: string
+          reference?: string | null
+          remaining_qty: number
+          unit_cost: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          quantity?: number
+          receipt_date?: string
+          reference?: string | null
+          remaining_qty?: number
+          unit_cost?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_layers_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       investments: {
         Row: {
@@ -2199,6 +2419,42 @@ export type Database = {
           purchase_date?: string
           status?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ipsas_reports: {
+        Row: {
+          basis: string
+          created_at: string
+          data: Json
+          entity_name: string
+          id: string
+          period: string
+          report_type: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          basis?: string
+          created_at?: string
+          data?: Json
+          entity_name: string
+          id?: string
+          period: string
+          report_type: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          basis?: string
+          created_at?: string
+          data?: Json
+          entity_name?: string
+          id?: string
+          period?: string
+          report_type?: string
+          status?: string
           user_id?: string
         }
         Relationships: []
@@ -3133,6 +3389,50 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      profit_centers: {
+        Row: {
+          budget: number | null
+          code: string
+          company_id: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          manager_name: string | null
+          name: string
+          user_id: string
+        }
+        Insert: {
+          budget?: number | null
+          code: string
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          manager_name?: string | null
+          name: string
+          user_id: string
+        }
+        Update: {
+          budget?: number | null
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          manager_name?: string | null
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profit_centers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_transactions: {
         Row: {
