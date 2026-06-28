@@ -81,6 +81,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
+import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
@@ -489,6 +490,12 @@ const AuthenticatedWorkspaceIdRoute =
     path: '/workspace/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTrainingPlanOfferIdRoute =
+  AuthenticatedTrainingPlanOfferIdRouteImport.update({
+    id: '/training-plan/$offerId',
+    path: '/training-plan/$offerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInterviewIdRoute =
   AuthenticatedInterviewIdRouteImport.update({
     id: '/interview/$id',
@@ -694,6 +701,7 @@ export interface FileRoutesByFullPath {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -787,6 +795,7 @@ export interface FileRoutesByTo {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -882,6 +891,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -977,6 +987,7 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/contract/$id'
     | '/interview/$id'
+    | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1070,6 +1081,7 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/contract/$id'
     | '/interview/$id'
+    | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1164,6 +1176,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/contract/$id'
     | '/_authenticated/interview/$id'
+    | '/_authenticated/training-plan/$offerId'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1697,6 +1710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/training-plan/$offerId': {
+      id: '/_authenticated/training-plan/$offerId'
+      path: '/training-plan/$offerId'
+      fullPath: '/training-plan/$offerId'
+      preLoaderRoute: typeof AuthenticatedTrainingPlanOfferIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/interview/$id': {
       id: '/_authenticated/interview/$id'
       path: '/interview/$id'
@@ -1927,6 +1947,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedContractIdRoute: typeof AuthenticatedContractIdRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
+  AuthenticatedTrainingPlanOfferIdRoute: typeof AuthenticatedTrainingPlanOfferIdRoute
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
 }
@@ -2003,6 +2024,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedContractIdRoute: AuthenticatedContractIdRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
+  AuthenticatedTrainingPlanOfferIdRoute: AuthenticatedTrainingPlanOfferIdRoute,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
   AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
 }

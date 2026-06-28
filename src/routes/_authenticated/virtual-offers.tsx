@@ -1,11 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Briefcase, CheckCircle2, Calendar, DollarSign, FileSignature } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { acceptOfferAndCreateContract } from "@/lib/employment-contracts.functions";
 
 export const Route = createFileRoute("/_authenticated/virtual-offers")({
   head: () => ({ meta: [{ title: "عروض العمل الافتراضية — BMK" }] }),
@@ -32,11 +30,10 @@ function VirtualOffersPage() {
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-  const acceptOffer = useServerFn(acceptOfferAndCreateContract);
 
   const t = ar
-    ? { title: "عروض العمل الافتراضية", none: "لا توجد عروض بعد. أكمل مقابلة افتراضية لتحصل على عرض.", accept: "قبول العرض وعرض العقد", accepted: "مقبول", decline: "رفض", declined: "مرفوض", pending: "بانتظار قرارك", salary: "الراتب الافتراضي", start: "تاريخ البدء", contract: "ملخص العقد", company: "الشركة", viewContract: "عرض العقد", processing: "جاري التحضير…" }
-    : { title: "Virtual Job Offers", none: "No offers yet. Complete a virtual interview to receive one.", accept: "Accept & View Contract", accepted: "Accepted", decline: "Decline", declined: "Declined", pending: "Awaiting your decision", salary: "Virtual salary", start: "Start date", contract: "Contract summary", company: "Company", viewContract: "View Contract", processing: "Preparing…" };
+    ? { title: "عروض العمل الافتراضية", none: "لا توجد عروض بعد. أكمل مقابلة افتراضية لتحصل على عرض.", accept: "قبول وعرض خطة التدريب", accepted: "مقبول", decline: "رفض", declined: "مرفوض", pending: "بانتظار قرارك", salary: "الراتب الافتراضي", start: "تاريخ البدء", contract: "ملخص العقد", company: "الشركة", viewContract: "عرض العقد", processing: "جاري التحضير…" }
+    : { title: "Virtual Job Offers", none: "No offers yet. Complete a virtual interview to receive one.", accept: "Accept & Review Training Plan", accepted: "Accepted", decline: "Decline", declined: "Declined", pending: "Awaiting your decision", salary: "Virtual salary", start: "Start date", contract: "Contract summary", company: "Company", viewContract: "View Contract", processing: "Preparing…" };
 
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -50,16 +47,9 @@ function VirtualOffersPage() {
   }
   useEffect(() => { load(); }, []);
 
-  async function handleAccept(id: string) {
+  function handleAccept(id: string) {
     setBusy(id);
-    try {
-      const res = await acceptOffer({ data: { offerId: id, language: lang } });
-      navigate({ to: "/contract/$id", params: { id: res.contractId } });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
-    } finally {
-      setBusy(null);
-    }
+    navigate({ to: "/training-plan/$offerId", params: { offerId: id } });
   }
   async function handleDecline(id: string) {
     const { error } = await supabase.from("virtual_offers").update({ status: "declined" }).eq("id", id);
