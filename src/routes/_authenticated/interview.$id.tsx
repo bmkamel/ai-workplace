@@ -278,16 +278,24 @@ function InterviewChatPage() {
         });
         if (cancelled) return;
         try { audioRef.current?.pause(); } catch { /* ignore */ }
-        const el = new Audio(`data:${mime};base64,${audio}`);
+        const el = audioRef.current ?? new Audio();
+        el.muted = false;
+        el.src = `data:${mime};base64,${audio}`;
         audioRef.current = el;
         el.onended = () => setSpeaking(false);
         el.onerror = () => setSpeaking(false);
-        await el.play();
+        try {
+          await el.play();
+        } catch (err) {
+          setSpeaking(false);
+          console.warn("Audio play blocked", err);
+        }
       } catch (e) {
         setSpeaking(false);
         console.warn("TTS failed", e);
       }
     })();
+
 
     return () => {
       cancelled = true;
@@ -419,12 +427,28 @@ function InterviewChatPage() {
 
   function chooseMode(m: Mode) {
     setMode(m);
+    // iOS/Safari + many Android browsers block audio.play() unless first
+    // triggered inside a user gesture. Prime a reusable <audio> element now
+    // (silent MP3) so later TTS playback works on mobile.
+    try {
+      if (!audioRef.current) {
+        const el = new Audio();
+        el.preload = "auto";
+        // 1-frame silent MP3
+        el.src =
+          "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7097z+5rfff/7c93/9F///PeRZeY//////////7+vrZ/X///+vP/97////3v/9V////8B////6";
+        el.muted = true;
+        void el.play().catch(() => undefined);
+        audioRef.current = el;
+      }
+    } catch { /* ignore */ }
     try {
       localStorage.setItem(MODE_STORAGE_KEY, m);
     } catch {
       /* ignore */
     }
   }
+
 
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-16 text-cream/60">{t.loading}</div>;
   if (!interview) return <div className="mx-auto max-w-3xl px-4 py-16 text-cream/60">404</div>;
