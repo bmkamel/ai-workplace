@@ -30,6 +30,7 @@ import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authenticated/vacancies'
 import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
 import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
+import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
@@ -201,6 +202,11 @@ const AuthenticatedTreasuryRoute = AuthenticatedTreasuryRouteImport.update({
 const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
   id: '/tax',
   path: '/tax',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
@@ -633,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof AuthenticatedProjectsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
+  '/security': typeof AuthenticatedSecurityRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
   '/vacancies': typeof AuthenticatedVacanciesRoute
@@ -721,6 +728,7 @@ export interface FileRoutesByTo {
   '/projects': typeof AuthenticatedProjectsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
+  '/security': typeof AuthenticatedSecurityRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
   '/vacancies': typeof AuthenticatedVacanciesRoute
@@ -811,6 +819,7 @@ export interface FileRoutesById {
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
+  '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/tax': typeof AuthenticatedTaxRoute
   '/_authenticated/treasury': typeof AuthenticatedTreasuryRoute
   '/_authenticated/vacancies': typeof AuthenticatedVacanciesRoute
@@ -901,6 +910,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/risk'
     | '/sales'
+    | '/security'
     | '/tax'
     | '/treasury'
     | '/vacancies'
@@ -989,6 +999,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/risk'
     | '/sales'
+    | '/security'
     | '/tax'
     | '/treasury'
     | '/vacancies'
@@ -1078,6 +1089,7 @@ export interface FileRouteTypes {
     | '/_authenticated/projects'
     | '/_authenticated/risk'
     | '/_authenticated/sales'
+    | '/_authenticated/security'
     | '/_authenticated/tax'
     | '/_authenticated/treasury'
     | '/_authenticated/vacancies'
@@ -1275,6 +1287,13 @@ declare module '@tanstack/react-router' {
       path: '/tax'
       fullPath: '/tax'
       preLoaderRoute: typeof AuthenticatedTaxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/security': {
+      id: '/_authenticated/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof AuthenticatedSecurityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/sales': {
@@ -1803,6 +1822,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
+  AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
   AuthenticatedTreasuryRoute: typeof AuthenticatedTreasuryRoute
   AuthenticatedVacanciesRoute: typeof AuthenticatedVacanciesRoute
@@ -1875,6 +1895,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
+  AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedTaxRoute: AuthenticatedTaxRoute,
   AuthenticatedTreasuryRoute: AuthenticatedTreasuryRoute,
   AuthenticatedVacanciesRoute: AuthenticatedVacanciesRoute,
