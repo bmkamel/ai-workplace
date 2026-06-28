@@ -4,6 +4,7 @@ import { LogOut, User as UserIcon, Shield, Users, Sparkles, Briefcase, Award, Ar
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
+import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
