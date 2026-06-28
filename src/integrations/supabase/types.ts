@@ -3023,6 +3023,30 @@ export type Database = {
           },
         ]
       }
+      journey_quest_progress: {
+        Row: {
+          completed_at: string
+          id: string
+          stage_key: string
+          task_key: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          stage_key: string
+          task_key: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          stage_key?: string
+          task_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       knowledge_documents: {
         Row: {
           category: string | null
