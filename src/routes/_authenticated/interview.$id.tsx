@@ -15,6 +15,8 @@ import {
   Keyboard,
   Video,
   VideoOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -72,12 +74,15 @@ function InterviewChatPage() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [ttsOn, setTtsOn] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const micStreamRef = useRef<MediaStream | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const spokenIdsRef = useRef<Set<string>>(new Set());
 
   const t = ar
     ? {
@@ -218,8 +223,43 @@ function InterviewChatPage() {
     return () => {
       stopRecording();
       stopCamera();
+      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     };
   }, []);
+
+  // Speak the latest interviewer message aloud in voice/video modes
+  useEffect(() => {
+    if (!ttsOn) return;
+    if (mode !== "voice" && mode !== "video") return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (!last || spokenIdsRef.current.has(last.id)) return;
+    spokenIdsRef.current.add(last.id);
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(last.content);
+      u.lang = ar ? "ar-SA" : "en-US";
+      u.rate = 1;
+      u.pitch = 1;
+      u.onstart = () => setSpeaking(true);
+      u.onend = () => setSpeaking(false);
+      u.onerror = () => setSpeaking(false);
+      window.speechSynthesis.speak(u);
+    } catch {
+      /* ignore */
+    }
+  }, [messages, mode, ttsOn, ar]);
+
+  function toggleTts() {
+    setTtsOn((v) => {
+      const next = !v;
+      if (!next) {
+        try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+        setSpeaking(false);
+      }
+      return next;
+    });
+  }
 
   function stopCamera() {
     camStreamRef.current?.getTracks().forEach((tr) => tr.stop());
@@ -398,6 +438,19 @@ function InterviewChatPage() {
             <ModePill active={mode === "text"} onClick={() => chooseMode("text")} icon={<Keyboard className="h-3.5 w-3.5" />} label={t.modeText} />
             <ModePill active={mode === "voice"} onClick={() => chooseMode("voice")} icon={<Mic className="h-3.5 w-3.5" />} label={t.modeVoice} />
             <ModePill active={mode === "video"} onClick={() => chooseMode("video")} icon={<Video className="h-3.5 w-3.5" />} label={t.modeVideo} />
+            {(mode === "voice" || mode === "video") && (
+              <button
+                type="button"
+                onClick={toggleTts}
+                title={ttsOn ? (ar ? "كتم صوت المُحاور" : "Mute interviewer") : (ar ? "تشغيل صوت المُحاور" : "Unmute interviewer")}
+                className={`ms-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition ${
+                  ttsOn ? "border-emerald-400/40 text-emerald-300 bg-emerald-400/10" : "border-cream/20 text-cream/60 hover:text-cream"
+                } ${speaking ? "animate-pulse" : ""}`}
+              >
+                {ttsOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                <span>{ar ? "صوت المُحاور" : "Voice"}</span>
+              </button>
+            )}
           </div>
         )}
       </div>
