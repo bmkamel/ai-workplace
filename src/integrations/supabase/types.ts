@@ -129,6 +129,36 @@ export type Database = {
           },
         ]
       }
+      achievement_types: {
+        Row: {
+          category: string
+          code: string
+          icon: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          unit: string
+        }
+        Insert: {
+          category?: string
+          code: string
+          icon?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          unit?: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          icon?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          unit?: string
+        }
+        Relationships: []
+      }
       ai_agent_skills: {
         Row: {
           agent_id: string
@@ -210,6 +240,39 @@ export type Database = {
           system_prompt?: string | null
           updated_at?: string
           version?: string
+        }
+        Relationships: []
+      }
+      ai_providers: {
+        Row: {
+          base_url: string | null
+          code: string
+          config: Json
+          created_at: string
+          default_model: string | null
+          id: string
+          name: string
+          status: string
+        }
+        Insert: {
+          base_url?: string | null
+          code: string
+          config?: Json
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          name: string
+          status?: string
+        }
+        Update: {
+          base_url?: string | null
+          code?: string
+          config?: Json
+          created_at?: string
+          default_model?: string | null
+          id?: string
+          name?: string
+          status?: string
         }
         Relationships: []
       }
@@ -2188,6 +2251,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "treasury_accounts"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_achievements: {
+        Row: {
+          achievement_code: string
+          amount: number
+          created_at: string
+          evidence_ref: string | null
+          evidence_type: string | null
+          id: string
+          occurred_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_code: string
+          amount?: number
+          created_at?: string
+          evidence_ref?: string | null
+          evidence_type?: string | null
+          id?: string
+          occurred_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_code?: string
+          amount?: number
+          created_at?: string
+          evidence_ref?: string | null
+          evidence_type?: string | null
+          id?: string
+          occurred_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_code_fkey"
+            columns: ["achievement_code"]
+            isOneToOne: false
+            referencedRelation: "achievement_types"
+            referencedColumns: ["code"]
           },
         ]
       }
