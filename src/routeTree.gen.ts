@@ -98,6 +98,7 @@ import { Route as AuthenticatedAdminAiProvidersRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
+import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
 
 const SimulationRoute = SimulationRouteImport.update({
@@ -588,6 +589,12 @@ const AuthenticatedAcademySlugRoute =
     path: '/academy/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicHooksDailyTasksRoute =
+  ApiPublicHooksDailyTasksRouteImport.update({
+    id: '/api/public/hooks/daily-tasks',
+    path: '/api/public/hooks/daily-tasks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedInterviewIdScorecardRoute =
   AuthenticatedInterviewIdScorecardRouteImport.update({
     id: '/scorecard',
@@ -685,6 +692,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -776,6 +784,7 @@ export interface FileRoutesByTo {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -869,6 +878,7 @@ export interface FileRoutesById {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -962,6 +972,7 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/workspace/'
     | '/interview/$id/scorecard'
+    | '/api/public/hooks/daily-tasks'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1053,6 +1064,7 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/workspace'
     | '/interview/$id/scorecard'
+    | '/api/public/hooks/daily-tasks'
   id:
     | '__root__'
     | '/'
@@ -1145,6 +1157,7 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/_authenticated/workspace/'
     | '/_authenticated/interview/$id/scorecard'
+    | '/api/public/hooks/daily-tasks'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1163,6 +1176,7 @@ export interface RootRouteChildren {
   VerifyRefRoute: typeof VerifyRefRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
+  ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1790,6 +1804,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcademySlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hooks/daily-tasks': {
+      id: '/api/public/hooks/daily-tasks'
+      path: '/api/public/hooks/daily-tasks'
+      fullPath: '/api/public/hooks/daily-tasks'
+      preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/interview/$id/scorecard': {
       id: '/_authenticated/interview/$id/scorecard'
       path: '/scorecard'
@@ -2008,6 +2029,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRefRoute: VerifyRefRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
+  ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
