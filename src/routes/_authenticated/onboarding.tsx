@@ -221,7 +221,7 @@ function OnboardingPage() {
         if (pErr) console.warn("points award skipped", pErr.message);
       }
       toast.success(ar ? "+100 نقطة 🎉" : "+100 points 🎉");
-      navigate({ to: "/virtual-jobs" });
+      navigate({ to: "/journey" });
     } catch (e) {
       console.error(e);
       toast.error((e as Error).message);

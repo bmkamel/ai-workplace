@@ -46,6 +46,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
@@ -295,6 +296,11 @@ const AuthenticatedKnowledgeBaseRoute =
     path: '/knowledge-base',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedIpsasReportsRoute =
   AuthenticatedIpsasReportsRouteImport.update({
     id: '/ipsas-reports',
@@ -658,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
+  '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -752,6 +759,7 @@ export interface FileRoutesByTo {
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
+  '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -848,6 +856,7 @@ export interface FileRoutesById {
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
   '/_authenticated/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
+  '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -944,6 +953,7 @@ export interface FileRouteTypes {
     | '/inventory-valuation'
     | '/investments'
     | '/ipsas-reports'
+    | '/journey'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -1038,6 +1048,7 @@ export interface FileRouteTypes {
     | '/inventory-valuation'
     | '/investments'
     | '/ipsas-reports'
+    | '/journey'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -1133,6 +1144,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
     | '/_authenticated/ipsas-reports'
+    | '/_authenticated/journey'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
@@ -1463,6 +1475,13 @@ declare module '@tanstack/react-router' {
       path: '/knowledge-base'
       fullPath: '/knowledge-base'
       preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/journey': {
+      id: '/_authenticated/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof AuthenticatedJourneyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ipsas-reports': {
@@ -1907,6 +1926,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
   AuthenticatedIpsasReportsRoute: typeof AuthenticatedIpsasReportsRoute
+  AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
@@ -1984,6 +2004,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
   AuthenticatedIpsasReportsRoute: AuthenticatedIpsasReportsRoute,
+  AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
