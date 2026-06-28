@@ -118,6 +118,12 @@ function Dashboard() {
         </div>
       </div>
 
+      {/* Permanent journey progress panel */}
+      <div className="mb-8">
+        <JourneyProgressPanel />
+      </div>
+
+
       {/* Onboarding / Ready banner */}
       {onboardingDone === false && (
         <div className="mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/10 to-navy-deep p-6">
