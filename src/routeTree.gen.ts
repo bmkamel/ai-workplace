@@ -34,6 +34,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
@@ -168,6 +169,12 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminModulesRoute =
+  AuthenticatedAdminModulesRouteImport.update({
+    id: '/admin/modules',
+    path: '/admin/modules',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAiSkillsRoute =
   AuthenticatedAdminAiSkillsRouteImport.update({
     id: '/admin/ai-skills',
@@ -211,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
@@ -240,6 +248,7 @@ export interface FileRoutesByTo {
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
@@ -271,6 +280,7 @@ export interface FileRoutesById {
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/_authenticated/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-skills'
+    | '/admin/modules'
     | '/admin/users'
     | '/interview/$id'
     | '/workspace/$id'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-skills'
+    | '/admin/modules'
     | '/admin/users'
     | '/interview/$id'
     | '/workspace/$id'
@@ -361,6 +373,7 @@ export interface FileRouteTypes {
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
     | '/_authenticated/admin/ai-skills'
+    | '/_authenticated/admin/modules'
     | '/_authenticated/admin/users'
     | '/_authenticated/interview/$id'
     | '/_authenticated/workspace/$id'
@@ -560,6 +573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/modules': {
+      id: '/_authenticated/admin/modules'
+      path: '/admin/modules'
+      fullPath: '/admin/modules'
+      preLoaderRoute: typeof AuthenticatedAdminModulesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/ai-skills': {
       id: '/_authenticated/admin/ai-skills'
       path: '/admin/ai-skills'
@@ -594,6 +614,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
   AuthenticatedAdminAiSkillsRoute: typeof AuthenticatedAdminAiSkillsRoute
+  AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRoute
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
@@ -610,6 +631,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
   AuthenticatedAdminAiSkillsRoute: AuthenticatedAdminAiSkillsRoute,
+  AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRoute,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
