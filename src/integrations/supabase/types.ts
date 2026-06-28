@@ -243,6 +243,60 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_gateway_logs: {
+        Row: {
+          agent_code: string | null
+          completion_tokens: number | null
+          cost_credits: number | null
+          created_at: string
+          error_message: string | null
+          id: string
+          latency_ms: number | null
+          metadata: Json | null
+          model: string
+          operation: string | null
+          prompt_tokens: number | null
+          provider: string
+          status: string | null
+          total_tokens: number | null
+          user_id: string | null
+        }
+        Insert: {
+          agent_code?: string | null
+          completion_tokens?: number | null
+          cost_credits?: number | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          metadata?: Json | null
+          model: string
+          operation?: string | null
+          prompt_tokens?: number | null
+          provider: string
+          status?: string | null
+          total_tokens?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          agent_code?: string | null
+          completion_tokens?: number | null
+          cost_credits?: number | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          metadata?: Json | null
+          model?: string
+          operation?: string | null
+          prompt_tokens?: number | null
+          provider?: string
+          status?: string | null
+          total_tokens?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       ai_providers: {
         Row: {
           base_url: string | null
@@ -427,6 +481,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      approval_matrix: {
+        Row: {
+          approval_level: number
+          approver_role: Database["public"]["Enums"]["app_role"]
+          created_at: string
+          id: string
+          is_active: boolean
+          max_amount: number | null
+          min_amount: number
+          module: string
+        }
+        Insert: {
+          approval_level?: number
+          approver_role: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount?: number | null
+          min_amount?: number
+          module: string
+        }
+        Update: {
+          approval_level?: number
+          approver_role?: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount?: number | null
+          min_amount?: number
+          module?: string
+        }
+        Relationships: []
       }
       assistant_conversations: {
         Row: {
@@ -1223,6 +1310,33 @@ export type Database = {
         }
         Relationships: []
       }
+      currencies: {
+        Row: {
+          code: string
+          created_at: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          symbol: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          symbol?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          symbol?: string | null
+        }
+        Relationships: []
+      }
       cv_analyses: {
         Row: {
           ai_feedback: string | null
@@ -1585,6 +1699,51 @@ export type Database = {
           value?: number
         }
         Relationships: []
+      }
+      exchange_rates: {
+        Row: {
+          base_currency: string
+          created_at: string
+          id: string
+          quote_currency: string
+          rate: number
+          rate_date: string
+          source: string | null
+        }
+        Insert: {
+          base_currency: string
+          created_at?: string
+          id?: string
+          quote_currency: string
+          rate: number
+          rate_date?: string
+          source?: string | null
+        }
+        Update: {
+          base_currency?: string
+          created_at?: string
+          id?: string
+          quote_currency?: string
+          rate?: number
+          rate_date?: string
+          source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_rates_base_currency_fkey"
+            columns: ["base_currency"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "exchange_rates_quote_currency_fkey"
+            columns: ["quote_currency"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       fixed_assets: {
         Row: {
@@ -2289,6 +2448,39 @@ export type Database = {
           },
         ]
       }
+      knowledge_documents: {
+        Row: {
+          category: string | null
+          content: string
+          created_at: string
+          id: string
+          source_url: string | null
+          tags: string[] | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          source_url?: string | null
+          tags?: string[] | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          source_url?: string | null
+          tags?: string[] | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       loans: {
         Row: {
           created_at: string
@@ -2727,6 +2919,36 @@ export type Database = {
         }
         Relationships: []
       }
+      permissions: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        Insert: {
+          category: string
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: []
+      }
       points_ledger: {
         Row: {
           created_at: string
@@ -3092,6 +3314,35 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          permission_id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          permission_id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          permission_id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sales_invoices: {
         Row: {
