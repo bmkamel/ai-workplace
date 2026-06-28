@@ -365,6 +365,36 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: string
+          metadata: Json
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: string
+          metadata?: Json
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: string
+          metadata?: Json
+        }
+        Relationships: []
+      }
       bmk_modules: {
         Row: {
           category: string
@@ -413,6 +443,45 @@ export type Database = {
           status?: string
           updated_at?: string
           version?: string
+        }
+        Relationships: []
+      }
+      budgets: {
+        Row: {
+          account: string
+          actual: number
+          category: string | null
+          created_at: string
+          fiscal_year: number
+          id: string
+          notes: string | null
+          planned: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account: string
+          actual?: number
+          category?: string | null
+          created_at?: string
+          fiscal_year: number
+          id?: string
+          notes?: string | null
+          planned?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account?: string
+          actual?: number
+          category?: string | null
+          created_at?: string
+          fiscal_year?: number
+          id?: string
+          notes?: string | null
+          planned?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -485,6 +554,48 @@ export type Database = {
           name_ar?: string
           name_en?: string
           vat_rate?: number | null
+        }
+        Relationships: []
+      }
+      crm_customers: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          lifetime_value: number
+          name: string
+          notes: string | null
+          phone: string | null
+          segment: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          lifetime_value?: number
+          name: string
+          notes?: string | null
+          phone?: string | null
+          segment?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          lifetime_value?: number
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          segment?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -649,6 +760,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      fixed_assets: {
+        Row: {
+          accumulated_depreciation: number
+          acquisition_date: string
+          asset_code: string
+          category: string | null
+          cost: number
+          created_at: string
+          id: string
+          name: string
+          salvage_value: number
+          status: string
+          updated_at: string
+          useful_life_years: number
+          user_id: string
+        }
+        Insert: {
+          accumulated_depreciation?: number
+          acquisition_date?: string
+          asset_code: string
+          category?: string | null
+          cost?: number
+          created_at?: string
+          id?: string
+          name: string
+          salvage_value?: number
+          status?: string
+          updated_at?: string
+          useful_life_years?: number
+          user_id: string
+        }
+        Update: {
+          accumulated_depreciation?: number
+          acquisition_date?: string
+          asset_code?: string
+          category?: string | null
+          cost?: number
+          created_at?: string
+          id?: string
+          name?: string
+          salvage_value?: number
+          status?: string
+          updated_at?: string
+          useful_life_years?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       industries: {
         Row: {
@@ -854,6 +1013,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      inventory_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          name: string
+          quantity: number
+          reorder_level: number
+          sku: string
+          unit_cost: number
+          updated_at: string
+          user_id: string
+          warehouse: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          quantity?: number
+          reorder_level?: number
+          sku: string
+          unit_cost?: number
+          updated_at?: string
+          user_id: string
+          warehouse?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          quantity?: number
+          reorder_level?: number
+          sku?: string
+          unit_cost?: number
+          updated_at?: string
+          user_id?: string
+          warehouse?: string | null
+        }
+        Relationships: []
       }
       job_levels: {
         Row: {
@@ -1078,6 +1279,45 @@ export type Database = {
         }
         Relationships: []
       }
+      procurement_requests: {
+        Row: {
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          request_no: string
+          status: string
+          total: number
+          updated_at: string
+          user_id: string
+          vendor: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          request_no: string
+          status?: string
+          total?: number
+          updated_at?: string
+          user_id: string
+          vendor: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          request_no?: string
+          status?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+          vendor?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1111,6 +1351,51 @@ export type Database = {
           id?: string
           professional_title?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      sales_invoices: {
+        Row: {
+          created_at: string
+          customer: string
+          id: string
+          invoice_date: string
+          invoice_no: string
+          payment_method: string
+          status: string
+          subtotal: number
+          tax: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer: string
+          id?: string
+          invoice_date?: string
+          invoice_no: string
+          payment_method?: string
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          customer?: string
+          id?: string
+          invoice_date?: string
+          invoice_no?: string
+          payment_method?: string
+          status?: string
+          subtotal?: number
+          tax?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
