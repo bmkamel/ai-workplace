@@ -33,6 +33,7 @@ import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/ta
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
+import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
@@ -43,7 +44,9 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
+import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
@@ -51,12 +54,14 @@ import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_aut
 import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
+import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedDocumentRegistryRouteImport } from './routes/_authenticated/document-registry'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
+import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
@@ -207,6 +212,12 @@ const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfitCentersRoute =
+  AuthenticatedProfitCentersRouteImport.update({
+    id: '/profit-centers',
+    path: '/profit-centers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProcurementRoute =
   AuthenticatedProcurementRouteImport.update({
     id: '/procurement',
@@ -262,10 +273,22 @@ const AuthenticatedKnowledgeBaseRoute =
     path: '/knowledge-base',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedIpsasReportsRoute =
+  AuthenticatedIpsasReportsRouteImport.update({
+    id: '/ipsas-reports',
+    path: '/ipsas-reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInvestmentsRoute =
   AuthenticatedInvestmentsRouteImport.update({
     id: '/investments',
     path: '/investments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInventoryValuationRoute =
+  AuthenticatedInventoryValuationRouteImport.update({
+    id: '/inventory-valuation',
+    path: '/inventory-valuation',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
@@ -307,6 +330,12 @@ const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
   path: '/erp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEquityStatementRoute =
+  AuthenticatedEquityStatementRouteImport.update({
+    id: '/equity-statement',
+    path: '/equity-statement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
@@ -338,6 +367,12 @@ const AuthenticatedContractsRoute = AuthenticatedContractsRouteImport.update({
   path: '/contracts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCommitmentsRoute =
+  AuthenticatedCommitmentsRouteImport.update({
+    id: '/commitments',
+    path: '/commitments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCertificatesRoute =
   AuthenticatedCertificatesRouteImport.update({
     id: '/certificates',
@@ -524,12 +559,14 @@ export interface FileRoutesByFullPath {
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
+  '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -537,7 +574,9 @@ export interface FileRoutesByFullPath {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
+  '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -548,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/payroll': typeof AuthenticatedPayrollRoute
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
@@ -601,12 +641,14 @@ export interface FileRoutesByTo {
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
+  '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/esg': typeof AuthenticatedEsgRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -614,7 +656,9 @@ export interface FileRoutesByTo {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
+  '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -625,6 +669,7 @@ export interface FileRoutesByTo {
   '/payroll': typeof AuthenticatedPayrollRoute
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
@@ -680,12 +725,14 @@ export interface FileRoutesById {
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
+  '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/currencies': typeof AuthenticatedCurrenciesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
+  '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
   '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -693,7 +740,9 @@ export interface FileRoutesById {
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
+  '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
+  '/_authenticated/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -704,6 +753,7 @@ export interface FileRoutesById {
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
+  '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
@@ -759,12 +809,14 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/career-progression'
     | '/certificates'
+    | '/commitments'
     | '/contracts'
     | '/crm'
     | '/currencies'
     | '/dashboard'
     | '/document-registry'
     | '/documents'
+    | '/equity-statement'
     | '/erp'
     | '/esg'
     | '/financial-ratios'
@@ -772,7 +824,9 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
+    | '/inventory-valuation'
     | '/investments'
+    | '/ipsas-reports'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -783,6 +837,7 @@ export interface FileRouteTypes {
     | '/payroll'
     | '/pos'
     | '/procurement'
+    | '/profit-centers'
     | '/projects'
     | '/risk'
     | '/sales'
@@ -836,12 +891,14 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/career-progression'
     | '/certificates'
+    | '/commitments'
     | '/contracts'
     | '/crm'
     | '/currencies'
     | '/dashboard'
     | '/document-registry'
     | '/documents'
+    | '/equity-statement'
     | '/erp'
     | '/esg'
     | '/financial-ratios'
@@ -849,7 +906,9 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
+    | '/inventory-valuation'
     | '/investments'
+    | '/ipsas-reports'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -860,6 +919,7 @@ export interface FileRouteTypes {
     | '/payroll'
     | '/pos'
     | '/procurement'
+    | '/profit-centers'
     | '/projects'
     | '/risk'
     | '/sales'
@@ -914,12 +974,14 @@ export interface FileRouteTypes {
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
     | '/_authenticated/certificates'
+    | '/_authenticated/commitments'
     | '/_authenticated/contracts'
     | '/_authenticated/crm'
     | '/_authenticated/currencies'
     | '/_authenticated/dashboard'
     | '/_authenticated/document-registry'
     | '/_authenticated/documents'
+    | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
     | '/_authenticated/esg'
     | '/_authenticated/financial-ratios'
@@ -927,7 +989,9 @@ export interface FileRouteTypes {
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/inventory'
+    | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
+    | '/_authenticated/ipsas-reports'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
@@ -938,6 +1002,7 @@ export interface FileRouteTypes {
     | '/_authenticated/payroll'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
+    | '/_authenticated/profit-centers'
     | '/_authenticated/projects'
     | '/_authenticated/risk'
     | '/_authenticated/sales'
@@ -1157,6 +1222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profit-centers': {
+      id: '/_authenticated/profit-centers'
+      path: '/profit-centers'
+      fullPath: '/profit-centers'
+      preLoaderRoute: typeof AuthenticatedProfitCentersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/procurement': {
       id: '/_authenticated/procurement'
       path: '/procurement'
@@ -1227,11 +1299,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ipsas-reports': {
+      id: '/_authenticated/ipsas-reports'
+      path: '/ipsas-reports'
+      fullPath: '/ipsas-reports'
+      preLoaderRoute: typeof AuthenticatedIpsasReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/investments': {
       id: '/_authenticated/investments'
       path: '/investments'
       fullPath: '/investments'
       preLoaderRoute: typeof AuthenticatedInvestmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inventory-valuation': {
+      id: '/_authenticated/inventory-valuation'
+      path: '/inventory-valuation'
+      fullPath: '/inventory-valuation'
+      preLoaderRoute: typeof AuthenticatedInventoryValuationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory': {
@@ -1283,6 +1369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/equity-statement': {
+      id: '/_authenticated/equity-statement'
+      path: '/equity-statement'
+      fullPath: '/equity-statement'
+      preLoaderRoute: typeof AuthenticatedEquityStatementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/documents': {
       id: '/_authenticated/documents'
       path: '/documents'
@@ -1323,6 +1416,13 @@ declare module '@tanstack/react-router' {
       path: '/contracts'
       fullPath: '/contracts'
       preLoaderRoute: typeof AuthenticatedContractsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/commitments': {
+      id: '/_authenticated/commitments'
+      path: '/commitments'
+      fullPath: '/commitments'
+      preLoaderRoute: typeof AuthenticatedCommitmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/certificates': {
@@ -1549,12 +1649,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
+  AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedCurrenciesRoute: typeof AuthenticatedCurrenciesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDocumentRegistryRoute: typeof AuthenticatedDocumentRegistryRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
+  AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
   AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
@@ -1562,7 +1664,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
+  AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
+  AuthenticatedIpsasReportsRoute: typeof AuthenticatedIpsasReportsRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
@@ -1573,6 +1677,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
+  AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
@@ -1612,12 +1717,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
+  AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedCurrenciesRoute: AuthenticatedCurrenciesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDocumentRegistryRoute: AuthenticatedDocumentRegistryRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
+  AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
   AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
@@ -1625,7 +1732,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
+  AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
+  AuthenticatedIpsasReportsRoute: AuthenticatedIpsasReportsRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
@@ -1636,6 +1745,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
+  AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
