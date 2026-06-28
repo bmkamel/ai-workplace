@@ -78,6 +78,7 @@ function buildInstructions(opts: { lang: "ar" | "en"; countryCode?: string; coun
 }
 
 export const synthesizeSpeech = createServerFn({ method: "POST" })
+  .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
