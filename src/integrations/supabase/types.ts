@@ -14,6 +14,157 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_lessons: {
+        Row: {
+          academy_slug: string
+          content_ar: string
+          content_en: string
+          created_at: string
+          duration_min: number
+          id: string
+          order_idx: number
+          title_ar: string
+          title_en: string
+        }
+        Insert: {
+          academy_slug: string
+          content_ar: string
+          content_en: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          order_idx: number
+          title_ar: string
+          title_en: string
+        }
+        Update: {
+          academy_slug?: string
+          content_ar?: string
+          content_en?: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          order_idx?: number
+          title_ar?: string
+          title_en?: string
+        }
+        Relationships: []
+      }
+      academy_progress: {
+        Row: {
+          completed_at: string
+          id: string
+          lesson_id: string
+          score: number
+          total: number
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          lesson_id: string
+          score?: number
+          total?: number
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          lesson_id?: string
+          score?: number
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "academy_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_quizzes: {
+        Row: {
+          correct_index: number
+          explanation_ar: string | null
+          explanation_en: string | null
+          id: string
+          lesson_id: string
+          options: Json
+          position: number
+          question_ar: string
+          question_en: string
+        }
+        Insert: {
+          correct_index: number
+          explanation_ar?: string | null
+          explanation_en?: string | null
+          id?: string
+          lesson_id: string
+          options: Json
+          position?: number
+          question_ar: string
+          question_en: string
+        }
+        Update: {
+          correct_index?: number
+          explanation_ar?: string | null
+          explanation_en?: string | null
+          id?: string
+          lesson_id?: string
+          options?: Json
+          position?: number
+          question_ar?: string
+          question_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_quizzes_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "academy_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      certificates: {
+        Row: {
+          id: string
+          issued_at: string
+          kind: string
+          metadata: Json
+          recipient_name: string
+          reference_no: string
+          title_ar: string
+          title_en: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          issued_at?: string
+          kind: string
+          metadata?: Json
+          recipient_name: string
+          reference_no: string
+          title_ar: string
+          title_en: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          issued_at?: string
+          kind?: string
+          metadata?: Json
+          recipient_name?: string
+          reference_no?: string
+          title_ar?: string
+          title_en?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       countries: {
         Row: {
           code: string
@@ -97,6 +248,120 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      erp_accounts: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          type: Database["public"]["Enums"]["account_type"]
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          type: Database["public"]["Enums"]["account_type"]
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          type?: Database["public"]["Enums"]["account_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_journal_entries: {
+        Row: {
+          created_at: string
+          description: string
+          entry_date: string
+          entry_no: number
+          id: string
+          posted_at: string | null
+          status: Database["public"]["Enums"]["journal_status"]
+          total_amount: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          entry_date?: string
+          entry_no?: number
+          id?: string
+          posted_at?: string | null
+          status?: Database["public"]["Enums"]["journal_status"]
+          total_amount?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          entry_date?: string
+          entry_no?: number
+          id?: string
+          posted_at?: string | null
+          status?: Database["public"]["Enums"]["journal_status"]
+          total_amount?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_journal_lines: {
+        Row: {
+          account_id: string
+          credit: number
+          debit: number
+          entry_id: string
+          id: string
+          line_description: string | null
+          position: number
+        }
+        Insert: {
+          account_id: string
+          credit?: number
+          debit?: number
+          entry_id: string
+          id?: string
+          line_description?: string | null
+          position?: number
+        }
+        Update: {
+          account_id?: string
+          credit?: number
+          debit?: number
+          entry_id?: string
+          id?: string
+          line_description?: string | null
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "erp_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_journal_lines_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       industries: {
         Row: {
@@ -797,7 +1062,9 @@ export type Database = {
       }
     }
     Enums: {
+      account_type: "asset" | "liability" | "equity" | "revenue" | "expense"
       app_role: "admin" | "student" | "accountant" | "organization"
+      journal_status: "draft" | "posted"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -925,7 +1192,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_type: ["asset", "liability", "equity", "revenue", "expense"],
       app_role: ["admin", "student", "accountant", "organization"],
+      journal_status: ["draft", "posted"],
     },
   },
 } as const
