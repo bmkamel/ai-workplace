@@ -71,13 +71,6 @@ function StageQuestPage() {
     };
   }, [stageKey, stage]);
 
-  const stageIndex = useMemo(
-    () => JOURNEY_QUESTS.findIndex((s) => s.key === stageKey),
-    [stageKey],
-  );
-  const prevStage = JOURNEY_QUESTS[stageIndex - 1];
-  const nextStage = JOURNEY_QUESTS[stageIndex + 1];
-
   if (!stage) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -89,13 +82,18 @@ function StageQuestPage() {
     );
   }
 
+  const stageIndex = JOURNEY_QUESTS.findIndex((s) => s.key === stageKey);
+  const prevStage = JOURNEY_QUESTS[stageIndex - 1];
+  const nextStage = JOURNEY_QUESTS[stageIndex + 1];
+  const stageBonus = stage.bonusXp;
+
   const totalTasks = stage.tasks.length;
   const doneCount = stage.tasks.filter((t) => completedKeys.has(t.key)).length;
   const earnedXP = stage.tasks
     .filter((t) => completedKeys.has(t.key))
     .reduce((s, t) => s + t.xp, 0);
-  const maxXP = stage.tasks.reduce((s, t) => s + t.xp, 0) + stage.bonusXp;
-  const totalEarned = earnedXP + (bonusAwarded ? stage.bonusXp : 0);
+  const maxXP = stage.tasks.reduce((s, t) => s + t.xp, 0) + stageBonus;
+  const totalEarned = earnedXP + (bonusAwarded ? stageBonus : 0);
   const progressPct = Math.round((doneCount / totalTasks) * 100);
   const allDone = doneCount === totalTasks;
 

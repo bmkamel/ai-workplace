@@ -83,6 +83,7 @@ import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhoo
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
+import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
@@ -502,6 +503,12 @@ const AuthenticatedTrainingPlanOfferIdRoute =
     path: '/training-plan/$offerId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedJourneyStageRoute =
+  AuthenticatedJourneyStageRouteImport.update({
+    id: '/$stage',
+    path: '/$stage',
+    getParentRoute: () => AuthenticatedJourneyRoute,
+  } as any)
 const AuthenticatedInterviewIdRoute =
   AuthenticatedInterviewIdRouteImport.update({
     id: '/interview/$id',
@@ -664,7 +671,7 @@ export interface FileRoutesByFullPath {
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
-  '/journey': typeof AuthenticatedJourneyRoute
+  '/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -708,6 +715,7 @@ export interface FileRoutesByFullPath {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -759,7 +767,7 @@ export interface FileRoutesByTo {
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
-  '/journey': typeof AuthenticatedJourneyRoute
+  '/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -803,6 +811,7 @@ export interface FileRoutesByTo {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -856,7 +865,7 @@ export interface FileRoutesById {
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
   '/_authenticated/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
-  '/_authenticated/journey': typeof AuthenticatedJourneyRoute
+  '/_authenticated/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -900,6 +909,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
+  '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -997,6 +1007,7 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/contract/$id'
     | '/interview/$id'
+    | '/journey/$stage'
     | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1092,6 +1103,7 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/contract/$id'
     | '/interview/$id'
+    | '/journey/$stage'
     | '/training-plan/$offerId'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1188,6 +1200,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/contract/$id'
     | '/_authenticated/interview/$id'
+    | '/_authenticated/journey/$stage'
     | '/_authenticated/training-plan/$offerId'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
@@ -1736,6 +1749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrainingPlanOfferIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/journey/$stage': {
+      id: '/_authenticated/journey/$stage'
+      path: '/$stage'
+      fullPath: '/journey/$stage'
+      preLoaderRoute: typeof AuthenticatedJourneyStageRouteImport
+      parentRoute: typeof AuthenticatedJourneyRoute
+    }
     '/_authenticated/interview/$id': {
       id: '/_authenticated/interview/$id'
       path: '/interview/$id'
@@ -1879,6 +1899,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedJourneyRouteChildren {
+  AuthenticatedJourneyStageRoute: typeof AuthenticatedJourneyStageRoute
+}
+
+const AuthenticatedJourneyRouteChildren: AuthenticatedJourneyRouteChildren = {
+  AuthenticatedJourneyStageRoute: AuthenticatedJourneyStageRoute,
+}
+
+const AuthenticatedJourneyRouteWithChildren =
+  AuthenticatedJourneyRoute._addFileChildren(AuthenticatedJourneyRouteChildren)
+
 interface AuthenticatedInterviewIdRouteChildren {
   AuthenticatedInterviewIdScorecardRoute: typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -1926,7 +1957,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
   AuthenticatedIpsasReportsRoute: typeof AuthenticatedIpsasReportsRoute
-  AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
+  AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRouteWithChildren
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
@@ -2004,7 +2035,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
   AuthenticatedIpsasReportsRoute: AuthenticatedIpsasReportsRoute,
-  AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
+  AuthenticatedJourneyRoute: AuthenticatedJourneyRouteWithChildren,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
