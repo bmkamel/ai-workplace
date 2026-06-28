@@ -18,6 +18,16 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import sarahAvatar from "@/assets/avatars/sarah-hr.jpg";
+import mohamedAvatar from "@/assets/avatars/mohamed-cfo.jpg";
+import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
+
+function detectPersona(content: string): { avatar: string | null; name: string } {
+  if (/^\s*\[?\s*Sarah\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
+  if (/^\s*\[?\s*Mohamed\b/i.test(content)) return { avatar: mohamedAvatar, name: "Mohamed" };
+  if (/^\s*\[?\s*Khaled\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
+  return { avatar: null, name: "Panel" };
+}
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
 import { toast } from "sonner";
@@ -418,10 +428,33 @@ function InterviewChatPage() {
               <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
                 {m.role === "user" ? t.you : t.panel}
               </div>
-              {m.content}
+        {messages.map((m) => {
+          const persona = m.role === "user" ? null : detectPersona(m.content);
+          return (
+            <div key={m.id} className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              {persona?.avatar && (
+                <img
+                  src={persona.avatar}
+                  alt={persona.name}
+                  loading="lazy"
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 rounded-full object-cover border-2 border-gold/40 shadow-md shrink-0"
+                />
+              )}
+              <div
+                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                  m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"
+                }`}
+              >
+                <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
+                  {m.role === "user" ? t.you : persona?.name ?? t.panel}
+                </div>
+                {m.content}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {sending && (
           <div className="flex items-center gap-2 text-cream/60 text-sm">
             <Loader2 className="h-4 w-4 animate-spin" /> {t.panel}...
