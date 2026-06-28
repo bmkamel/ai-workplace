@@ -87,6 +87,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
+import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
 import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
@@ -529,6 +530,12 @@ const AuthenticatedWorkspaceIdRoute =
     path: '/workspace/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWelcomeSessionIdRoute =
+  AuthenticatedWelcomeSessionIdRouteImport.update({
+    id: '/welcome/$sessionId',
+    path: '/welcome/$sessionId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTrainingPlanOfferIdRoute =
   AuthenticatedTrainingPlanOfferIdRouteImport.update({
     id: '/training-plan/$offerId',
@@ -768,6 +775,7 @@ export interface FileRoutesByFullPath {
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
+  '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -869,6 +877,7 @@ export interface FileRoutesByTo {
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
+  '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -974,6 +983,7 @@ export interface FileRoutesById {
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
+  '/_authenticated/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -1079,6 +1089,7 @@ export interface FileRouteTypes {
     | '/journey/$stage'
     | '/policies/$slug'
     | '/training-plan/$offerId'
+    | '/welcome/$sessionId'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1180,6 +1191,7 @@ export interface FileRouteTypes {
     | '/journey/$stage'
     | '/policies/$slug'
     | '/training-plan/$offerId'
+    | '/welcome/$sessionId'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1284,6 +1296,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journey/$stage'
     | '/_authenticated/policies/$slug'
     | '/_authenticated/training-plan/$offerId'
+    | '/_authenticated/welcome/$sessionId'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1860,6 +1873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/welcome/$sessionId': {
+      id: '/_authenticated/welcome/$sessionId'
+      path: '/welcome/$sessionId'
+      fullPath: '/welcome/$sessionId'
+      preLoaderRoute: typeof AuthenticatedWelcomeSessionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/training-plan/$offerId': {
       id: '/_authenticated/training-plan/$offerId'
       path: '/training-plan/$offerId'
@@ -2160,6 +2180,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContractIdRoute: typeof AuthenticatedContractIdRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
   AuthenticatedTrainingPlanOfferIdRoute: typeof AuthenticatedTrainingPlanOfferIdRoute
+  AuthenticatedWelcomeSessionIdRoute: typeof AuthenticatedWelcomeSessionIdRoute
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
 }
@@ -2240,6 +2261,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContractIdRoute: AuthenticatedContractIdRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
   AuthenticatedTrainingPlanOfferIdRoute: AuthenticatedTrainingPlanOfferIdRoute,
+  AuthenticatedWelcomeSessionIdRoute: AuthenticatedWelcomeSessionIdRoute,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
   AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
 }
