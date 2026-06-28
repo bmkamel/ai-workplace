@@ -221,8 +221,43 @@ function InterviewChatPage() {
     return () => {
       stopRecording();
       stopCamera();
+      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     };
   }, []);
+
+  // Speak the latest interviewer message aloud in voice/video modes
+  useEffect(() => {
+    if (!ttsOn) return;
+    if (mode !== "voice" && mode !== "video") return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (!last || spokenIdsRef.current.has(last.id)) return;
+    spokenIdsRef.current.add(last.id);
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(last.content);
+      u.lang = ar ? "ar-SA" : "en-US";
+      u.rate = 1;
+      u.pitch = 1;
+      u.onstart = () => setSpeaking(true);
+      u.onend = () => setSpeaking(false);
+      u.onerror = () => setSpeaking(false);
+      window.speechSynthesis.speak(u);
+    } catch {
+      /* ignore */
+    }
+  }, [messages, mode, ttsOn, ar]);
+
+  function toggleTts() {
+    setTtsOn((v) => {
+      const next = !v;
+      if (!next) {
+        try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+        setSpeaking(false);
+      }
+      return next;
+    });
+  }
 
   function stopCamera() {
     camStreamRef.current?.getTracks().forEach((tr) => tr.stop());
