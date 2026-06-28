@@ -70,6 +70,7 @@ export function SiteHeader() {
           </button>
           {user ? (
             <>
+              <NotificationsBell />
               <Link
                 to="/dashboard"
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-gold/60 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-gold/10"
