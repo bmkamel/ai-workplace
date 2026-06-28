@@ -485,6 +485,41 @@ export type Database = {
         }
         Relationships: []
       }
+      business_units: {
+        Row: {
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_units_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           id: string
@@ -520,6 +555,74 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      competencies: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        Insert: {
+          category: string
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: []
+      }
+      cost_centers: {
+        Row: {
+          budget: number
+          code: string
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: number
+          code: string
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number
+          code?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_centers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       countries: {
         Row: {
@@ -646,6 +749,57 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      departments: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          id: string
+          manager_name: string | null
+          name_ar: string
+          name_en: string
+          parent_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          id?: string
+          manager_name?: string | null
+          name_ar: string
+          name_en: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          manager_name?: string | null
+          name_ar?: string
+          name_en?: string
+          parent_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "departments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_accounts: {
         Row: {
@@ -1056,6 +1210,92 @@ export type Database = {
         }
         Relationships: []
       }
+      job_competency_requirements: {
+        Row: {
+          competency_id: string
+          created_at: string
+          id: string
+          job_level_id: string
+          required_level: number
+        }
+        Insert: {
+          competency_id: string
+          created_at?: string
+          id?: string
+          job_level_id: string
+          required_level?: number
+        }
+        Update: {
+          competency_id?: string
+          created_at?: string
+          id?: string
+          job_level_id?: string
+          required_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_competency_requirements_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_competency_requirements_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_grades: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          level: number
+          max_salary: number
+          min_salary: number
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level: number
+          max_salary?: number
+          min_salary?: number
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          level?: number
+          max_salary?: number
+          min_salary?: number
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_grades_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_levels: {
         Row: {
           category: string | null
@@ -1354,6 +1594,38 @@ export type Database = {
         }
         Relationships: []
       }
+      public_holidays: {
+        Row: {
+          company_id: string
+          created_at: string
+          holiday_date: string
+          id: string
+          name: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          holiday_date: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          holiday_date?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_holidays_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_invoices: {
         Row: {
           created_at: string
@@ -1518,6 +1790,105 @@ export type Database = {
           },
         ]
       }
+      user_career_history: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          end_date: string | null
+          grade_id: string | null
+          id: string
+          job_level_id: string | null
+          notes: string | null
+          performance_score: number | null
+          start_date: string
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          grade_id?: string | null
+          id?: string
+          job_level_id?: string | null
+          notes?: string | null
+          performance_score?: number | null
+          start_date?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          end_date?: string | null
+          grade_id?: string | null
+          id?: string
+          job_level_id?: string | null
+          notes?: string | null
+          performance_score?: number | null
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_career_history_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_history_grade_id_fkey"
+            columns: ["grade_id"]
+            isOneToOne: false
+            referencedRelation: "job_grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_history_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_competency_scores: {
+        Row: {
+          accuracy_score: number
+          competency_id: string
+          current_level: number
+          evidence_count: number
+          id: string
+          last_updated: string
+          user_id: string
+        }
+        Insert: {
+          accuracy_score?: number
+          competency_id: string
+          current_level?: number
+          evidence_count?: number
+          id?: string
+          last_updated?: string
+          user_id: string
+        }
+        Update: {
+          accuracy_score?: number
+          competency_id?: string
+          current_level?: number
+          evidence_count?: number
+          id?: string
+          last_updated?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_competency_scores_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_onboarding: {
         Row: {
           completed: boolean
@@ -1602,46 +1973,73 @@ export type Database = {
       }
       virtual_companies: {
         Row: {
+          branding: Json
           country_id: string | null
           created_at: string
+          currency: string
           description_ar: string | null
           description_en: string | null
+          fiscal_year_start: string
+          framework: string
           id: string
           industry_id: string | null
           is_active: boolean
           logo: string | null
           name_ar: string
           name_en: string
+          org_chart: Json
+          policies: Json
           size: string | null
           slug: string
+          updated_at: string
+          working_days: string[]
+          working_hours: Json
         }
         Insert: {
+          branding?: Json
           country_id?: string | null
           created_at?: string
+          currency?: string
           description_ar?: string | null
           description_en?: string | null
+          fiscal_year_start?: string
+          framework?: string
           id?: string
           industry_id?: string | null
           is_active?: boolean
           logo?: string | null
           name_ar: string
           name_en: string
+          org_chart?: Json
+          policies?: Json
           size?: string | null
           slug: string
+          updated_at?: string
+          working_days?: string[]
+          working_hours?: Json
         }
         Update: {
+          branding?: Json
           country_id?: string | null
           created_at?: string
+          currency?: string
           description_ar?: string | null
           description_en?: string | null
+          fiscal_year_start?: string
+          framework?: string
           id?: string
           industry_id?: string | null
           is_active?: boolean
           logo?: string | null
           name_ar?: string
           name_en?: string
+          org_chart?: Json
+          policies?: Json
           size?: string | null
           slug?: string
+          updated_at?: string
+          working_days?: string[]
+          working_hours?: Json
         }
         Relationships: [
           {
