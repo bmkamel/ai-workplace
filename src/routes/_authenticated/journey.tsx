@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkles,
   Trophy,
@@ -16,9 +18,11 @@ import {
   Zap,
   Star,
   CheckCircle2,
+  CheckCheck,
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
+import { getJourneyProgress } from "@/lib/journey-progress.functions";
 
 export const Route = createFileRoute("/_authenticated/journey")({
   head: () => ({ meta: [{ title: "رحلتك في BMK — Your Journey" }] }),
@@ -140,6 +144,14 @@ function JourneyPage() {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<Record<string, boolean>>({});
 
+  const fetchProgress = useServerFn(getJourneyProgress);
+  const { data: liveProgress } = useQuery({
+    queryKey: ["journey-progress"],
+    queryFn: () => fetchProgress(),
+    refetchOnWindowFocus: true,
+    staleTime: 30_000,
+  });
+
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem("bmk.journey.seen");
@@ -161,12 +173,25 @@ function JourneyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  // Merge: a stage counts as complete if the user actually finished it
+  // (from real DB events) OR has at least viewed it in the tour.
+  const completed = useMemo<Record<string, boolean>>(() => {
+    const merged: Record<string, boolean> = { ...seen };
+    if (liveProgress) {
+      for (const key of Object.keys(liveProgress)) {
+        if ((liveProgress as any)[key]) merged[key] = true;
+      }
+    }
+    return merged;
+  }, [seen, liveProgress]);
+
   const totalXP = useMemo(
-    () => STAGES.filter((s) => seen[s.key]).reduce((sum, s) => sum + s.rewardPts, 0),
-    [seen],
+    () => STAGES.filter((s) => completed[s.key]).reduce((sum, s) => sum + s.rewardPts, 0),
+    [completed],
   );
   const maxXP = STAGES.reduce((s, st) => s + st.rewardPts, 0);
-  const progress = Math.round((Object.values(seen).filter(Boolean).length / STAGES.length) * 100);
+  const doneCount = STAGES.filter((s) => completed[s.key]).length;
+  const progress = Math.round((doneCount / STAGES.length) * 100);
 
   const stage = STAGES[active];
   const Icon = stage.icon;
@@ -232,7 +257,8 @@ function JourneyPage() {
           {STAGES.map((s, i) => {
             const SIcon = s.icon;
             const isActive = i === active;
-            const isSeen = !!seen[s.key];
+            const isSeen = !!completed[s.key];
+            const isDone = !!liveProgress?.[s.key as keyof typeof liveProgress];
             return (
               <button
                 key={s.key}
@@ -254,6 +280,12 @@ function JourneyPage() {
                   </div>
                   <div className="text-[11px] text-cream/60 flex items-center gap-1">
                     <Star className="w-3 h-3 text-gold" /> +{s.rewardPts} XP
+                    {isDone && (
+                      <span className="ms-1 inline-flex items-center gap-0.5 text-emerald-400">
+                        · <CheckCheck className="w-3 h-3" />
+                        {ar ? "مكتمل فعلياً" : "Done"}
+                      </span>
+                    )}
                   </div>
                 </div>
                 {isSeen && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
