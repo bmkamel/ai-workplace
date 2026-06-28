@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CareerPathsRouteImport } from './routes/career-paths'
@@ -122,6 +123,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
+  id: '/intellectual-property',
+  path: '/intellectual-property',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
@@ -663,6 +669,7 @@ export interface FileRoutesByFullPath {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
+  '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -763,6 +770,7 @@ export interface FileRoutesByTo {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
+  '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -865,6 +873,7 @@ export interface FileRoutesById {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
+  '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -967,6 +976,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
+    | '/intellectual-property'
     | '/jobs'
     | '/reset-password'
     | '/simulation'
@@ -1067,6 +1077,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
+    | '/intellectual-property'
     | '/jobs'
     | '/reset-password'
     | '/simulation'
@@ -1168,6 +1179,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/contact'
     | '/for-organizations'
+    | '/intellectual-property'
     | '/jobs'
     | '/reset-password'
     | '/simulation'
@@ -1270,6 +1282,7 @@ export interface RootRouteChildren {
   CareerPathsRoute: typeof CareerPathsRouteWithChildren
   ContactRoute: typeof ContactRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
+  IntellectualPropertyRoute: typeof IntellectualPropertyRoute
   JobsRoute: typeof JobsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
@@ -1300,6 +1313,13 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/jobs'
       preLoaderRoute: typeof JobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intellectual-property': {
+      id: '/intellectual-property'
+      path: '/intellectual-property'
+      fullPath: '/intellectual-property'
+      preLoaderRoute: typeof IntellectualPropertyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-organizations': {
@@ -2227,6 +2247,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareerPathsRoute: CareerPathsRouteWithChildren,
   ContactRoute: ContactRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
+  IntellectualPropertyRoute: IntellectualPropertyRoute,
   JobsRoute: JobsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,

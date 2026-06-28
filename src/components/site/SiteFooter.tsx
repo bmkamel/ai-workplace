@@ -15,6 +15,7 @@ export function SiteFooter() {
     { to: "/jobs", label: t.nav.jobs },
     { to: "/for-organizations", label: t.nav.organizations },
     { to: "/contact", label: t.nav.contact },
+    { to: "/intellectual-property", label: t.nav.ip },
   ] as const;
 
   return (

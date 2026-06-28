@@ -8,6 +8,9 @@ import {
   ArrowRight,
   Sparkles,
   Briefcase,
+  Mail,
+  Phone,
+  MessageCircle,
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Section, SectionHeading, FeatureCard, BulletList } from "@/components/site/Section";
@@ -168,6 +171,51 @@ function HomePage() {
             <div className="gold-divider my-4 max-w-[3rem]" />
             <BulletList items={t.home.organizationsList} />
           </div>
+        </div>
+      </Section>
+
+      {/* Contact */}
+      <Section>
+        <div className="card-elevated p-8 md:p-12 text-center">
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-cream">
+            {t.home.contactTitle}
+          </h2>
+          <p className="mt-3 text-cream/70 max-w-xl mx-auto leading-relaxed">
+            {t.home.contactSubtitle}
+          </p>
+          <div className="mt-8 grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+            <a
+              href={`mailto:${t.home.contactEmail}`}
+              className="flex items-center gap-3 rounded-lg border border-border/60 bg-navy-deep/40 px-5 py-4 text-cream hover:border-gold/60 hover:bg-gold/5 transition-colors"
+            >
+              <Mail className="h-5 w-5 text-gold shrink-0" />
+              <div className="text-start">
+                <div className="text-xs text-cream/60">{t.home.contactEmailLabel}</div>
+                <div className="text-sm font-medium">{t.home.contactEmail}</div>
+              </div>
+            </a>
+            <a
+              href={`https://wa.me/${t.home.contactPhone.replace(/\+/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-border/60 bg-navy-deep/40 px-5 py-4 text-cream hover:border-gold/60 hover:bg-gold/5 transition-colors"
+            >
+              <Phone className="h-5 w-5 text-gold shrink-0" />
+              <div className="text-start">
+                <div className="text-xs text-cream/60">{t.home.contactPhoneLabel}</div>
+                <div className="text-sm font-medium">{t.home.contactPhone}</div>
+              </div>
+            </a>
+          </div>
+          <a
+            href={`https://wa.me/${t.home.contactPhone.replace(/\+/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-md border border-green-600/60 px-5 py-2.5 text-sm font-semibold text-green-400 hover:bg-green-600/10 transition-colors"
+          >
+            <MessageCircle className="h-4 w-4" />
+            {t.home.contactWhatsapp}
+          </a>
         </div>
       </Section>
 

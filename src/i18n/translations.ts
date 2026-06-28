@@ -17,6 +17,7 @@ const _translations = {
       jobs: "سوق الوظائف",
       organizations: "للمؤسسات",
       contact: "تواصل معنا",
+      ip: "شروط الملكية الفكرية",
       cta: "ابدأ الآن",
     },
     home: {
@@ -84,6 +85,13 @@ const _translations = {
       finalCtaTitle: "ابدأ رحلتك من التعلم إلى الخبرة المهنية",
       finalCtaText:
         "انضم إلى منظومة رقمية متكاملة تجعلك جاهزاً لسوق العمل من خلال التعلم والتطبيق والمحاكاة والتقييم المستمر.",
+      contactTitle: "تواصل معنا",
+      contactSubtitle: "نحن هنا لمساعدتك والإجابة على استفساراتك.",
+      contactEmailLabel: "البريد الإلكتروني",
+      contactEmail: "bmkamel@ymail.com",
+      contactPhoneLabel: "الهاتف / واتساب",
+      contactPhone: "00971559276944",
+      contactWhatsapp: "تواصل عبر واتساب",
     },
     about: {
       title: "عن BMK",
@@ -313,6 +321,7 @@ const _translations = {
       jobs: "Job Market",
       organizations: "For Organizations",
       contact: "Contact",
+      ip: "Intellectual Property",
       cta: "Get Started",
     },
     home: {
@@ -380,6 +389,13 @@ const _translations = {
       finalCtaTitle: "Start your journey from learning to professional experience",
       finalCtaText:
         "Join a complete digital ecosystem that makes you job-ready through learning, practice, simulation and continuous assessment.",
+      contactTitle: "Contact Us",
+      contactSubtitle: "We are here to help and answer your questions.",
+      contactEmailLabel: "Email",
+      contactEmail: "bmkamel@ymail.com",
+      contactPhoneLabel: "Phone / WhatsApp",
+      contactPhone: "00971559276944",
+      contactWhatsapp: "Contact via WhatsApp",
     },
     about: {
       title: "About BMK",
