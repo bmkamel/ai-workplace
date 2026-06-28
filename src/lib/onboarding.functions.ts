@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiChat } from "@/lib/ai-gateway.server";
 
 const AnalyzeInput = z.object({
   fileName: z.string().optional(),
@@ -22,42 +23,21 @@ export const analyzeCv = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => AnalyzeInput.parse(input))
   .handler(async ({ data, context }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("Missing LOVABLE_API_KEY");
-
     const sys =
       data.language === "ar"
         ? "أنت محلل سير ذاتية متخصص في المحاسبة والمالية. حلّل السيرة وأخرج JSON فقط بالحقول المطلوبة. اللغة العربية."
         : "You are a CV analyst specialized in accounting and finance. Analyze and return JSON only with required fields.";
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: sys },
-          {
-            role: "user",
-            content: `Analyze this CV. Return ONLY a JSON object with keys: summary (string, 2-3 sentences), skills (string[]), years_experience (number), fields (string[] of accounting/finance domains), recommended_level (one of: non-accountants, fresh-graduate, accounting-basics, assistant-accountant, accountant, senior-accountant, chief-accountant, finance-manager), ai_score (0-100 readiness for accounting work), ai_feedback (2-3 sentences ${data.language === "ar" ? "بالعربية" : "in English"}).\n\nCV:\n${data.rawText}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const { content } = await aiChat({
+      jsonMode: true,
+      messages: [
+        { role: "system", content: sys },
+        {
+          role: "user",
+          content: `Analyze this CV. Return ONLY a JSON object with keys: summary (string, 2-3 sentences), skills (string[]), years_experience (number), fields (string[] of accounting/finance domains), recommended_level (one of: non-accountants, fresh-graduate, accounting-basics, assistant-accountant, accountant, senior-accountant, chief-accountant, finance-manager), ai_score (0-100 readiness for accounting work), ai_feedback (2-3 sentences ${data.language === "ar" ? "بالعربية" : "in English"}).\n\nCV:\n${data.rawText}`,
+        },
+      ],
     });
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      if (res.status === 429) throw new Error("AI rate limit. Try again shortly.");
-      if (res.status === 402) throw new Error("AI credits exhausted. Contact admin.");
-      throw new Error(`AI error ${res.status}: ${text.slice(0, 200)}`);
-    }
-
-    const payload = await res.json();
-    const content = payload?.choices?.[0]?.message?.content ?? "{}";
     let parsed;
     try {
       parsed = AnalysisSchema.parse(JSON.parse(content));
