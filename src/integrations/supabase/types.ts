@@ -365,6 +365,57 @@ export type Database = {
           },
         ]
       }
+      bmk_modules: {
+        Row: {
+          category: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          enabled: boolean
+          id: string
+          name_ar: string
+          name_en: string
+          owner: string | null
+          slug: string
+          sort_order: number
+          status: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          enabled?: boolean
+          id?: string
+          name_ar: string
+          name_en: string
+          owner?: string | null
+          slug: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          enabled?: boolean
+          id?: string
+          name_ar?: string
+          name_en?: string
+          owner?: string | null
+          slug?: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           id: string
@@ -877,6 +928,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          link: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link?: string | null
+          read_at?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       points_ledger: {
         Row: {
