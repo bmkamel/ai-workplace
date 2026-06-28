@@ -189,6 +189,13 @@ function Dashboard() {
         <Link to="/tax" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الضرائب" : "Tax"}</Link>
         <Link to="/payroll" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الرواتب" : "Payroll"}</Link>
         <Link to="/treasury" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الخزينة" : "Treasury"}</Link>
+        <Link to="/procurement" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المشتريات" : "Procurement"}</Link>
+        <Link to="/inventory" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المخزون" : "Inventory"}</Link>
+        <Link to="/fixed-assets" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الأصول الثابتة" : "Fixed Assets"}</Link>
+        <Link to="/crm" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">CRM</Link>
+        <Link to="/sales" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المبيعات" : "Sales"}</Link>
+        <Link to="/budgets" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الموازنات" : "Budgets"}</Link>
+        <Link to="/financial-reports" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "التقارير المالية" : "Reports"}</Link>
         <Link to="/workflows" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الموافقات" : "Workflows"}</Link>
         <Link to="/analytics" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليلات" : "Analytics"}</Link>
         <Link to="/notifications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الإشعارات" : "Notifications"}</Link>
@@ -201,6 +208,7 @@ function Dashboard() {
             <Link to="/admin/ai-skills" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مهارات AI" : "AI Skills"}</Link>
             <Link to="/admin/ai-agents" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "وكلاء AI" : "AI Agents"}</Link>
             <Link to="/admin/modules" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل الوحدات" : "Modules"}</Link>
+            <Link to="/admin/audit-logs" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل التدقيق" : "Audit Logs"}</Link>
           </>
         )}
       </div>
