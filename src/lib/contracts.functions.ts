@@ -105,16 +105,7 @@ export const analyzeContract = createServerFn({ method: "POST" })
     });
     const safe = JSON.parse(JSON.stringify(parsed ?? {}));
 
-    const update: {
-      source_text: string;
-      ai_summary: string | null;
-      ai_clauses: unknown as never;
-      ai_risk_flags: unknown as never;
-      value?: number;
-      currency?: string;
-      start_date?: string;
-      end_date?: string;
-    } = {
+    const update: Record<string, unknown> = {
       source_text: data.sourceText,
       ai_summary: safe.summary ?? null,
       ai_clauses: safe.key_clauses ?? [],
@@ -125,7 +116,7 @@ export const analyzeContract = createServerFn({ method: "POST" })
     if (safe.suggested_start_date) update.start_date = String(safe.suggested_start_date);
     if (safe.suggested_end_date) update.end_date = String(safe.suggested_end_date);
 
-    const { error: e1 } = await context.supabase.from("contracts").update(update).eq("id", data.id);
+    const { error: e1 } = await context.supabase.from("contracts").update(update as never).eq("id", data.id);
     if (e1) throw e1;
 
     if (Array.isArray(safe.obligations) && safe.obligations.length) {
