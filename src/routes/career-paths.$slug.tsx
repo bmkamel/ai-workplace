@@ -12,7 +12,7 @@ export const Route = createFileRoute("/career-paths/$slug")({
   },
   head: ({ loaderData }) => {
     const p = loaderData?.path;
-    const title = p ? `${p.name.ar} — ACCOUNTECH` : "ACCOUNTECH";
+    const title = p ? `${p.name.ar} — BMK` : "BMK";
     const desc = p?.summary.ar ?? "";
     return {
       meta: [

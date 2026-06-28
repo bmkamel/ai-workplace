@@ -14,13 +14,13 @@ import { PageHeader, Section, SectionHeading, BulletList } from "@/components/si
 export const Route = createFileRoute("/simulation")({
   head: () => ({
     meta: [
-      { title: "بيئات المحاكاة العملية — ACCOUNTECH" },
+      { title: "بيئات المحاكاة العملية — BMK" },
       {
         name: "description",
         content:
           "تدرّب داخل شركات افتراضية وأنظمة محاسبية، Excel و Power BI، الضرائب، التدقيق، ومقابلات بالذكاء الاصطناعي.",
       },
-      { property: "og:title", content: "بيئات المحاكاة في ACCOUNTECH" },
+      { property: "og:title", content: "بيئات المحاكاة في BMK" },
       {
         property: "og:description",
         content: "محاكاة واقعية لجميع العمليات المحاسبية والمالية.",

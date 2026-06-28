@@ -10,8 +10,8 @@ import { useLang } from "@/i18n/LanguageProvider";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "تسجيل الدخول — ACCOUNTECH" },
-      { name: "description", content: "سجّل الدخول أو أنشئ حسابك في منصة ACCOUNTECH." },
+      { title: "تسجيل الدخول — BMK" },
+      { name: "description", content: "سجّل الدخول أو أنشئ حسابك في منصة BMK." },
     ],
   }),
   component: AuthPage,
@@ -156,7 +156,7 @@ function AuthPage() {
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2">
             <span className="grid h-10 w-10 place-items-center rounded-md bg-gold text-navy-deep font-bold">A</span>
-            <span className="font-display text-xl font-bold text-cream">ACCOUNTECH</span>
+            <span className="font-display text-xl font-bold text-cream">BMK</span>
           </Link>
           <h1 className="mt-4 text-2xl font-semibold text-cream font-display">
             {mode === "signin" ? t.signIn : t.signUp}

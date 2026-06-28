@@ -5,12 +5,12 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 export const Route = createFileRoute("/jobs")({
   head: () => ({
     meta: [
-      { title: "سوق الوظائف — ACCOUNTECH" },
+      { title: "سوق الوظائف — BMK" },
       {
         name: "description",
         content: "توظيف مبني على الأداء الحقيقي وليس على السيرة الذاتية فقط.",
       },
-      { property: "og:title", content: "سوق الوظائف في ACCOUNTECH" },
+      { property: "og:title", content: "سوق الوظائف في BMK" },
       {
         property: "og:description",
         content: "منصة توظيف تربط الشركات بالمستخدمين بناءً على الأداء الفعلي.",

@@ -8,7 +8,7 @@ import { startInterview } from "@/lib/interview.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-jobs")({
-  head: () => ({ meta: [{ title: "الوظائف الافتراضية — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "الوظائف الافتراضية — BMK" }] }),
   component: VirtualJobsPage,
 });
 

@@ -8,7 +8,7 @@ import { sendInterviewMessage } from "@/lib/interview.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/interview/$id")({
-  head: () => ({ meta: [{ title: "المقابلة الافتراضية — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "المقابلة الافتراضية — BMK" }] }),
   component: InterviewChatPage,
 });
 

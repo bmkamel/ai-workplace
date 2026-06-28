@@ -6,13 +6,13 @@ import { PageHeader, Section, FeatureCard } from "@/components/site/Section";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "عن ACCOUNTECH — الرؤية والرسالة" },
+      { title: "عن BMK — الرؤية والرسالة" },
       {
         name: "description",
         content:
-          "تعرّف على رؤية ورسالة منصة ACCOUNTECH وقيمتها المضافة في تأهيل المحاسبين والماليين للسوق.",
+          "تعرّف على رؤية ورسالة منصة BMK وقيمتها المضافة في تأهيل المحاسبين والماليين للسوق.",
       },
-      { property: "og:title", content: "عن ACCOUNTECH" },
+      { property: "og:title", content: "عن BMK" },
       { property: "og:description", content: "الرؤية، الرسالة، والقيمة المضافة." },
       { property: "og:url", content: "/about" },
     ],

@@ -6,7 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
-  head: () => ({ meta: [{ title: "إدارة المستخدمين — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "إدارة المستخدمين — BMK" }] }),
   component: AdminUsersPage,
 });
 

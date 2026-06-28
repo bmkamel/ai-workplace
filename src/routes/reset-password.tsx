@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "إعادة تعيين كلمة المرور — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "إعادة تعيين كلمة المرور — BMK" }] }),
   component: ResetPasswordPage,
 });
 

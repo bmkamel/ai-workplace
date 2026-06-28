@@ -8,7 +8,7 @@ import { generateNextTask, submitTask, sendManagerMessage } from "@/lib/workspac
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/workspace/$id")({
-  head: () => ({ meta: [{ title: "المكتب الافتراضي — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "المكتب الافتراضي — BMK" }] }),
   component: WorkspacePage,
 });
 

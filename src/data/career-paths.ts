@@ -78,7 +78,7 @@ export const careerPaths: PathDetail[] = [
         "Hands-on case on a virtual company",
       ],
     },
-    tools: ["Excel", "Manual Books", "ACCOUNTECH Simulator"],
+    tools: ["Excel", "Manual Books", "BMK Simulator"],
     outcomes: {
       ar: [
         "إتقان دورة المعالجة المحاسبية الكاملة",
