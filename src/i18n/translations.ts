@@ -321,6 +321,7 @@ const _translations = {
       jobs: "Job Market",
       organizations: "For Organizations",
       contact: "Contact",
+      ip: "Intellectual Property",
       cta: "Get Started",
     },
     home: {
