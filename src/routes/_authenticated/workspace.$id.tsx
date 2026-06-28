@@ -1,7 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, ArrowLeft, ArrowRight, Mail, CheckCircle2, Clock } from "lucide-react";
+import {
+  Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, ArrowLeft, ArrowRight, Mail, CheckCircle2, Clock,
+  AppWindow, Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
+  FileSpreadsheet, ShieldAlert, FileSignature, Workflow, BookOpen, Calculator, Landmark, GraduationCap, Bot,
+  Banknote, FileCheck2, PieChart, Sparkles,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { generateNextTask, submitTask, sendManagerMessage } from "@/lib/workspace.functions";
@@ -21,7 +26,7 @@ type Email = { id: string; direction: string; from_name: string; from_role: stri
 type Task = { id: string; title: string; description: string; category: string | null; difficulty: string; status: string; score: number | null; ai_feedback: string | null; points_awarded: number | null; created_at: string };
 type MgrMsg = { id: string; role: string; content: string; created_at: string };
 
-type Tab = "inbox" | "tasks" | "manager";
+type Tab = "apps" | "inbox" | "tasks" | "manager";
 
 function WorkspacePage() {
   const { id } = Route.useParams();
@@ -34,12 +39,12 @@ function WorkspacePage() {
   const [emails, setEmails] = useState<Email[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mgrMsgs, setMgrMsgs] = useState<MgrMsg[]>([]);
-  const [tab, setTab] = useState<Tab>("tasks");
+  const [tab, setTab] = useState<Tab>("apps");
   const [loading, setLoading] = useState(true);
 
   const t = ar
-    ? { back: "كل المكاتب", inbox: "البريد", tasks: "المهام", manager: "المدير", newTask: "مهمة جديدة", submit: "إرسال للمراجعة", placeholder: "اكتب إجابتك التفصيلية...", review: "مراجعة المدير", score: "النتيجة", points: "نقاط", pending: "بانتظار التنفيذ", reviewed: "تمت المراجعة", noEmails: "لا توجد رسائل", noTasks: "لا توجد مهام بعد", mgrPlaceholder: "اسأل مديرك...", from: "من", you: "أنت", company: "الشركة" }
-    : { back: "All offices", inbox: "Inbox", tasks: "Tasks", manager: "Manager", newTask: "New task", submit: "Submit for review", placeholder: "Type your detailed answer...", review: "Manager review", score: "Score", points: "pts", pending: "Pending", reviewed: "Reviewed", noEmails: "No messages", noTasks: "No tasks yet", mgrPlaceholder: "Ask your manager...", from: "From", you: "You", company: "Company" };
+    ? { back: "كل المكاتب", apps: "البرامج", inbox: "البريد", tasks: "المهام", manager: "المدير", newTask: "مهمة جديدة", submit: "إرسال للمراجعة", placeholder: "اكتب إجابتك التفصيلية...", review: "مراجعة المدير", score: "النتيجة", points: "نقاط", pending: "بانتظار التنفيذ", reviewed: "تمت المراجعة", noEmails: "لا توجد رسائل", noTasks: "لا توجد مهام بعد", mgrPlaceholder: "اسأل مديرك...", from: "من", you: "أنت", company: "الشركة", appsTitle: "محاكيات البرامج", appsDesc: "افتح أي وحدة من نظام BMK المتكامل لتنفيذ مهامك بشكل عملي." }
+    : { back: "All offices", apps: "Apps", inbox: "Inbox", tasks: "Tasks", manager: "Manager", newTask: "New task", submit: "Submit for review", placeholder: "Type your detailed answer...", review: "Manager review", score: "Score", points: "pts", pending: "Pending", reviewed: "Reviewed", noEmails: "No messages", noTasks: "No tasks yet", mgrPlaceholder: "Ask your manager...", from: "From", you: "You", company: "Company", appsTitle: "Software simulators", appsDesc: "Open any BMK module to practice the task hands-on." };
 
   async function refresh() {
     const [se, em, tk, mm] = await Promise.all([
@@ -86,15 +91,72 @@ function WorkspacePage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-lg bg-card/40 border border-border/40 p-1 mb-4">
+      <div className="flex gap-1 rounded-lg bg-card/40 border border-border/40 p-1 mb-4 flex-wrap">
+        <TabBtn icon={<AppWindow className="h-4 w-4" />} label={t.apps} active={tab === "apps"} onClick={() => setTab("apps")} />
         <TabBtn icon={<ListTodo className="h-4 w-4" />} label={t.tasks} active={tab === "tasks"} onClick={() => setTab("tasks")} badge={pendingTasks} />
         <TabBtn icon={<Inbox className="h-4 w-4" />} label={t.inbox} active={tab === "inbox"} onClick={() => setTab("inbox")} badge={unread} />
         <TabBtn icon={<MessageSquare className="h-4 w-4" />} label={t.manager} active={tab === "manager"} onClick={() => setTab("manager")} />
       </div>
 
+      {tab === "apps" && <AppsPanel t={t} ar={ar} />}
       {tab === "tasks" && <TasksPanel sessionId={id} tasks={tasks} onChange={refresh} t={t} ar={ar} />}
       {tab === "inbox" && <InboxPanel emails={emails} onRead={refresh} t={t} ar={ar} />}
       {tab === "manager" && <ManagerPanel sessionId={id} messages={mgrMsgs} onChange={refresh} t={t} ar={ar} />}
+    </div>
+  );
+}
+
+type AppShortcut = { to: string; icon: React.ReactNode; ar: string; en: string; descAr: string; descEn: string; color: string };
+
+const APPS: AppShortcut[] = [
+  { to: "/erp", icon: <Database className="h-5 w-5" />, ar: "النظام المحاسبي", en: "ERP / GL", descAr: "قيود يومية ودفاتر الأستاذ", descEn: "Journals & general ledger", color: "from-amber-500/20 to-amber-700/10" },
+  { to: "/financial-reports", icon: <FileSpreadsheet className="h-5 w-5" />, ar: "التقارير المالية", en: "Financial reports", descAr: "الميزانية والدخل والتدفقات", descEn: "BS, P&L, Cash flow", color: "from-emerald-500/20 to-emerald-700/10" },
+  { to: "/tax", icon: <Receipt className="h-5 w-5" />, ar: "الضرائب والـVAT", en: "Tax & VAT", descAr: "احتساب وإقرارات الضرائب", descEn: "Tax calculation & returns", color: "from-rose-500/20 to-rose-700/10" },
+  { to: "/payroll", icon: <Banknote className="h-5 w-5" />, ar: "الرواتب", en: "Payroll", descAr: "كشوف الرواتب والاستقطاعات", descEn: "Payslips & deductions", color: "from-sky-500/20 to-sky-700/10" },
+  { to: "/treasury", icon: <Wallet className="h-5 w-5" />, ar: "الخزينة", en: "Treasury", descAr: "إدارة النقدية والبنوك", descEn: "Cash & banks", color: "from-indigo-500/20 to-indigo-700/10" },
+  { to: "/bank-reconciliation", icon: <Landmark className="h-5 w-5" />, ar: "تسوية البنوك", en: "Bank recon", descAr: "مطابقة كشوف البنك", descEn: "Reconcile statements", color: "from-blue-500/20 to-blue-700/10" },
+  { to: "/procurement", icon: <ShoppingCart className="h-5 w-5" />, ar: "المشتريات", en: "Procurement", descAr: "طلبات وأوامر الشراء", descEn: "PRs & POs", color: "from-purple-500/20 to-purple-700/10" },
+  { to: "/inventory", icon: <Boxes className="h-5 w-5" />, ar: "المخزون", en: "Inventory", descAr: "حركات وجرد المخازن", descEn: "Stock movements", color: "from-teal-500/20 to-teal-700/10" },
+  { to: "/fixed-assets", icon: <Package className="h-5 w-5" />, ar: "الأصول الثابتة", en: "Fixed assets", descAr: "السجل والإهلاك", descEn: "Register & depreciation", color: "from-orange-500/20 to-orange-700/10" },
+  { to: "/sales", icon: <FileCheck2 className="h-5 w-5" />, ar: "المبيعات والفواتير", en: "Sales & Invoicing", descAr: "فواتير ومتابعة العملاء", descEn: "Invoices & AR", color: "from-yellow-500/20 to-yellow-700/10" },
+  { to: "/crm", icon: <Users2 className="h-5 w-5" />, ar: "إدارة العملاء", en: "CRM", descAr: "العملاء والفرص", descEn: "Customers & leads", color: "from-pink-500/20 to-pink-700/10" },
+  { to: "/budgets", icon: <Calculator className="h-5 w-5" />, ar: "الموازنات", en: "Budgets", descAr: "إعداد ومتابعة الموازنة", descEn: "Plan & track", color: "from-lime-500/20 to-lime-700/10" },
+  { to: "/analytics", icon: <BarChart3 className="h-5 w-5" />, ar: "التحليلات التنفيذية", en: "Analytics", descAr: "لوحات KPI تنفيذية", descEn: "Executive KPIs", color: "from-cyan-500/20 to-cyan-700/10" },
+  { to: "/financial-ratios", icon: <PieChart className="h-5 w-5" />, ar: "النسب المالية", en: "Financial ratios", descAr: "نسب السيولة والربحية", descEn: "Liquidity & profitability", color: "from-fuchsia-500/20 to-fuchsia-700/10" },
+  { to: "/workflows", icon: <Workflow className="h-5 w-5" />, ar: "سير العمل والموافقات", en: "Workflows", descAr: "مصفوفة الاعتماد", descEn: "Approval matrix", color: "from-slate-500/20 to-slate-700/10" },
+  { to: "/contracts", icon: <FileSignature className="h-5 w-5" />, ar: "العقود", en: "Contracts", descAr: "إدارة العقود والالتزامات", descEn: "Contracts & obligations", color: "from-stone-500/20 to-stone-700/10" },
+  { to: "/risk", icon: <ShieldAlert className="h-5 w-5" />, ar: "إدارة المخاطر", en: "Risk management", descAr: "تقييم المخاطر والامتثال", descEn: "Risk & compliance", color: "from-red-500/20 to-red-700/10" },
+  { to: "/fraud-detection", icon: <ShieldAlert className="h-5 w-5" />, ar: "كشف الاحتيال", en: "Fraud detection", descAr: "تحليلات جنائية ذكية", descEn: "Forensic analytics", color: "from-red-600/20 to-red-800/10" },
+  { to: "/assistant", icon: <Bot className="h-5 w-5" />, ar: "المساعد الذكي", en: "AI Assistant", descAr: "24 خبير BMK تحت الطلب", descEn: "24 BMK experts on demand", color: "from-gold/30 to-amber-700/10" },
+  { to: "/knowledge-base", icon: <BookOpen className="h-5 w-5" />, ar: "قاعدة المعرفة", en: "Knowledge base", descAr: "الأدلة والمعايير المهنية", descEn: "Guides & standards", color: "from-emerald-600/20 to-emerald-800/10" },
+  { to: "/office-skills", icon: <Briefcase className="h-5 w-5" />, ar: "مهارات المكتب", en: "Office skills", descAr: "تدريبات Excel وعملية", descEn: "Excel & office drills", color: "from-blue-600/20 to-blue-800/10" },
+  { to: "/academies", icon: <GraduationCap className="h-5 w-5" />, ar: "الأكاديميات", en: "Academies", descAr: "مسارات تعلم تفاعلية", descEn: "Interactive learning", color: "from-violet-500/20 to-violet-700/10" },
+  { to: "/document-registry", icon: <Building2 className="h-5 w-5" />, ar: "سجل المستندات", en: "Document registry", descAr: "أرشيف المستندات الرسمية", descEn: "Official document archive", color: "from-zinc-500/20 to-zinc-700/10" },
+  { to: "/ask-finance", icon: <Sparkles className="h-5 w-5" />, ar: "اسأل قسم المالية", en: "Ask Finance", descAr: "استعلام ذكي عن البيانات", descEn: "Smart finance Q&A", color: "from-gold/25 to-amber-700/10" },
+];
+
+function AppsPanel({ t, ar }: { t: Record<string, string>; ar: boolean }) {
+  return (
+    <div>
+      <div className="mb-3">
+        <h2 className="font-display text-lg text-cream">{t.appsTitle}</h2>
+        <p className="text-xs text-cream/60 mt-0.5">{t.appsDesc}</p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        {APPS.map((app) => (
+          <Link
+            key={app.to}
+            to={app.to}
+            className={`group rounded-xl border border-border/40 bg-gradient-to-br ${app.color} hover:border-gold/60 hover:shadow-lg hover:shadow-gold/10 transition-all p-3 text-center flex flex-col items-center gap-2`}
+          >
+            <div className="h-11 w-11 rounded-xl bg-navy-deep/80 border border-gold/30 flex items-center justify-center text-gold group-hover:scale-110 transition-transform">
+              {app.icon}
+            </div>
+            <div className="text-[12px] font-semibold text-cream leading-tight">{ar ? app.ar : app.en}</div>
+            <div className="text-[10px] text-cream/60 leading-snug line-clamp-2">{ar ? app.descAr : app.descEn}</div>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
