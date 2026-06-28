@@ -84,6 +84,13 @@ const _translations = {
       finalCtaTitle: "ابدأ رحلتك من التعلم إلى الخبرة المهنية",
       finalCtaText:
         "انضم إلى منظومة رقمية متكاملة تجعلك جاهزاً لسوق العمل من خلال التعلم والتطبيق والمحاكاة والتقييم المستمر.",
+      contactTitle: "تواصل معنا",
+      contactSubtitle: "نحن هنا لمساعدتك والإجابة على استفساراتك.",
+      contactEmailLabel: "البريد الإلكتروني",
+      contactEmail: "bmkamel@ymail.com",
+      contactPhoneLabel: "الهاتف / واتساب",
+      contactPhone: "00971559276944",
+      contactWhatsapp: "تواصل عبر واتساب",
     },
     about: {
       title: "عن BMK",
