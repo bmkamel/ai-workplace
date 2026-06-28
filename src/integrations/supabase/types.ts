@@ -129,6 +129,242 @@ export type Database = {
           },
         ]
       }
+      ai_agent_skills: {
+        Row: {
+          agent_id: string
+          skill_id: string
+        }
+        Insert: {
+          agent_id: string
+          skill_id: string
+        }
+        Update: {
+          agent_id?: string
+          skill_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_agent_skills_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_agent_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "ai_skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_agents: {
+        Row: {
+          avatar_url: string | null
+          config: Json
+          created_at: string
+          description: string | null
+          enabled: boolean
+          id: string
+          model: string
+          name_ar: string
+          name_en: string
+          persona: string | null
+          provider: string
+          slug: string
+          system_prompt: string | null
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          config?: Json
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          model?: string
+          name_ar: string
+          name_en: string
+          persona?: string | null
+          provider?: string
+          slug: string
+          system_prompt?: string | null
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          config?: Json
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          model?: string
+          name_ar?: string
+          name_en?: string
+          persona?: string | null
+          provider?: string
+          slug?: string
+          system_prompt?: string | null
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      ai_skill_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      ai_skill_usage: {
+        Row: {
+          agent_id: string | null
+          cost_credits: number
+          created_at: string
+          id: string
+          latency_ms: number
+          metadata: Json
+          skill_id: string | null
+          status: string
+          tokens_in: number
+          tokens_out: number
+          user_id: string | null
+        }
+        Insert: {
+          agent_id?: string | null
+          cost_credits?: number
+          created_at?: string
+          id?: string
+          latency_ms?: number
+          metadata?: Json
+          skill_id?: string | null
+          status?: string
+          tokens_in?: number
+          tokens_out?: number
+          user_id?: string | null
+        }
+        Update: {
+          agent_id?: string | null
+          cost_credits?: number
+          created_at?: string
+          id?: string
+          latency_ms?: number
+          metadata?: Json
+          skill_id?: string | null
+          status?: string
+          tokens_in?: number
+          tokens_out?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_skill_usage_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "ai_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_skill_usage_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "ai_skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_skills: {
+        Row: {
+          allowed_roles: string[]
+          category_id: string | null
+          config: Json
+          cost_per_call_credits: number
+          created_at: string
+          description: string | null
+          enabled: boolean
+          id: string
+          model: string
+          name_ar: string
+          name_en: string
+          prompt_template: string | null
+          provider: string
+          slug: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          allowed_roles?: string[]
+          category_id?: string | null
+          config?: Json
+          cost_per_call_credits?: number
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          model?: string
+          name_ar: string
+          name_en: string
+          prompt_template?: string | null
+          provider?: string
+          slug: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          allowed_roles?: string[]
+          category_id?: string | null
+          config?: Json
+          cost_per_call_credits?: number
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          id?: string
+          model?: string
+          name_ar?: string
+          name_en?: string
+          prompt_template?: string | null
+          provider?: string
+          slug?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_skills_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ai_skill_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           id: string
