@@ -38,6 +38,7 @@ import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/ta
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
+import { Route as AuthenticatedQuickStartRouteImport } from './routes/_authenticated/quick-start'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
@@ -61,8 +62,11 @@ import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenticated/fiscal-years'
 import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
 import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
+import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
 import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
+import { Route as AuthenticatedErpQbRouteImport } from './routes/_authenticated/erp-qb'
+import { Route as AuthenticatedErpOracleRouteImport } from './routes/_authenticated/erp-oracle'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
@@ -89,6 +93,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
+import { Route as AuthenticatedWorkforceRoleRouteImport } from './routes/_authenticated/workforce.$role'
 import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
 import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
@@ -100,6 +105,8 @@ import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenti
 import { Route as AuthenticatedErpSapFb70RouteImport } from './routes/_authenticated/erp-sap.fb70'
 import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
 import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
+import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
+import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_authenticated/erp-oracle.ap-invoice'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
@@ -267,6 +274,11 @@ const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
   path: '/risk',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedQuickStartRoute = AuthenticatedQuickStartRouteImport.update({
+  id: '/quick-start',
+  path: '/quick-start',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
@@ -396,6 +408,11 @@ const AuthenticatedFinancialRatiosRoute =
     path: '/financial-ratios',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
   id: '/esg',
   path: '/esg',
@@ -404,6 +421,16 @@ const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
 const AuthenticatedErpSapRoute = AuthenticatedErpSapRouteImport.update({
   id: '/erp-sap',
   path: '/erp-sap',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpQbRoute = AuthenticatedErpQbRouteImport.update({
+  id: '/erp-qb',
+  path: '/erp-qb',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpOracleRoute = AuthenticatedErpOracleRouteImport.update({
+  id: '/erp-oracle',
+  path: '/erp-oracle',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
@@ -548,6 +575,12 @@ const AuthenticatedWorkspaceIdRoute =
     path: '/workspace/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWorkforceRoleRoute =
+  AuthenticatedWorkforceRoleRouteImport.update({
+    id: '/$role',
+    path: '/$role',
+    getParentRoute: () => AuthenticatedWorkforceRoute,
+  } as any)
 const AuthenticatedWelcomeSessionIdRoute =
   AuthenticatedWelcomeSessionIdRouteImport.update({
     id: '/welcome/$sessionId',
@@ -610,6 +643,17 @@ const AuthenticatedErpSapCustomersRoute =
     id: '/customers',
     path: '/customers',
     getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpQbBillRoute = AuthenticatedErpQbBillRouteImport.update({
+  id: '/bill',
+  path: '/bill',
+  getParentRoute: () => AuthenticatedErpQbRoute,
+} as any)
+const AuthenticatedErpOracleApInvoiceRoute =
+  AuthenticatedErpOracleApInvoiceRouteImport.update({
+    id: '/ap-invoice',
+    path: '/ap-invoice',
+    getParentRoute: () => AuthenticatedErpOracleRoute,
   } as any)
 const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
   id: '/contract/$id',
@@ -765,8 +809,11 @@ export interface FileRoutesByFullPath {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
+  '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
   '/esg': typeof AuthenticatedEsgRoute
+  '/events': typeof AuthenticatedEventsRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
@@ -790,6 +837,7 @@ export interface FileRoutesByFullPath {
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
+  '/quick-start': typeof AuthenticatedQuickStartRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
@@ -800,7 +848,7 @@ export interface FileRoutesByFullPath {
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
-  '/workforce': typeof AuthenticatedWorkforceRoute
+  '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -824,6 +872,8 @@ export interface FileRoutesByFullPath {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
+  '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
+  '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
@@ -835,6 +885,7 @@ export interface FileRoutesByFullPath {
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
+  '/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -875,8 +926,11 @@ export interface FileRoutesByTo {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
+  '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
   '/esg': typeof AuthenticatedEsgRoute
+  '/events': typeof AuthenticatedEventsRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
@@ -900,6 +954,7 @@ export interface FileRoutesByTo {
   '/procurement': typeof AuthenticatedProcurementRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
+  '/quick-start': typeof AuthenticatedQuickStartRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
@@ -910,7 +965,7 @@ export interface FileRoutesByTo {
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
-  '/workforce': typeof AuthenticatedWorkforceRoute
+  '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -934,6 +989,8 @@ export interface FileRoutesByTo {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
+  '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
+  '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
@@ -945,6 +1002,7 @@ export interface FileRoutesByTo {
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
+  '/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -989,8 +1047,11 @@ export interface FileRoutesById {
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
+  '/_authenticated/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
+  '/_authenticated/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/_authenticated/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
+  '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/_authenticated/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/_authenticated/fiscal-years': typeof AuthenticatedFiscalYearsRoute
@@ -1014,6 +1075,7 @@ export interface FileRoutesById {
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
   '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
+  '/_authenticated/quick-start': typeof AuthenticatedQuickStartRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
@@ -1024,7 +1086,7 @@ export interface FileRoutesById {
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/_authenticated/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/_authenticated/workflows': typeof AuthenticatedWorkflowsRoute
-  '/_authenticated/workforce': typeof AuthenticatedWorkforceRoute
+  '/_authenticated/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
@@ -1048,6 +1110,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
+  '/_authenticated/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
+  '/_authenticated/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/_authenticated/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/_authenticated/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/_authenticated/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
@@ -1059,6 +1123,7 @@ export interface FileRoutesById {
   '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/_authenticated/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
+  '/_authenticated/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
@@ -1103,8 +1168,11 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-oracle'
+    | '/erp-qb'
     | '/erp-sap'
     | '/esg'
+    | '/events'
     | '/financial-ratios'
     | '/financial-reports'
     | '/fiscal-years'
@@ -1128,6 +1196,7 @@ export interface FileRouteTypes {
     | '/procurement'
     | '/profit-centers'
     | '/projects'
+    | '/quick-start'
     | '/risk'
     | '/sales'
     | '/security'
@@ -1162,6 +1231,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/challenges/$key'
     | '/contract/$id'
+    | '/erp-oracle/ap-invoice'
+    | '/erp-qb/bill'
     | '/erp-sap/customers'
     | '/erp-sap/fb60'
     | '/erp-sap/fb70'
@@ -1173,6 +1244,7 @@ export interface FileRouteTypes {
     | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/welcome/$sessionId'
+    | '/workforce/$role'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1213,8 +1285,11 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-oracle'
+    | '/erp-qb'
     | '/erp-sap'
     | '/esg'
+    | '/events'
     | '/financial-ratios'
     | '/financial-reports'
     | '/fiscal-years'
@@ -1238,6 +1313,7 @@ export interface FileRouteTypes {
     | '/procurement'
     | '/profit-centers'
     | '/projects'
+    | '/quick-start'
     | '/risk'
     | '/sales'
     | '/security'
@@ -1272,6 +1348,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/challenges/$key'
     | '/contract/$id'
+    | '/erp-oracle/ap-invoice'
+    | '/erp-qb/bill'
     | '/erp-sap/customers'
     | '/erp-sap/fb60'
     | '/erp-sap/fb70'
@@ -1283,6 +1361,7 @@ export interface FileRouteTypes {
     | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/welcome/$sessionId'
+    | '/workforce/$role'
     | '/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1326,8 +1405,11 @@ export interface FileRouteTypes {
     | '/_authenticated/documents'
     | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
+    | '/_authenticated/erp-oracle'
+    | '/_authenticated/erp-qb'
     | '/_authenticated/erp-sap'
     | '/_authenticated/esg'
+    | '/_authenticated/events'
     | '/_authenticated/financial-ratios'
     | '/_authenticated/financial-reports'
     | '/_authenticated/fiscal-years'
@@ -1351,6 +1433,7 @@ export interface FileRouteTypes {
     | '/_authenticated/procurement'
     | '/_authenticated/profit-centers'
     | '/_authenticated/projects'
+    | '/_authenticated/quick-start'
     | '/_authenticated/risk'
     | '/_authenticated/sales'
     | '/_authenticated/security'
@@ -1385,6 +1468,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/challenges/$key'
     | '/_authenticated/contract/$id'
+    | '/_authenticated/erp-oracle/ap-invoice'
+    | '/_authenticated/erp-qb/bill'
     | '/_authenticated/erp-sap/customers'
     | '/_authenticated/erp-sap/fb60'
     | '/_authenticated/erp-sap/fb70'
@@ -1396,6 +1481,7 @@ export interface FileRouteTypes {
     | '/_authenticated/policies/$slug'
     | '/_authenticated/training-plan/$offerId'
     | '/_authenticated/welcome/$sessionId'
+    | '/_authenticated/workforce/$role'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
     | '/api/public/webhook'
@@ -1629,6 +1715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRiskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quick-start': {
+      id: '/_authenticated/quick-start'
+      path: '/quick-start'
+      fullPath: '/quick-start'
+      preLoaderRoute: typeof AuthenticatedQuickStartRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projects': {
       id: '/_authenticated/projects'
       path: '/projects'
@@ -1790,6 +1883,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinancialRatiosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/events': {
+      id: '/_authenticated/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof AuthenticatedEventsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/esg': {
       id: '/_authenticated/esg'
       path: '/esg'
@@ -1802,6 +1902,20 @@ declare module '@tanstack/react-router' {
       path: '/erp-sap'
       fullPath: '/erp-sap'
       preLoaderRoute: typeof AuthenticatedErpSapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-qb': {
+      id: '/_authenticated/erp-qb'
+      path: '/erp-qb'
+      fullPath: '/erp-qb'
+      preLoaderRoute: typeof AuthenticatedErpQbRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-oracle': {
+      id: '/_authenticated/erp-oracle'
+      path: '/erp-oracle'
+      fullPath: '/erp-oracle'
+      preLoaderRoute: typeof AuthenticatedErpOracleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/erp': {
@@ -1986,6 +2100,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/workforce/$role': {
+      id: '/_authenticated/workforce/$role'
+      path: '/$role'
+      fullPath: '/workforce/$role'
+      preLoaderRoute: typeof AuthenticatedWorkforceRoleRouteImport
+      parentRoute: typeof AuthenticatedWorkforceRoute
+    }
     '/_authenticated/welcome/$sessionId': {
       id: '/_authenticated/welcome/$sessionId'
       path: '/welcome/$sessionId'
@@ -2062,6 +2183,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/erp-sap/customers'
       preLoaderRoute: typeof AuthenticatedErpSapCustomersRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-qb/bill': {
+      id: '/_authenticated/erp-qb/bill'
+      path: '/bill'
+      fullPath: '/erp-qb/bill'
+      preLoaderRoute: typeof AuthenticatedErpQbBillRouteImport
+      parentRoute: typeof AuthenticatedErpQbRoute
+    }
+    '/_authenticated/erp-oracle/ap-invoice': {
+      id: '/_authenticated/erp-oracle/ap-invoice'
+      path: '/ap-invoice'
+      fullPath: '/erp-oracle/ap-invoice'
+      preLoaderRoute: typeof AuthenticatedErpOracleApInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpOracleRoute
     }
     '/_authenticated/contract/$id': {
       id: '/_authenticated/contract/$id'
@@ -2220,6 +2355,31 @@ const AuthenticatedChallengesRouteWithChildren =
     AuthenticatedChallengesRouteChildren,
   )
 
+interface AuthenticatedErpOracleRouteChildren {
+  AuthenticatedErpOracleApInvoiceRoute: typeof AuthenticatedErpOracleApInvoiceRoute
+}
+
+const AuthenticatedErpOracleRouteChildren: AuthenticatedErpOracleRouteChildren =
+  {
+    AuthenticatedErpOracleApInvoiceRoute: AuthenticatedErpOracleApInvoiceRoute,
+  }
+
+const AuthenticatedErpOracleRouteWithChildren =
+  AuthenticatedErpOracleRoute._addFileChildren(
+    AuthenticatedErpOracleRouteChildren,
+  )
+
+interface AuthenticatedErpQbRouteChildren {
+  AuthenticatedErpQbBillRoute: typeof AuthenticatedErpQbBillRoute
+}
+
+const AuthenticatedErpQbRouteChildren: AuthenticatedErpQbRouteChildren = {
+  AuthenticatedErpQbBillRoute: AuthenticatedErpQbBillRoute,
+}
+
+const AuthenticatedErpQbRouteWithChildren =
+  AuthenticatedErpQbRoute._addFileChildren(AuthenticatedErpQbRouteChildren)
+
 interface AuthenticatedErpSapRouteChildren {
   AuthenticatedErpSapCustomersRoute: typeof AuthenticatedErpSapCustomersRoute
   AuthenticatedErpSapFb60Route: typeof AuthenticatedErpSapFb60Route
@@ -2265,6 +2425,20 @@ const AuthenticatedPoliciesRouteWithChildren =
     AuthenticatedPoliciesRouteChildren,
   )
 
+interface AuthenticatedWorkforceRouteChildren {
+  AuthenticatedWorkforceRoleRoute: typeof AuthenticatedWorkforceRoleRoute
+}
+
+const AuthenticatedWorkforceRouteChildren: AuthenticatedWorkforceRouteChildren =
+  {
+    AuthenticatedWorkforceRoleRoute: AuthenticatedWorkforceRoleRoute,
+  }
+
+const AuthenticatedWorkforceRouteWithChildren =
+  AuthenticatedWorkforceRoute._addFileChildren(
+    AuthenticatedWorkforceRouteChildren,
+  )
+
 interface AuthenticatedInterviewIdRouteChildren {
   AuthenticatedInterviewIdScorecardRoute: typeof AuthenticatedInterviewIdScorecardRoute
 }
@@ -2303,8 +2477,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
+  AuthenticatedErpOracleRoute: typeof AuthenticatedErpOracleRouteWithChildren
+  AuthenticatedErpQbRoute: typeof AuthenticatedErpQbRouteWithChildren
   AuthenticatedErpSapRoute: typeof AuthenticatedErpSapRouteWithChildren
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
+  AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
   AuthenticatedFinancialReportsRoute: typeof AuthenticatedFinancialReportsRoute
   AuthenticatedFiscalYearsRoute: typeof AuthenticatedFiscalYearsRoute
@@ -2328,6 +2505,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
   AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
+  AuthenticatedQuickStartRoute: typeof AuthenticatedQuickStartRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
@@ -2338,7 +2516,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedVirtualOffersRoute: typeof AuthenticatedVirtualOffersRoute
   AuthenticatedWorkflowsRoute: typeof AuthenticatedWorkflowsRoute
-  AuthenticatedWorkforceRoute: typeof AuthenticatedWorkforceRoute
+  AuthenticatedWorkforceRoute: typeof AuthenticatedWorkforceRouteWithChildren
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
   AuthenticatedAdminAiGatewayLogsRoute: typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -2386,8 +2564,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
+  AuthenticatedErpOracleRoute: AuthenticatedErpOracleRouteWithChildren,
+  AuthenticatedErpQbRoute: AuthenticatedErpQbRouteWithChildren,
   AuthenticatedErpSapRoute: AuthenticatedErpSapRouteWithChildren,
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
+  AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
   AuthenticatedFinancialReportsRoute: AuthenticatedFinancialReportsRoute,
   AuthenticatedFiscalYearsRoute: AuthenticatedFiscalYearsRoute,
@@ -2411,6 +2592,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
   AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
+  AuthenticatedQuickStartRoute: AuthenticatedQuickStartRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
@@ -2421,7 +2603,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedVirtualOffersRoute: AuthenticatedVirtualOffersRoute,
   AuthenticatedWorkflowsRoute: AuthenticatedWorkflowsRoute,
-  AuthenticatedWorkforceRoute: AuthenticatedWorkforceRoute,
+  AuthenticatedWorkforceRoute: AuthenticatedWorkforceRouteWithChildren,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
   AuthenticatedAdminAiGatewayLogsRoute: AuthenticatedAdminAiGatewayLogsRoute,
