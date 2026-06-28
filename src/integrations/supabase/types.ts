@@ -817,6 +817,113 @@ export type Database = {
         }
         Relationships: []
       }
+      contract_obligations: {
+        Row: {
+          contract_id: string
+          created_at: string
+          description: string
+          due_date: string | null
+          id: string
+          party: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          description: string
+          due_date?: string | null
+          id?: string
+          party?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          party?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_obligations_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          ai_clauses: Json | null
+          ai_risk_flags: Json | null
+          ai_summary: string | null
+          auto_renew: boolean
+          contract_type: string
+          counterparty: string
+          created_at: string
+          currency: string
+          end_date: string | null
+          id: string
+          notice_days: number
+          source_text: string | null
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          value: number | null
+        }
+        Insert: {
+          ai_clauses?: Json | null
+          ai_risk_flags?: Json | null
+          ai_summary?: string | null
+          auto_renew?: boolean
+          contract_type?: string
+          counterparty: string
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          notice_days?: number
+          source_text?: string | null
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          value?: number | null
+        }
+        Update: {
+          ai_clauses?: Json | null
+          ai_risk_flags?: Json | null
+          ai_summary?: string | null
+          auto_renew?: boolean
+          contract_type?: string
+          counterparty?: string
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          notice_days?: number
+          source_text?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          value?: number | null
+        }
+        Relationships: []
+      }
       cost_centers: {
         Row: {
           budget: number

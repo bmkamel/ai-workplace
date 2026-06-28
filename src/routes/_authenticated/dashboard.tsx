@@ -208,6 +208,7 @@ function Dashboard() {
         <Link to="/documents" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليل المستندات" : "Documents"}</Link>
         <Link to="/fraud-detection" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "كشف الاحتيال" : "Fraud Detection"}</Link>
         <Link to="/risk" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المخاطر والامتثال" : "Risk & Compliance"}</Link>
+        <Link to="/contracts" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "العقود" : "Contracts"}</Link>
         <Link to="/office-skills" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مهارات Office" : "Office Skills"}</Link>
         <Link to="/assistant" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
           <Sparkles className="h-4 w-4" /> {ar ? "المساعد الذكي" : "AI Assistant"}
