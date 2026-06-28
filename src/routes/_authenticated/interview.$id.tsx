@@ -418,16 +418,6 @@ function InterviewChatPage() {
         ref={scrollRef}
         className="rounded-2xl border border-border/40 bg-card/30 p-4 sm:p-6 h-[55vh] overflow-y-auto space-y-4"
       >
-        {messages.map((m) => (
-          <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-                m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"
-              }`}
-            >
-              <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
-                {m.role === "user" ? t.you : t.panel}
-              </div>
         {messages.map((m) => {
           const persona = m.role === "user" ? null : detectPersona(m.content);
           return (
