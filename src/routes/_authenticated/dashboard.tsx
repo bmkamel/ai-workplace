@@ -209,6 +209,10 @@ function Dashboard() {
             <Link to="/admin/ai-agents" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "وكلاء AI" : "AI Agents"}</Link>
             <Link to="/admin/modules" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل الوحدات" : "Modules"}</Link>
             <Link to="/admin/audit-logs" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل التدقيق" : "Audit Logs"}</Link>
+            <Link to="/admin/companies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشركات" : "Companies"}</Link>
+            <Link to="/admin/departments" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الأقسام" : "Departments"}</Link>
+            <Link to="/admin/job-grades" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الدرجات" : "Grades"}</Link>
+            <Link to="/admin/competencies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الكفاءات" : "Competencies"}</Link>
           </>
         )}
       </div>
