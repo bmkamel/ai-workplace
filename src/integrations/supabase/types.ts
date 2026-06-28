@@ -134,6 +134,122 @@ export type Database = {
         }
         Relationships: []
       }
+      interview_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          interview_id: string
+          persona: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          interview_id: string
+          persona?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          interview_id?: string
+          persona?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_messages_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interviews: {
+        Row: {
+          communication_score: number | null
+          completed_at: string | null
+          created_at: string
+          decision: string | null
+          id: string
+          job_level_id: string | null
+          language: string
+          overall_score: number | null
+          started_at: string
+          status: string
+          strengths: Json | null
+          summary: string | null
+          technical_score: number | null
+          training_plan: Json | null
+          updated_at: string
+          user_id: string
+          virtual_company_id: string | null
+          weaknesses: Json | null
+        }
+        Insert: {
+          communication_score?: number | null
+          completed_at?: string | null
+          created_at?: string
+          decision?: string | null
+          id?: string
+          job_level_id?: string | null
+          language?: string
+          overall_score?: number | null
+          started_at?: string
+          status?: string
+          strengths?: Json | null
+          summary?: string | null
+          technical_score?: number | null
+          training_plan?: Json | null
+          updated_at?: string
+          user_id: string
+          virtual_company_id?: string | null
+          weaknesses?: Json | null
+        }
+        Update: {
+          communication_score?: number | null
+          completed_at?: string | null
+          created_at?: string
+          decision?: string | null
+          id?: string
+          job_level_id?: string | null
+          language?: string
+          overall_score?: number | null
+          started_at?: string
+          status?: string
+          strengths?: Json | null
+          summary?: string | null
+          technical_score?: number | null
+          training_plan?: Json | null
+          updated_at?: string
+          user_id?: string
+          virtual_company_id?: string | null
+          weaknesses?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interviews_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_virtual_company_id_fkey"
+            columns: ["virtual_company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_levels: {
         Row: {
           category: string | null
@@ -374,6 +490,76 @@ export type Database = {
             columns: ["industry_id"]
             isOneToOne: false
             referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_offers: {
+        Row: {
+          contract_text: string | null
+          created_at: string
+          currency: string | null
+          id: string
+          interview_id: string | null
+          job_level_id: string | null
+          job_title: string
+          start_date: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          virtual_company_id: string | null
+          virtual_salary: number | null
+        }
+        Insert: {
+          contract_text?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          interview_id?: string | null
+          job_level_id?: string | null
+          job_title: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          virtual_company_id?: string | null
+          virtual_salary?: number | null
+        }
+        Update: {
+          contract_text?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          interview_id?: string | null
+          job_level_id?: string | null
+          job_title?: string
+          start_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          virtual_company_id?: string | null
+          virtual_salary?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_offers_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_offers_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_offers_virtual_company_id_fkey"
+            columns: ["virtual_company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
             referencedColumns: ["id"]
           },
         ]
