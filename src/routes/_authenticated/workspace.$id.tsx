@@ -39,12 +39,12 @@ function WorkspacePage() {
   const [emails, setEmails] = useState<Email[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mgrMsgs, setMgrMsgs] = useState<MgrMsg[]>([]);
-  const [tab, setTab] = useState<Tab>("tasks");
+  const [tab, setTab] = useState<Tab>("apps");
   const [loading, setLoading] = useState(true);
 
   const t = ar
-    ? { back: "كل المكاتب", inbox: "البريد", tasks: "المهام", manager: "المدير", newTask: "مهمة جديدة", submit: "إرسال للمراجعة", placeholder: "اكتب إجابتك التفصيلية...", review: "مراجعة المدير", score: "النتيجة", points: "نقاط", pending: "بانتظار التنفيذ", reviewed: "تمت المراجعة", noEmails: "لا توجد رسائل", noTasks: "لا توجد مهام بعد", mgrPlaceholder: "اسأل مديرك...", from: "من", you: "أنت", company: "الشركة" }
-    : { back: "All offices", inbox: "Inbox", tasks: "Tasks", manager: "Manager", newTask: "New task", submit: "Submit for review", placeholder: "Type your detailed answer...", review: "Manager review", score: "Score", points: "pts", pending: "Pending", reviewed: "Reviewed", noEmails: "No messages", noTasks: "No tasks yet", mgrPlaceholder: "Ask your manager...", from: "From", you: "You", company: "Company" };
+    ? { back: "كل المكاتب", apps: "البرامج", inbox: "البريد", tasks: "المهام", manager: "المدير", newTask: "مهمة جديدة", submit: "إرسال للمراجعة", placeholder: "اكتب إجابتك التفصيلية...", review: "مراجعة المدير", score: "النتيجة", points: "نقاط", pending: "بانتظار التنفيذ", reviewed: "تمت المراجعة", noEmails: "لا توجد رسائل", noTasks: "لا توجد مهام بعد", mgrPlaceholder: "اسأل مديرك...", from: "من", you: "أنت", company: "الشركة", appsTitle: "محاكيات البرامج", appsDesc: "افتح أي وحدة من نظام BMK المتكامل لتنفيذ مهامك بشكل عملي." }
+    : { back: "All offices", apps: "Apps", inbox: "Inbox", tasks: "Tasks", manager: "Manager", newTask: "New task", submit: "Submit for review", placeholder: "Type your detailed answer...", review: "Manager review", score: "Score", points: "pts", pending: "Pending", reviewed: "Reviewed", noEmails: "No messages", noTasks: "No tasks yet", mgrPlaceholder: "Ask your manager...", from: "From", you: "You", company: "Company", appsTitle: "Software simulators", appsDesc: "Open any BMK module to practice the task hands-on." };
 
   async function refresh() {
     const [se, em, tk, mm] = await Promise.all([
