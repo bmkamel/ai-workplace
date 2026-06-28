@@ -108,8 +108,8 @@ export const analyzeContract = createServerFn({ method: "POST" })
     const update: {
       source_text: string;
       ai_summary: string | null;
-      ai_clauses: unknown;
-      ai_risk_flags: unknown;
+      ai_clauses: unknown as never;
+      ai_risk_flags: unknown as never;
       value?: number;
       currency?: string;
       start_date?: string;
