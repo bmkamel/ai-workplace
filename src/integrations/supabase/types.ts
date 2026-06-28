@@ -544,6 +544,53 @@ export type Database = {
           },
         ]
       }
+      ai_workforce: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          persona_prompt: string
+          personality: string | null
+          role_code: string
+          title_ar: string
+          title_en: string
+          virtual_company_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name: string
+          id?: string
+          persona_prompt: string
+          personality?: string | null
+          role_code: string
+          title_ar: string
+          title_en: string
+          virtual_company_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          persona_prompt?: string
+          personality?: string | null
+          role_code?: string
+          title_ar?: string
+          title_en?: string
+          virtual_company_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_workforce_virtual_company_id_fkey"
+            columns: ["virtual_company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       approval_matrix: {
         Row: {
           approval_level: number
@@ -2019,6 +2066,144 @@ export type Database = {
         }
         Relationships: []
       }
+      erp_customer_invoices: {
+        Row: {
+          created_at: string
+          customer_id: string
+          doc_number: string
+          gross_amount: number
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          net_amount: number
+          posting_date: string
+          tax_amount: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          doc_number: string
+          gross_amount?: number
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          net_amount?: number
+          posting_date?: string
+          tax_amount?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          doc_number?: string
+          gross_amount?: number
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          net_amount?: number
+          posting_date?: string
+          tax_amount?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_customer_invoices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "erp_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_customer_invoices_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_customers: {
+        Row: {
+          code: string
+          country: string | null
+          created_at: string
+          credit_limit: number | null
+          id: string
+          name: string
+          tax_id: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          country?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          id?: string
+          name: string
+          tax_id?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          country?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          id?: string
+          name?: string
+          tax_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_goods_receipts: {
+        Row: {
+          created_at: string
+          gr_number: string
+          id: string
+          journal_entry_id: string | null
+          po_id: string | null
+          receipt_date: string
+          total_amount: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          gr_number: string
+          id?: string
+          journal_entry_id?: string | null
+          po_id?: string | null
+          receipt_date?: string
+          total_amount?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gr_number?: string
+          id?: string
+          journal_entry_id?: string | null
+          po_id?: string | null
+          receipt_date?: string
+          total_amount?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_goods_receipts_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_goods_receipts_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "erp_purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       erp_journal_entries: {
         Row: {
           company_id: string | null
@@ -2123,6 +2308,258 @@ export type Database = {
             columns: ["entry_id"]
             isOneToOne: false
             referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_po_lines: {
+        Row: {
+          gl_account_id: string | null
+          id: string
+          material: string
+          net_amount: number
+          po_id: string
+          position: number
+          quantity: number
+          tax_rate: number | null
+          unit_price: number
+        }
+        Insert: {
+          gl_account_id?: string | null
+          id?: string
+          material: string
+          net_amount: number
+          po_id: string
+          position: number
+          quantity: number
+          tax_rate?: number | null
+          unit_price: number
+        }
+        Update: {
+          gl_account_id?: string | null
+          id?: string
+          material?: string
+          net_amount?: number
+          po_id?: string
+          position?: number
+          quantity?: number
+          tax_rate?: number | null
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_po_lines_gl_account_id_fkey"
+            columns: ["gl_account_id"]
+            isOneToOne: false
+            referencedRelation: "erp_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_po_lines_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "erp_purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_purchase_orders: {
+        Row: {
+          created_at: string
+          currency: string | null
+          id: string
+          notes: string | null
+          po_date: string
+          po_number: string
+          status: string
+          total_amount: number
+          user_id: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          po_date?: string
+          po_number: string
+          status?: string
+          total_amount?: number
+          user_id: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          po_date?: string
+          po_number?: string
+          status?: string
+          total_amount?: number
+          user_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_purchase_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "erp_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_vendor_invoices: {
+        Row: {
+          created_at: string
+          doc_number: string
+          gross_amount: number
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          net_amount: number
+          po_id: string | null
+          posting_date: string
+          reference: string | null
+          status: string
+          tax_amount: number
+          user_id: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          doc_number: string
+          gross_amount?: number
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          net_amount?: number
+          po_id?: string | null
+          posting_date?: string
+          reference?: string | null
+          status?: string
+          tax_amount?: number
+          user_id: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          doc_number?: string
+          gross_amount?: number
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          net_amount?: number
+          po_id?: string | null
+          posting_date?: string
+          reference?: string | null
+          status?: string
+          tax_amount?: number
+          user_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_vendor_invoices_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_vendor_invoices_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "erp_purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_vendor_invoices_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "erp_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_vendors: {
+        Row: {
+          code: string
+          country: string | null
+          created_at: string
+          id: string
+          name: string
+          payment_terms: string | null
+          tax_id: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          payment_terms?: string | null
+          tax_id?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          payment_terms?: string | null
+          tax_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_vi_lines: {
+        Row: {
+          amount: number
+          cost_center: string | null
+          description: string | null
+          gl_account_id: string
+          id: string
+          invoice_id: string
+          position: number
+          tax_rate: number | null
+        }
+        Insert: {
+          amount: number
+          cost_center?: string | null
+          description?: string | null
+          gl_account_id: string
+          id?: string
+          invoice_id: string
+          position: number
+          tax_rate?: number | null
+        }
+        Update: {
+          amount?: number
+          cost_center?: string | null
+          description?: string | null
+          gl_account_id?: string
+          id?: string
+          invoice_id?: string
+          position?: number
+          tax_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_vi_lines_gl_account_id_fkey"
+            columns: ["gl_account_id"]
+            isOneToOne: false
+            referencedRelation: "erp_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_vi_lines_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "erp_vendor_invoices"
             referencedColumns: ["id"]
           },
         ]
