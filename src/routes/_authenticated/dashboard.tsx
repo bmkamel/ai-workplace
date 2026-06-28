@@ -123,6 +123,24 @@ function Dashboard() {
         <JourneyProgressPanel />
       </div>
 
+      {/* BMK Future Leaders — teen entrepreneurship */}
+      <Link
+        to="/future-leaders"
+        className="block mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/15 via-bmk-blue/40 to-bmk-blue p-6 hover:border-gold transition group"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-gold/20 border border-gold/40 text-gold text-[10px] font-mono mb-2">
+              <Sparkles className="h-3 w-3" /> {ar ? "جديد · المرحلة ٤" : "NEW · PHASE 4"}
+            </div>
+            <h2 className="font-display text-xl text-cream">{ar ? "BMK Future Leaders — ابنِ شركتك الأولى" : "BMK Future Leaders — Build your first startup"}</h2>
+            <p className="text-cream/70 text-sm max-w-2xl mt-1">{ar ? "ادعُ أصدقاءك. أطلق منتجاتك. حقّق المبيعات. تعلّم المال والقيادة من خلال إدارة شركة حقيقية." : "Invite friends. Launch products. Make sales. Learn money & leadership by running a real company."}</p>
+          </div>
+          <span className="text-gold inline-flex items-center gap-1 text-sm font-semibold group-hover:translate-x-0.5 transition"><Arrow className="h-4 w-4" /></span>
+        </div>
+      </Link>
+
+
 
       {/* Onboarding / Ready banner */}
       {onboardingDone === false && (
