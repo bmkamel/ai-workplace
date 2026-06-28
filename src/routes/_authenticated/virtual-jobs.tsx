@@ -1,8 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
+import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import { startInterview } from "@/lib/interview.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-jobs")({
   head: () => ({ meta: [{ title: "الوظائف الافتراضية — ACCOUNTECH" }] }),

@@ -23,6 +23,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
+import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -98,6 +99,12 @@ const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AcademiesRoute,
 } as any)
+const AuthenticatedVirtualOffersRoute =
+  AuthenticatedVirtualOffersRouteImport.update({
+    id: '/virtual-offers',
+    path: '/virtual-offers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVirtualJobsRoute =
   AuthenticatedVirtualJobsRouteImport.update({
     id: '/virtual-jobs',
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
+  '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -161,6 +169,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
+  '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -183,6 +192,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
+  '/_authenticated/virtual-offers': typeof AuthenticatedVirtualOffersRoute
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/virtual-jobs'
+    | '/virtual-offers'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/virtual-jobs'
+    | '/virtual-offers'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/admin/users'
@@ -246,6 +258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/virtual-jobs'
+    | '/_authenticated/virtual-offers'
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/_authenticated/admin/users'
@@ -367,6 +380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademiesSlugRouteImport
       parentRoute: typeof AcademiesRoute
     }
+    '/_authenticated/virtual-offers': {
+      id: '/_authenticated/virtual-offers'
+      path: '/virtual-offers'
+      fullPath: '/virtual-offers'
+      preLoaderRoute: typeof AuthenticatedVirtualOffersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/virtual-jobs': {
       id: '/_authenticated/virtual-jobs'
       path: '/virtual-jobs'
@@ -409,6 +429,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
+  AuthenticatedVirtualOffersRoute: typeof AuthenticatedVirtualOffersRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRoute
 }
@@ -417,6 +438,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
+  AuthenticatedVirtualOffersRoute: AuthenticatedVirtualOffersRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRoute,
 }
