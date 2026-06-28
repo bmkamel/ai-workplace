@@ -1090,6 +1090,74 @@ export type Database = {
           },
         ]
       }
+      interview_scorecards: {
+        Row: {
+          accounting_score: number
+          behavioral_score: number
+          communication_score: number
+          created_at: string
+          erp_score: number
+          id: string
+          ifrs_score: number
+          interview_id: string
+          ipsas_score: number
+          language_score: number
+          overall_score: number
+          recommendation: string | null
+          recommended_path: Json | null
+          strengths: string[] | null
+          technical_score: number
+          user_id: string
+          weaknesses: string[] | null
+        }
+        Insert: {
+          accounting_score?: number
+          behavioral_score?: number
+          communication_score?: number
+          created_at?: string
+          erp_score?: number
+          id?: string
+          ifrs_score?: number
+          interview_id: string
+          ipsas_score?: number
+          language_score?: number
+          overall_score?: number
+          recommendation?: string | null
+          recommended_path?: Json | null
+          strengths?: string[] | null
+          technical_score?: number
+          user_id: string
+          weaknesses?: string[] | null
+        }
+        Update: {
+          accounting_score?: number
+          behavioral_score?: number
+          communication_score?: number
+          created_at?: string
+          erp_score?: number
+          id?: string
+          ifrs_score?: number
+          interview_id?: string
+          ipsas_score?: number
+          language_score?: number
+          overall_score?: number
+          recommendation?: string | null
+          recommended_path?: Json | null
+          strengths?: string[] | null
+          technical_score?: number
+          user_id?: string
+          weaknesses?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_scorecards_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: true
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interviews: {
         Row: {
           communication_score: number | null
@@ -1209,6 +1277,63 @@ export type Database = {
           warehouse?: string | null
         }
         Relationships: []
+      }
+      job_applications: {
+        Row: {
+          ai_analysis: Json | null
+          ai_score: number | null
+          cover_letter: string | null
+          created_at: string
+          id: string
+          interview_id: string | null
+          resume_text: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          vacancy_id: string
+        }
+        Insert: {
+          ai_analysis?: Json | null
+          ai_score?: number | null
+          cover_letter?: string | null
+          created_at?: string
+          id?: string
+          interview_id?: string | null
+          resume_text?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          vacancy_id: string
+        }
+        Update: {
+          ai_analysis?: Json | null
+          ai_score?: number | null
+          cover_letter?: string | null
+          created_at?: string
+          id?: string
+          interview_id?: string | null
+          resume_text?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          vacancy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "job_vacancies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_competency_requirements: {
         Row: {
@@ -1335,6 +1460,69 @@ export type Database = {
         }
         Relationships: []
       }
+      job_vacancies: {
+        Row: {
+          closes_at: string | null
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          job_level_id: string | null
+          posted_at: string
+          requirements: string[] | null
+          responsibilities: string[] | null
+          status: string
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          closes_at?: string | null
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_level_id?: string | null
+          posted_at?: string
+          requirements?: string[] | null
+          responsibilities?: string[] | null
+          status?: string
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string | null
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_level_id?: string | null
+          posted_at?: string
+          requirements?: string[] | null
+          responsibilities?: string[] | null
+          status?: string
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_vacancies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_vacancies_job_level_id_fkey"
+            columns: ["job_level_id"]
+            isOneToOne: false
+            referencedRelation: "job_levels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manager_messages: {
         Row: {
           content: string
@@ -1405,6 +1593,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      offer_letters: {
+        Row: {
+          application_id: string
+          created_at: string
+          currency: string
+          id: string
+          reference_no: string
+          salary: number
+          signed_at: string | null
+          start_date: string
+          status: string
+          terms: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          reference_no: string
+          salary: number
+          signed_at?: string | null
+          start_date: string
+          status?: string
+          terms?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          reference_no?: string
+          salary?: number
+          signed_at?: string | null
+          start_date?: string
+          status?: string
+          terms?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_letters_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payroll_items: {
         Row: {
