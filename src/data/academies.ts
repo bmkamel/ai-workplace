@@ -177,13 +177,13 @@ export const academies: AcademyDetail[] = [
     ],
     deliverables: {
       ar: [
-        "شهادة إتمام أكاديمية IFRS من ACCOUNTECH",
+        "شهادة إتمام أكاديمية IFRS من BMK",
         "ملف عمل كامل لشركة افتراضية مطبقة عليها المعايير",
         "تقرير أداء وتقييم تفصيلي بكل معيار",
         "إدراج الإنجاز في سجل الخبرة الافتراضية",
       ],
       en: [
-        "ACCOUNTECH IFRS Academy certificate",
+        "BMK IFRS Academy certificate",
         "Full workfile of a virtual company applying the standards",
         "Detailed performance report per standard",
         "Entry in your Virtual Experience transcript",
@@ -319,13 +319,13 @@ export const academies: AcademyDetail[] = [
     ],
     deliverables: {
       ar: [
-        "شهادة إتمام أكاديمية IPSAS من ACCOUNTECH",
+        "شهادة إتمام أكاديمية IPSAS من BMK",
         "ملف موازنة سنوية كاملة لجهة حكومية افتراضية",
         "تقارير مالية حكومية مطبقة عملياً",
         "تقييم تفصيلي بكل معيار",
       ],
       en: [
-        "ACCOUNTECH IPSAS Academy certificate",
+        "BMK IPSAS Academy certificate",
         "Full annual budget workfile for a virtual government entity",
         "Practically applied public-sector financial reports",
         "Detailed per-standard assessment",

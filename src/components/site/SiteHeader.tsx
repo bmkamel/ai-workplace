@@ -35,7 +35,7 @@ export function SiteHeader() {
             A
           </span>
           <span className="font-display text-lg font-bold tracking-tight text-cream">
-            ACCOUNTECH
+            BMK
           </span>
         </Link>
 

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/academies/$slug")({
   },
   head: ({ loaderData }) => {
     const a = loaderData?.academy;
-    const title = a ? `${a.name.ar} — ACCOUNTECH` : "ACCOUNTECH";
+    const title = a ? `${a.name.ar} — BMK` : "BMK";
     const desc = a?.tagline.ar ?? "";
     return {
       meta: [

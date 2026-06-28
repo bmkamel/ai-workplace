@@ -6,13 +6,13 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 export const Route = createFileRoute("/for-organizations")({
   head: () => ({
     meta: [
-      { title: "للمؤسسات — ACCOUNTECH" },
+      { title: "للمؤسسات — BMK" },
       {
         name: "description",
         content:
           "حلول للشركات والجامعات والمعاهد والجهات الحكومية لتأهيل الكوادر المحاسبية والمالية.",
       },
-      { property: "og:title", content: "ACCOUNTECH للمؤسسات" },
+      { property: "og:title", content: "BMK للمؤسسات" },
       {
         property: "og:description",
         content: "اشتراكات مؤسسية وبرامج تدريب مخصصة.",

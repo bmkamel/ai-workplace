@@ -6,7 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة التحكم — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
   component: Dashboard,
 });
 

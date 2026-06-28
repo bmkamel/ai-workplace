@@ -8,7 +8,7 @@ import { analyzeCv } from "@/lib/onboarding.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "ابدأ رحلتك — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "ابدأ رحلتك — BMK" }] }),
   component: OnboardingPage,
 });
 

@@ -7,7 +7,7 @@ import { academies } from "@/data/academies";
 export const Route = createFileRoute("/academies")({
   head: () => ({
     meta: [
-      { title: "أكاديميتا IFRS و IPSAS — ACCOUNTECH" },
+      { title: "أكاديميتا IFRS و IPSAS — BMK" },
       {
         name: "description",
         content: "شرح تفاعلي وتطبيقي لمعايير IFRS و IPSAS مع أمثلة واقعية واختبارات.",

@@ -8,7 +8,7 @@ import { startWorkspaceSession } from "@/lib/workspace.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/workspace/")({
-  head: () => ({ meta: [{ title: "بيئة العمل الافتراضية — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "بيئة العمل الافتراضية — BMK" }] }),
   component: WorkspaceIndex,
 });
 

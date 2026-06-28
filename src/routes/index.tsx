@@ -15,13 +15,13 @@ import { Section, SectionHeading, FeatureCard, BulletList } from "@/components/s
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ACCOUNTECH — من التعلم إلى الخبرة المهنية" },
+      { title: "BMK — من التعلم إلى الخبرة المهنية" },
       {
         name: "description",
         content:
           "منصة عربية متخصصة للمحاكاة المهنية والتدريب العملي للمحاسبين والماليين. تدرّب داخل شركات افتراضية واكتسب خبرة قابلة للقياس.",
       },
-      { property: "og:title", content: "ACCOUNTECH — المنصة العربية الأولى للمحاكاة المهنية" },
+      { property: "og:title", content: "BMK — المنصة العربية الأولى للمحاكاة المهنية" },
       {
         property: "og:description",
         content: "من التعلم إلى الخبرة المهنية — شركات افتراضية، أنظمة محاسبية، IFRS و IPSAS.",

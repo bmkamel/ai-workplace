@@ -7,12 +7,12 @@ import { PageHeader, Section } from "@/components/site/Section";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "تواصل معنا — ACCOUNTECH" },
+      { title: "تواصل معنا — BMK" },
       {
         name: "description",
-        content: "تواصل مع فريق ACCOUNTECH للاستفسارات وطلبات التعاون.",
+        content: "تواصل مع فريق BMK للاستفسارات وطلبات التعاون.",
       },
-      { property: "og:title", content: "تواصل مع ACCOUNTECH" },
+      { property: "og:title", content: "تواصل مع BMK" },
       { property: "og:description", content: "نسعد بتلقي استفساراتك وطلبات التعاون." },
       { property: "og:url", content: "/contact" },
     ],

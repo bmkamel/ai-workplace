@@ -6,7 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-offers")({
-  head: () => ({ meta: [{ title: "عروض العمل الافتراضية — ACCOUNTECH" }] }),
+  head: () => ({ meta: [{ title: "عروض العمل الافتراضية — BMK" }] }),
   component: VirtualOffersPage,
 });
 

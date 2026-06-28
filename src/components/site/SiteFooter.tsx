@@ -56,7 +56,7 @@ export function SiteFooter() {
 
         <div>
           <h4 className="text-sm font-semibold text-gold uppercase tracking-wider">
-            ACCOUNTECH
+            BMK
           </h4>
           <p className="mt-4 text-sm text-cream/70 leading-relaxed">
             {t.about.intro.slice(0, 160)}…
@@ -66,7 +66,7 @@ export function SiteFooter() {
       <div className="border-t border-border/40">
         <div className="mx-auto max-w-7xl px-4 lg:px-8 py-4 text-xs text-cream/50 flex flex-wrap justify-between gap-2">
           <span>
-            © {year} ACCOUNTECH. {t.footer.rights}.
+            © {year} BMK. {t.footer.rights}.
           </span>
           <span>From Learning to Professional Experience</span>
         </div>

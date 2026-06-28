@@ -3,7 +3,7 @@ export type Lang = "ar" | "en";
 const _translations = {
   ar: {
     site: {
-      name: "ACCOUNTECH",
+      name: "BMK",
       tagline: "من التعلم إلى الخبرة المهنية",
       taglineEn: "From Learning to Professional Experience",
     },
@@ -23,7 +23,7 @@ const _translations = {
       heroEyebrow: "المنصة العربية الأولى للمحاكاة المهنية",
       heroTitle: "تدرّب داخل شركات افتراضية واكتسب خبرة محاسبية حقيقية",
       heroSubtitle:
-        "ACCOUNTECH تسد الفجوة بين التعليم الأكاديمي وسوق العمل من خلال محاكاة واقعية للأنظمة المحاسبية والمالية والضرائب والتدقيق.",
+        "BMK تسد الفجوة بين التعليم الأكاديمي وسوق العمل من خلال محاكاة واقعية للأنظمة المحاسبية والمالية والضرائب والتدقيق.",
       ctaPrimary: "اكتشف المسارات المهنية",
       ctaSecondary: "تعرّف على بيئات المحاكاة",
       statsTitle: "منظومة تدريب متكاملة",
@@ -86,12 +86,12 @@ const _translations = {
         "انضم إلى منظومة رقمية متكاملة تجعلك جاهزاً لسوق العمل من خلال التعلم والتطبيق والمحاكاة والتقييم المستمر.",
     },
     about: {
-      title: "عن ACCOUNTECH",
+      title: "عن BMK",
       intro:
         "منصة رقمية متخصصة تسد الفجوة بين التعليم الأكاديمي ومتطلبات سوق العمل في مجالات المحاسبة والمالية والتدقيق والضرائب والمشتريات والأنظمة المالية. نعتمد على مفهوم \"التعلم بالممارسة\" من خلال بيئات محاكاة واقعية وشركات افتراضية وأنظمة محاسبية تفاعلية ومسارات مهنية متخصصة.",
       vision: "الرؤية",
       visionText:
-        "أن تصبح ACCOUNTECH المرجع المهني الأول في العالم العربي لتطوير وتأهيل الكفاءات المحاسبية والمالية من خلال التدريب العملي والمحاكاة الذكية وربط التعلم بمتطلبات سوق العمل.",
+        "أن تصبح BMK المرجع المهني الأول في العالم العربي لتطوير وتأهيل الكفاءات المحاسبية والمالية من خلال التدريب العملي والمحاكاة الذكية وربط التعلم بمتطلبات سوق العمل.",
       mission: "الرسالة",
       missionText:
         "تمكين الأفراد من اكتساب المهارات والخبرات العملية المطلوبة للنجاح المهني، من خلال بيئة تدريبية تفاعلية تحاكي الواقع وتجمع بين المعرفة الأكاديمية والتطبيق العملي.",
@@ -294,12 +294,12 @@ const _translations = {
     footer: {
       rights: "جميع الحقوق محفوظة",
       sections: "أقسام المنصة",
-      company: "ACCOUNTECH",
+      company: "BMK",
     },
   },
   en: {
     site: {
-      name: "ACCOUNTECH",
+      name: "BMK",
       tagline: "From Learning to Professional Experience",
       taglineEn: "From Learning to Professional Experience",
     },
@@ -319,7 +319,7 @@ const _translations = {
       heroEyebrow: "The leading Arab platform for professional accounting simulation",
       heroTitle: "Train inside virtual companies and gain real accounting experience",
       heroSubtitle:
-        "ACCOUNTECH bridges the gap between academic education and the job market through realistic simulation of accounting, finance, tax and audit systems.",
+        "BMK bridges the gap between academic education and the job market through realistic simulation of accounting, finance, tax and audit systems.",
       ctaPrimary: "Explore career paths",
       ctaSecondary: "See simulation labs",
       statsTitle: "A complete training ecosystem",
@@ -382,7 +382,7 @@ const _translations = {
         "Join a complete digital ecosystem that makes you job-ready through learning, practice, simulation and continuous assessment.",
     },
     about: {
-      title: "About ACCOUNTECH",
+      title: "About BMK",
       intro:
         "A specialised digital platform that bridges academic education and the job market in accounting, finance, audit, tax, procurement and financial systems. We rely on learning-by-doing through realistic simulation environments, virtual companies, interactive accounting systems and specialised career paths.",
       vision: "Vision",
@@ -590,7 +590,7 @@ const _translations = {
     footer: {
       rights: "All rights reserved",
       sections: "Platform sections",
-      company: "ACCOUNTECH",
+      company: "BMK",
     },
   },
 } as const;

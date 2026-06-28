@@ -6,13 +6,13 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 export const Route = createFileRoute("/assessment")({
   head: () => ({
     meta: [
-      { title: "التقييم والشهادات والخبرة الافتراضية — ACCOUNTECH" },
+      { title: "التقييم والشهادات والخبرة الافتراضية — BMK" },
       {
         name: "description",
         content:
           "نظام تقييم مهني مستمر، خبرة افتراضية قابلة للقياس، وشهادات احترافية موثّقة.",
       },
-      { property: "og:title", content: "التقييم والشهادات في ACCOUNTECH" },
+      { property: "og:title", content: "التقييم والشهادات في BMK" },
       {
         property: "og:description",
         content: "سجل مهني رقمي يعكس مستواك الفعلي ويصدر مع الشهادات.",

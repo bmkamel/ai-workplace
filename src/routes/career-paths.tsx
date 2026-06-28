@@ -8,13 +8,13 @@ import { careerPaths } from "@/data/career-paths";
 export const Route = createFileRoute("/career-paths")({
   head: () => ({
     meta: [
-      { title: "المسارات المهنية — ACCOUNTECH" },
+      { title: "المسارات المهنية — BMK" },
       {
         name: "description",
         content:
           "أكثر من 18 مساراً مهنياً في المحاسبة والمالية: من محاسب مبتدئ إلى مدير مالي تنفيذي CFO.",
       },
-      { property: "og:title", content: "المسارات المهنية في ACCOUNTECH" },
+      { property: "og:title", content: "المسارات المهنية في BMK" },
       {
         property: "og:description",
         content: "اختر مسارك المهني وامضِ خطوة بخطوة حتى الاحتراف.",
