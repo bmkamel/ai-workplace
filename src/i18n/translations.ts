@@ -387,6 +387,13 @@ const _translations = {
       finalCtaTitle: "Start your journey from learning to professional experience",
       finalCtaText:
         "Join a complete digital ecosystem that makes you job-ready through learning, practice, simulation and continuous assessment.",
+      contactTitle: "Contact Us",
+      contactSubtitle: "We are here to help and answer your questions.",
+      contactEmailLabel: "Email",
+      contactEmail: "bmkamel@ymail.com",
+      contactPhoneLabel: "Phone / WhatsApp",
+      contactPhone: "00971559276944",
+      contactWhatsapp: "Contact via WhatsApp",
     },
     about: {
       title: "About BMK",
