@@ -438,6 +438,19 @@ function InterviewChatPage() {
             <ModePill active={mode === "text"} onClick={() => chooseMode("text")} icon={<Keyboard className="h-3.5 w-3.5" />} label={t.modeText} />
             <ModePill active={mode === "voice"} onClick={() => chooseMode("voice")} icon={<Mic className="h-3.5 w-3.5" />} label={t.modeVoice} />
             <ModePill active={mode === "video"} onClick={() => chooseMode("video")} icon={<Video className="h-3.5 w-3.5" />} label={t.modeVideo} />
+            {(mode === "voice" || mode === "video") && (
+              <button
+                type="button"
+                onClick={toggleTts}
+                title={ttsOn ? (ar ? "كتم صوت المُحاور" : "Mute interviewer") : (ar ? "تشغيل صوت المُحاور" : "Unmute interviewer")}
+                className={`ms-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition ${
+                  ttsOn ? "border-emerald-400/40 text-emerald-300 bg-emerald-400/10" : "border-cream/20 text-cream/60 hover:text-cream"
+                } ${speaking ? "animate-pulse" : ""}`}
+              >
+                {ttsOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                <span>{ar ? "صوت المُحاور" : "Voice"}</span>
+              </button>
+            )}
           </div>
         )}
       </div>
