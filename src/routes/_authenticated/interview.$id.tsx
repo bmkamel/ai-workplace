@@ -278,16 +278,24 @@ function InterviewChatPage() {
         });
         if (cancelled) return;
         try { audioRef.current?.pause(); } catch { /* ignore */ }
-        const el = new Audio(`data:${mime};base64,${audio}`);
+        const el = audioRef.current ?? new Audio();
+        el.muted = false;
+        el.src = `data:${mime};base64,${audio}`;
         audioRef.current = el;
         el.onended = () => setSpeaking(false);
         el.onerror = () => setSpeaking(false);
-        await el.play();
+        try {
+          await el.play();
+        } catch (err) {
+          setSpeaking(false);
+          console.warn("Audio play blocked", err);
+        }
       } catch (e) {
         setSpeaking(false);
         console.warn("TTS failed", e);
       }
     })();
+
 
     return () => {
       cancelled = true;
