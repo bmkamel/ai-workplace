@@ -42,16 +42,19 @@ import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
+import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
 import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
+import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedDocumentRegistryRouteImport } from './routes/_authenticated/document-registry'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
@@ -61,20 +64,24 @@ import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_a
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin.audit-logs'
+import { Route as AuthenticatedAdminApprovalMatrixRouteImport } from './routes/_authenticated/admin.approval-matrix'
 import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
 import { Route as AuthenticatedAdminAiProvidersRouteImport } from './routes/_authenticated/admin.ai-providers'
+import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
@@ -249,6 +256,12 @@ const AuthenticatedLoansRoute = AuthenticatedLoansRouteImport.update({
   path: '/loans',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKnowledgeBaseRoute =
+  AuthenticatedKnowledgeBaseRouteImport.update({
+    id: '/knowledge-base',
+    path: '/knowledge-base',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInvestmentsRoute =
   AuthenticatedInvestmentsRouteImport.update({
     id: '/investments',
@@ -278,6 +291,12 @@ const AuthenticatedFinancialReportsRoute =
     path: '/financial-reports',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFinancialRatiosRoute =
+  AuthenticatedFinancialRatiosRouteImport.update({
+    id: '/financial-ratios',
+    path: '/financial-ratios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
   id: '/esg',
   path: '/esg',
@@ -302,6 +321,11 @@ const AuthenticatedDocumentRegistryRoute =
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCurrenciesRoute = AuthenticatedCurrenciesRouteImport.update({
+  id: '/currencies',
+  path: '/currencies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
@@ -353,6 +377,12 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAgingReportsRoute =
+  AuthenticatedAgingReportsRouteImport.update({
+    id: '/aging-reports',
+    path: '/aging-reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAchievementsRoute =
   AuthenticatedAchievementsRouteImport.update({
     id: '/achievements',
@@ -388,6 +418,12 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminPermissionsRoute =
+  AuthenticatedAdminPermissionsRouteImport.update({
+    id: '/admin/permissions',
+    path: '/admin/permissions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminModulesRoute =
   AuthenticatedAdminModulesRouteImport.update({
     id: '/admin/modules',
@@ -424,6 +460,12 @@ const AuthenticatedAdminAuditLogsRoute =
     path: '/admin/audit-logs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminApprovalMatrixRoute =
+  AuthenticatedAdminApprovalMatrixRouteImport.update({
+    id: '/admin/approval-matrix',
+    path: '/admin/approval-matrix',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAiSkillsRoute =
   AuthenticatedAdminAiSkillsRouteImport.update({
     id: '/admin/ai-skills',
@@ -434,6 +476,12 @@ const AuthenticatedAdminAiProvidersRoute =
   AuthenticatedAdminAiProvidersRouteImport.update({
     id: '/admin/ai-providers',
     path: '/admin/ai-providers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAiGatewayLogsRoute =
+  AuthenticatedAdminAiGatewayLogsRouteImport.update({
+    id: '/admin/ai-gateway-logs',
+    path: '/admin/ai-gateway-logs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminAiAgentsRoute =
@@ -468,6 +516,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
+  '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/applications': typeof AuthenticatedApplicationsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
@@ -477,16 +526,19 @@ export interface FileRoutesByFullPath {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
+  '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/erp': typeof AuthenticatedErpRoute
   '/esg': typeof AuthenticatedEsgRoute
+  '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -510,14 +562,17 @@ export interface FileRoutesByFullPath {
   '/verify/$ref': typeof VerifyRefRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -538,6 +593,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
+  '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/applications': typeof AuthenticatedApplicationsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
@@ -547,16 +603,19 @@ export interface FileRoutesByTo {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
+  '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/erp': typeof AuthenticatedErpRoute
   '/esg': typeof AuthenticatedEsgRoute
+  '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -580,14 +639,17 @@ export interface FileRoutesByTo {
   '/verify/$ref': typeof VerifyRefRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -610,6 +672,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
+  '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/applications': typeof AuthenticatedApplicationsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
@@ -619,16 +682,19 @@ export interface FileRoutesById {
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
+  '/_authenticated/currencies': typeof AuthenticatedCurrenciesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
+  '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
   '/_authenticated/financial-reports': typeof AuthenticatedFinancialReportsRoute
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
+  '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -652,14 +718,17 @@ export interface FileRoutesById {
   '/verify/$ref': typeof VerifyRefRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/_authenticated/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/_authenticated/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/_authenticated/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
+  '/_authenticated/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -682,6 +751,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/achievements'
+    | '/aging-reports'
     | '/analytics'
     | '/applications'
     | '/assistant'
@@ -691,16 +761,19 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/contracts'
     | '/crm'
+    | '/currencies'
     | '/dashboard'
     | '/document-registry'
     | '/documents'
     | '/erp'
     | '/esg'
+    | '/financial-ratios'
     | '/financial-reports'
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
     | '/investments'
+    | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
     | '/notifications'
@@ -724,14 +797,17 @@ export interface FileRouteTypes {
     | '/verify/$ref'
     | '/academy/$slug'
     | '/admin/ai-agents'
+    | '/admin/ai-gateway-logs'
     | '/admin/ai-providers'
     | '/admin/ai-skills'
+    | '/admin/approval-matrix'
     | '/admin/audit-logs'
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/departments'
     | '/admin/job-grades'
     | '/admin/modules'
+    | '/admin/permissions'
     | '/admin/users'
     | '/admin/vacancies'
     | '/interview/$id'
@@ -752,6 +828,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/achievements'
+    | '/aging-reports'
     | '/analytics'
     | '/applications'
     | '/assistant'
@@ -761,16 +838,19 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/contracts'
     | '/crm'
+    | '/currencies'
     | '/dashboard'
     | '/document-registry'
     | '/documents'
     | '/erp'
     | '/esg'
+    | '/financial-ratios'
     | '/financial-reports'
     | '/fixed-assets'
     | '/fraud-detection'
     | '/inventory'
     | '/investments'
+    | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
     | '/notifications'
@@ -794,14 +874,17 @@ export interface FileRouteTypes {
     | '/verify/$ref'
     | '/academy/$slug'
     | '/admin/ai-agents'
+    | '/admin/ai-gateway-logs'
     | '/admin/ai-providers'
     | '/admin/ai-skills'
+    | '/admin/approval-matrix'
     | '/admin/audit-logs'
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/departments'
     | '/admin/job-grades'
     | '/admin/modules'
+    | '/admin/permissions'
     | '/admin/users'
     | '/admin/vacancies'
     | '/interview/$id'
@@ -823,6 +906,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/simulation'
     | '/_authenticated/achievements'
+    | '/_authenticated/aging-reports'
     | '/_authenticated/analytics'
     | '/_authenticated/applications'
     | '/_authenticated/assistant'
@@ -832,16 +916,19 @@ export interface FileRouteTypes {
     | '/_authenticated/certificates'
     | '/_authenticated/contracts'
     | '/_authenticated/crm'
+    | '/_authenticated/currencies'
     | '/_authenticated/dashboard'
     | '/_authenticated/document-registry'
     | '/_authenticated/documents'
     | '/_authenticated/erp'
     | '/_authenticated/esg'
+    | '/_authenticated/financial-ratios'
     | '/_authenticated/financial-reports'
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/inventory'
     | '/_authenticated/investments'
+    | '/_authenticated/knowledge-base'
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
     | '/_authenticated/notifications'
@@ -865,14 +952,17 @@ export interface FileRouteTypes {
     | '/verify/$ref'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
+    | '/_authenticated/admin/ai-gateway-logs'
     | '/_authenticated/admin/ai-providers'
     | '/_authenticated/admin/ai-skills'
+    | '/_authenticated/admin/approval-matrix'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/competencies'
     | '/_authenticated/admin/departments'
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
+    | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/users'
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/interview/$id'
@@ -1130,6 +1220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLoansRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/knowledge-base': {
+      id: '/_authenticated/knowledge-base'
+      path: '/knowledge-base'
+      fullPath: '/knowledge-base'
+      preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/investments': {
       id: '/_authenticated/investments'
       path: '/investments'
@@ -1165,6 +1262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinancialReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/financial-ratios': {
+      id: '/_authenticated/financial-ratios'
+      path: '/financial-ratios'
+      fullPath: '/financial-ratios'
+      preLoaderRoute: typeof AuthenticatedFinancialRatiosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/esg': {
       id: '/_authenticated/esg'
       path: '/esg'
@@ -1198,6 +1302,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/currencies': {
+      id: '/_authenticated/currencies'
+      path: '/currencies'
+      fullPath: '/currencies'
+      preLoaderRoute: typeof AuthenticatedCurrenciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/crm': {
@@ -1263,6 +1374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/aging-reports': {
+      id: '/_authenticated/aging-reports'
+      path: '/aging-reports'
+      fullPath: '/aging-reports'
+      preLoaderRoute: typeof AuthenticatedAgingReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/achievements': {
       id: '/_authenticated/achievements'
       path: '/achievements'
@@ -1303,6 +1421,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/permissions': {
+      id: '/_authenticated/admin/permissions'
+      path: '/admin/permissions'
+      fullPath: '/admin/permissions'
+      preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/modules': {
@@ -1347,6 +1472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/approval-matrix': {
+      id: '/_authenticated/admin/approval-matrix'
+      path: '/admin/approval-matrix'
+      fullPath: '/admin/approval-matrix'
+      preLoaderRoute: typeof AuthenticatedAdminApprovalMatrixRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/ai-skills': {
       id: '/_authenticated/admin/ai-skills'
       path: '/admin/ai-skills'
@@ -1359,6 +1491,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/ai-providers'
       fullPath: '/admin/ai-providers'
       preLoaderRoute: typeof AuthenticatedAdminAiProvidersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/ai-gateway-logs': {
+      id: '/_authenticated/admin/ai-gateway-logs'
+      path: '/admin/ai-gateway-logs'
+      fullPath: '/admin/ai-gateway-logs'
+      preLoaderRoute: typeof AuthenticatedAdminAiGatewayLogsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/ai-agents': {
@@ -1402,6 +1541,7 @@ const AuthenticatedInterviewIdRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
+  AuthenticatedAgingReportsRoute: typeof AuthenticatedAgingReportsRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedApplicationsRoute: typeof AuthenticatedApplicationsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
@@ -1411,16 +1551,19 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
+  AuthenticatedCurrenciesRoute: typeof AuthenticatedCurrenciesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDocumentRegistryRoute: typeof AuthenticatedDocumentRegistryRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
+  AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
   AuthenticatedFinancialReportsRoute: typeof AuthenticatedFinancialReportsRoute
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
+  AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -1441,14 +1584,17 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWorkflowsRoute: typeof AuthenticatedWorkflowsRoute
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
+  AuthenticatedAdminAiGatewayLogsRoute: typeof AuthenticatedAdminAiGatewayLogsRoute
   AuthenticatedAdminAiProvidersRoute: typeof AuthenticatedAdminAiProvidersRoute
   AuthenticatedAdminAiSkillsRoute: typeof AuthenticatedAdminAiSkillsRoute
+  AuthenticatedAdminApprovalMatrixRoute: typeof AuthenticatedAdminApprovalMatrixRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
+  AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
@@ -1458,6 +1604,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
+  AuthenticatedAgingReportsRoute: AuthenticatedAgingReportsRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedApplicationsRoute: AuthenticatedApplicationsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
@@ -1467,16 +1614,19 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
+  AuthenticatedCurrenciesRoute: AuthenticatedCurrenciesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDocumentRegistryRoute: AuthenticatedDocumentRegistryRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
+  AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
   AuthenticatedFinancialReportsRoute: AuthenticatedFinancialReportsRoute,
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
+  AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
@@ -1497,14 +1647,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWorkflowsRoute: AuthenticatedWorkflowsRoute,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
+  AuthenticatedAdminAiGatewayLogsRoute: AuthenticatedAdminAiGatewayLogsRoute,
   AuthenticatedAdminAiProvidersRoute: AuthenticatedAdminAiProvidersRoute,
   AuthenticatedAdminAiSkillsRoute: AuthenticatedAdminAiSkillsRoute,
+  AuthenticatedAdminApprovalMatrixRoute: AuthenticatedAdminApprovalMatrixRoute,
   AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
+  AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
