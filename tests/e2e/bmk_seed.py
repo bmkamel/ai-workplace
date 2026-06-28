@@ -114,7 +114,7 @@ def seed_all(user_id: str, *, fresh_interview: bool = False) -> dict:
     onboarding = seed_onboarding(user_id, refs)
     career = seed_career_history(user_id, refs)
     interview = seed_interview(user_id, refs, reuse=not fresh_interview)
-    return {"refs": refs, "onboarding_id": onboarding["id"],
+    return {"refs": refs, "onboarding_user_id": onboarding["user_id"],
             "career_id": career["id"], "interview_id": interview["id"]}
 
 
