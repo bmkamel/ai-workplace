@@ -37,7 +37,7 @@ function WorkforcePage() {
             <h3 className="font-display text-cream text-lg">{m.display_name}</h3>
             <p className="text-gold text-sm mt-0.5">{ar ? m.title_ar : m.title_en}</p>
             {m.personality && <p className="text-cream/60 text-xs mt-2 italic">{m.personality}</p>}
-            <Link to="/assistant" className="mt-4 inline-flex items-center gap-1 text-xs text-gold hover:underline"><MessageSquare className="h-3.5 w-3.5" />{ar ? "تواصل" : "Message"}</Link>
+            <Link to="/workforce/$role" params={{ role: m.role_code }} className="mt-4 inline-flex items-center gap-1 text-xs text-gold hover:underline"><MessageSquare className="h-3.5 w-3.5" />{ar ? "محادثة مباشرة" : "Chat 1:1"}</Link>
           </div>
         ))}
       </div>
