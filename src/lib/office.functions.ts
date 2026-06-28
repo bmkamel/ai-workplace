@@ -51,12 +51,12 @@ export const runWeeklyMeeting = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
-    const { data: tasks } = await supabase.from("work_tasks").select("title, status, evaluation_score").eq("user_id", userId).gte("created_at", sevenDaysAgo);
+    const { data: tasks } = await supabase.from("work_tasks").select("title, status, score").eq("user_id", userId).gte("created_at", sevenDaysAgo);
     const completed = (tasks ?? []).filter((t: { status: string }) => t.status === "completed").length;
     const total = (tasks ?? []).length;
 
     const system = "You are a supportive AI Manager conducting a weekly 1:1 review. Output JSON: { summary, action_items: [string] }";
-    const prompt = `Past week: ${completed}/${total} tasks completed. Average score: ${(tasks ?? []).reduce((s: number, t: { evaluation_score: number | null }) => s + (t.evaluation_score ?? 0), 0) / Math.max(1, total)}. Provide summary and 3-5 action items for next week.`;
+    const prompt = `Past week: ${completed}/${total} tasks completed. Average score: ${(tasks ?? []).reduce((s: number, t: { score: number | null }) => s + (t.score ?? 0), 0) / Math.max(1, total)}. Provide summary and 3-5 action items for next week.`;
     const raw = await callAI(prompt, system, true);
     let parsed: { summary?: string; action_items?: string[] } = {};
     try { parsed = JSON.parse(raw); } catch { /* default */ }
@@ -78,12 +78,12 @@ export const evaluatePerformance = createServerFn({ method: "POST" })
     const periodStart = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
     const periodEnd = new Date().toISOString().slice(0, 10);
 
-    const { data: tasks } = await supabase.from("work_tasks").select("status, evaluation_score").eq("user_id", userId).gte("created_at", periodStart);
+    const { data: tasks } = await supabase.from("work_tasks").select("status, score").eq("user_id", userId).gte("created_at", periodStart);
     const { data: scores } = await supabase.from("user_competency_scores").select("current_level").eq("user_id", userId);
 
     const total = (tasks ?? []).length;
     const completed = (tasks ?? []).filter((t: { status: string }) => t.status === "completed").length;
-    const avgScore = total ? (tasks ?? []).reduce((s: number, t: { evaluation_score: number | null }) => s + (t.evaluation_score ?? 0), 0) / total : 0;
+    const avgScore = total ? (tasks ?? []).reduce((s: number, t: { score: number | null }) => s + (t.score ?? 0), 0) / total : 0;
     const compAvg = scores?.length ? (scores ?? []).reduce((s: number, c: { current_level: number }) => s + c.current_level, 0) / scores.length : 0;
     const overall = Math.round((avgScore * 0.6 + compAvg * 20 * 0.4) * 100) / 100;
     const promote = overall >= 80 && completed >= 10;
