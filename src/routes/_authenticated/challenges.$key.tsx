@@ -84,7 +84,7 @@ function ChallengeRunner() {
         xp: challenge.xp,
         lang,
       };
-      let payload: Parameters<typeof submit>[0]["data"];
+      let payload: Record<string, unknown>;
       if (challenge.type === "mcq") {
         payload = { ...base, selectedOptionKey: mcqChoice, correctOptionKey: challenge.correctKey };
       } else if (challenge.type === "journal") {
@@ -108,7 +108,7 @@ function ChallengeRunner() {
           topic: challenge.topic,
         };
       }
-      const r = (await submit({ data: payload })) as GradeResp;
+      const r = (await submit({ data: payload as never })) as GradeResp;
       setResult(r);
       qc.invalidateQueries({ queryKey: ["mini-challenge-stats"] });
     } catch (err) {

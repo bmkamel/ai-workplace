@@ -66,6 +66,7 @@ import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
 import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
+import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
@@ -86,6 +87,7 @@ import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
+import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
@@ -408,6 +410,11 @@ const AuthenticatedCommitmentsRoute =
     path: '/commitments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCertificatesRoute =
   AuthenticatedCertificatesRouteImport.update({
     id: '/certificates',
@@ -520,6 +527,12 @@ const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
   path: '/contract/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChallengesKeyRoute =
+  AuthenticatedChallengesKeyRouteImport.update({
+    id: '/$key',
+    path: '/$key',
+    getParentRoute: () => AuthenticatedChallengesRoute,
+  } as any)
 const AuthenticatedAdminVacanciesRoute =
   AuthenticatedAdminVacanciesRouteImport.update({
     id: '/admin/vacancies',
@@ -652,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
+  '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
@@ -713,6 +727,7 @@ export interface FileRoutesByFullPath {
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
@@ -748,6 +763,7 @@ export interface FileRoutesByTo {
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
+  '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
@@ -809,6 +825,7 @@ export interface FileRoutesByTo {
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
@@ -846,6 +863,7 @@ export interface FileRoutesById {
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/_authenticated/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
+  '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
@@ -907,6 +925,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/_authenticated/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
@@ -944,6 +963,7 @@ export interface FileRouteTypes {
     | '/career-progression'
     | '/cash-flow-forecast'
     | '/certificates'
+    | '/challenges'
     | '/commitments'
     | '/contracts'
     | '/crm'
@@ -1005,6 +1025,7 @@ export interface FileRouteTypes {
     | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
+    | '/challenges/$key'
     | '/contract/$id'
     | '/interview/$id'
     | '/journey/$stage'
@@ -1040,6 +1061,7 @@ export interface FileRouteTypes {
     | '/career-progression'
     | '/cash-flow-forecast'
     | '/certificates'
+    | '/challenges'
     | '/commitments'
     | '/contracts'
     | '/crm'
@@ -1101,6 +1123,7 @@ export interface FileRouteTypes {
     | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
+    | '/challenges/$key'
     | '/contract/$id'
     | '/interview/$id'
     | '/journey/$stage'
@@ -1137,6 +1160,7 @@ export interface FileRouteTypes {
     | '/_authenticated/career-progression'
     | '/_authenticated/cash-flow-forecast'
     | '/_authenticated/certificates'
+    | '/_authenticated/challenges'
     | '/_authenticated/commitments'
     | '/_authenticated/contracts'
     | '/_authenticated/crm'
@@ -1198,6 +1222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/users'
     | '/_authenticated/admin/vacancies'
+    | '/_authenticated/challenges/$key'
     | '/_authenticated/contract/$id'
     | '/_authenticated/interview/$id'
     | '/_authenticated/journey/$stage'
@@ -1630,6 +1655,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommitmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/challenges': {
+      id: '/_authenticated/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof AuthenticatedChallengesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/certificates': {
       id: '/_authenticated/certificates'
       path: '/certificates'
@@ -1770,6 +1802,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContractIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/challenges/$key': {
+      id: '/_authenticated/challenges/$key'
+      path: '/$key'
+      fullPath: '/challenges/$key'
+      preLoaderRoute: typeof AuthenticatedChallengesKeyRouteImport
+      parentRoute: typeof AuthenticatedChallengesRoute
+    }
     '/_authenticated/admin/vacancies': {
       id: '/_authenticated/admin/vacancies'
       path: '/admin/vacancies'
@@ -1899,6 +1938,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedChallengesRouteChildren {
+  AuthenticatedChallengesKeyRoute: typeof AuthenticatedChallengesKeyRoute
+}
+
+const AuthenticatedChallengesRouteChildren: AuthenticatedChallengesRouteChildren =
+  {
+    AuthenticatedChallengesKeyRoute: AuthenticatedChallengesKeyRoute,
+  }
+
+const AuthenticatedChallengesRouteWithChildren =
+  AuthenticatedChallengesRoute._addFileChildren(
+    AuthenticatedChallengesRouteChildren,
+  )
+
 interface AuthenticatedJourneyRouteChildren {
   AuthenticatedJourneyStageRoute: typeof AuthenticatedJourneyStageRoute
 }
@@ -1938,6 +1991,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
   AuthenticatedCashFlowForecastRoute: typeof AuthenticatedCashFlowForecastRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
+  AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
   AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
@@ -2016,6 +2070,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
   AuthenticatedCashFlowForecastRoute: AuthenticatedCashFlowForecastRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
+  AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
   AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
