@@ -1,0 +1,184 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+/**
+ * Build a sensible default training plan for a job title.
+ * Each item references either an academy slug or a simulator module key.
+ */
+function buildTrainingPath(jobTitle: string): Array<{
+  type: "academy" | "module";
+  key: string;
+  title_ar: string;
+  title_en: string;
+  required: boolean;
+}> {
+  const t = jobTitle.toLowerCase();
+  const base = [
+    { type: "academy" as const, key: "ifrs", title_ar: "أكاديمية IFRS", title_en: "IFRS Academy", required: true },
+    { type: "module" as const, key: "erp", title_ar: "محاكي النظام المحاسبي ERP", title_en: "ERP Simulator", required: true },
+    { type: "module" as const, key: "financial-reports", title_ar: "إعداد التقارير المالية", title_en: "Financial Reports", required: true },
+    { type: "module" as const, key: "office-skills", title_ar: "مهارات المكتب الأساسية", title_en: "Office Skills", required: true },
+  ];
+  if (/audit|مراج/.test(t)) base.push({ type: "module", key: "fraud-detection", title_ar: "كشف الاحتيال والتدقيق", title_en: "Fraud Detection & Audit", required: true });
+  if (/tax|ضري/.test(t)) base.push({ type: "module", key: "tax", title_ar: "الضرائب", title_en: "Tax Module", required: true });
+  if (/payroll|رواتب|hr/.test(t)) base.push({ type: "module", key: "payroll", title_ar: "الرواتب والموارد البشرية", title_en: "Payroll & HR", required: true });
+  if (/treasur|خزين/.test(t)) base.push({ type: "module", key: "treasury", title_ar: "الخزينة", title_en: "Treasury", required: true });
+  if (/procure|مشتر/.test(t)) base.push({ type: "module", key: "procurement", title_ar: "المشتريات", title_en: "Procurement", required: true });
+  if (/inventor|مخزون|warehouse/.test(t)) base.push({ type: "module", key: "inventory", title_ar: "المخزون", title_en: "Inventory", required: true });
+  if (/government|حكوم|ipsas/.test(t)) base.push({ type: "academy", key: "ipsas", title_ar: "أكاديمية IPSAS", title_en: "IPSAS Academy", required: true });
+  if (/budget|موازن/.test(t)) base.push({ type: "module", key: "budgets", title_ar: "الموازنات", title_en: "Budgets", required: true });
+  if (/cfo|controller|finance manager|مدير مالي|مدير المالية/.test(t)) {
+    base.push({ type: "module", key: "analytics", title_ar: "التحليلات التنفيذية", title_en: "Executive Analytics", required: true });
+    base.push({ type: "module", key: "risk", title_ar: "إدارة المخاطر", title_en: "Risk Management", required: true });
+  }
+  return base;
+}
+
+function defaultBenefits(lang: "ar" | "en") {
+  return lang === "ar"
+    ? ["تأمين صحي افتراضي", "إجازة سنوية 21 يوم عمل", "بدل تدريب ومنح شهادات", "وصول كامل لجميع محاكيات BMK"]
+    : ["Virtual health insurance", "21 working days annual leave", "Training allowance & certifications", "Full access to all BMK simulators"];
+}
+
+function defaultSpecialTerms(lang: "ar" | "en") {
+  return lang === "ar"
+    ? [
+        "يلتزم الموظف بإتمام المسار التدريبي المحدد قبل انتهاء فترة الاختبار.",
+        "تُحتسب الخبرة المهنية تلقائياً وتُسجَّل في سجل BMK المعتمد.",
+        "السرية التامة لبيانات الشركات الافتراضية وعدم مشاركة محتوى المهام خارج المنصة.",
+      ]
+    : [
+        "Employee must complete the assigned training path before the end of probation.",
+        "Professional experience is auto-tracked and recorded in the verified BMK transcript.",
+        "Strict confidentiality of virtual company data; task content may not be shared outside the platform.",
+      ];
+}
+
+// ============= acceptOfferAndCreateContract =============
+export const acceptOfferAndCreateContract = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    offerId: z.string().uuid(),
+    language: z.enum(["ar", "en"]).default("ar"),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    const { data: offer, error: offerErr } = await supabase
+      .from("virtual_offers")
+      .select("id,user_id,virtual_company_id,job_title,virtual_salary,currency,start_date,status,contract_id")
+      .eq("id", data.offerId)
+      .maybeSingle();
+    if (offerErr || !offer) throw new Error(offerErr?.message ?? "Offer not found");
+    if (offer.user_id !== userId) throw new Error("Forbidden");
+
+    // Re-use existing contract if already created for this offer
+    if (offer.contract_id) {
+      const { data: existing } = await supabase
+        .from("employment_contracts")
+        .select("id")
+        .eq("id", offer.contract_id)
+        .maybeSingle();
+      if (existing) return { contractId: existing.id, reused: true };
+    }
+
+    const startDate = offer.start_date ?? new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    const endDate = new Date(new Date(startDate).getTime() + 365 * 86400000).toISOString().slice(0, 10);
+
+    const trainingPath = buildTrainingPath(offer.job_title);
+
+    const { data: contract, error: contractErr } = await supabase
+      .from("employment_contracts")
+      .insert({
+        user_id: userId,
+        offer_id: offer.id,
+        virtual_company_id: offer.virtual_company_id,
+        job_title: offer.job_title,
+        salary: offer.virtual_salary,
+        currency: offer.currency ?? "USD",
+        start_date: startDate,
+        end_date: endDate,
+        working_hours_per_week: 40,
+        working_days: data.language === "ar" ? "الأحد - الخميس" : "Sunday - Thursday",
+        daily_start_time: "09:00",
+        daily_end_time: "17:00",
+        probation_months: 3,
+        notice_period_days: 30,
+        benefits: defaultBenefits(data.language),
+        special_terms: defaultSpecialTerms(data.language),
+        training_path: trainingPath,
+        training_completion_required: true,
+        status: "pending_signature",
+      })
+      .select("id")
+      .single();
+    if (contractErr || !contract) throw new Error(contractErr?.message ?? "Failed to create contract");
+
+    await supabase
+      .from("virtual_offers")
+      .update({ status: "accepted", contract_id: contract.id })
+      .eq("id", offer.id);
+
+    return { contractId: contract.id, reused: false };
+  });
+
+// ============= signContractAndStartWork =============
+export const signContractAndStartWork = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    contractId: z.string().uuid(),
+    signatureName: z.string().min(2).max(120),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    const { data: contract, error } = await supabase
+      .from("employment_contracts")
+      .select("id,user_id,virtual_company_id,job_title,status")
+      .eq("id", data.contractId)
+      .maybeSingle();
+    if (error || !contract) throw new Error("Contract not found");
+    if (contract.user_id !== userId) throw new Error("Forbidden");
+    if (contract.status === "signed" || contract.status === "active") {
+      // idempotent
+    } else {
+      await supabase
+        .from("employment_contracts")
+        .update({
+          status: "active",
+          signature_name: data.signatureName,
+          signed_at: new Date().toISOString(),
+        })
+        .eq("id", contract.id);
+    }
+
+    // Ensure a workspace session exists for the contract's company
+    let sessionId: string | null = null;
+    if (contract.virtual_company_id) {
+      const { data: existing } = await supabase
+        .from("workspace_sessions")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("virtual_company_id", contract.virtual_company_id)
+        .eq("status", "active")
+        .maybeSingle();
+      if (existing) {
+        sessionId = existing.id;
+      } else {
+        const { data: session } = await supabase
+          .from("workspace_sessions")
+          .insert({
+            user_id: userId,
+            virtual_company_id: contract.virtual_company_id,
+            job_title: contract.job_title,
+            status: "active",
+          })
+          .select("id")
+          .single();
+        sessionId = session?.id ?? null;
+      }
+    }
+
+    return { ok: true, sessionId };
+  });
