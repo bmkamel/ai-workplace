@@ -303,7 +303,13 @@ function JourneyPage() {
                 {ar ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </Button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button asChild size="sm" variant="outline" className="border-gold/40 text-gold hover:bg-gold/10">
+                <Link to="/journey/$stage" params={{ stage: stage.key }}>
+                  <Target className="w-4 h-4" />
+                  {ar ? "مهام المرحلة" : "Stage quests"}
+                </Link>
+              </Button>
               <Button asChild size="sm" className="bg-gold text-navy hover:bg-gold/90">
                 <Link to={stage.cta.to as never}>
                   <PlayCircle className="w-4 h-4" />
