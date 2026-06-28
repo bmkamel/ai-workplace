@@ -65,7 +65,6 @@ export function VideoHero({
         loop={loop}
         muted={muted}
         playsInline
-        controls={!controls}
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/70 via-transparent to-transparent pointer-events-none" />
