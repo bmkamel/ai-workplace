@@ -344,7 +344,7 @@ function OnboardingPage() {
               {industries.map((i) => (
                 <button
                   key={i.id}
-                  onClick={() => setIndustryId(i.id)}
+                  onClick={async () => { setIndustryId(i.id); await persistStep(3); setStep(3); }}
                   className={`text-start rounded-xl border p-4 transition-all ${
                     industryId === i.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
