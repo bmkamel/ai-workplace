@@ -32,6 +32,7 @@ function detectPersona(content: string): { avatar: string | null; name: string }
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
+import { synthesizeSpeech } from "@/lib/tts.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/interview/$id")({
@@ -65,6 +66,7 @@ function InterviewChatPage() {
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const send = useServerFn(sendInterviewMessage);
   const transcribe = useServerFn(transcribeAudio);
+  const tts = useServerFn(synthesizeSpeech);
 
   const [interview, setInterview] = useState<Interview | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -76,12 +78,14 @@ function InterviewChatPage() {
   const [transcribing, setTranscribing] = useState(false);
   const [ttsOn, setTtsOn] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [countryCode, setCountryCode] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const micStreamRef = useRef<MediaStream | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const spokenIdsRef = useRef<Set<string>>(new Set());
 
   const t = ar
@@ -166,7 +170,11 @@ function InterviewChatPage() {
 
   async function refresh() {
     const [{ data: iv }, { data: ms }] = await Promise.all([
-      supabase.from("interviews").select("*").eq("id", id).maybeSingle(),
+      supabase
+        .from("interviews")
+        .select("*, virtual_companies(countries(code))")
+        .eq("id", id)
+        .maybeSingle(),
       supabase
         .from("interview_messages")
         .select("id,role,content,created_at")
@@ -174,6 +182,9 @@ function InterviewChatPage() {
         .order("created_at", { ascending: true }),
     ]);
     setInterview(iv as Interview | null);
+    const cc = (iv as { virtual_companies?: { countries?: { code?: string } | null } | null } | null)
+      ?.virtual_companies?.countries?.code;
+    if (cc) setCountryCode(cc);
     setMessages(((ms ?? []) as Msg[]).filter((m) => m.role !== "system"));
     setLoading(false);
   }
@@ -223,38 +234,71 @@ function InterviewChatPage() {
     return () => {
       stopRecording();
       stopCamera();
-      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+      try { audioRef.current?.pause(); } catch { /* ignore */ }
+      audioRef.current = null;
     };
   }, []);
 
-  // Speak the latest interviewer message aloud in voice/video modes
+  // Speak the latest interviewer message aloud using Lovable AI TTS
+  // (real human voice with country-specific dialect).
   useEffect(() => {
     if (!ttsOn) return;
     if (mode !== "voice" && mode !== "video") return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const last = [...messages].reverse().find((m) => m.role === "assistant");
     if (!last || spokenIdsRef.current.has(last.id)) return;
     spokenIdsRef.current.add(last.id);
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(last.content);
-      u.lang = ar ? "ar-SA" : "en-US";
-      u.rate = 1;
-      u.pitch = 1;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(u);
-    } catch {
-      /* ignore */
-    }
-  }, [messages, mode, ttsOn, ar]);
+
+    const persona = detectPersona(last.content);
+    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" =
+      persona.name === "Sarah" ? "sarah"
+      : persona.name === "Bassem Kamel" ? "bassem"
+      : persona.name === "Khaled" ? "khaled"
+      : "neutral";
+    const voice =
+      personaKey === "sarah" ? "coral"
+      : personaKey === "bassem" ? "onyx"
+      : personaKey === "khaled" ? "verse"
+      : "alloy";
+
+    // Strip the leading "[Name]:" / "[الاسم]:" tag so it isn't read aloud.
+    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF]+\s*\]?\s*:\s*/u, "").trim() || last.content;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        setSpeaking(true);
+        const { audio, mime } = await tts({
+          data: {
+            text: spokenText.slice(0, 3500),
+            voice,
+            language: ar ? "ar" : "en",
+            countryCode,
+            persona: personaKey,
+          },
+        });
+        if (cancelled) return;
+        try { audioRef.current?.pause(); } catch { /* ignore */ }
+        const el = new Audio(`data:${mime};base64,${audio}`);
+        audioRef.current = el;
+        el.onended = () => setSpeaking(false);
+        el.onerror = () => setSpeaking(false);
+        await el.play();
+      } catch (e) {
+        setSpeaking(false);
+        console.warn("TTS failed", e);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [messages, mode, ttsOn, ar, countryCode, tts]);
 
   function toggleTts() {
     setTtsOn((v) => {
       const next = !v;
       if (!next) {
-        try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+        try { audioRef.current?.pause(); } catch { /* ignore */ }
         setSpeaking(false);
       }
       return next;

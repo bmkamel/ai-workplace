@@ -63,7 +63,7 @@ export function VideoHero({
         poster={poster}
         autoPlay={autoPlay}
         loop={loop}
-        muted
+        muted={muted}
         playsInline
         className="absolute inset-0 w-full h-full object-cover"
       />
