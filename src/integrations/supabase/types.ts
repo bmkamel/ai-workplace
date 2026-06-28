@@ -2875,6 +2875,350 @@ export type Database = {
         }
         Relationships: []
       }
+      fl_announcements: {
+        Row: {
+          body: string | null
+          company_id: string
+          created_at: string
+          id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_announcements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_companies: {
+        Row: {
+          brand_color: string | null
+          cash: number
+          created_at: string
+          goal: string | null
+          id: string
+          industry: string
+          level: number
+          logo_url: string | null
+          mission: string | null
+          name: string
+          owner_id: string
+          reputation: number
+          slug: string
+          updated_at: string
+          xp: number
+        }
+        Insert: {
+          brand_color?: string | null
+          cash?: number
+          created_at?: string
+          goal?: string | null
+          id?: string
+          industry: string
+          level?: number
+          logo_url?: string | null
+          mission?: string | null
+          name: string
+          owner_id: string
+          reputation?: number
+          slug: string
+          updated_at?: string
+          xp?: number
+        }
+        Update: {
+          brand_color?: string | null
+          cash?: number
+          created_at?: string
+          goal?: string | null
+          id?: string
+          industry?: string
+          level?: number
+          logo_url?: string | null
+          mission?: string | null
+          name?: string
+          owner_id?: string
+          reputation?: number
+          slug?: string
+          updated_at?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      fl_invites: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          role: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          id?: string
+          role?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          role?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_members: {
+        Row: {
+          company_id: string
+          id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_messages: {
+        Row: {
+          body: string
+          company_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          company_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_missions: {
+        Row: {
+          cash_reward: number
+          company_id: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          mission_key: string
+          status: string
+          title_ar: string
+          title_en: string
+          xp_reward: number
+        }
+        Insert: {
+          cash_reward?: number
+          company_id: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          mission_key: string
+          status?: string
+          title_ar: string
+          title_en: string
+          xp_reward?: number
+        }
+        Update: {
+          cash_reward?: number
+          company_id?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          mission_key?: string
+          status?: string
+          title_ar?: string
+          title_en?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_missions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_products: {
+        Row: {
+          company_id: string
+          cost: number
+          created_at: string
+          id: string
+          name: string
+          price: number
+          sku: string | null
+          stock: number
+        }
+        Insert: {
+          company_id: string
+          cost?: number
+          created_at?: string
+          id?: string
+          name: string
+          price?: number
+          sku?: string | null
+          stock?: number
+        }
+        Update: {
+          company_id?: string
+          cost?: number
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          sku?: string | null
+          stock?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fl_transactions: {
+        Row: {
+          cash_delta: number
+          company_id: string
+          id: string
+          meta: Json
+          note: string | null
+          occurred_at: string
+          product_id: string | null
+          quantity: number | null
+          reputation_delta: number
+          txn_type: string
+          user_id: string
+        }
+        Insert: {
+          cash_delta?: number
+          company_id: string
+          id?: string
+          meta?: Json
+          note?: string | null
+          occurred_at?: string
+          product_id?: string | null
+          quantity?: number | null
+          reputation_delta?: number
+          txn_type: string
+          user_id: string
+        }
+        Update: {
+          cash_delta?: number
+          company_id?: string
+          id?: string
+          meta?: Json
+          note?: string | null
+          occurred_at?: string
+          product_id?: string | null
+          quantity?: number | null
+          reputation_delta?: number
+          txn_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fl_transactions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "fl_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fraud_alerts: {
         Row: {
           created_at: string
@@ -5635,6 +5979,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fl_is_member: { Args: { _company_id: string }; Returns: boolean }
+      fl_is_owner: { Args: { _company_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
