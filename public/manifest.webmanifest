@@ -1,0 +1,14 @@
+{
+  "name": "BMK Enterprise Career Simulation",
+  "short_name": "BMK",
+  "description": "From Learning to Professional Experience",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07182f",
+  "theme_color": "#0c2340",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "/src/assets/bmk-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
