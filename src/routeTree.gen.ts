@@ -57,6 +57,7 @@ import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authent
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
+import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
 import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenticated/fiscal-years'
@@ -99,6 +100,8 @@ import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_
 import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
+import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
+import { Route as AuthenticatedFutureLeadersCompanyIdRouteImport } from './routes/_authenticated/future-leaders.$companyId'
 import { Route as AuthenticatedErpSapVendorsRouteImport } from './routes/_authenticated/erp-sap.vendors'
 import { Route as AuthenticatedErpSapMigoRouteImport } from './routes/_authenticated/erp-sap.migo'
 import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenticated/erp-sap.me21n'
@@ -378,6 +381,12 @@ const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
   path: '/inventory',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFutureLeadersRoute =
+  AuthenticatedFutureLeadersRouteImport.update({
+    id: '/future-leaders',
+    path: '/future-leaders',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFraudDetectionRoute =
   AuthenticatedFraudDetectionRouteImport.update({
     id: '/fraud-detection',
@@ -611,6 +620,18 @@ const AuthenticatedInterviewIdRoute =
     path: '/interview/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFutureLeadersNewRoute =
+  AuthenticatedFutureLeadersNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
+const AuthenticatedFutureLeadersCompanyIdRoute =
+  AuthenticatedFutureLeadersCompanyIdRouteImport.update({
+    id: '/$companyId',
+    path: '/$companyId',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
 const AuthenticatedErpSapVendorsRoute =
   AuthenticatedErpSapVendorsRouteImport.update({
     id: '/vendors',
@@ -819,6 +840,7 @@ export interface FileRoutesByFullPath {
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
+  '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
@@ -880,6 +902,8 @@ export interface FileRoutesByFullPath {
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
+  '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
@@ -936,6 +960,7 @@ export interface FileRoutesByTo {
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
+  '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
@@ -997,6 +1022,8 @@ export interface FileRoutesByTo {
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
+  '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
@@ -1057,6 +1084,7 @@ export interface FileRoutesById {
   '/_authenticated/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
+  '/_authenticated/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
@@ -1118,6 +1146,8 @@ export interface FileRoutesById {
   '/_authenticated/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/_authenticated/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/_authenticated/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/_authenticated/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
+  '/_authenticated/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
   '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
@@ -1178,6 +1208,7 @@ export interface FileRouteTypes {
     | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
+    | '/future-leaders'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
@@ -1239,6 +1270,8 @@ export interface FileRouteTypes {
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
     | '/erp-sap/vendors'
+    | '/future-leaders/$companyId'
+    | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
     | '/policies/$slug'
@@ -1295,6 +1328,7 @@ export interface FileRouteTypes {
     | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
+    | '/future-leaders'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
@@ -1356,6 +1390,8 @@ export interface FileRouteTypes {
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
     | '/erp-sap/vendors'
+    | '/future-leaders/$companyId'
+    | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
     | '/policies/$slug'
@@ -1415,6 +1451,7 @@ export interface FileRouteTypes {
     | '/_authenticated/fiscal-years'
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
+    | '/_authenticated/future-leaders'
     | '/_authenticated/inventory'
     | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
@@ -1476,6 +1513,8 @@ export interface FileRouteTypes {
     | '/_authenticated/erp-sap/me21n'
     | '/_authenticated/erp-sap/migo'
     | '/_authenticated/erp-sap/vendors'
+    | '/_authenticated/future-leaders/$companyId'
+    | '/_authenticated/future-leaders/new'
     | '/_authenticated/interview/$id'
     | '/_authenticated/journey/$stage'
     | '/_authenticated/policies/$slug'
@@ -1848,6 +1887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventoryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/future-leaders': {
+      id: '/_authenticated/future-leaders'
+      path: '/future-leaders'
+      fullPath: '/future-leaders'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/fraud-detection': {
       id: '/_authenticated/fraud-detection'
       path: '/fraud-detection'
@@ -2142,6 +2188,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInterviewIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/future-leaders/new': {
+      id: '/_authenticated/future-leaders/new'
+      path: '/new'
+      fullPath: '/future-leaders/new'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersNewRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
+    '/_authenticated/future-leaders/$companyId': {
+      id: '/_authenticated/future-leaders/$companyId'
+      path: '/$companyId'
+      fullPath: '/future-leaders/$companyId'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersCompanyIdRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
     '/_authenticated/erp-sap/vendors': {
       id: '/_authenticated/erp-sap/vendors'
       path: '/vendors'
@@ -2401,6 +2461,23 @@ const AuthenticatedErpSapRouteChildren: AuthenticatedErpSapRouteChildren = {
 const AuthenticatedErpSapRouteWithChildren =
   AuthenticatedErpSapRoute._addFileChildren(AuthenticatedErpSapRouteChildren)
 
+interface AuthenticatedFutureLeadersRouteChildren {
+  AuthenticatedFutureLeadersCompanyIdRoute: typeof AuthenticatedFutureLeadersCompanyIdRoute
+  AuthenticatedFutureLeadersNewRoute: typeof AuthenticatedFutureLeadersNewRoute
+}
+
+const AuthenticatedFutureLeadersRouteChildren: AuthenticatedFutureLeadersRouteChildren =
+  {
+    AuthenticatedFutureLeadersCompanyIdRoute:
+      AuthenticatedFutureLeadersCompanyIdRoute,
+    AuthenticatedFutureLeadersNewRoute: AuthenticatedFutureLeadersNewRoute,
+  }
+
+const AuthenticatedFutureLeadersRouteWithChildren =
+  AuthenticatedFutureLeadersRoute._addFileChildren(
+    AuthenticatedFutureLeadersRouteChildren,
+  )
+
 interface AuthenticatedJourneyRouteChildren {
   AuthenticatedJourneyStageRoute: typeof AuthenticatedJourneyStageRoute
 }
@@ -2487,6 +2564,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFiscalYearsRoute: typeof AuthenticatedFiscalYearsRoute
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
+  AuthenticatedFutureLeadersRoute: typeof AuthenticatedFutureLeadersRouteWithChildren
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
@@ -2574,6 +2652,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFiscalYearsRoute: AuthenticatedFiscalYearsRoute,
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
+  AuthenticatedFutureLeadersRoute: AuthenticatedFutureLeadersRouteWithChildren,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,

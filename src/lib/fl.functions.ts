@@ -199,32 +199,36 @@ export const flAddProduct = createServerFn({ method: "POST" })
     return { id: row.id };
   });
 
+type FlSupabase = Parameters<Parameters<ReturnType<typeof requireSupabaseAuth.server>>[0]["next"]>[0] extends { context: infer C }
+  ? C extends { supabase: infer S } ? S : never
+  : never;
+
 async function completeMissionIfOpen(
-  supabase: ReturnType<typeof createMockType>,
+  supabase: FlSupabase,
   companyId: string,
   key: string,
   userId?: string,
 ): Promise<void> {
-  const { data: m } = await supabase
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sb = supabase as any;
+  const { data: m } = await sb
     .from("fl_missions")
     .select("id,xp_reward,cash_reward,status")
     .eq("company_id", companyId)
     .eq("mission_key", key)
     .maybeSingle();
   if (!m || m.status === "completed") return;
-  await supabase.from("fl_missions").update({ status: "completed", completed_at: new Date().toISOString(), completed_by: userId ?? null }).eq("id", m.id);
+  await sb.from("fl_missions").update({ status: "completed", completed_at: new Date().toISOString(), completed_by: userId ?? null }).eq("id", m.id);
   if (m.xp_reward || m.cash_reward) {
-    const { data: co } = await supabase.from("fl_companies").select("xp,cash").eq("id", companyId).maybeSingle();
+    const { data: co } = await sb.from("fl_companies").select("xp,cash").eq("id", companyId).maybeSingle();
     if (co) {
       const newXp = (co.xp ?? 0) + (m.xp_reward ?? 0);
       const newCash = Number(co.cash ?? 0) + Number(m.cash_reward ?? 0);
       const newLevel = 1 + Math.floor(newXp / 200);
-      await supabase.from("fl_companies").update({ xp: newXp, cash: newCash, level: newLevel }).eq("id", companyId);
+      await sb.from("fl_companies").update({ xp: newXp, cash: newCash, level: newLevel }).eq("id", companyId);
     }
   }
 }
-// Trick: typed alias for supabase client without re-importing types in this signature.
-function createMockType(): never { throw new Error("type only"); }
 
 /** Record a sale: decrements stock, adds cash, bumps reputation, completes mission. */
 export const flRecordSale = createServerFn({ method: "POST" })
