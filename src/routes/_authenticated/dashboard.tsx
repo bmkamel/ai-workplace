@@ -188,9 +188,13 @@ function Dashboard() {
         <Link to="/certificates" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "شهاداتي" : "Certificates"}</Link>
         <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
         {roles.includes("admin") && (
-          <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
-            <Users className="h-4 w-4" /> {t.admin}
-          </Link>
+          <>
+            <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
+              <Users className="h-4 w-4" /> {t.admin}
+            </Link>
+            <Link to="/admin/ai-skills" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مهارات AI" : "AI Skills"}</Link>
+            <Link to="/admin/ai-agents" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "وكلاء AI" : "AI Agents"}</Link>
+          </>
         )}
       </div>
     </div>
