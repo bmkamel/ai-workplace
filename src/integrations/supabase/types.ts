@@ -1474,6 +1474,60 @@ export type Database = {
         }
         Relationships: []
       }
+      corporate_events: {
+        Row: {
+          body_ar: string | null
+          body_en: string | null
+          created_at: string
+          due_at: string | null
+          event_type: string
+          id: string
+          resolved_at: string | null
+          session_id: string | null
+          severity: string
+          status: string
+          title_ar: string
+          title_en: string
+          updated_at: string
+          user_id: string
+          xp_reward: number
+        }
+        Insert: {
+          body_ar?: string | null
+          body_en?: string | null
+          created_at?: string
+          due_at?: string | null
+          event_type: string
+          id?: string
+          resolved_at?: string | null
+          session_id?: string | null
+          severity?: string
+          status?: string
+          title_ar: string
+          title_en: string
+          updated_at?: string
+          user_id: string
+          xp_reward?: number
+        }
+        Update: {
+          body_ar?: string | null
+          body_en?: string | null
+          created_at?: string
+          due_at?: string | null
+          event_type?: string
+          id?: string
+          resolved_at?: string | null
+          session_id?: string | null
+          severity?: string
+          status?: string
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+          user_id?: string
+          xp_reward?: number
+        }
+        Relationships: []
+      }
       cost_centers: {
         Row: {
           budget: number
@@ -2312,6 +2366,45 @@ export type Database = {
           },
         ]
       }
+      erp_oracle_invoices: {
+        Row: {
+          amount: number
+          business_unit: string | null
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          supplier_name: string
+          tax: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          business_unit?: string | null
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          supplier_name: string
+          tax?: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          business_unit?: string | null
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          supplier_name?: string
+          tax?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       erp_po_lines: {
         Row: {
           gl_account_id: string | null
@@ -2409,6 +2502,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      erp_qb_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          doc_number: string
+          id: string
+          journal_entry_id: string | null
+          memo: string | null
+          party_name: string
+          tax: number
+          txn_date: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          doc_number: string
+          id?: string
+          journal_entry_id?: string | null
+          memo?: string | null
+          party_name: string
+          tax?: number
+          txn_date: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          doc_number?: string
+          id?: string
+          journal_entry_id?: string | null
+          memo?: string | null
+          party_name?: string
+          tax?: number
+          txn_date?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       erp_vendor_invoices: {
         Row: {
@@ -5394,6 +5529,39 @@ export type Database = {
           status?: string
           title?: string
           total_steps?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workforce_chats: {
+        Row: {
+          created_at: string
+          id: string
+          messages: Json
+          persona_name: string | null
+          role_code: string
+          session_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          persona_name?: string | null
+          role_code: string
+          session_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          persona_name?: string | null
+          role_code?: string
+          session_id?: string | null
           updated_at?: string
           user_id?: string
         }
