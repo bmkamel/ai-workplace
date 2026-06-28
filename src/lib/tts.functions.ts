@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 
 /**
  * BMK Text-to-Speech server function.
