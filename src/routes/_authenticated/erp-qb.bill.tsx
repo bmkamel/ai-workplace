@@ -27,7 +27,7 @@ function QbBillPage() {
   const [recent, setRecent] = useState<Array<{ id: string; doc_number: string; party_name: string; amount: number; txn_date: string; type: string }>>([]);
 
   useEffect(() => { (async () => {
-    const types = type === "bill" ? ["expense", "asset"] : ["revenue"];
+    const types = (type === "bill" ? ["expense", "asset"] : ["revenue"]) as Array<"asset" | "equity" | "expense" | "liability" | "revenue">;
     const [{ data: a }, { data: r }] = await Promise.all([
       supabase.from("erp_accounts").select("id,code,name_en,name_ar,type").in("type", types).order("code"),
       supabase.from("erp_qb_invoices").select("id,doc_number,party_name,amount,txn_date,type").order("created_at", { ascending: false }).limit(10),

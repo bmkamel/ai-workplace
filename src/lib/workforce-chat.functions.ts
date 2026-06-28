@@ -66,9 +66,10 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
 
     const newMessages: AIMessage[] = [
       ...history,
-      { role: "user", content: data.message },
-      { role: "assistant", content: result.content },
+      { role: "user" as const, content: data.message },
+      { role: "assistant" as const, content: result.content },
     ].slice(-40);
+
 
     if (existing) {
       await supabase.from("workforce_chats").update({ messages: newMessages }).eq("id", existing.id);
