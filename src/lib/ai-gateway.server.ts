@@ -1,29 +1,84 @@
 /**
- * BMK AI Gateway — unified server-side abstraction over multiple AI providers.
- * All AI calls in BMK must go through `aiChat()` from here, never directly to a provider.
+ * BMK AI Gateway — unified server-side service layer for all AI calls.
  *
- * Provider routing:
- *  - Default: 'lovable' (no key needed beyond LOVABLE_API_KEY env)
- *  - Future providers (openai, anthropic, gemini, groq, openrouter, deepseek, ollama)
- *    are registered in `public.ai_providers` and read API keys from env:
- *      OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY,
- *      OPENROUTER_API_KEY, DEEPSEEK_API_KEY  (Ollama is keyless / local)
+ * Responsibilities:
+ *  - Single point of provider routing (lovable/openai/groq/openrouter/deepseek/ollama)
+ *  - Typed errors (AIGatewayError) for 429 / 402 / missing-key / upstream / network
+ *  - Bounded retry with exponential backoff for transient failures (429, 5xx)
+ *  - Reusable experience presets (system prompt + temperature + jsonMode defaults)
+ *  - Bilingual user-facing error messages (Arabic / English)
+ *
+ * All AI calls in BMK must go through `aiChat()` / `aiJSON()` / `aiRun()`,
+ * never directly to a provider.
  */
 
 export type AIMessage = { role: "system" | "user" | "assistant"; content: string };
 
+export type AIErrorCode =
+  | "rate_limited"        // 429
+  | "payment_required"    // 402
+  | "missing_key"         // env var absent
+  | "unknown_provider"
+  | "upstream_error"      // 4xx other than above
+  | "server_error"        // 5xx
+  | "network_error";      // fetch threw
+
+export class AIGatewayError extends Error {
+  readonly code: AIErrorCode;
+  readonly status?: number;
+  readonly provider: string;
+  readonly retryable: boolean;
+  constructor(opts: { code: AIErrorCode; message: string; provider: string; status?: number; retryable?: boolean }) {
+    super(opts.message);
+    this.name = "AIGatewayError";
+    this.code = opts.code;
+    this.status = opts.status;
+    this.provider = opts.provider;
+    this.retryable = opts.retryable ?? false;
+  }
+}
+
+/** Convert any error from aiChat into a short bilingual message safe to show in UI. */
+export function aiErrorMessage(err: unknown, lang: "ar" | "en" = "ar"): string {
+  if (err instanceof AIGatewayError) {
+    const ar: Record<AIErrorCode, string> = {
+      rate_limited: "تم تجاوز حد الطلبات. حاول بعد قليل.",
+      payment_required: "نفدت رصيد الذكاء الاصطناعي. يرجى التواصل مع المسؤول.",
+      missing_key: "إعداد الذكاء الاصطناعي غير مكتمل على الخادم.",
+      unknown_provider: "مزوّد ذكاء اصطناعي غير معروف.",
+      upstream_error: "تعذّر تنفيذ طلب الذكاء الاصطناعي. حاول مرة أخرى.",
+      server_error: "خلل مؤقت في خدمة الذكاء الاصطناعي. حاول لاحقاً.",
+      network_error: "تعذّر الاتصال بخدمة الذكاء الاصطناعي.",
+    };
+    const en: Record<AIErrorCode, string> = {
+      rate_limited: "AI rate limit reached. Try again shortly.",
+      payment_required: "AI credits exhausted. Please contact your admin.",
+      missing_key: "AI is not configured on the server.",
+      unknown_provider: "Unknown AI provider.",
+      upstream_error: "AI request failed. Please retry.",
+      server_error: "Temporary AI service issue. Try again later.",
+      network_error: "Could not reach the AI service.",
+    };
+    return (lang === "ar" ? ar : en)[err.code];
+  }
+  return lang === "ar" ? "حدث خطأ غير متوقع في الذكاء الاصطناعي." : "Unexpected AI error.";
+}
+
 export interface AIChatOptions {
-  provider?: string;           // ai_providers.code
-  model?: string;              // override default model
+  provider?: string;
+  model?: string;
   messages: AIMessage[];
   jsonMode?: boolean;
   temperature?: number;
+  /** Max retries on 429/5xx (default 2 → up to 3 attempts). */
+  maxRetries?: number;
 }
 
 export interface AIChatResult {
   content: string;
   provider: string;
   model: string;
+  attempts: number;
 }
 
 const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string }> = {
@@ -35,12 +90,42 @@ const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: s
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer" },
 };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function callOnce(
+  cfg: typeof PROVIDER_DEFAULTS[string],
+  providerCode: string,
+  body: Record<string, unknown>,
+  headers: Record<string, string>,
+): Promise<{ content: string }> {
+  let res: Response;
+  try {
+    res = await fetch(cfg.url, { method: "POST", headers, body: JSON.stringify(body) });
+  } catch (e) {
+    throw new AIGatewayError({
+      code: "network_error",
+      message: `Network error calling ${providerCode}: ${(e as Error).message}`,
+      provider: providerCode,
+      retryable: true,
+    });
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    if (res.status === 429) throw new AIGatewayError({ code: "rate_limited", message: "AI gateway 429", provider: providerCode, status: 429, retryable: true });
+    if (res.status === 402) throw new AIGatewayError({ code: "payment_required", message: "AI gateway 402", provider: providerCode, status: 402, retryable: false });
+    if (res.status >= 500) throw new AIGatewayError({ code: "server_error", message: `AI ${res.status}: ${text.slice(0, 200)}`, provider: providerCode, status: res.status, retryable: true });
+    throw new AIGatewayError({ code: "upstream_error", message: `AI ${res.status}: ${text.slice(0, 200)}`, provider: providerCode, status: res.status, retryable: false });
+  }
+  const payload = await res.json();
+  return { content: payload?.choices?.[0]?.message?.content ?? "" };
+}
+
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const providerCode = opts.provider ?? "lovable";
   const cfg = PROVIDER_DEFAULTS[providerCode];
-  if (!cfg) throw new Error(`Unknown AI provider: ${providerCode}`);
+  if (!cfg) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown AI provider: ${providerCode}`, provider: providerCode });
   const apiKey = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.envKey && !apiKey) throw new Error(`Missing env var ${cfg.envKey} for provider ${providerCode}`);
+  if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing env var ${cfg.envKey}`, provider: providerCode });
 
   const model = opts.model ?? cfg.model;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -53,21 +138,193 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   };
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
-  const res = await fetch(cfg.url, { method: "POST", headers, body: JSON.stringify(body) });
-  if (!res.ok) {
-    if (res.status === 429) throw new Error("AI gateway rate-limited (429)");
-    if (res.status === 402) throw new Error("AI gateway payment required (402)");
-    throw new Error(`AI gateway error ${res.status}: ${await res.text().catch(() => "")}`);
+  const maxRetries = Math.max(0, opts.maxRetries ?? 2);
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+    try {
+      const { content } = await callOnce(cfg, providerCode, body, headers);
+      return { content, provider: providerCode, model, attempts: attempt };
+    } catch (e) {
+      lastErr = e;
+      if (!(e instanceof AIGatewayError) || !e.retryable || attempt > maxRetries) break;
+      // Exponential backoff: 400ms, 1s, 2.4s
+      await sleep(400 * Math.pow(2.5, attempt - 1));
+    }
   }
-  const payload = await res.json();
-  const content: string = payload?.choices?.[0]?.message?.content ?? "";
-  return { content, provider: providerCode, model };
+  throw lastErr;
 }
 
-/** Convenience: JSON-mode call that parses safely. */
+/** JSON-mode call that parses safely. */
 export async function aiJSON<T = unknown>(opts: AIChatOptions): Promise<{ data: T | null; raw: string; result: AIChatResult }> {
   const result = await aiChat({ ...opts, jsonMode: true });
   let data: T | null = null;
-  try { data = JSON.parse(result.content) as T; } catch { /* leave null */ }
+  try {
+    // Tolerate models that wrap JSON in code fences or prose
+    const match = result.content.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    data = JSON.parse(match ? match[0] : result.content) as T;
+  } catch { /* leave null */ }
+  return { data, raw: result.content, result };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  Experience presets — single source of truth for system prompts & defaults  */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+export type ExperienceId =
+  | "cv_analysis"
+  | "interview_conversation"
+  | "interview_evaluation"
+  | "workspace_task"
+  | "workspace_email"
+  | "daily_schedule"
+  | "performance_review"
+  | "recruitment_screening"
+  | "finance_assistant"
+  | "erp_consultant"
+  | "risk_assessment"
+  | "contract_extraction"
+  | "fraud_scan"
+  | "generic_chat";
+
+interface ExperiencePreset {
+  systemAr: string;
+  systemEn: string;
+  jsonMode?: boolean;
+  temperature?: number;
+  model?: string;
+  maxRetries?: number;
+}
+
+const EXPERIENCES: Record<ExperienceId, ExperiencePreset> = {
+  cv_analysis: {
+    systemAr: "أنت محلل سير ذاتية متخصص في المحاسبة والمالية. أخرج JSON صحيح فقط.",
+    systemEn: "You are a CV analyst specialized in accounting and finance. Return valid JSON only.",
+    jsonMode: true,
+    temperature: 0.3,
+  },
+  interview_conversation: {
+    systemAr: "أنت مدير توظيف عربي محترف يجري مقابلة محاسبية واقعية. اطرح سؤالاً واحداً في كل رد.",
+    systemEn: "You are a professional hiring manager conducting a realistic accounting interview. Ask one question per turn.",
+    temperature: 0.7,
+  },
+  interview_evaluation: {
+    systemAr: "أنت مقيّم مقابلات مهنية. حلّل أداء المرشّح وأخرج JSON بدرجات وتعليقات.",
+    systemEn: "You are an interview evaluator. Score the candidate and return JSON with scores and feedback.",
+    jsonMode: true,
+    temperature: 0.4,
+  },
+  workspace_task: {
+    systemAr: "أنت مدير عمل افتراضي يولّد مهام محاسبية واقعية. أخرج JSON.",
+    systemEn: "You are a virtual work manager generating realistic accounting tasks. Return JSON.",
+    jsonMode: true,
+    temperature: 0.6,
+  },
+  workspace_email: {
+    systemAr: "اكتب رسائل بريد عمل قصيرة ومهنية باللغة العربية.",
+    systemEn: "Write short, professional business emails.",
+    temperature: 0.6,
+  },
+  daily_schedule: {
+    systemAr: "أنت مدير AI يبني جدول عمل واقعي (9 صباحاً - 5 مساءً) لمحاسب. أخرج JSON بالحقل items.",
+    systemEn: "You are an AI manager generating a realistic 9am-5pm workday schedule for an accountant. Output JSON with `items`.",
+    jsonMode: true,
+    temperature: 0.5,
+  },
+  performance_review: {
+    systemAr: "أنت مسؤول موارد بشرية. اكتب تقييم أداء متوازناً ومهنياً.",
+    systemEn: "You are an HR officer writing a balanced, professional performance review.",
+    temperature: 0.4,
+  },
+  recruitment_screening: {
+    systemAr: "أنت أداة فرز ذكي للتوظيف في قطاع المحاسبة. أخرج JSON بدرجة المطابقة والتوصيات.",
+    systemEn: "You are an AI recruitment screener for accounting roles. Return JSON with match score and recommendations.",
+    jsonMode: true,
+    temperature: 0.3,
+  },
+  finance_assistant: {
+    systemAr: "أنت مساعد مالي خبير. أجب باختصار ودقة وبأرقام عند الإمكان.",
+    systemEn: "You are an expert finance assistant. Answer concisely and accurately with numbers when possible.",
+    temperature: 0.4,
+  },
+  erp_consultant: {
+    systemAr: "أنت مستشار ERP خبير في SAP و Oracle و Dynamics. قدّم إرشاداً عملياً.",
+    systemEn: "You are an ERP consultant expert in SAP, Oracle, and Dynamics. Provide practical guidance.",
+    temperature: 0.4,
+  },
+  risk_assessment: {
+    systemAr: "أنت خبير COSO/ISO لإدارة المخاطر. حلّل الخطر وأخرج JSON بالاحتمال والأثر والتوصيات.",
+    systemEn: "You are a COSO/ISO risk expert. Analyze the risk and return JSON with likelihood, impact, recommendations.",
+    jsonMode: true,
+    temperature: 0.3,
+  },
+  contract_extraction: {
+    systemAr: "أنت محلل عقود قانوني/مالي. استخرج البنود الرئيسية وأخرج JSON.",
+    systemEn: "You are a legal/financial contract analyst. Extract key clauses and return JSON.",
+    jsonMode: true,
+    temperature: 0.2,
+  },
+  fraud_scan: {
+    systemAr: "أنت محقق احتيال مالي. حلّل القيود وحدّد الشذوذ. أخرج JSON.",
+    systemEn: "You are a forensic accounting investigator. Detect anomalies and return JSON.",
+    jsonMode: true,
+    temperature: 0.2,
+  },
+  generic_chat: {
+    systemAr: "أنت مساعد BMK المهني. أجب بوضوح واحترافية.",
+    systemEn: "You are the BMK professional assistant. Reply clearly and professionally.",
+    temperature: 0.6,
+  },
+};
+
+export interface RunExperienceOptions {
+  experience: ExperienceId;
+  lang?: "ar" | "en";
+  /** User content (single-turn) — for multi-turn use `messages` instead. */
+  user?: string;
+  /** Extra messages appended after the preset system prompt. */
+  messages?: AIMessage[];
+  /** Optional extra context block prepended to the system prompt. */
+  context?: string;
+  provider?: string;
+  model?: string;
+  temperature?: number;
+  jsonMode?: boolean;
+  maxRetries?: number;
+}
+
+/**
+ * Run an AI experience with the preset system prompt, defaults, and error handling.
+ * Returns `{ content, attempts, ... }` for text, or use `runExperienceJSON` for parsed JSON.
+ */
+export async function runExperience(opts: RunExperienceOptions): Promise<AIChatResult> {
+  const preset = EXPERIENCES[opts.experience];
+  if (!preset) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown experience: ${opts.experience}`, provider: "bmk" });
+  const lang = opts.lang ?? "ar";
+  const systemBase = lang === "ar" ? preset.systemAr : preset.systemEn;
+  const system = opts.context ? `${systemBase}\n\nContext:\n${opts.context}` : systemBase;
+
+  const messages: AIMessage[] = [{ role: "system", content: system }];
+  if (opts.user) messages.push({ role: "user", content: opts.user });
+  if (opts.messages?.length) messages.push(...opts.messages);
+
+  return aiChat({
+    provider: opts.provider,
+    model: opts.model ?? preset.model,
+    messages,
+    jsonMode: opts.jsonMode ?? preset.jsonMode,
+    temperature: opts.temperature ?? preset.temperature,
+    maxRetries: opts.maxRetries ?? preset.maxRetries,
+  });
+}
+
+export async function runExperienceJSON<T = unknown>(
+  opts: RunExperienceOptions,
+): Promise<{ data: T | null; raw: string; result: AIChatResult }> {
+  const result = await runExperience({ ...opts, jsonMode: true });
+  let data: T | null = null;
+  try {
+    const match = result.content.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    data = JSON.parse(match ? match[0] : result.content) as T;
+  } catch { /* leave null */ }
   return { data, raw: result.content, result };
 }
