@@ -115,7 +115,7 @@ export const startWorkspaceSession = createServerFn({ method: "POST" })
 
 // ============= generateNextTask =============
 async function generateNextTaskInternal(
-  supabase: { from: (t: string) => { insert: (d: unknown) => Promise<{ error: { message: string } | null }> } },
+  supabase: { from: (t: string) => { insert: (d: Record<string, unknown>) => Promise<{ error: { message: string } | null }> } },
   userId: string,
   sessionId: string,
   language: "ar" | "en",
