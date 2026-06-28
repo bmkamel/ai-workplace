@@ -590,7 +590,7 @@ const _translations = {
     footer: {
       rights: "All rights reserved",
       sections: "Platform sections",
-      company: "BMK",
+      company: "BMK Enterprise Career Simulation Platform",
     },
   },
 } as const;
