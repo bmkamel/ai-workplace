@@ -82,6 +82,7 @@ import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhoo
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
+import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
@@ -494,6 +495,11 @@ const AuthenticatedInterviewIdRoute =
     path: '/interview/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
+  id: '/contract/$id',
+  path: '/contract/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminVacanciesRoute =
   AuthenticatedAdminVacanciesRouteImport.update({
     id: '/admin/vacancies',
@@ -686,6 +692,7 @@ export interface FileRoutesByFullPath {
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -778,6 +785,7 @@ export interface FileRoutesByTo {
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/contract/$id': typeof AuthenticatedContractIdRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -872,6 +880,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
+  '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
@@ -966,6 +975,7 @@ export interface FileRouteTypes {
     | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
+    | '/contract/$id'
     | '/interview/$id'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1058,6 +1068,7 @@ export interface FileRouteTypes {
     | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
+    | '/contract/$id'
     | '/interview/$id'
     | '/workspace/$id'
     | '/api/public/stats'
@@ -1151,6 +1162,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/users'
     | '/_authenticated/admin/vacancies'
+    | '/_authenticated/contract/$id'
     | '/_authenticated/interview/$id'
     | '/_authenticated/workspace/$id'
     | '/api/public/stats'
@@ -1692,6 +1704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInterviewIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/contract/$id': {
+      id: '/_authenticated/contract/$id'
+      path: '/contract/$id'
+      fullPath: '/contract/$id'
+      preLoaderRoute: typeof AuthenticatedContractIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/vacancies': {
       id: '/_authenticated/admin/vacancies'
       path: '/admin/vacancies'
@@ -1906,6 +1925,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
+  AuthenticatedContractIdRoute: typeof AuthenticatedContractIdRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
@@ -1981,6 +2001,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
+  AuthenticatedContractIdRoute: AuthenticatedContractIdRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
   AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,

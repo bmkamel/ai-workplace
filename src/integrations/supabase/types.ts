@@ -1783,6 +1783,108 @@ export type Database = {
         }
         Relationships: []
       }
+      employment_contracts: {
+        Row: {
+          benefits: Json | null
+          contract_html: string | null
+          created_at: string
+          currency: string | null
+          daily_end_time: string | null
+          daily_start_time: string | null
+          end_date: string | null
+          id: string
+          job_title: string
+          job_title_ar: string | null
+          notice_period_days: number | null
+          offer_id: string | null
+          probation_months: number | null
+          salary: number | null
+          signature_name: string | null
+          signed_at: string | null
+          special_terms: Json | null
+          start_date: string | null
+          status: string
+          training_completion_required: boolean | null
+          training_path: Json | null
+          updated_at: string
+          user_id: string
+          virtual_company_id: string | null
+          working_days: string | null
+          working_hours_per_week: number | null
+        }
+        Insert: {
+          benefits?: Json | null
+          contract_html?: string | null
+          created_at?: string
+          currency?: string | null
+          daily_end_time?: string | null
+          daily_start_time?: string | null
+          end_date?: string | null
+          id?: string
+          job_title: string
+          job_title_ar?: string | null
+          notice_period_days?: number | null
+          offer_id?: string | null
+          probation_months?: number | null
+          salary?: number | null
+          signature_name?: string | null
+          signed_at?: string | null
+          special_terms?: Json | null
+          start_date?: string | null
+          status?: string
+          training_completion_required?: boolean | null
+          training_path?: Json | null
+          updated_at?: string
+          user_id: string
+          virtual_company_id?: string | null
+          working_days?: string | null
+          working_hours_per_week?: number | null
+        }
+        Update: {
+          benefits?: Json | null
+          contract_html?: string | null
+          created_at?: string
+          currency?: string | null
+          daily_end_time?: string | null
+          daily_start_time?: string | null
+          end_date?: string | null
+          id?: string
+          job_title?: string
+          job_title_ar?: string | null
+          notice_period_days?: number | null
+          offer_id?: string | null
+          probation_months?: number | null
+          salary?: number | null
+          signature_name?: string | null
+          signed_at?: string | null
+          special_terms?: Json | null
+          start_date?: string | null
+          status?: string
+          training_completion_required?: boolean | null
+          training_path?: Json | null
+          updated_at?: string
+          user_id?: string
+          virtual_company_id?: string | null
+          working_days?: string | null
+          working_hours_per_week?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employment_contracts_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employment_contracts_virtual_company_id_fkey"
+            columns: ["virtual_company_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equity_movements: {
         Row: {
           created_at: string
@@ -4470,6 +4572,7 @@ export type Database = {
       }
       virtual_offers: {
         Row: {
+          contract_id: string | null
           contract_text: string | null
           created_at: string
           currency: string | null
@@ -4485,6 +4588,7 @@ export type Database = {
           virtual_salary: number | null
         }
         Insert: {
+          contract_id?: string | null
           contract_text?: string | null
           created_at?: string
           currency?: string | null
@@ -4500,6 +4604,7 @@ export type Database = {
           virtual_salary?: number | null
         }
         Update: {
+          contract_id?: string | null
           contract_text?: string | null
           created_at?: string
           currency?: string | null
@@ -4515,6 +4620,13 @@ export type Database = {
           virtual_salary?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "virtual_offers_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "employment_contracts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "virtual_offers_interview_id_fkey"
             columns: ["interview_id"]
