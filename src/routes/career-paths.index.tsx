@@ -5,7 +5,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
 import { careerPaths } from "@/data/career-paths";
 
-export const Route = createFileRoute("/career-paths")({
+export const Route = createFileRoute("/career-paths/")({
   head: () => ({
     meta: [
       { title: "المسارات المهنية — BMK" },

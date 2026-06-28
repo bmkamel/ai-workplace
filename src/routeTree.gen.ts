@@ -15,13 +15,13 @@ import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CareerPathsRouteImport } from './routes/career-paths'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
-import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
+import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
@@ -140,11 +140,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CareerPathsRoute = CareerPathsRouteImport.update({
-  id: '/career-paths',
-  path: '/career-paths',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -153,11 +148,6 @@ const AuthRoute = AuthRouteImport.update({
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademiesRoute = AcademiesRouteImport.update({
-  id: '/academies',
-  path: '/academies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -174,20 +164,30 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CareerPathsIndexRoute = CareerPathsIndexRouteImport.update({
+  id: '/career-paths/',
+  path: '/career-paths/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
+  id: '/academies/',
+  path: '/academies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CareerPathsSlugRoute = CareerPathsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => CareerPathsRoute,
+  id: '/career-paths/$slug',
+  path: '/career-paths/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AcademiesRoute,
+  id: '/academies/$slug',
+  path: '/academies/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
   id: '/workflows',
@@ -663,10 +663,8 @@ const AuthenticatedInterviewIdScorecardRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -732,6 +730,8 @@ export interface FileRoutesByFullPath {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
+  '/academies/': typeof AcademiesIndexRoute
+  '/career-paths/': typeof CareerPathsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -764,10 +764,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -833,6 +831,8 @@ export interface FileRoutesByTo {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
+  '/academies': typeof AcademiesIndexRoute
+  '/career-paths': typeof CareerPathsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -867,10 +867,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
-  '/career-paths': typeof CareerPathsRouteWithChildren
   '/contact': typeof ContactRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -936,6 +934,8 @@ export interface FileRoutesById {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
+  '/academies/': typeof AcademiesIndexRoute
+  '/career-paths/': typeof CareerPathsIndexRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/_authenticated/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -970,10 +970,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/academies'
     | '/assessment'
     | '/auth'
-    | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1039,6 +1037,8 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
+    | '/academies/'
+    | '/career-paths/'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-gateway-logs'
@@ -1071,10 +1071,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/academies'
     | '/assessment'
     | '/auth'
-    | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1140,6 +1138,8 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
+    | '/academies'
+    | '/career-paths'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-gateway-logs'
@@ -1173,10 +1173,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
-    | '/academies'
     | '/assessment'
     | '/auth'
-    | '/career-paths'
     | '/contact'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1242,6 +1240,8 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/verify/$ref'
+    | '/academies/'
+    | '/career-paths/'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
     | '/_authenticated/admin/ai-gateway-logs'
@@ -1276,17 +1276,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  AcademiesRoute: typeof AcademiesRouteWithChildren
   AssessmentRoute: typeof AssessmentRoute
   AuthRoute: typeof AuthRoute
-  CareerPathsRoute: typeof CareerPathsRouteWithChildren
   ContactRoute: typeof ContactRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
   JobsRoute: typeof JobsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
+  AcademiesSlugRoute: typeof AcademiesSlugRoute
+  CareerPathsSlugRoute: typeof CareerPathsSlugRoute
   VerifyRefRoute: typeof VerifyRefRoute
+  AcademiesIndexRoute: typeof AcademiesIndexRoute
+  CareerPathsIndexRoute: typeof CareerPathsIndexRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
   ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
@@ -1336,13 +1338,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/career-paths': {
-      id: '/career-paths'
-      path: '/career-paths'
-      fullPath: '/career-paths'
-      preLoaderRoute: typeof CareerPathsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -1355,13 +1350,6 @@ declare module '@tanstack/react-router' {
       path: '/assessment'
       fullPath: '/assessment'
       preLoaderRoute: typeof AssessmentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academies': {
-      id: '/academies'
-      path: '/academies'
-      fullPath: '/academies'
-      preLoaderRoute: typeof AcademiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -1385,6 +1373,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/career-paths/': {
+      id: '/career-paths/'
+      path: '/career-paths'
+      fullPath: '/career-paths/'
+      preLoaderRoute: typeof CareerPathsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academies/': {
+      id: '/academies/'
+      path: '/academies'
+      fullPath: '/academies/'
+      preLoaderRoute: typeof AcademiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify/$ref': {
       id: '/verify/$ref'
       path: '/verify/$ref'
@@ -1394,17 +1396,17 @@ declare module '@tanstack/react-router' {
     }
     '/career-paths/$slug': {
       id: '/career-paths/$slug'
-      path: '/$slug'
+      path: '/career-paths/$slug'
       fullPath: '/career-paths/$slug'
       preLoaderRoute: typeof CareerPathsSlugRouteImport
-      parentRoute: typeof CareerPathsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/academies/$slug': {
       id: '/academies/$slug'
-      path: '/$slug'
+      path: '/academies/$slug'
       fullPath: '/academies/$slug'
       preLoaderRoute: typeof AcademiesSlugRouteImport
-      parentRoute: typeof AcademiesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/workflows': {
       id: '/_authenticated/workflows'
@@ -2213,45 +2215,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface AcademiesRouteChildren {
-  AcademiesSlugRoute: typeof AcademiesSlugRoute
-}
-
-const AcademiesRouteChildren: AcademiesRouteChildren = {
-  AcademiesSlugRoute: AcademiesSlugRoute,
-}
-
-const AcademiesRouteWithChildren = AcademiesRoute._addFileChildren(
-  AcademiesRouteChildren,
-)
-
-interface CareerPathsRouteChildren {
-  CareerPathsSlugRoute: typeof CareerPathsSlugRoute
-}
-
-const CareerPathsRouteChildren: CareerPathsRouteChildren = {
-  CareerPathsSlugRoute: CareerPathsSlugRoute,
-}
-
-const CareerPathsRouteWithChildren = CareerPathsRoute._addFileChildren(
-  CareerPathsRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  AcademiesRoute: AcademiesRouteWithChildren,
   AssessmentRoute: AssessmentRoute,
   AuthRoute: AuthRoute,
-  CareerPathsRoute: CareerPathsRouteWithChildren,
   ContactRoute: ContactRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,
   JobsRoute: JobsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
+  AcademiesSlugRoute: AcademiesSlugRoute,
+  CareerPathsSlugRoute: CareerPathsSlugRoute,
   VerifyRefRoute: VerifyRefRoute,
+  AcademiesIndexRoute: AcademiesIndexRoute,
+  CareerPathsIndexRoute: CareerPathsIndexRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
   ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
@@ -2259,13 +2239,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

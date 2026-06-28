@@ -6,7 +6,7 @@ import { academies } from "@/data/academies";
 import { VideoHero } from "@/components/VideoHero";
 import explainer from "@/assets/academy-explainer.mp4.asset.json";
 
-export const Route = createFileRoute("/academies")({
+export const Route = createFileRoute("/academies/")({
   head: () => ({
     meta: [
       { title: "أكاديميتا IFRS و IPSAS — BMK" },
