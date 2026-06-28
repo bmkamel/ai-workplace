@@ -265,7 +265,7 @@ function OnboardingPage() {
               {countries.map((c) => (
                 <button
                   key={c.id}
-                  onClick={() => setCountryId(c.id)}
+                  onClick={async () => { setCountryId(c.id); await persistStep(1); setStep(1); }}
                   className={`text-start rounded-xl border p-4 transition-all ${
                     countryId === c.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
