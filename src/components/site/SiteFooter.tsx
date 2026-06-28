@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import bmkLogo from "@/assets/bmk-logo.png";
 
 export function SiteFooter() {
   const { t } = useLang();
@@ -21,9 +22,14 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 lg:px-8 py-12 grid gap-10 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid h-9 min-w-9 px-2 place-items-center rounded-md bg-gold text-navy-deep font-bold text-sm">
-              BMK
-            </span>
+            <img
+              src={bmkLogo}
+              alt="BMK"
+              width={36}
+              height={36}
+              loading="lazy"
+              className="h-9 w-9 rounded-full object-cover"
+            />
             <span className="font-display text-base font-bold text-cream">
               {t.footer.company}
             </span>
