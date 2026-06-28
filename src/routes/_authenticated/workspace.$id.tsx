@@ -138,6 +138,56 @@ function WorkspacePage() {
   );
 }
 
+function ResignButton({ sessionId, ar, onDone }: { sessionId: string; ar: boolean; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const callResign = useServerFn(resignFromJob);
+
+  async function submit() {
+    setBusy(true);
+    try {
+      await callResign({ data: { sessionId, reason: reason.trim() || undefined } });
+      toast.success(ar ? "تم تقديم الاستقالة. يمكنك الآن التقدم لوظيفة جديدة." : "Resignation submitted. You can now apply for a new job.");
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="rounded-lg border border-rose-400/50 text-rose-200 hover:bg-rose-500/10 px-3 py-2 text-sm font-semibold">
+        {ar ? "تقديم استقالة" : "Resign"}
+      </button>
+    );
+  }
+  return (
+    <div className="w-full sm:w-[320px] rounded-xl border border-rose-400/40 bg-rose-500/5 p-3 text-start">
+      <p className="text-sm font-semibold text-cream mb-2">{ar ? "تأكيد الاستقالة" : "Confirm resignation"}</p>
+      <p className="text-xs text-cream/70 mb-2">{ar ? "سيتم إنهاء جلسة العمل الحالية وعقد التوظيف. ستظل سجلات أدائك محفوظة." : "Your current workspace session and contract will end. Your performance records are preserved."}</p>
+      <textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder={ar ? "سبب الاستقالة (اختياري)" : "Reason (optional)"}
+        className="w-full text-xs rounded-md border border-border/40 bg-background/60 p-2 text-cream"
+        rows={3}
+      />
+      <div className="flex justify-end gap-2 mt-2">
+        <button onClick={() => setOpen(false)} disabled={busy} className="text-xs px-3 py-1.5 rounded-md text-cream/70 hover:text-cream">
+          {ar ? "إلغاء" : "Cancel"}
+        </button>
+        <button onClick={submit} disabled={busy} className="text-xs px-3 py-1.5 rounded-md bg-rose-500 text-white font-semibold disabled:opacity-60">
+          {busy ? (ar ? "..." : "...") : ar ? "تأكيد الاستقالة" : "Confirm resign"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 type AppShortcut = { to: string; icon: React.ReactNode; ar: string; en: string; descAr: string; descEn: string; color: string };
 
 const APPS: AppShortcut[] = [
