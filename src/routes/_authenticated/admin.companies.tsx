@@ -44,7 +44,7 @@ function AdminCompanies() {
       name_en: edit.name_en, name_ar: edit.name_ar, framework: edit.framework,
       currency: edit.currency, fiscal_year_start: edit.fiscal_year_start,
       working_hours: edit.working_hours, working_days: edit.working_days,
-      branding: edit.branding, policies: edit.policies, is_active: edit.is_active,
+      branding: edit.branding as never, policies: edit.policies as never, is_active: edit.is_active,
     }).eq("id", edit.id);
     if (error) return toast.error(error.message);
     toast.success(ar ? "تم الحفظ" : "Saved");
