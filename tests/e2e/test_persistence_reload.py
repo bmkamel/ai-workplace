@@ -215,11 +215,11 @@ async def main():
             await page.wait_for_timeout(2500)
             await page.screenshot(path=str(SHOTS / "B_after_reload.png"))
 
-            # Wait for sidebar conversation list to populate
+            # Wait for sidebar History list (cursor-pointer divs) to populate
             sidebar_ok = False
             for _ in range(40):
                 count = await page.evaluate(
-                    "() => document.querySelectorAll('aside .truncate').length")
+                    "() => document.querySelectorAll('aside div.cursor-pointer').length")
                 if count >= 1:
                     sidebar_ok = True; break
                 await page.wait_for_timeout(250)
@@ -227,8 +227,8 @@ async def main():
                  detail="found history entry" if sidebar_ok else "no entry visible",
                  conv_id=first_conv, shot="B_after_reload.png")
 
-            # Click first conversation in sidebar
-            await page.locator("aside .truncate").first.click()
+            # Click first conversation in History
+            await page.locator("aside div.cursor-pointer").first.click()
             await page.wait_for_timeout(1500)
             # wait for 6 bubbles to render
             for _ in range(40):
