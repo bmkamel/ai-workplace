@@ -174,7 +174,7 @@ export const generateNextTask = createServerFn({ method: "POST" })
     const co = s.virtual_companies as Co | Co[] | null;
     const company = Array.isArray(co) ? co[0] : co;
     const name = company?.name_ar ?? "Company";
-    await generateNextTaskInternal(supabase as never, userId, data.sessionId, "ar", s.job_title as string, name);
+    await generateNextTaskInternal(supabase, userId, data.sessionId, "ar", s.job_title as string, name);
     return { ok: true };
   });
 
