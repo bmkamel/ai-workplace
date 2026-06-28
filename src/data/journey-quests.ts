@@ -47,7 +47,7 @@ export const JOURNEY_QUESTS: QuestStage[] = [
     tasks: [
       { key: "pick_mode", ar: "اختر نمط المقابلة (نص/صوت/كاميرا)", en: "Choose interview mode (text/voice/camera)", xp: 10 },
       { key: "answer_sarah", ar: "أجب أسئلة Sarah (HR)", en: "Answer Sarah's (HR) questions", xp: 30 },
-      { key: "answer_mohamed", ar: "أجب أسئلة Mohamed (Manager)", en: "Answer Mohamed's (Manager) questions", xp: 30 },
+      { key: "answer_mohamed", ar: "أجب أسئلة Bassem (Manager)", en: "Answer Bassem's (Manager) questions", xp: 30 },
       { key: "answer_khaled", ar: "أجب أسئلة Khaled (Director)", en: "Answer Khaled's (Director) questions", xp: 30 },
       { key: "review_score", ar: "راجع تقرير التقييم النهائي", en: "Review the final scorecard", xp: 20 },
     ],

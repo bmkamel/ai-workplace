@@ -23,9 +23,9 @@ import mohamedAvatar from "@/assets/avatars/mohamed-cfo.jpg";
 import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
 
 function detectPersona(content: string): { avatar: string | null; name: string } {
-  if (/^\s*\[?\s*Sarah\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
-  if (/^\s*\[?\s*Mohamed\b/i.test(content)) return { avatar: mohamedAvatar, name: "Mohamed" };
-  if (/^\s*\[?\s*Khaled\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
+  if (/^\s*\[?\s*(Sarah|سارة)\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
+  if (/^\s*\[?\s*(Bassem|باسم)\b/i.test(content)) return { avatar: mohamedAvatar, name: "Bassem Kamel" };
+  if (/^\s*\[?\s*(Khaled|خالد)\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
   return { avatar: null, name: "Panel" };
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
