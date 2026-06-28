@@ -146,7 +146,7 @@ export const sendMessage = createServerFn({ method: "POST" })
   });
 
 /** Public list of enabled agents (slim) for the assistant picker. */
-export const listAgents = createServerFn({ method: "GET" })
+export const listAgents = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
