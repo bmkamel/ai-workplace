@@ -39,6 +39,10 @@ function VirtualJobsPage() {
 
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
+  const req = deriveRequirements(level);
+  const tt = ar ? { ar: req.scope.ar, en: req.scope.en } : { ar: req.scope.ar, en: req.scope.en };
+  void tt;
+
   const t = ar
     ? {
         title: "الوظائف الافتراضية المرشّحة لك",
@@ -52,7 +56,12 @@ function VirtualJobsPage() {
         country: "الدولة",
         industry: "المجال",
         size: "الحجم",
-        soon: "قريباً: المقابلة بالذكاء الاصطناعي",
+        reqHeader: "شروط وخبرات الوظيفة",
+        yearsLabel: "سنوات الخبرة المطلوبة",
+        scopeLabel: "نطاق العمل",
+        respLabel: "المسؤوليات الأساسية",
+        skillsLabel: "المهارات الضرورية",
+        years: (a: number, b: number) => `${a}–${b} سنة`,
       }
     : {
         title: "Virtual jobs picked for you",
@@ -66,7 +75,12 @@ function VirtualJobsPage() {
         country: "Country",
         industry: "Industry",
         size: "Size",
-        soon: "Coming soon: AI interview",
+        reqHeader: "Role requirements & experience",
+        yearsLabel: "Required experience",
+        scopeLabel: "Scope of work",
+        respLabel: "Core responsibilities",
+        skillsLabel: "Must-have skills",
+        years: (a: number, b: number) => `${a}–${b} years`,
       };
 
   useEffect(() => {
