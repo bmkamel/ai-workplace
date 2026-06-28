@@ -186,6 +186,15 @@ function JourneyPage() {
             ? "٧ مراحل، تجربة كأنها لعبة، نتيجة مهنية حقيقية. اضغط على كل مرحلة لتفهم هدفها قبل أن تبدأها."
             : "7 stages, a game-like experience, a real professional outcome. Click each stage to see its purpose."}
         </p>
+        <div className="mt-4">
+          <Link
+            to="/challenges"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-gold hover:bg-gold/10 transition text-sm"
+          >
+            <Sparkles className="w-4 h-4" />
+            {ar ? "تحديات مصغرة فورية (IFRS · قيود · مقابلات)" : "Instant Mini Challenges (IFRS · JE · Interviews)"}
+          </Link>
+        </div>
       </header>
 
       {/* XP bar */}

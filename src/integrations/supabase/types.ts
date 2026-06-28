@@ -3166,6 +3166,54 @@ export type Database = {
           },
         ]
       }
+      mini_challenge_attempts: {
+        Row: {
+          challenge_key: string
+          challenge_type: string
+          created_at: string
+          feedback: string | null
+          id: string
+          max_score: number
+          passed: boolean
+          payload: Json
+          score: number
+          stage_key: string | null
+          strengths: Json
+          user_id: string
+          weak_areas: Json
+        }
+        Insert: {
+          challenge_key: string
+          challenge_type: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          max_score?: number
+          passed?: boolean
+          payload?: Json
+          score?: number
+          stage_key?: string | null
+          strengths?: Json
+          user_id: string
+          weak_areas?: Json
+        }
+        Update: {
+          challenge_key?: string
+          challenge_type?: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          max_score?: number
+          passed?: boolean
+          payload?: Json
+          score?: number
+          stage_key?: string | null
+          strengths?: Json
+          user_id?: string
+          weak_areas?: Json
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
