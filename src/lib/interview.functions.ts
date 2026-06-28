@@ -266,7 +266,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         user_id: userId,
         delta: earn,
         reason: ar ? "إكمال المقابلة الافتراضية" : "Completed virtual interview",
-        meta: { interview_id: interview.id, decision: evalObj.decision },
+        metadata: { interview_id: interview.id, decision: evalObj.decision },
       });
 
       // Virtual offer for accepted / needs_training
