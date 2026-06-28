@@ -10,6 +10,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { generateNextTask, submitTask, sendManagerMessage, ensureDailyTasks } from "@/lib/workspace.functions";
+import { resignFromJob } from "@/lib/employment-contracts.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/workspace/$id")({
@@ -102,13 +103,24 @@ function WorkspacePage() {
             <p className="text-[11px] uppercase tracking-wider text-gold/70">{t.company}</p>
             <h1 className="font-display text-2xl text-cream">{companyName}</h1>
             <p className="text-gold text-sm mt-1">{session.job_title}</p>
+            {session.status === "ended" && (
+              <p className="text-xs text-rose-300 mt-1">{ar ? "تم إنهاء هذه الوظيفة — يمكنك التقدم لوظيفة جديدة" : "This position has ended — you can apply for a new job"}</p>
+            )}
           </div>
-          <div className="flex gap-2 text-center">
+          <div className="flex gap-2 text-center items-center flex-wrap">
             <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-2"><div className="text-xl font-bold text-gold">{session.tasks_completed ?? 0}</div><div className="text-[10px] uppercase text-cream/60">{t.tasks}</div></div>
             <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-2"><div className="text-xl font-bold text-gold">{session.performance_score ?? "—"}</div><div className="text-[10px] uppercase text-cream/60">{ar ? "أداء" : "Perf"}</div></div>
+            {session.status === "active" ? (
+              <ResignButton sessionId={id} ar={ar} onDone={refresh} />
+            ) : (
+              <Link to="/virtual-jobs" className="rounded-lg bg-gold text-navy-deep px-4 py-2 text-sm font-semibold hover:bg-gold/90">
+                {ar ? "تقدّم لوظيفة جديدة" : "Apply for a new job"}
+              </Link>
+            )}
           </div>
         </div>
       </div>
+
 
       {/* Tabs */}
       <div className="flex gap-1 rounded-lg bg-card/40 border border-border/40 p-1 mb-4 flex-wrap">
@@ -122,6 +134,56 @@ function WorkspacePage() {
       {tab === "tasks" && <TasksPanel sessionId={id} tasks={tasks} onChange={refresh} t={t} ar={ar} />}
       {tab === "inbox" && <InboxPanel emails={emails} onRead={refresh} t={t} ar={ar} />}
       {tab === "manager" && <ManagerPanel sessionId={id} messages={mgrMsgs} onChange={refresh} t={t} ar={ar} />}
+    </div>
+  );
+}
+
+function ResignButton({ sessionId, ar, onDone }: { sessionId: string; ar: boolean; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const callResign = useServerFn(resignFromJob);
+
+  async function submit() {
+    setBusy(true);
+    try {
+      await callResign({ data: { sessionId, reason: reason.trim() || undefined } });
+      toast.success(ar ? "تم تقديم الاستقالة. يمكنك الآن التقدم لوظيفة جديدة." : "Resignation submitted. You can now apply for a new job.");
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="rounded-lg border border-rose-400/50 text-rose-200 hover:bg-rose-500/10 px-3 py-2 text-sm font-semibold">
+        {ar ? "تقديم استقالة" : "Resign"}
+      </button>
+    );
+  }
+  return (
+    <div className="w-full sm:w-[320px] rounded-xl border border-rose-400/40 bg-rose-500/5 p-3 text-start">
+      <p className="text-sm font-semibold text-cream mb-2">{ar ? "تأكيد الاستقالة" : "Confirm resignation"}</p>
+      <p className="text-xs text-cream/70 mb-2">{ar ? "سيتم إنهاء جلسة العمل الحالية وعقد التوظيف. ستظل سجلات أدائك محفوظة." : "Your current workspace session and contract will end. Your performance records are preserved."}</p>
+      <textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder={ar ? "سبب الاستقالة (اختياري)" : "Reason (optional)"}
+        className="w-full text-xs rounded-md border border-border/40 bg-background/60 p-2 text-cream"
+        rows={3}
+      />
+      <div className="flex justify-end gap-2 mt-2">
+        <button onClick={() => setOpen(false)} disabled={busy} className="text-xs px-3 py-1.5 rounded-md text-cream/70 hover:text-cream">
+          {ar ? "إلغاء" : "Cancel"}
+        </button>
+        <button onClick={submit} disabled={busy} className="text-xs px-3 py-1.5 rounded-md bg-rose-500 text-white font-semibold disabled:opacity-60">
+          {busy ? (ar ? "..." : "...") : ar ? "تأكيد الاستقالة" : "Confirm resign"}
+        </button>
+      </div>
     </div>
   );
 }
