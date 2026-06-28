@@ -21,10 +21,10 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 lg:px-8 py-12 grid gap-10 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-md bg-gold text-navy-deep font-bold">
-              A
+            <span className="grid h-9 min-w-9 px-2 place-items-center rounded-md bg-gold text-navy-deep font-bold text-sm">
+              BMK
             </span>
-            <span className="font-display text-lg font-bold text-cream">
+            <span className="font-display text-base font-bold text-cream">
               {t.footer.company}
             </span>
           </div>
