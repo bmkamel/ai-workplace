@@ -1,0 +1,435 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { Check, ChevronRight, ChevronLeft, Upload, Sparkles, Globe2, Building2, Briefcase, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/i18n/LanguageProvider";
+import { analyzeCv } from "@/lib/onboarding.functions";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/onboarding")({
+  head: () => ({ meta: [{ title: "ابدأ رحلتك — ACCOUNTECH" }] }),
+  component: OnboardingPage,
+});
+
+type Country = { id: string; code: string; name_en: string; name_ar: string; currency_symbol: string };
+type Industry = { id: string; slug: string; name_en: string; name_ar: string; description_en: string | null; description_ar: string | null };
+type JobLevel = { id: string; slug: string; name_en: string; name_ar: string; description_en: string | null; description_ar: string | null; rank: number; category: string | null };
+type CvAnalysis = {
+  id: string;
+  summary: string | null;
+  skills: unknown;
+  years_experience: number | null;
+  recommended_level: string | null;
+  ai_score: number | null;
+  ai_feedback: string | null;
+};
+
+const steps = ["country", "cv", "industry", "level", "done"] as const;
+
+function OnboardingPage() {
+  const { lang } = useLang();
+  const navigate = useNavigate();
+  const ar = lang === "ar";
+  const callAnalyze = useServerFn(analyzeCv);
+
+  const [step, setStep] = useState(0);
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [industries, setIndustries] = useState<Industry[]>([]);
+  const [levels, setLevels] = useState<JobLevel[]>([]);
+
+  const [countryId, setCountryId] = useState<string | null>(null);
+  const [industryId, setIndustryId] = useState<string | null>(null);
+  const [levelId, setLevelId] = useState<string | null>(null);
+
+  const [cvText, setCvText] = useState("");
+  const [cvFileName, setCvFileName] = useState<string>("");
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<CvAnalysis | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const t = ar
+    ? {
+        title: "ابدأ رحلتك المهنية",
+        subtitle: "أكمل الإعداد الأولي للحصول على بيئة عمل افتراضية مخصصة لك",
+        stepLabels: ["الدولة", "السيرة الذاتية", "مجال الشركة", "المستوى الوظيفي", "اكتمل"],
+        chooseCountry: "اختر الدولة التي تريد اكتساب خبرة العمل فيها",
+        chooseCountryHint: "تختلف قوانين العمل والضرائب باختلاف الدولة",
+        next: "التالي",
+        back: "السابق",
+        skip: "تخطّي",
+        cvTitle: "حلّل سيرتك الذاتية بالذكاء الاصطناعي",
+        cvHint: "الصق نص السيرة الذاتية أو ارفع ملفًا نصيًا (TXT/PDF نصي). يمكنك أيضاً التخطي.",
+        pasteHere: "الصق نص السيرة الذاتية هنا (حد أدنى 20 حرفًا)…",
+        analyze: "تحليل بالذكاء الاصطناعي",
+        analyzing: "جارٍ التحليل…",
+        analysisDone: "تم التحليل",
+        skillsLabel: "المهارات المستخرجة",
+        yearsLabel: "سنوات الخبرة",
+        scoreLabel: "تقييم الجاهزية",
+        recommendedLabel: "المستوى المقترح",
+        feedbackLabel: "ملاحظات",
+        industryTitle: "اختر مجال الشركة الافتراضية",
+        industryHint: "السياسات والإجراءات تختلف حسب مجال الشركة",
+        levelTitle: "اختر المستوى الوظيفي المستهدف",
+        levelHint: "سنفتح لك التدريب المناسب وعروض العمل الافتراضية لهذا المستوى",
+        doneTitle: "تم! بيئة العمل الافتراضية جاهزة",
+        doneText: "يمكنك الآن استعراض الوظائف الافتراضية المرشحة لك وبدء مقابلة العمل الافتراضية.",
+        goJobs: "استعرض الوظائف الافتراضية",
+        save: "حفظ ومتابعة",
+        finishing: "جارٍ الحفظ…",
+        uploadFile: "ارفع ملف نصي",
+        analysisError: "تعذّر تحليل السيرة. يمكنك المتابعة بدون تحليل.",
+      }
+    : {
+        title: "Start your professional journey",
+        subtitle: "Complete onboarding to get a customized virtual workplace",
+        stepLabels: ["Country", "CV", "Industry", "Job level", "Done"],
+        chooseCountry: "Choose the country where you want to gain experience",
+        chooseCountryHint: "Labor and tax laws differ by country",
+        next: "Next",
+        back: "Back",
+        skip: "Skip",
+        cvTitle: "Analyze your CV with AI",
+        cvHint: "Paste your CV text or upload a text file (TXT). You can skip this step.",
+        pasteHere: "Paste your CV text here (min 20 chars)…",
+        analyze: "Analyze with AI",
+        analyzing: "Analyzing…",
+        analysisDone: "Analyzed",
+        skillsLabel: "Extracted skills",
+        yearsLabel: "Years of experience",
+        scoreLabel: "Readiness score",
+        recommendedLabel: "Recommended level",
+        feedbackLabel: "Feedback",
+        industryTitle: "Choose the virtual company industry",
+        industryHint: "Policies and procedures differ by industry",
+        levelTitle: "Choose your target job level",
+        levelHint: "We will unlock the right training and virtual job offers for this level",
+        doneTitle: "Done! Your virtual workplace is ready",
+        doneText: "You can now browse virtual jobs and start the AI interview.",
+        goJobs: "Browse virtual jobs",
+        save: "Save & continue",
+        finishing: "Saving…",
+        uploadFile: "Upload text file",
+        analysisError: "Could not analyze CV. You can continue without it.",
+      };
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: c }, { data: i }, { data: l }, { data: u }] = await Promise.all([
+        supabase.from("countries").select("id,code,name_en,name_ar,currency_symbol").eq("is_active", true).order("name_en"),
+        supabase.from("industries").select("id,slug,name_en,name_ar,description_en,description_ar").eq("is_active", true).order("name_en"),
+        supabase.from("job_levels").select("id,slug,name_en,name_ar,description_en,description_ar,rank,category").eq("is_active", true).order("rank"),
+        (await supabase.auth.getUser()).data.user
+          ? supabase
+              .from("user_onboarding")
+              .select("country_id,industry_id,job_level_id,current_step,completed")
+              .eq("user_id", (await supabase.auth.getUser()).data.user!.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      setCountries((c ?? []) as Country[]);
+      setIndustries((i ?? []) as Industry[]);
+      setLevels((l ?? []) as JobLevel[]);
+      if (u) {
+        setCountryId(u.country_id);
+        setIndustryId(u.industry_id);
+        setLevelId(u.job_level_id);
+        if (u.completed) {
+          navigate({ to: "/virtual-jobs" });
+          return;
+        }
+        setStep(Math.min(Math.max((u.current_step ?? 1) - 1, 0), steps.length - 1));
+      }
+    })();
+  }, [navigate]);
+
+  async function persistStep(stepIndex: number, completed = false) {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    await supabase.from("user_onboarding").upsert(
+      {
+        user_id: u.user.id,
+        country_id: countryId,
+        industry_id: industryId,
+        job_level_id: levelId,
+        current_step: stepIndex + 1,
+        completed,
+        completed_at: completed ? new Date().toISOString() : null,
+      },
+      { onConflict: "user_id" },
+    );
+  }
+
+  async function runAnalysis() {
+    if (cvText.trim().length < 20) {
+      toast.error(ar ? "النص قصير جداً" : "Text too short");
+      return;
+    }
+    setAnalyzing(true);
+    try {
+      const result = await callAnalyze({ data: { rawText: cvText, fileName: cvFileName, language: lang } });
+      setAnalysis(result as unknown as CvAnalysis);
+      const matched = levels.find((l) => l.slug === (result as { recommended_level?: string }).recommended_level);
+      if (matched) setLevelId(matched.id);
+      toast.success(t.analysisDone);
+    } catch (e) {
+      console.error(e);
+      toast.error(t.analysisError);
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  async function handleFile(file: File) {
+    setCvFileName(file.name);
+    const text = await file.text();
+    setCvText(text.slice(0, 50000));
+  }
+
+  async function finish() {
+    setSaving(true);
+    try {
+      await persistStep(steps.length - 1, true);
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) {
+        await supabase.from("points_ledger").insert({
+          user_id: u.user.id,
+          delta: 100,
+          reason: "onboarding_completed",
+          metadata: { country_id: countryId, industry_id: industryId, job_level_id: levelId },
+        });
+      }
+      toast.success(ar ? "+100 نقطة 🎉" : "+100 points 🎉");
+      navigate({ to: "/virtual-jobs" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function goNext() {
+    const next = Math.min(step + 1, steps.length - 1);
+    await persistStep(next);
+    setStep(next);
+  }
+
+  function goBack() {
+    setStep(Math.max(step - 1, 0));
+  }
+
+  const canNext =
+    (step === 0 && !!countryId) ||
+    step === 1 ||
+    (step === 2 && !!industryId) ||
+    (step === 3 && !!levelId) ||
+    step === 4;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12">
+      <header className="text-center mb-8">
+        <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-3 py-1 text-xs text-gold uppercase tracking-wider">
+          <Sparkles className="h-3.5 w-3.5" />
+          {ar ? "الإعداد الأولي" : "Onboarding"}
+        </p>
+        <h1 className="mt-4 font-display text-3xl md:text-4xl font-bold text-cream">{t.title}</h1>
+        <p className="mt-2 text-cream/70">{t.subtitle}</p>
+      </header>
+
+      {/* Stepper */}
+      <ol className="flex items-center justify-between mb-10 gap-2">
+        {steps.map((_, i) => {
+          const active = i === step;
+          const done = i < step;
+          return (
+            <li key={i} className="flex-1 flex items-center gap-2">
+              <span
+                className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${
+                  done ? "bg-gold text-navy-deep" : active ? "border-2 border-gold text-gold" : "border border-border/50 text-cream/50"
+                }`}
+              >
+                {done ? <Check className="h-4 w-4" /> : i + 1}
+              </span>
+              <span className={`hidden sm:inline text-xs ${active ? "text-gold" : "text-cream/60"}`}>{t.stepLabels[i]}</span>
+              {i < steps.length - 1 && <span className="flex-1 h-px bg-border/40" />}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
+        {step === 0 && (
+          <div>
+            <div className="flex items-center gap-2 text-gold mb-2"><Globe2 className="h-5 w-5" /><h2 className="font-display text-xl">{t.chooseCountry}</h2></div>
+            <p className="text-cream/65 text-sm mb-6">{t.chooseCountryHint}</p>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {countries.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setCountryId(c.id)}
+                  className={`text-start rounded-xl border p-4 transition-all ${
+                    countryId === c.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
+                  }`}
+                >
+                  <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
+                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div>
+            <div className="flex items-center gap-2 text-gold mb-2"><Upload className="h-5 w-5" /><h2 className="font-display text-xl">{t.cvTitle}</h2></div>
+            <p className="text-cream/65 text-sm mb-4">{t.cvHint}</p>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <label className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-2 text-sm text-cream hover:border-gold cursor-pointer">
+                <Upload className="h-4 w-4" /> {t.uploadFile}
+                <input type="file" accept=".txt,.md,text/plain" hidden onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
+              </label>
+              {cvFileName && <span className="text-xs text-cream/60">{cvFileName}</span>}
+            </div>
+            <textarea
+              value={cvText}
+              onChange={(e) => setCvText(e.target.value)}
+              placeholder={t.pasteHere}
+              rows={8}
+              className="w-full rounded-lg border border-border/40 bg-background/40 p-3 text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
+            />
+            <div className="mt-3 flex justify-end">
+              <button
+                onClick={runAnalysis}
+                disabled={analyzing || cvText.trim().length < 20}
+                className="inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep disabled:opacity-50"
+              >
+                {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {analyzing ? t.analyzing : t.analyze}
+              </button>
+            </div>
+
+            {analysis && (
+              <div className="mt-6 rounded-xl border border-gold/40 bg-gold/5 p-5">
+                <div className="flex items-center gap-2 text-gold mb-3"><Check className="h-4 w-4" /><span className="font-semibold">{t.analysisDone}</span></div>
+                <p className="text-cream/85 text-sm mb-4">{analysis.summary}</p>
+                <div className="grid sm:grid-cols-3 gap-3 text-sm">
+                  <Field label={t.yearsLabel} value={String(analysis.years_experience ?? "—")} />
+                  <Field label={t.scoreLabel} value={`${analysis.ai_score ?? "—"}/100`} />
+                  <Field label={t.recommendedLabel} value={analysis.recommended_level ?? "—"} />
+                </div>
+                {Array.isArray(analysis.skills) && analysis.skills.length > 0 && (
+                  <div className="mt-3">
+                    <div className="text-xs text-cream/60 mb-1">{t.skillsLabel}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(analysis.skills as string[]).slice(0, 20).map((s) => (
+                        <span key={s} className="rounded-full bg-navy-deep/60 border border-border/50 px-2.5 py-0.5 text-xs text-cream">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {analysis.ai_feedback && (
+                  <div className="mt-3 text-xs text-cream/70">
+                    <span className="text-gold font-semibold">{t.feedbackLabel}: </span>{analysis.ai_feedback}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 2 && (
+          <div>
+            <div className="flex items-center gap-2 text-gold mb-2"><Building2 className="h-5 w-5" /><h2 className="font-display text-xl">{t.industryTitle}</h2></div>
+            <p className="text-cream/65 text-sm mb-6">{t.industryHint}</p>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {industries.map((i) => (
+                <button
+                  key={i.id}
+                  onClick={() => setIndustryId(i.id)}
+                  className={`text-start rounded-xl border p-4 transition-all ${
+                    industryId === i.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
+                  }`}
+                >
+                  <div className="text-cream font-semibold">{ar ? i.name_ar : i.name_en}</div>
+                  <div className="text-cream/60 text-xs mt-1">{ar ? i.description_ar : i.description_en}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div>
+            <div className="flex items-center gap-2 text-gold mb-2"><Briefcase className="h-5 w-5" /><h2 className="font-display text-xl">{t.levelTitle}</h2></div>
+            <p className="text-cream/65 text-sm mb-6">{t.levelHint}</p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {levels.map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => setLevelId(l.id)}
+                  className={`text-start rounded-xl border p-4 transition-all ${
+                    levelId === l.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-cream font-semibold">{ar ? l.name_ar : l.name_en}</div>
+                    {l.category && (
+                      <span className="text-[10px] uppercase tracking-wider text-gold/80 border border-gold/30 rounded px-1.5 py-0.5">{l.category}</span>
+                    )}
+                  </div>
+                  <div className="text-cream/60 text-xs mt-1">{ar ? l.description_ar : l.description_en}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="text-center py-6">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold text-navy-deep"><Check className="h-7 w-7" /></div>
+            <h2 className="font-display text-2xl text-cream">{t.doneTitle}</h2>
+            <p className="text-cream/70 mt-2 max-w-lg mx-auto">{t.doneText}</p>
+            <button
+              onClick={finish}
+              disabled={saving}
+              className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              {saving ? t.finishing : t.goJobs}
+            </button>
+          </div>
+        )}
+
+        {/* nav */}
+        {step < 4 && (
+          <div className="mt-8 flex items-center justify-between border-t border-border/30 pt-5">
+            <button
+              onClick={goBack}
+              disabled={step === 0}
+              className="inline-flex items-center gap-1.5 text-sm text-cream/70 hover:text-gold disabled:opacity-30"
+            >
+              {ar ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              {t.back}
+            </button>
+            <button
+              onClick={goNext}
+              disabled={!canNext}
+              className="inline-flex items-center gap-1.5 rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep disabled:opacity-40"
+            >
+              {step === 1 && !analysis ? t.skip : t.next}
+              {ar ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-border/40 bg-background/30 p-3">
+      <div className="text-[11px] uppercase tracking-wider text-cream/55">{label}</div>
+      <div className="text-cream font-semibold mt-0.5">{value}</div>
+    </div>
+  );
+}

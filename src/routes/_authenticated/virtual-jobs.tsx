@@ -1,0 +1,181 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/i18n/LanguageProvider";
+
+export const Route = createFileRoute("/_authenticated/virtual-jobs")({
+  head: () => ({ meta: [{ title: "الوظائف الافتراضية — ACCOUNTECH" }] }),
+  component: VirtualJobsPage,
+});
+
+type Company = {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_ar: string;
+  size: string | null;
+  description_en: string | null;
+  description_ar: string | null;
+  industries: { name_en: string; name_ar: string; slug: string } | null;
+  countries: { name_en: string; name_ar: string; code: string } | null;
+};
+type Level = { id: string; name_en: string; name_ar: string };
+
+function VirtualJobsPage() {
+  const { lang } = useLang();
+  const ar = lang === "ar";
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [level, setLevel] = useState<Level | null>(null);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+
+  const Arrow = ar ? ArrowLeft : ArrowRight;
+
+  const t = ar
+    ? {
+        title: "الوظائف الافتراضية المرشّحة لك",
+        subtitle: "بناءً على الدولة ومجال الشركة والمستوى الوظيفي الذي اخترته",
+        none: "لا توجد وظائف متاحة الآن — حدّث اختياراتك في الإعداد الأولي.",
+        onboarding: "أكمل الإعداد الأولي أولاً",
+        goOnboarding: "ابدأ الإعداد الأولي",
+        targetLevel: "المستوى المستهدف",
+        apply: "تقدّم للوظيفة الافتراضية",
+        company: "الشركة",
+        country: "الدولة",
+        industry: "المجال",
+        size: "الحجم",
+        soon: "قريباً: المقابلة بالذكاء الاصطناعي",
+      }
+    : {
+        title: "Virtual jobs picked for you",
+        subtitle: "Based on the country, industry, and job level you chose",
+        none: "No jobs available yet — update your selections in onboarding.",
+        onboarding: "Complete onboarding first",
+        goOnboarding: "Start onboarding",
+        targetLevel: "Target level",
+        apply: "Apply to virtual job",
+        company: "Company",
+        country: "Country",
+        industry: "Industry",
+        size: "Size",
+        soon: "Coming soon: AI interview",
+      };
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: ob } = await supabase
+        .from("user_onboarding")
+        .select("country_id,industry_id,job_level_id,completed")
+        .eq("user_id", u.user.id)
+        .maybeSingle();
+
+      if (!ob || !ob.completed) {
+        setNeedsOnboarding(true);
+        setLoading(false);
+        return;
+      }
+
+      const [{ data: lvl }, { data: cos }] = await Promise.all([
+        ob.job_level_id
+          ? supabase.from("job_levels").select("id,name_en,name_ar").eq("id", ob.job_level_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+        supabase
+          .from("virtual_companies")
+          .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
+          .eq("is_active", true)
+          .eq("industry_id", ob.industry_id ?? "")
+          .eq("country_id", ob.country_id ?? ""),
+      ]);
+
+      let list = (cos ?? []) as unknown as Company[];
+      if (list.length === 0) {
+        // Fallback: same industry across any country
+        const { data: fallback } = await supabase
+          .from("virtual_companies")
+          .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
+          .eq("is_active", true)
+          .eq("industry_id", ob.industry_id ?? "")
+          .limit(6);
+        list = (fallback ?? []) as unknown as Company[];
+      }
+      setLevel(lvl as Level | null);
+      setCompanies(list);
+      setLoading(false);
+    })();
+  }, []);
+
+  if (loading) return <div className="mx-auto max-w-5xl px-4 py-16 text-cream/60">…</div>;
+
+  if (needsOnboarding) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h1 className="font-display text-2xl text-cream">{t.onboarding}</h1>
+        <button
+          onClick={() => navigate({ to: "/onboarding" })}
+          className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep"
+        >
+          <Sparkles className="h-4 w-4" /> {t.goOnboarding}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 lg:px-8 py-12">
+      <header className="mb-8">
+        <h1 className="font-display text-3xl md:text-4xl font-bold text-cream">{t.title}</h1>
+        <p className="text-cream/70 mt-2">{t.subtitle}</p>
+        {level && (
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">
+            <Briefcase className="h-3.5 w-3.5" /> {t.targetLevel}: {ar ? level.name_ar : level.name_en}
+          </p>
+        )}
+      </header>
+
+      {companies.length === 0 ? (
+        <div className="rounded-xl border border-border/40 bg-card/40 p-8 text-center text-cream/70">
+          {t.none}
+          <div className="mt-4">
+            <Link to="/onboarding" className="text-gold hover:underline">{t.goOnboarding}</Link>
+          </div>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-4">
+          {companies.map((c) => (
+            <div key={c.id} className="rounded-xl border border-border/40 bg-card/40 p-6 hover:border-gold/60 transition-all">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg text-cream">{ar ? c.name_ar : c.name_en}</h3>
+                  <div className="flex flex-wrap gap-3 mt-1 text-xs text-cream/60">
+                    {c.industries && (
+                      <span className="inline-flex items-center gap-1"><Building2 className="h-3 w-3 text-gold" />{ar ? c.industries.name_ar : c.industries.name_en}</span>
+                    )}
+                    {c.countries && (
+                      <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-gold" />{ar ? c.countries.name_ar : c.countries.name_en}</span>
+                    )}
+                    {c.size && <span className="uppercase">{c.size}</span>}
+                  </div>
+                </div>
+              </div>
+              <p className="mt-3 text-sm text-cream/75 leading-relaxed">{ar ? c.description_ar : c.description_en}</p>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-[11px] text-gold/70 italic">{t.soon}</span>
+                <button
+                  disabled
+                  className="inline-flex items-center gap-1.5 rounded-md bg-gold/30 px-3 py-1.5 text-xs font-semibold text-navy-deep/80 cursor-not-allowed"
+                  title={t.soon}
+                >
+                  {t.apply} <Arrow className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
