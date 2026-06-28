@@ -4,8 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Cpu, ExternalLink, Check, KeyRound, Copy, Gift } from "lucide-react";
-import { getProviderKeyStatus, type ProviderKeyStatus } from "@/lib/ai-providers.functions";
+import { Cpu, ExternalLink, Check, KeyRound, Gift, Save, Trash2, Eye, EyeOff } from "lucide-react";
+import { getProviderKeyStatus, setProviderKey, deleteProviderKey, type ProviderKeyStatus } from "@/lib/ai-providers.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-providers")({
   head: () => ({ meta: [{ title: "مزوّدو AI — BMK" }] }),
@@ -20,7 +20,19 @@ function AdminProviders() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Provider[]>([]);
   const [keys, setKeys] = useState<Record<string, ProviderKeyStatus>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [reveal, setReveal] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
   const fetchKeys = useServerFn(getProviderKeyStatus);
+  const saveKey = useServerFn(setProviderKey);
+  const removeKey = useServerFn(deleteProviderKey);
+
+  async function reloadKeys() {
+    const statuses = await fetchKeys().catch(() => [] as ProviderKeyStatus[]);
+    const map: Record<string, ProviderKeyStatus> = {};
+    for (const s of statuses) map[s.code] = s;
+    setKeys(map);
+  }
 
   useEffect(() => {
     (async () => {
@@ -52,12 +64,34 @@ function AdminProviders() {
     toast.success(ar ? "تم التحديث" : "Updated");
   }
 
-  function copyMsg(envKey: string, name: string) {
-    const msg = ar
-      ? `أضف مفتاح API للمزوّد ${name} باسم ${envKey}`
-      : `Add API key for provider ${name} as ${envKey}`;
-    navigator.clipboard.writeText(msg);
-    toast.success(ar ? "تم نسخ الطلب — الصقه في المحادثة" : "Request copied — paste it in chat");
+  async function save(code: string) {
+    const value = (drafts[code] ?? "").trim();
+    if (value.length < 8) { toast.error(ar ? "أدخل مفتاحاً صالحاً" : "Enter a valid key"); return; }
+    setBusy((b) => ({ ...b, [code]: true }));
+    try {
+      await saveKey({ data: { code, apiKey: value } });
+      toast.success(ar ? "تم حفظ المفتاح" : "Key saved");
+      setDrafts((d) => ({ ...d, [code]: "" }));
+      await reloadKeys();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy((b) => ({ ...b, [code]: false }));
+    }
+  }
+
+  async function remove(code: string) {
+    if (!confirm(ar ? "حذف المفتاح المحفوظ؟" : "Delete saved key?")) return;
+    setBusy((b) => ({ ...b, [code]: true }));
+    try {
+      await removeKey({ data: { code } });
+      toast.success(ar ? "تم الحذف" : "Removed");
+      await reloadKeys();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy((b) => ({ ...b, [code]: false }));
+    }
   }
 
   return (
@@ -68,8 +102,8 @@ function AdminProviders() {
       </div>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "كل استدعاءات AI تمر عبر BMK Gateway. يمكنك ربط مزوّدات مجانية مثل Groq, OpenRouter, Together, Cerebras, Mistral و غيرها بإضافة مفتاح API الخاص بها كسرّ على الخادم."
-          : "All AI calls route through the BMK Gateway. Plug in free providers like Groq, OpenRouter, Together, Cerebras, Mistral and more by adding their API key as a server secret."}
+          ? "أضف مفاتيح API للمزوّدات مباشرة من هنا. تُخزَّن بأمان (مرئية للمسؤولين فقط) ويستخدمها BMK Gateway تلقائياً."
+          : "Add provider API keys directly here. Stored securely (admin-only) and used by BMK Gateway automatically."}
       </p>
 
       <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
@@ -79,7 +113,7 @@ function AdminProviders() {
               <th className="text-start p-3">Code</th>
               <th className="text-start p-3">Name</th>
               <th className="text-start p-3">{ar ? "النموذج الافتراضي" : "Default Model"}</th>
-              <th className="text-start p-3">{ar ? "مفتاح API" : "API Key"}</th>
+              <th className="text-start p-3 min-w-[320px]">{ar ? "مفتاح API" : "API Key"}</th>
               <th className="text-start p-3">Status</th>
               <th className="p-3" />
             </tr>
@@ -87,6 +121,8 @@ function AdminProviders() {
           <tbody>
             {rows.map((r) => {
               const k = keys[r.code];
+              const isBusy = busy[r.code];
+              const show = reveal[r.code];
               return (
                 <tr key={r.id} className="border-t border-border/30 align-top">
                   <td className="p-3 font-mono text-gold whitespace-nowrap">
@@ -99,11 +135,12 @@ function AdminProviders() {
                   <td className="p-3 text-cream/70 font-mono text-xs">{r.default_model}</td>
                   <td className="p-3">
                     {k?.envKey ? (
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           {k.configured ? (
                             <span className="inline-flex items-center gap-1 rounded bg-emerald-500/20 text-emerald-300 px-2 py-0.5 text-xs">
                               <Check className="h-3 w-3" /> {ar ? "مُهيّأ" : "Configured"}
+                              <span className="text-emerald-200/70">· {k.source}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 text-amber-300 px-2 py-0.5 text-xs">
@@ -111,27 +148,55 @@ function AdminProviders() {
                             </span>
                           )}
                           <code className="text-[11px] text-cream/60">{k.envKey}</code>
-                        </div>
-                        {!k.configured && (
-                          <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <button
-                              onClick={() => copyMsg(k.envKey!, r.name)}
-                              className="inline-flex items-center gap-1 rounded border border-gold/40 text-gold px-2 py-0.5 hover:bg-gold/10"
+                          {k.signupUrl && (
+                            <a
+                              href={k.signupUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] text-cream/70 hover:text-cream"
                             >
-                              <Copy className="h-3 w-3" /> {ar ? "اطلب الإضافة" : "Request add"}
+                              <ExternalLink className="h-3 w-3" /> {ar ? "احصل على مفتاح" : "Get key"}
+                            </a>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="relative flex-1">
+                            <input
+                              type={show ? "text" : "password"}
+                              value={drafts[r.code] ?? ""}
+                              onChange={(e) => setDrafts((d) => ({ ...d, [r.code]: e.target.value }))}
+                              placeholder={k.source === "env" ? (ar ? "مُعرَّف من البيئة — يمكن التجاوز" : "Set via env — override here") : (ar ? "الصق مفتاح API…" : "Paste API key…")}
+                              className="w-full rounded bg-card border border-border/40 ps-2 pe-8 py-1.5 text-cream text-xs font-mono placeholder:text-cream/40"
+                              autoComplete="off"
+                              spellCheck={false}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setReveal((s) => ({ ...s, [r.code]: !s[r.code] }))}
+                              className="absolute end-1 top-1/2 -translate-y-1/2 p-1 text-cream/50 hover:text-cream"
+                              aria-label={show ? "Hide" : "Show"}
+                            >
+                              {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                             </button>
-                            {k.signupUrl && (
-                              <a
-                                href={k.signupUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-cream/70 hover:text-cream"
-                              >
-                                <ExternalLink className="h-3 w-3" /> {ar ? "احصل على مفتاح" : "Get key"}
-                              </a>
-                            )}
                           </div>
-                        )}
+                          <button
+                            onClick={() => save(r.code)}
+                            disabled={isBusy || !(drafts[r.code]?.trim())}
+                            className="inline-flex items-center gap-1 rounded border border-gold/40 text-gold px-2 py-1 text-xs hover:bg-gold/10 disabled:opacity-40"
+                          >
+                            <Save className="h-3 w-3" /> {ar ? "حفظ" : "Save"}
+                          </button>
+                          {k.source === "db" && (
+                            <button
+                              onClick={() => remove(r.code)}
+                              disabled={isBusy}
+                              className="inline-flex items-center gap-1 rounded border border-red-500/40 text-red-300 px-2 py-1 text-xs hover:bg-red-500/10 disabled:opacity-40"
+                              title={ar ? "حذف" : "Remove"}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <span className="text-xs text-cream/50">{ar ? "محلي/بدون مفتاح" : "Local / no key"}</span>
@@ -159,9 +224,9 @@ function AdminProviders() {
           <KeyRound className="h-4 w-4" /> {ar ? "كيف تضيف مفتاح API" : "How to add an API key"}
         </div>
         <ol className="list-decimal ms-5 space-y-1 text-xs">
-          <li>{ar ? "اضغط «احصل على مفتاح» بجانب المزوّد وأنشئ مفتاحاً مجانياً." : "Click \"Get key\" next to the provider and create a free key."}</li>
-          <li>{ar ? "اضغط «اطلب الإضافة» لنسخ رسالة جاهزة، ثم الصقها في محادثة Lovable." : "Click \"Request add\" to copy a ready message, then paste it in Lovable chat."}</li>
-          <li>{ar ? "بعد حفظ المفتاح سيظهر «مُهيّأ» ويصبح المزوّد قابلاً للاستخدام." : "Once saved, the row shows \"Configured\" and the provider is usable."}</li>
+          <li>{ar ? "اضغط «احصل على مفتاح» بجانب المزوّد وأنشئ مفتاحاً مجانياً." : "Click \"Get key\" to create a free key with the provider."}</li>
+          <li>{ar ? "الصق المفتاح في الحقل ثم اضغط «حفظ» — يُخزَّن بأمان لمسؤولي المنصة فقط." : "Paste the key into the field and click \"Save\" — stored securely (admins only)."}</li>
+          <li>{ar ? "يستخدم BMK Gateway المفتاح فوراً. مفاتيح البيئة لها الأولوية." : "BMK Gateway uses the key immediately. Env keys take precedence over DB keys."}</li>
         </ol>
       </div>
     </div>
