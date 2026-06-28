@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 
 /** List the signed-in user's conversations. */
 export const listConversations = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("assistant_conversations")
@@ -18,7 +18,7 @@ export const listConversations = createServerFn({ method: "POST" })
 
 /** Get one conversation with its messages. */
 export const getConversation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .inputValidator((d: { conversationId: string }) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: conv, error: ce } = await context.supabase
@@ -39,7 +39,7 @@ export const getConversation = createServerFn({ method: "POST" })
 
 /** Delete a conversation. */
 export const deleteConversation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .inputValidator((d: { conversationId: string }) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
@@ -52,7 +52,7 @@ export const deleteConversation = createServerFn({ method: "POST" })
 
 /** Send a message to an agent. Creates the conversation if needed; persists user + assistant turns. */
 export const sendMessage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .inputValidator((d: { conversationId?: string; agentId: string; message: string }) =>
     z.object({
       conversationId: z.string().uuid().optional(),
@@ -147,7 +147,7 @@ export const sendMessage = createServerFn({ method: "POST" })
 
 /** Public list of enabled agents (slim) for the assistant picker. */
 export const listAgents = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAuthOrTest])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("ai_agents")
