@@ -20,6 +20,7 @@ type Offer = {
   start_date: string | null;
   status: string;
   contract_text: string | null;
+  contract_id: string | null;
   created_at: string;
   virtual_companies: { name_en: string; name_ar: string } | null;
 };
@@ -30,24 +31,40 @@ function VirtualOffersPage() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const navigate = useNavigate();
+  const acceptOffer = useServerFn(acceptOfferAndCreateContract);
+
   const t = ar
-    ? { title: "عروض العمل الافتراضية", none: "لا توجد عروض بعد. أكمل مقابلة افتراضية لتحصل على عرض.", accept: "قبول العرض", accepted: "مقبول", decline: "رفض", declined: "مرفوض", pending: "بانتظار قرارك", salary: "الراتب الافتراضي", start: "تاريخ البدء", contract: "ملخص العقد", company: "الشركة" }
-    : { title: "Virtual Job Offers", none: "No offers yet. Complete a virtual interview to receive one.", accept: "Accept Offer", accepted: "Accepted", decline: "Decline", declined: "Declined", pending: "Awaiting your decision", salary: "Virtual salary", start: "Start date", contract: "Contract summary", company: "Company" };
+    ? { title: "عروض العمل الافتراضية", none: "لا توجد عروض بعد. أكمل مقابلة افتراضية لتحصل على عرض.", accept: "قبول العرض وعرض العقد", accepted: "مقبول", decline: "رفض", declined: "مرفوض", pending: "بانتظار قرارك", salary: "الراتب الافتراضي", start: "تاريخ البدء", contract: "ملخص العقد", company: "الشركة", viewContract: "عرض العقد", processing: "جاري التحضير…" }
+    : { title: "Virtual Job Offers", none: "No offers yet. Complete a virtual interview to receive one.", accept: "Accept & View Contract", accepted: "Accepted", decline: "Decline", declined: "Declined", pending: "Awaiting your decision", salary: "Virtual salary", start: "Start date", contract: "Contract summary", company: "Company", viewContract: "View Contract", processing: "Preparing…" };
+
+  const [busy, setBusy] = useState<string | null>(null);
 
   async function load() {
     const { data } = await supabase
       .from("virtual_offers")
-      .select("id,job_title,virtual_salary,currency,start_date,status,contract_text,created_at,virtual_companies(name_en,name_ar)")
+      .select("id,job_title,virtual_salary,currency,start_date,status,contract_text,contract_id,created_at,virtual_companies(name_en,name_ar)")
       .order("created_at", { ascending: false });
     setOffers((data ?? []) as unknown as Offer[]);
     setLoading(false);
   }
   useEffect(() => { load(); }, []);
 
-  async function setStatus(id: string, status: "accepted" | "declined") {
-    const { error } = await supabase.from("virtual_offers").update({ status }).eq("id", id);
+  async function handleAccept(id: string) {
+    setBusy(id);
+    try {
+      const res = await acceptOffer({ data: { offerId: id, language: lang } });
+      navigate({ to: "/contract/$id", params: { id: res.contractId } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function handleDecline(id: string) {
+    const { error } = await supabase.from("virtual_offers").update({ status: "declined" }).eq("id", id);
     if (error) return toast.error(error.message);
-    toast.success(ar ? "تم التحديث" : "Updated");
+    toast.success(ar ? "تم الرفض" : "Declined");
     load();
   }
 
@@ -81,8 +98,13 @@ function VirtualOffersPage() {
               {o.contract_text && <p className="text-xs text-cream/60 leading-relaxed border-t border-border/30 pt-3 mb-3">{o.contract_text}</p>}
               {o.status === "pending" && (
                 <div className="flex gap-2">
-                  <button onClick={() => setStatus(o.id, "accepted")} className="inline-flex items-center gap-1 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-navy-deep hover:bg-gold-soft"><CheckCircle2 className="h-3.5 w-3.5" />{t.accept}</button>
-                  <button onClick={() => setStatus(o.id, "declined")} className="rounded-md border border-border/60 px-4 py-2 text-xs text-cream hover:border-red-400 hover:text-red-400">{t.decline}</button>
+                  <button onClick={() => handleAccept(o.id)} disabled={busy === o.id} className="inline-flex items-center gap-1 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-50"><CheckCircle2 className="h-3.5 w-3.5" />{busy === o.id ? t.processing : t.accept}</button>
+                  <button onClick={() => handleDecline(o.id)} className="rounded-md border border-border/60 px-4 py-2 text-xs text-cream hover:border-red-400 hover:text-red-400">{t.decline}</button>
+                </div>
+              )}
+              {o.status === "accepted" && o.contract_id && (
+                <div className="flex gap-2">
+                  <Link to="/contract/$id" params={{ id: o.contract_id }} className="inline-flex items-center gap-1 rounded-md border border-gold/40 px-4 py-2 text-xs font-semibold text-gold hover:bg-gold hover:text-navy-deep transition"><FileSignature className="h-3.5 w-3.5" />{t.viewContract}</Link>
                 </div>
               )}
             </div>
