@@ -29,6 +29,7 @@ import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authen
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
 import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authenticated/vacancies'
 import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
+import { Route as AuthenticatedTranscriptRouteImport } from './routes/_authenticated/transcript'
 import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
@@ -83,6 +84,7 @@ import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
@@ -197,6 +199,11 @@ const AuthenticatedVacanciesRoute = AuthenticatedVacanciesRouteImport.update({
 const AuthenticatedTreasuryRoute = AuthenticatedTreasuryRouteImport.update({
   id: '/treasury',
   path: '/treasury',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTranscriptRoute = AuthenticatedTranscriptRouteImport.update({
+  id: '/transcript',
+  path: '/transcript',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
@@ -497,6 +504,12 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminScenariosRoute =
+  AuthenticatedAdminScenariosRouteImport.update({
+    id: '/admin/scenarios',
+    path: '/admin/scenarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPermissionsRoute =
   AuthenticatedAdminPermissionsRouteImport.update({
     id: '/admin/permissions',
@@ -641,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/tax': typeof AuthenticatedTaxRoute
+  '/transcript': typeof AuthenticatedTranscriptRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
   '/vacancies': typeof AuthenticatedVacanciesRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
@@ -662,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
+  '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -730,6 +745,7 @@ export interface FileRoutesByTo {
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/tax': typeof AuthenticatedTaxRoute
+  '/transcript': typeof AuthenticatedTranscriptRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
   '/vacancies': typeof AuthenticatedVacanciesRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
@@ -751,6 +767,7 @@ export interface FileRoutesByTo {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
+  '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -821,6 +838,7 @@ export interface FileRoutesById {
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/tax': typeof AuthenticatedTaxRoute
+  '/_authenticated/transcript': typeof AuthenticatedTranscriptRoute
   '/_authenticated/treasury': typeof AuthenticatedTreasuryRoute
   '/_authenticated/vacancies': typeof AuthenticatedVacanciesRoute
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
@@ -842,6 +860,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
+  '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -912,6 +931,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/security'
     | '/tax'
+    | '/transcript'
     | '/treasury'
     | '/vacancies'
     | '/virtual-jobs'
@@ -933,6 +953,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
+    | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
     | '/interview/$id'
@@ -1001,6 +1022,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/security'
     | '/tax'
+    | '/transcript'
     | '/treasury'
     | '/vacancies'
     | '/virtual-jobs'
@@ -1022,6 +1044,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
+    | '/admin/scenarios'
     | '/admin/users'
     | '/admin/vacancies'
     | '/interview/$id'
@@ -1091,6 +1114,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sales'
     | '/_authenticated/security'
     | '/_authenticated/tax'
+    | '/_authenticated/transcript'
     | '/_authenticated/treasury'
     | '/_authenticated/vacancies'
     | '/_authenticated/virtual-jobs'
@@ -1112,6 +1136,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/permissions'
+    | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/users'
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/interview/$id'
@@ -1280,6 +1305,13 @@ declare module '@tanstack/react-router' {
       path: '/treasury'
       fullPath: '/treasury'
       preLoaderRoute: typeof AuthenticatedTreasuryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/transcript': {
+      id: '/_authenticated/transcript'
+      path: '/transcript'
+      fullPath: '/transcript'
+      preLoaderRoute: typeof AuthenticatedTranscriptRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tax': {
@@ -1660,6 +1692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/scenarios': {
+      id: '/_authenticated/admin/scenarios'
+      path: '/admin/scenarios'
+      fullPath: '/admin/scenarios'
+      preLoaderRoute: typeof AuthenticatedAdminScenariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/permissions': {
       id: '/_authenticated/admin/permissions'
       path: '/admin/permissions'
@@ -1824,6 +1863,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
+  AuthenticatedTranscriptRoute: typeof AuthenticatedTranscriptRoute
   AuthenticatedTreasuryRoute: typeof AuthenticatedTreasuryRoute
   AuthenticatedVacanciesRoute: typeof AuthenticatedVacanciesRoute
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
@@ -1842,6 +1882,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
+  AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
@@ -1897,6 +1938,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedTaxRoute: AuthenticatedTaxRoute,
+  AuthenticatedTranscriptRoute: AuthenticatedTranscriptRoute,
   AuthenticatedTreasuryRoute: AuthenticatedTreasuryRoute,
   AuthenticatedVacanciesRoute: AuthenticatedVacanciesRoute,
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
@@ -1915,6 +1957,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
+  AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
