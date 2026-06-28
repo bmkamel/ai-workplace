@@ -23,7 +23,7 @@
  */
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type User } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
 function isNewSupabaseApiKey(value: string): boolean {
@@ -84,12 +84,14 @@ export const requireAuthOrTest = createMiddleware({ type: "function" }).server(a
         supabase,
         userId: testUserId,
         claims: {
-          sub: testUserId,
           id: testUserId,
           email: "playwright-test@bmk.local",
           role: "authenticated",
           aud: "authenticated",
-        } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"],
+          app_metadata: {},
+          user_metadata: {},
+          created_at: new Date().toISOString(),
+        } as unknown as User,
       },
     });
   }
