@@ -35,8 +35,8 @@ function AdminAiAgents() {
         const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
         setIsAdmin((r ?? []).some((x: { role: string }) => x.role === "admin"));
       }
-      const [{ data: a }, { data: s }, { data: l }] = await Promise.all([
-        supabase.from("ai_agents").select("*").order("name_en"),
+      const [a, { data: s }, { data: l }] = await Promise.all([
+        adminListAgents().catch(() => [] as Agent[]),
         supabase.from("ai_skills").select("id,name_en,name_ar,category_id").order("name_en"),
         supabase.from("ai_agent_skills").select("*"),
       ]);
