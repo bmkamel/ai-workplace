@@ -1,15 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { MINI_CHALLENGES } from "@/data/mini-challenges";
 
 const submitSchema = z.object({
   challengeKey: z.string().min(1).max(120),
   challengeType: z.enum(["mcq", "journal", "interview"]),
   stage: z.string().min(1).max(60),
-  // MCQ
+  // MCQ — only the user's selection comes from the client
   selectedOptionKey: z.string().max(20).optional(),
-  correctOptionKey: z.string().max(20).optional(),
-  // Journal
+  // Journal — only the user's submitted lines come from the client
   journalLines: z
     .array(
       z.object({
@@ -20,23 +20,8 @@ const submitSchema = z.object({
     )
     .max(20)
     .optional(),
-  expectedLines: z
-    .array(
-      z.object({
-        account: z.string().max(120),
-        debit: z.number().nonnegative(),
-        credit: z.number().nonnegative(),
-      }),
-    )
-    .max(20)
-    .optional(),
   // Interview
-  question: z.string().max(2000).optional(),
   answer: z.string().max(8000).optional(),
-  rubric: z.array(z.string()).max(10).optional(),
-  topic: z.string().max(60).optional(),
-  // Reward
-  xp: z.number().int().nonnegative().max(500).default(0),
   lang: z.enum(["ar", "en"]).default("ar"),
 });
 
