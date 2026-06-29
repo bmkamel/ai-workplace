@@ -209,71 +209,244 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Link to="/virtual-jobs" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.jobs}</Link>
-        <Link to="/virtual-offers" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "عروض العمل" : "Offers"}</Link>
-        <Link to="/vacancies" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الشواغر" : "Vacancies"}</Link>
-        <Link to="/applications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "طلباتي" : "Applications"}</Link>
-        <Link to="/workspace" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المكتب الافتراضي" : "Workspace"}</Link>
-        <Link to="/erp" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "محاكي ERP" : "ERP Simulator"}</Link>
-        <Link to="/academy/$slug" params={{ slug: "ifrs" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IFRS" : "IFRS Academy"}</Link>
-        <Link to="/academy/$slug" params={{ slug: "ipsas" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IPSAS" : "IPSAS Academy"}</Link>
-        <Link to="/certificates" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "شهاداتي" : "Certificates"}</Link>
-        <Link to="/knowledge" className="rounded-md bg-card/60 border border-gold/40 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "قاعدة المعرفة" : "Knowledge Base"}</Link>
-        <Link to="/insights" className="rounded-md bg-card/60 border border-gold/40 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "رؤى" : "Insights"}</Link>
-        <Link to="/tax" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الضرائب" : "Tax"}</Link>
-        <Link to="/payroll" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الرواتب" : "Payroll"}</Link>
-        <Link to="/treasury" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الخزينة" : "Treasury"}</Link>
-        <Link to="/procurement" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المشتريات" : "Procurement"}</Link>
-        <Link to="/inventory" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المخزون" : "Inventory"}</Link>
-        <Link to="/fixed-assets" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الأصول الثابتة" : "Fixed Assets"}</Link>
-        <Link to="/crm" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">CRM</Link>
-        <Link to="/sales" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المبيعات" : "Sales"}</Link>
-        <Link to="/budgets" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الموازنات" : "Budgets"}</Link>
-        <Link to="/financial-reports" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "التقارير المالية" : "Reports"}</Link>
-        <Link to="/workflows" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الموافقات" : "Workflows"}</Link>
-        <Link to="/analytics" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليلات" : "Analytics"}</Link>
-        <Link to="/notifications" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الإشعارات" : "Notifications"}</Link>
-        <Link to="/career-paths" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{t.paths}</Link>
-        <Link to="/career-progression" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مساري المهني" : "My Career"}</Link>
-        <Link to="/office" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المكتب الرقمي" : "Digital Office"}</Link>
-        <Link to="/achievements" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "إنجازاتي" : "Achievements"}</Link>
-        <Link to="/documents" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تحليل المستندات" : "Documents"}</Link>
-        <Link to="/fraud-detection" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "كشف الاحتيال" : "Fraud Detection"}</Link>
-        <Link to="/risk" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المخاطر والامتثال" : "Risk & Compliance"}</Link>
-        <Link to="/contracts" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "العقود" : "Contracts"}</Link>
-        <Link to="/projects" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "المشاريع" : "Projects"}</Link>
-        <Link to="/bank-reconciliation" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "تسوية البنوك" : "Bank Recon"}</Link>
-        <Link to="/loans" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "القروض" : "Loans"}</Link>
-        <Link to="/investments" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الاستثمارات" : "Investments"}</Link>
-        <Link to="/esg" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الاستدامة" : "ESG"}</Link>
-        <Link to="/manufacturing" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "التصنيع" : "Manufacturing"}</Link>
-        <Link to="/pos" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "نقاط البيع" : "POS"}</Link>
-        <Link to="/document-registry" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أرشيف المستندات" : "Doc Registry"}</Link>
-        <Link to="/office-skills" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "مهارات Office" : "Office Skills"}</Link>
-        <Link to="/assistant" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
-          <Sparkles className="h-4 w-4" /> {ar ? "المساعد الذكي" : "AI Assistant"}
-        </Link>
-        {roles.includes("admin") && (
-          <>
-            <Link to="/admin/users" className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">
-              <Users className="h-4 w-4" /> {t.admin}
-            </Link>
-            <Link to="/admin/ai-skills" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مهارات AI" : "AI Skills"}</Link>
-            <Link to="/admin/ai-agents" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "وكلاء AI" : "AI Agents"}</Link>
-            <Link to="/admin/modules" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل الوحدات" : "Modules"}</Link>
-            <Link to="/admin/ai-providers" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "مزوّدو AI" : "AI Providers"}</Link>
-            <Link to="/admin/audit-logs" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "سجل التدقيق" : "Audit Logs"}</Link>
-            <Link to="/admin/companies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشركات" : "Companies"}</Link>
-            <Link to="/admin/departments" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الأقسام" : "Departments"}</Link>
-            <Link to="/admin/job-grades" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الدرجات" : "Grades"}</Link>
-            <Link to="/admin/competencies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الكفاءات" : "Competencies"}</Link>
-            <Link to="/admin/vacancies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشواغر" : "Vacancies"}</Link>
-            <Link to="/admin/content" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "محتوى الموقع" : "Site Content"}</Link>
-          </>
+      <ModulesHub ar={ar} isAdmin={roles.includes("admin")} />
+    </div>
+  );
+}
+
+// ---------- Modules Hub: organized, searchable, with favorites ----------
+
+type ModuleItem = {
+  to: string;
+  params?: Record<string, string>;
+  ar: string;
+  en: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  highlight?: boolean;
+};
+
+type ModuleGroup = {
+  ar: string;
+  en: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  items: ModuleItem[];
+};
+
+const GROUPS: ModuleGroup[] = [
+  {
+    ar: "المسار المهني", en: "Career Track", Icon: Briefcase,
+    items: [
+      { to: "/virtual-jobs", ar: "الوظائف الافتراضية", en: "Virtual Jobs", Icon: Briefcase, highlight: true },
+      { to: "/virtual-offers", ar: "عروض العمل", en: "Offers", Icon: Mail },
+      { to: "/vacancies", ar: "الشواغر", en: "Vacancies", Icon: ClipboardList },
+      { to: "/applications", ar: "طلباتي", en: "Applications", Icon: FileText },
+      { to: "/workspace", ar: "المكتب الافتراضي", en: "Workspace", Icon: Building2 },
+      { to: "/office", ar: "المكتب الرقمي", en: "Digital Office", Icon: Cog },
+      { to: "/career-paths", ar: "المسارات المهنية", en: "Career Paths", Icon: Network },
+      { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
+      { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
+      { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
+    ],
+  },
+  {
+    ar: "المحاسبة والمالية", en: "Accounting & Finance", Icon: Wallet,
+    items: [
+      { to: "/erp", ar: "محاكي ERP", en: "ERP Simulator", Icon: Database, highlight: true },
+      { to: "/financial-reports", ar: "التقارير المالية", en: "Financial Reports", Icon: BarChart3 },
+      { to: "/budgets", ar: "الموازنات", en: "Budgets", Icon: PieChart },
+      { to: "/treasury", ar: "الخزينة", en: "Treasury", Icon: Wallet },
+      { to: "/tax", ar: "الضرائب", en: "Tax", Icon: Receipt },
+      { to: "/payroll", ar: "الرواتب", en: "Payroll", Icon: HandCoins },
+      { to: "/fixed-assets", ar: "الأصول الثابتة", en: "Fixed Assets", Icon: Boxes },
+      { to: "/bank-reconciliation", ar: "تسوية البنوك", en: "Bank Recon", Icon: Banknote },
+      { to: "/loans", ar: "القروض", en: "Loans", Icon: HandCoins },
+      { to: "/investments", ar: "الاستثمارات", en: "Investments", Icon: TrendingUp },
+    ],
+  },
+  {
+    ar: "العمليات والتشغيل", en: "Operations", Icon: Workflow,
+    items: [
+      { to: "/procurement", ar: "المشتريات", en: "Procurement", Icon: ShoppingCart },
+      { to: "/inventory", ar: "المخزون", en: "Inventory", Icon: Package },
+      { to: "/sales", ar: "المبيعات", en: "Sales", Icon: LineChart },
+      { to: "/crm", ar: "CRM", en: "CRM", Icon: Users },
+      { to: "/manufacturing", ar: "التصنيع", en: "Manufacturing", Icon: Factory },
+      { to: "/pos", ar: "نقاط البيع", en: "POS", Icon: Store },
+      { to: "/projects", ar: "المشاريع", en: "Projects", Icon: Target },
+      { to: "/contracts", ar: "العقود", en: "Contracts", Icon: FileText },
+      { to: "/workflows", ar: "الموافقات", en: "Workflows", Icon: Workflow },
+      { to: "/notifications", ar: "الإشعارات", en: "Notifications", Icon: Bell },
+    ],
+  },
+  {
+    ar: "الذكاء والتحليلات", en: "Intelligence & Analytics", Icon: Brain,
+    items: [
+      { to: "/assistant", ar: "المساعد الذكي", en: "AI Assistant", Icon: Sparkles, highlight: true },
+      { to: "/insights", ar: "رؤى", en: "Insights", Icon: PieChart, highlight: true },
+      { to: "/analytics", ar: "تحليلات", en: "Analytics", Icon: BarChart3 },
+      { to: "/documents", ar: "تحليل المستندات", en: "Documents", Icon: FileSearch },
+      { to: "/fraud-detection", ar: "كشف الاحتيال", en: "Fraud Detection", Icon: ShieldAlert },
+      { to: "/risk", ar: "المخاطر والامتثال", en: "Risk & Compliance", Icon: Shield },
+      { to: "/esg", ar: "الاستدامة", en: "ESG", Icon: Leaf },
+    ],
+  },
+  {
+    ar: "التعلم والمعرفة", en: "Learning & Knowledge", Icon: GraduationCap,
+    items: [
+      { to: "/academy/$slug", params: { slug: "ifrs" }, ar: "أكاديمية IFRS", en: "IFRS Academy", Icon: BookOpen },
+      { to: "/academy/$slug", params: { slug: "ipsas" }, ar: "أكاديمية IPSAS", en: "IPSAS Academy", Icon: BookOpen },
+      { to: "/knowledge", ar: "قاعدة المعرفة", en: "Knowledge Base", Icon: Library, highlight: true },
+      { to: "/office-skills", ar: "مهارات Office", en: "Office Skills", Icon: GraduationCap },
+      { to: "/document-registry", ar: "أرشيف المستندات", en: "Doc Registry", Icon: Archive },
+    ],
+  },
+];
+
+const ADMIN_GROUP: ModuleGroup = {
+  ar: "إدارة المنصة", en: "Platform Admin", Icon: Settings2,
+  items: [
+    { to: "/admin/users", ar: "المستخدمون", en: "Users", Icon: Users },
+    { to: "/admin/companies", ar: "الشركات", en: "Companies", Icon: Building2 },
+    { to: "/admin/departments", ar: "الأقسام", en: "Departments", Icon: Network },
+    { to: "/admin/job-grades", ar: "الدرجات", en: "Grades", Icon: BadgeCheck },
+    { to: "/admin/competencies", ar: "الكفاءات", en: "Competencies", Icon: Target },
+    { to: "/admin/vacancies", ar: "الشواغر", en: "Vacancies", Icon: ClipboardList },
+    { to: "/admin/content", ar: "محتوى الموقع", en: "Site Content", Icon: FileText },
+    { to: "/admin/ai-skills", ar: "مهارات AI", en: "AI Skills", Icon: Sparkles },
+    { to: "/admin/ai-agents", ar: "وكلاء AI", en: "AI Agents", Icon: Brain },
+    { to: "/admin/ai-providers", ar: "مزوّدو AI", en: "AI Providers", Icon: Cog },
+    { to: "/admin/modules", ar: "سجل الوحدات", en: "Modules", Icon: Database },
+    { to: "/admin/audit-logs", ar: "سجل التدقيق", en: "Audit Logs", Icon: FileSearch },
+  ],
+};
+
+function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
+  const [query, setQuery] = useState("");
+  const [favs, setFavs] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try { return JSON.parse(localStorage.getItem("bmk:dash:favs") || "[]"); } catch { return []; }
+  });
+  const [activeTab, setActiveTab] = useState<string>("all");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") localStorage.setItem("bmk:dash:favs", JSON.stringify(favs));
+  }, [favs]);
+
+  const groups = useMemo(() => isAdmin ? [...GROUPS, ADMIN_GROUP] : GROUPS, [isAdmin]);
+
+  const keyOf = (it: ModuleItem) => it.to + JSON.stringify(it.params || {});
+  const toggleFav = (k: string) => setFavs((f) => f.includes(k) ? f.filter((x) => x !== k) : [...f, k]);
+
+  const q = query.trim().toLowerCase();
+  const matches = (it: ModuleItem) => !q || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q);
+
+  const favItems = groups.flatMap((g) => g.items).filter((it) => favs.includes(keyOf(it)));
+
+  const tabs = [
+    { id: "all", ar: "الكل", en: "All" },
+    ...(favItems.length ? [{ id: "fav", ar: "المفضلة", en: "Favorites" }] : []),
+    ...groups.map((g, i) => ({ id: `g${i}`, ar: g.ar, en: g.en })),
+  ];
+
+  const visibleGroups = activeTab === "all"
+    ? groups
+    : activeTab === "fav"
+      ? [{ ar: "المفضلة", en: "Favorites", Icon: Star, items: favItems }]
+      : [groups[parseInt(activeTab.slice(1), 10)]];
+
+  return (
+    <section className="mt-8 rounded-2xl border border-border/40 bg-card/30 p-5 backdrop-blur">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-gold">{ar ? "وحدات المنصة" : "Platform Modules"}</h2>
+          <p className="text-xs text-cream/60 mt-1">
+            {ar ? "تصفح أو ابحث عن أي وحدة، وثبّت المفضّلة للوصول السريع." : "Browse, search, and pin favorites for quick access."}
+          </p>
+        </div>
+        <div className="relative md:w-72">
+          <Search className="absolute top-1/2 -translate-y-1/2 start-3 h-4 w-4 text-cream/50" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={ar ? "ابحث عن وحدة…" : "Search modules…"}
+            className="w-full rounded-lg border border-border/50 bg-background/60 ps-9 pe-3 py-2 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-1.5 border-b border-border/30 pb-3">
+        {tabs.map((tb) => (
+          <button
+            key={tb.id}
+            onClick={() => setActiveTab(tb.id)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              activeTab === tb.id
+                ? "bg-gold text-background"
+                : "bg-card/50 text-cream/70 hover:text-gold hover:bg-card"
+            }`}
+          >
+            {ar ? tb.ar : tb.en}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 space-y-6">
+        {visibleGroups.map((g) => {
+          const items = g.items.filter(matches);
+          if (!items.length) return null;
+          const GIcon = g.Icon;
+          return (
+            <div key={g.ar}>
+              <div className="mb-3 flex items-center gap-2 text-gold">
+                <GIcon className="h-4 w-4" />
+                <h3 className="text-sm font-bold">{ar ? g.ar : g.en}</h3>
+                <span className="text-[10px] text-cream/40">({items.length})</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                {items.map((it) => {
+                  const k = keyOf(it);
+                  const isFav = favs.includes(k);
+                  const Icon = it.Icon;
+                  return (
+                    <div key={k} className="group relative">
+                      <Link
+                        to={it.to}
+                        params={it.params as never}
+                        className={`flex h-full items-start gap-2.5 rounded-xl border p-3 transition ${
+                          it.highlight
+                            ? "border-gold/50 bg-gold/5 hover:bg-gold/10"
+                            : "border-border/40 bg-card/40 hover:border-gold/60 hover:bg-card/70"
+                        }`}
+                      >
+                        <span className={`mt-0.5 rounded-md p-1.5 ${it.highlight ? "bg-gold/15 text-gold" : "bg-background/40 text-cream/80 group-hover:text-gold"}`}>
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="text-xs font-semibold leading-tight text-cream group-hover:text-gold">
+                          {ar ? it.ar : it.en}
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.preventDefault(); toggleFav(k); }}
+                        className={`absolute top-1.5 end-1.5 rounded-md p-1 opacity-0 transition group-hover:opacity-100 ${isFav ? "opacity-100 text-gold" : "text-cream/50 hover:text-gold"}`}
+                        aria-label={isFav ? (ar ? "إزالة من المفضلة" : "Unpin") : (ar ? "أضف للمفضلة" : "Pin")}
+                      >
+                        {isFav ? <Star className="h-3.5 w-3.5 fill-current" /> : <StarOff className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        {visibleGroups.every((g) => g.items.filter(matches).length === 0) && (
+          <div className="rounded-lg border border-dashed border-border/40 p-8 text-center text-sm text-cream/50">
+            {ar ? "لا توجد نتائج مطابقة" : "No matching modules"}
+          </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
