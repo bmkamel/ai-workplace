@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Send, Plus, Trash2, Bot, Loader2 } from "lucide-react";
+import { Sparkles, Send, Plus, Trash2, Bot, Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import {
@@ -10,6 +10,9 @@ import {
   sendMessage,
   deleteConversation,
 } from "@/lib/assistant.functions";
+import { transcribeAudio } from "@/lib/transcribe.functions";
+import { TTSReader } from "@/components/tts/TTSReader";
+import { useTTS } from "@/lib/use-tts";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
   head: () => ({ meta: [{ title: "BMK AI Assistant" }] }),
@@ -32,6 +35,15 @@ function AssistantPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingConv, setLoadingConv] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("bmk_assistant_autospeak") !== "0";
+  });
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const { speak, stop: stopTTS } = useTTS({ language: ar ? "ar" : "en" });
 
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,6 +111,9 @@ function AssistantPage() {
       });
       setActiveConvId(res.conversationId);
       setMessages((m) => [...m, res.message]);
+      if (autoSpeak && res.message.content) {
+        speak(res.message.content).catch(() => {});
+      }
       // refresh sidebar
       const cv = await listConversations();
       setConversations(cv);
@@ -107,6 +122,57 @@ function AssistantPage() {
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
     } finally {
       setSending(false);
+    }
+  }
+
+  function toggleAutoSpeak() {
+    setAutoSpeak((v) => {
+      const next = !v;
+      if (typeof window !== "undefined") localStorage.setItem("bmk_assistant_autospeak", next ? "1" : "0");
+      if (!next) stopTTS();
+      return next;
+    });
+  }
+
+  async function startRecording() {
+    if (recording || transcribing) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: mime });
+        if (blob.size < 1024) { toast.error(ar ? "التسجيل قصير جداً" : "Recording too short"); return; }
+        setTranscribing(true);
+        try {
+          const buf = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = "";
+          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+          const base64 = btoa(binary);
+          const { text } = await transcribeAudio({ data: { audioBase64: base64, mime, language: ar ? "ar" : "en" } });
+          if (text) setInput((prev) => (prev ? prev + " " : "") + text);
+        } catch (err) {
+          toast.error((err as Error).message);
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch (e) {
+      toast.error(ar ? "تعذّر الوصول للميكروفون" : "Microphone access denied");
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorderRef.current && recording) {
+      mediaRecorderRef.current.stop();
+      setRecording(false);
     }
   }
 
@@ -197,6 +263,15 @@ function AssistantPage() {
               {activeAgent?.persona && (
                 <div className="text-xs text-muted-foreground hidden md:block max-w-md truncate">{activeAgent.persona}</div>
               )}
+              <button
+                type="button"
+                onClick={toggleAutoSpeak}
+                title={ar ? "نطق الردود تلقائياً" : "Auto-speak replies"}
+                className={`ms-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${autoSpeak ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}
+              >
+                {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                {ar ? (autoSpeak ? "نطق تلقائي" : "صامت") : (autoSpeak ? "Auto voice" : "Muted")}
+              </button>
             </header>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -215,12 +290,17 @@ function AssistantPage() {
               )}
               {messages.filter((m) => m.role !== "system").map((m) => (
                 <div key={m.id} className={`flex ${m.role === "user" ? (ar ? "justify-start" : "justify-end") : (ar ? "justify-end" : "justify-start")}`}>
-                  <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
-                      m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
-                    }`}
-                  >
-                    {m.content}
+                  <div className={`max-w-[80%] flex items-start gap-2 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                    <div
+                      className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+                        m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                      }`}
+                    >
+                      {m.content}
+                    </div>
+                    {m.role === "assistant" && (
+                      <TTSReader text={m.content} language={ar ? "ar" : "en"} />
+                    )}
                   </div>
                 </div>
               ))}
@@ -247,6 +327,17 @@ function AssistantPage() {
                 className="flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 disabled={sending || !activeAgentId}
               />
+              <button
+                type="button"
+                onClick={recording ? stopRecording : startRecording}
+                disabled={transcribing || sending || !activeAgentId}
+                title={recording ? (ar ? "إيقاف التسجيل" : "Stop recording") : (ar ? "تسجيل صوتي" : "Voice input")}
+                className={`rounded-lg px-3 py-2 text-sm font-medium flex items-center gap-1.5 transition ${
+                  recording ? "bg-red-500 text-white animate-pulse" : "bg-muted text-foreground hover:bg-muted/80"
+                } disabled:opacity-50`}
+              >
+                {transcribing ? <Loader2 className="h-4 w-4 animate-spin" /> : recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={sending || !input.trim() || !activeAgentId}
