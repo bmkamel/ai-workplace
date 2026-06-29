@@ -408,6 +408,75 @@ function CVBuilderPage() {
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Form */}
           <div className="space-y-6">
+            <Card className="p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  {saveStatus === "saving" && <Cloud className="h-4 w-4 animate-pulse text-muted-foreground" />}
+                  {saveStatus === "saved" && <Cloud className="h-4 w-4 text-emerald-600" />}
+                  {saveStatus === "offline" && <CloudOff className="h-4 w-4 text-muted-foreground" />}
+                  {saveStatus === "error" && <CloudOff className="h-4 w-4 text-destructive" />}
+                  <span className="text-sm text-muted-foreground">
+                    {!userId
+                      ? "سجّل الدخول لحفظ السيرة في حسابك تلقائياً"
+                      : saveStatus === "saving"
+                      ? "جاري الحفظ..."
+                      : saveStatus === "saved"
+                      ? "تم الحفظ في حسابك"
+                      : saveStatus === "error"
+                      ? "تعذّر الحفظ — سيُعاد المحاولة"
+                      : "حفظ تلقائي مفعّل"}
+                  </span>
+                </div>
+                <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
+                  <FilePlus2 className="h-4 w-4 me-1" /> نسخة جديدة
+                </Button>
+              </div>
+              {userId && (
+                <>
+                  <div>
+                    <Label>اسم النسخة</Label>
+                    <Input
+                      value={draftName}
+                      onChange={(e) => setDraftName(e.target.value)}
+                      placeholder="مثلاً: سيرة محاسب مالي"
+                    />
+                  </div>
+                  {drafts.length > 0 && (
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">نسخي المحفوظة ({drafts.length})</Label>
+                      <div className="max-h-40 overflow-auto border rounded-md divide-y">
+                        {drafts.map((d) => (
+                          <div
+                            key={d.id}
+                            className={`flex items-center justify-between gap-2 px-3 py-2 text-sm ${
+                              d.id === draftId ? "bg-primary/5" : ""
+                            }`}
+                          >
+                            <button
+                              onClick={() => loadDraft(d.id)}
+                              className="flex-1 text-start truncate hover:underline"
+                            >
+                              <span className="font-medium">{d.name}</span>
+                              <span className="text-xs text-muted-foreground ms-2">
+                                {new Date(d.updated_at).toLocaleDateString("ar")}
+                              </span>
+                            </button>
+                            <button
+                              onClick={() => deleteDraft(d.id)}
+                              className="text-destructive/70 hover:text-destructive"
+                              title="حذف"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </Card>
+
             <Card className="p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Palette className="h-5 w-5" />
