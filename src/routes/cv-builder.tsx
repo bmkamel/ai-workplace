@@ -13,8 +13,11 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import fileSaver from "file-saver";
-const { saveAs } = fileSaver;
+import * as fileSaver from "file-saver";
+const saveAs: (data: Blob, filename?: string) => void =
+  (fileSaver as unknown as { saveAs?: typeof fileSaver.saveAs }).saveAs ??
+  ((fileSaver as unknown as { default?: { saveAs?: typeof fileSaver.saveAs } }).default?.saveAs as typeof fileSaver.saveAs) ??
+  (fileSaver as unknown as (data: Blob, filename?: string) => void);
 import {
   Document,
   Packer,
