@@ -101,7 +101,7 @@ function AdminUsersPage() {
       setLoading(false);
       return;
     }
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
+    const { data: isAdmin } = await supabase.rpc("am_i_admin");
     if (!isAdmin) {
       setAllowed(false);
       setLoading(false);

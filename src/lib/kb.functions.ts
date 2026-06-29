@@ -29,9 +29,9 @@ export const kbIngest = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: isAdmin } = await context.supabase
-      .rpc("has_role", { _user_id: userId, _role: "admin" });
+    const { data: isAdmin } = await context.supabase.rpc("am_i_admin");
     if (!isAdmin) throw new Error("Forbidden — admin only");
+    void userId;
 
     // chunk by paragraph (~1000 chars max)
     const paras = data.content.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p.length > 30);
