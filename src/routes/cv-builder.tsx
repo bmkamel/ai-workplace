@@ -348,6 +348,125 @@ function CVBuilderPage() {
     }
   }
 
+  function exportATS() {
+    setBusy("ats");
+    try {
+      const esc = (s: string) =>
+        (s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      const line = (label: string, val: string) =>
+        val ? `<div><strong>${esc(label)}:</strong> ${esc(val)}</div>` : "";
+      const section = (title: string, body: string) =>
+        body
+          ? `<h2 style="font-size:13pt;margin:18pt 0 6pt;border-bottom:1px solid #000;padding-bottom:2pt;">${esc(
+              title,
+            )}</h2>${body}`
+          : "";
+
+      const expHtml = data.experience
+        .filter((e) => e.title || e.company || e.desc)
+        .map(
+          (e) => `
+          <div style="margin-bottom:8pt;">
+            <div><strong>${esc(e.title)}</strong>${e.company ? ` — ${esc(e.company)}` : ""}</div>
+            ${e.period ? `<div style="font-size:10pt;">${esc(e.period)}</div>` : ""}
+            ${
+              e.desc
+                ? `<ul style="margin:4pt 18pt;padding:0;">${e.desc
+                    .split(/\n+/)
+                    .filter(Boolean)
+                    .map((l) => `<li>${esc(l.replace(/^[-•*]\s*/, ""))}</li>`)
+                    .join("")}</ul>`
+                : ""
+            }
+          </div>`,
+        )
+        .join("");
+
+      const eduHtml = data.education
+        .filter((e) => e.degree || e.school)
+        .map(
+          (e) => `
+          <div style="margin-bottom:6pt;">
+            <div><strong>${esc(e.degree)}</strong>${e.school ? ` — ${esc(e.school)}` : ""}</div>
+            ${e.period ? `<div style="font-size:10pt;">${esc(e.period)}</div>` : ""}
+          </div>`,
+        )
+        .join("");
+
+      const skillsHtml = data.skills
+        ? `<div>${data.skills
+            .split(/[,،\n]+/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .map(esc)
+            .join(" • ")}</div>`
+        : "";
+
+      const langHtml = data.languages ? `<div>${esc(data.languages)}</div>` : "";
+
+      const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>${esc(data.fullName || "CV")} — ATS</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    color: #000; background: #fff;
+    font-size: 11pt; line-height: 1.55;
+    margin: 0;
+  }
+  h1 { font-size: 18pt; margin: 0 0 4pt; }
+  h2 { font-weight: 700; }
+  .meta { font-size: 10pt; margin-bottom: 6pt; }
+  ul { list-style: disc; }
+  p { margin: 4pt 0; }
+  a { color: #000; text-decoration: none; }
+</style>
+</head>
+<body>
+  <h1>${esc(data.fullName || "—")}</h1>
+  ${data.jobTitle ? `<div style="font-size:12pt;margin-bottom:6pt;">${esc(data.jobTitle)}</div>` : ""}
+  <div class="meta">
+    ${[data.email, data.phone, data.location, data.linkedin]
+      .filter(Boolean)
+      .map(esc)
+      .join(" | ")}
+  </div>
+  ${section("الملخص المهني", data.summary ? `<p>${esc(data.summary)}</p>` : "")}
+  ${section("الخبرات العملية", expHtml)}
+  ${section("التعليم", eduHtml)}
+  ${section("المهارات", skillsHtml)}
+  ${section("اللغات", langHtml)}
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.focus(); window.print(); }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+
+      const w = window.open("", "_blank", "width=900,height=1100");
+      if (!w) {
+        toast.error("فعّل النوافذ المنبثقة لتصدير ATS");
+        return;
+      }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      toast.success("استخدم 'حفظ كـ PDF' من نافذة الطباعة");
+    } catch (e) {
+      console.error(e);
+      toast.error("تعذّر تصدير ATS");
+    } finally {
+      setBusy(null);
+    }
+
   async function exportWord() {
     setBusy("word");
     try {
