@@ -591,6 +591,33 @@ export type Database = {
           },
         ]
       }
+      analytics_events: {
+        Row: {
+          created_at: string
+          event_category: string | null
+          event_type: string
+          id: string
+          meta: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_category?: string | null
+          event_type: string
+          id?: string
+          meta?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_category?: string | null
+          event_type?: string
+          id?: string
+          meta?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       approval_matrix: {
         Row: {
           approval_level: number
@@ -2413,6 +2440,48 @@ export type Database = {
           },
         ]
       }
+      erp_netsuite_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          party_name: string
+          subsidiary: string | null
+          tax: number
+          txn_type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          party_name: string
+          subsidiary?: string | null
+          tax?: number
+          txn_type?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          party_name?: string
+          subsidiary?: string | null
+          tax?: number
+          txn_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       erp_odoo_invoices: {
         Row: {
           amount: number
@@ -2642,6 +2711,45 @@ export type Database = {
         }
         Relationships: []
       }
+      erp_sage_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          site: string | null
+          supplier_name: string
+          tax: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          site?: string | null
+          supplier_name: string
+          tax?: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          site?: string | null
+          supplier_name?: string
+          tax?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       erp_vendor_invoices: {
         Row: {
           created_at: string
@@ -2795,6 +2903,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      erp_workday_invoices: {
+        Row: {
+          amount: number
+          company: string | null
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          supplier_name: string
+          tax: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          company?: string | null
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          supplier_name: string
+          tax?: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          company?: string | null
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          supplier_name?: string
+          tax?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       esg_metrics: {
         Row: {
@@ -4116,6 +4263,42 @@ export type Database = {
           stage_key?: string
           task_key?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      kb_documents: {
+        Row: {
+          chunk_index: number
+          content: string
+          created_at: string
+          embedding: string | null
+          framework: string
+          id: string
+          metadata: Json
+          source: string
+          title: string
+        }
+        Insert: {
+          chunk_index?: number
+          content: string
+          created_at?: string
+          embedding?: string | null
+          framework: string
+          id?: string
+          metadata?: Json
+          source: string
+          title: string
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          framework?: string
+          id?: string
+          metadata?: Json
+          source?: string
+          title?: string
         }
         Relationships: []
       }
@@ -6084,6 +6267,21 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      kb_match_documents: {
+        Args: {
+          framework_filter?: string
+          match_count?: number
+          query_embedding: string
+        }
+        Returns: {
+          content: string
+          framework: string
+          id: string
+          similarity: number
+          source: string
+          title: string
+        }[]
       }
     }
     Enums: {

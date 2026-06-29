@@ -213,6 +213,8 @@ function Dashboard() {
         <Link to="/academy/$slug" params={{ slug: "ifrs" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IFRS" : "IFRS Academy"}</Link>
         <Link to="/academy/$slug" params={{ slug: "ipsas" }} className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "أكاديمية IPSAS" : "IPSAS Academy"}</Link>
         <Link to="/certificates" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "شهاداتي" : "Certificates"}</Link>
+        <Link to="/knowledge" className="rounded-md bg-card/60 border border-gold/40 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "قاعدة المعرفة" : "Knowledge Base"}</Link>
+        <Link to="/insights" className="rounded-md bg-card/60 border border-gold/40 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "رؤى" : "Insights"}</Link>
         <Link to="/tax" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الضرائب" : "Tax"}</Link>
         <Link to="/payroll" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الرواتب" : "Payroll"}</Link>
         <Link to="/treasury" className="rounded-md bg-card/60 border border-border/40 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold">{ar ? "الخزينة" : "Treasury"}</Link>
