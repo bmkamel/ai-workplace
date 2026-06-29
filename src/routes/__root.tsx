@@ -180,6 +180,7 @@ function RootComponent() {
             <SiteFooter />
           </div>
           <Toaster />
+          <DiagOverlay />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>
