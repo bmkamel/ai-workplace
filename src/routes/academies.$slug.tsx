@@ -307,6 +307,7 @@ function StandardAccordion({ item, isAr, academySlug }: { item: StandardItem; is
               </span>
             </div>
           )}
+          <StandardVideos academySlug={academySlug} standardCode={item.code} isAr={isAr} />
         </div>
       )}
     </div>
