@@ -129,6 +129,8 @@ function AcademyDetailPage() {
           <BulletList items={isAr ? academy.deliverables.ar : academy.deliverables.en} />
         </div>
 
+        <IndustryTemplatesSection slug={academy.slug} isAr={isAr} />
+
         <div className="mt-12 card-elevated p-8 text-center">
           <Link
             to="/academy/$slug"
