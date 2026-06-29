@@ -1,8 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Clock, ListChecks, Award } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, ListChecks, Award, FileSpreadsheet } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { getAcademyBySlug } from "@/data/academies";
+import { supabase } from "@/integrations/supabase/client";
+import { TemplateCard } from "@/components/coa/TemplateCard";
+import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
 
 export const Route = createFileRoute("/academies/$slug")({
   loader: ({ params }) => {
