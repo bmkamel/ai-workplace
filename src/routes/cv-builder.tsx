@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff } from "lucide-react";
+import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { cvAiAssist } from "@/lib/cv-ai.functions";
 import { PageHeader, Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -227,6 +229,61 @@ function CVBuilderPage() {
 
   const update = <K extends keyof CVData>(k: K, v: CVData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
+
+  // AI assist
+  const aiAssist = useServerFn(cvAiAssist);
+  const [aiBusy, setAiBusy] = useState<string | null>(null); // "summary" | exp.id
+
+  async function assistSummary() {
+    if (!userId) {
+      toast.error("سجّل الدخول لاستخدام المساعد الذكي");
+      return;
+    }
+    setAiBusy("summary");
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "summary",
+          template,
+          jobTitle: data.jobTitle,
+          context: data.summary,
+          meta: { fullName: data.fullName, skills: data.skills },
+        },
+      });
+      update("summary", res.text);
+      toast.success("تمت كتابة الملخص المهني");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "تعذّر توليد الملخص");
+    } finally {
+      setAiBusy(null);
+    }
+  }
+
+  async function assistExperience(exp: Experience) {
+    if (!userId) {
+      toast.error("سجّل الدخول لاستخدام المساعد الذكي");
+      return;
+    }
+    setAiBusy(exp.id);
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "experience",
+          template,
+          jobTitle: data.jobTitle,
+          context: exp.desc,
+          meta: { title: exp.title, company: exp.company, period: exp.period },
+        },
+      });
+      setExp(exp.id, { desc: res.text });
+      toast.success("تمت إعادة صياغة الخبرة");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "تعذّر صياغة الخبرة");
+    } finally {
+      setAiBusy(null);
+    }
+  }
+
 
   const addExp = () =>
     update("experience", [
@@ -553,12 +610,30 @@ function CVBuilderPage() {
                 </div>
               </div>
               <div>
-                <Label>الملخص المهني</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label>الملخص المهني</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={assistSummary}
+                    disabled={aiBusy !== null || !userId}
+                    title={userId ? "اكتب ملخصاً بالذكاء الاصطناعي" : "سجّل الدخول لاستخدام المساعد الذكي"}
+                    className="h-7 px-2 text-xs text-primary hover:text-primary"
+                  >
+                    {aiBusy === "summary" ? (
+                      <Loader2 className="h-3.5 w-3.5 me-1 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 me-1" />
+                    )}
+                    {aiBusy === "summary" ? "جاري الصياغة..." : "اكتب بالذكاء الاصطناعي"}
+                  </Button>
+                </div>
                 <Textarea
                   rows={4}
                   value={data.summary}
                   onChange={(e) => update("summary", e.target.value)}
-                  placeholder="نبذة مختصرة عن خبرتك وإنجازاتك."
+                  placeholder="نبذة مختصرة عن خبرتك وإنجازاتك — أو دع الذكاء الاصطناعي يكتبها لك."
                 />
               </div>
             </Card>
@@ -591,21 +666,38 @@ function CVBuilderPage() {
                     />
                   </div>
                   <Textarea
-                    rows={2}
-                    placeholder="أبرز المهام والإنجازات"
+                    rows={3}
+                    placeholder="أبرز المهام والإنجازات — أو دع الذكاء الاصطناعي يصيغها."
                     value={exp.desc}
                     onChange={(e) => setExp(exp.id, { desc: e.target.value })}
                   />
-                  {data.experience.length > 1 && (
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
-                      onClick={() => rmExp(exp.id)}
-                      className="text-destructive"
+                      onClick={() => assistExperience(exp)}
+                      disabled={aiBusy !== null || !userId}
+                      className="h-7 px-2 text-xs text-primary hover:text-primary"
                     >
-                      <Trash2 className="h-4 w-4 me-1" /> حذف
+                      {aiBusy === exp.id ? (
+                        <Loader2 className="h-3.5 w-3.5 me-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5 me-1" />
+                      )}
+                      {aiBusy === exp.id ? "جاري الصياغة..." : "صياغة احترافية بالذكاء الاصطناعي"}
                     </Button>
-                  )}
+                    {data.experience.length > 1 && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => rmExp(exp.id)}
+                        className="text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4 me-1" /> حذف
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </Card>
