@@ -47,6 +47,7 @@ import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/r
 import { Route as AuthenticatedQuickStartRouteImport } from './routes/_authenticated/quick-start'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
 import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
@@ -359,6 +360,11 @@ const AuthenticatedProfitCentersRoute =
     path: '/profit-centers',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProcurementRoute =
   AuthenticatedProcurementRouteImport.update({
     id: '/procurement',
@@ -1107,6 +1113,7 @@ export interface FileRoutesByFullPath {
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/quick-start': typeof AuthenticatedQuickStartRoute
@@ -1262,6 +1269,7 @@ export interface FileRoutesByTo {
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/quick-start': typeof AuthenticatedQuickStartRoute
@@ -1421,6 +1429,7 @@ export interface FileRoutesById {
   '/_authenticated/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/quick-start': typeof AuthenticatedQuickStartRoute
@@ -1580,6 +1589,7 @@ export interface FileRouteTypes {
     | '/policies'
     | '/pos'
     | '/procurement'
+    | '/profile'
     | '/profit-centers'
     | '/projects'
     | '/quick-start'
@@ -1735,6 +1745,7 @@ export interface FileRouteTypes {
     | '/policies'
     | '/pos'
     | '/procurement'
+    | '/profile'
     | '/profit-centers'
     | '/projects'
     | '/quick-start'
@@ -1893,6 +1904,7 @@ export interface FileRouteTypes {
     | '/_authenticated/policies'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
+    | '/_authenticated/profile'
     | '/_authenticated/profit-centers'
     | '/_authenticated/projects'
     | '/_authenticated/quick-start'
@@ -2263,6 +2275,13 @@ declare module '@tanstack/react-router' {
       path: '/profit-centers'
       fullPath: '/profit-centers'
       preLoaderRoute: typeof AuthenticatedProfitCentersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/procurement': {
@@ -3367,6 +3386,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRouteWithChildren
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedQuickStartRoute: typeof AuthenticatedQuickStartRoute
@@ -3477,6 +3497,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPoliciesRoute: AuthenticatedPoliciesRouteWithChildren,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedQuickStartRoute: AuthenticatedQuickStartRoute,
