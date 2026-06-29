@@ -145,6 +145,8 @@ export const seedChartOfAccounts = createServerFn({ method: "POST" })
       name_en: a.en,
       name_ar: a.ar,
       type: a.type,
+      ifrs_reference: a.ifrs ?? null,
+      ipsas_reference: a.ipsas ?? null,
     }));
     const { error } = await supabase.from("erp_accounts").insert(rows);
     if (error) throw new Error(error.message);
