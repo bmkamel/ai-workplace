@@ -68,6 +68,8 @@ import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/es
 import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
 import { Route as AuthenticatedErpQbRouteImport } from './routes/_authenticated/erp-qb'
 import { Route as AuthenticatedErpOracleRouteImport } from './routes/_authenticated/erp-oracle'
+import { Route as AuthenticatedErpOdooRouteImport } from './routes/_authenticated/erp-odoo'
+import { Route as AuthenticatedErpDynamicsRouteImport } from './routes/_authenticated/erp-dynamics'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
@@ -110,6 +112,8 @@ import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authentic
 import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
 import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
 import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_authenticated/erp-oracle.ap-invoice'
+import { Route as AuthenticatedErpOdooBillRouteImport } from './routes/_authenticated/erp-odoo.bill'
+import { Route as AuthenticatedErpDynamicsInvoiceRouteImport } from './routes/_authenticated/erp-dynamics.invoice'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
@@ -442,6 +446,17 @@ const AuthenticatedErpOracleRoute = AuthenticatedErpOracleRouteImport.update({
   path: '/erp-oracle',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedErpOdooRoute = AuthenticatedErpOdooRouteImport.update({
+  id: '/erp-odoo',
+  path: '/erp-odoo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpDynamicsRoute =
+  AuthenticatedErpDynamicsRouteImport.update({
+    id: '/erp-dynamics',
+    path: '/erp-dynamics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
   id: '/erp',
   path: '/erp',
@@ -676,6 +691,18 @@ const AuthenticatedErpOracleApInvoiceRoute =
     path: '/ap-invoice',
     getParentRoute: () => AuthenticatedErpOracleRoute,
   } as any)
+const AuthenticatedErpOdooBillRoute =
+  AuthenticatedErpOdooBillRouteImport.update({
+    id: '/bill',
+    path: '/bill',
+    getParentRoute: () => AuthenticatedErpOdooRoute,
+  } as any)
+const AuthenticatedErpDynamicsInvoiceRoute =
+  AuthenticatedErpDynamicsInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpDynamicsRoute,
+  } as any)
 const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
   id: '/contract/$id',
   path: '/contract/$id',
@@ -830,6 +857,8 @@ export interface FileRoutesByFullPath {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
@@ -894,6 +923,8 @@ export interface FileRoutesByFullPath {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
+  '/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
@@ -950,6 +981,8 @@ export interface FileRoutesByTo {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
+  '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
@@ -1014,6 +1047,8 @@ export interface FileRoutesByTo {
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
+  '/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
@@ -1074,6 +1109,8 @@ export interface FileRoutesById {
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
+  '/_authenticated/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/_authenticated/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/_authenticated/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/_authenticated/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
   '/_authenticated/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
@@ -1138,6 +1175,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
+  '/_authenticated/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/_authenticated/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/_authenticated/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/_authenticated/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/_authenticated/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
@@ -1198,6 +1237,8 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-dynamics'
+    | '/erp-odoo'
     | '/erp-oracle'
     | '/erp-qb'
     | '/erp-sap'
@@ -1262,6 +1303,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/challenges/$key'
     | '/contract/$id'
+    | '/erp-dynamics/invoice'
+    | '/erp-odoo/bill'
     | '/erp-oracle/ap-invoice'
     | '/erp-qb/bill'
     | '/erp-sap/customers'
@@ -1318,6 +1361,8 @@ export interface FileRouteTypes {
     | '/documents'
     | '/equity-statement'
     | '/erp'
+    | '/erp-dynamics'
+    | '/erp-odoo'
     | '/erp-oracle'
     | '/erp-qb'
     | '/erp-sap'
@@ -1382,6 +1427,8 @@ export interface FileRouteTypes {
     | '/admin/vacancies'
     | '/challenges/$key'
     | '/contract/$id'
+    | '/erp-dynamics/invoice'
+    | '/erp-odoo/bill'
     | '/erp-oracle/ap-invoice'
     | '/erp-qb/bill'
     | '/erp-sap/customers'
@@ -1441,6 +1488,8 @@ export interface FileRouteTypes {
     | '/_authenticated/documents'
     | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
+    | '/_authenticated/erp-dynamics'
+    | '/_authenticated/erp-odoo'
     | '/_authenticated/erp-oracle'
     | '/_authenticated/erp-qb'
     | '/_authenticated/erp-sap'
@@ -1505,6 +1554,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/challenges/$key'
     | '/_authenticated/contract/$id'
+    | '/_authenticated/erp-dynamics/invoice'
+    | '/_authenticated/erp-odoo/bill'
     | '/_authenticated/erp-oracle/ap-invoice'
     | '/_authenticated/erp-qb/bill'
     | '/_authenticated/erp-sap/customers'
@@ -1964,6 +2015,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpOracleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/erp-odoo': {
+      id: '/_authenticated/erp-odoo'
+      path: '/erp-odoo'
+      fullPath: '/erp-odoo'
+      preLoaderRoute: typeof AuthenticatedErpOdooRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-dynamics': {
+      id: '/_authenticated/erp-dynamics'
+      path: '/erp-dynamics'
+      fullPath: '/erp-dynamics'
+      preLoaderRoute: typeof AuthenticatedErpDynamicsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/erp': {
       id: '/_authenticated/erp'
       path: '/erp'
@@ -2258,6 +2323,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpOracleApInvoiceRouteImport
       parentRoute: typeof AuthenticatedErpOracleRoute
     }
+    '/_authenticated/erp-odoo/bill': {
+      id: '/_authenticated/erp-odoo/bill'
+      path: '/bill'
+      fullPath: '/erp-odoo/bill'
+      preLoaderRoute: typeof AuthenticatedErpOdooBillRouteImport
+      parentRoute: typeof AuthenticatedErpOdooRoute
+    }
+    '/_authenticated/erp-dynamics/invoice': {
+      id: '/_authenticated/erp-dynamics/invoice'
+      path: '/invoice'
+      fullPath: '/erp-dynamics/invoice'
+      preLoaderRoute: typeof AuthenticatedErpDynamicsInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpDynamicsRoute
+    }
     '/_authenticated/contract/$id': {
       id: '/_authenticated/contract/$id'
       path: '/contract/$id'
@@ -2415,6 +2494,31 @@ const AuthenticatedChallengesRouteWithChildren =
     AuthenticatedChallengesRouteChildren,
   )
 
+interface AuthenticatedErpDynamicsRouteChildren {
+  AuthenticatedErpDynamicsInvoiceRoute: typeof AuthenticatedErpDynamicsInvoiceRoute
+}
+
+const AuthenticatedErpDynamicsRouteChildren: AuthenticatedErpDynamicsRouteChildren =
+  {
+    AuthenticatedErpDynamicsInvoiceRoute: AuthenticatedErpDynamicsInvoiceRoute,
+  }
+
+const AuthenticatedErpDynamicsRouteWithChildren =
+  AuthenticatedErpDynamicsRoute._addFileChildren(
+    AuthenticatedErpDynamicsRouteChildren,
+  )
+
+interface AuthenticatedErpOdooRouteChildren {
+  AuthenticatedErpOdooBillRoute: typeof AuthenticatedErpOdooBillRoute
+}
+
+const AuthenticatedErpOdooRouteChildren: AuthenticatedErpOdooRouteChildren = {
+  AuthenticatedErpOdooBillRoute: AuthenticatedErpOdooBillRoute,
+}
+
+const AuthenticatedErpOdooRouteWithChildren =
+  AuthenticatedErpOdooRoute._addFileChildren(AuthenticatedErpOdooRouteChildren)
+
 interface AuthenticatedErpOracleRouteChildren {
   AuthenticatedErpOracleApInvoiceRoute: typeof AuthenticatedErpOracleApInvoiceRoute
 }
@@ -2554,6 +2658,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
+  AuthenticatedErpDynamicsRoute: typeof AuthenticatedErpDynamicsRouteWithChildren
+  AuthenticatedErpOdooRoute: typeof AuthenticatedErpOdooRouteWithChildren
   AuthenticatedErpOracleRoute: typeof AuthenticatedErpOracleRouteWithChildren
   AuthenticatedErpQbRoute: typeof AuthenticatedErpQbRouteWithChildren
   AuthenticatedErpSapRoute: typeof AuthenticatedErpSapRouteWithChildren
@@ -2642,6 +2748,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
+  AuthenticatedErpDynamicsRoute: AuthenticatedErpDynamicsRouteWithChildren,
+  AuthenticatedErpOdooRoute: AuthenticatedErpOdooRouteWithChildren,
   AuthenticatedErpOracleRoute: AuthenticatedErpOracleRouteWithChildren,
   AuthenticatedErpQbRoute: AuthenticatedErpQbRouteWithChildren,
   AuthenticatedErpSapRoute: AuthenticatedErpSapRouteWithChildren,
