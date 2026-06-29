@@ -26,6 +26,9 @@ import {
 } from "docx";
 
 export const Route = createFileRoute("/cv-builder")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    draft: typeof s.draft === "string" ? s.draft : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "صانع السيرة الذاتية المجاني — BMK" },
