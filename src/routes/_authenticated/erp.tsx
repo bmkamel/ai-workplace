@@ -75,6 +75,9 @@ function ErpPage() {
         <a href="/erp-dynamics" className="text-xs px-3 py-1.5 rounded-full border border-sky-500/40 text-sky-300 hover:bg-sky-500/10">Dynamics 365</a>
         <a href="/erp-odoo" className="text-xs px-3 py-1.5 rounded-full border border-violet-500/40 text-violet-300 hover:bg-violet-500/10">Odoo</a>
         <a href="/erp-qb" className="text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10">QuickBooks</a>
+        <a href="/erp-workday" className="text-xs px-3 py-1.5 rounded-full border border-orange-500/40 text-orange-300 hover:bg-orange-500/10">Workday</a>
+        <a href="/erp-netsuite" className="text-xs px-3 py-1.5 rounded-full border border-emerald-700/40 text-emerald-300 hover:bg-emerald-700/10">NetSuite</a>
+        <a href="/erp-sage" className="text-xs px-3 py-1.5 rounded-full border border-green-700/40 text-green-300 hover:bg-green-700/10">Sage X3</a>
       </div>
 
 
