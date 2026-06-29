@@ -3765,6 +3765,42 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_keys: {
+        Row: {
+          api_key: string | null
+          config: Json
+          created_at: string
+          enabled: boolean
+          id: string
+          label: string | null
+          provider: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          api_key?: string | null
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          label?: string | null
+          provider: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          api_key?: string | null
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          label?: string | null
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       internal_emails: {
         Row: {
           body: string
@@ -4845,6 +4881,62 @@ export type Database = {
           weak_areas?: Json
         }
         Relationships: []
+      }
+      nft_certificates: {
+        Row: {
+          certificate_id: string | null
+          chain: string
+          contract_address: string | null
+          created_at: string
+          error: string | null
+          id: string
+          metadata: Json
+          metadata_uri: string | null
+          status: string
+          token_id: string | null
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          certificate_id?: string | null
+          chain?: string
+          contract_address?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          metadata?: Json
+          metadata_uri?: string | null
+          status?: string
+          token_id?: string | null
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          certificate_id?: string | null
+          chain?: string
+          contract_address?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          metadata?: Json
+          metadata_uri?: string | null
+          status?: string
+          token_id?: string | null
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nft_certificates_certificate_id_fkey"
+            columns: ["certificate_id"]
+            isOneToOne: false
+            referencedRelation: "certificates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {

@@ -29,6 +29,8 @@ import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
 import { Route as AuthenticatedWorkforceRouteImport } from './routes/_authenticated/workforce'
 import { Route as AuthenticatedWorkflowsRouteImport } from './routes/_authenticated/workflows'
+import { Route as AuthenticatedVoiceRealtimeRouteImport } from './routes/_authenticated/voice-realtime'
+import { Route as AuthenticatedVoiceCloneRouteImport } from './routes/_authenticated/voice-clone'
 import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
 import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
 import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authenticated/vacancies'
@@ -50,6 +52,8 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
 import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedNftCertificatesRouteImport } from './routes/_authenticated/nft-certificates'
+import { Route as AuthenticatedMobileSsoRouteImport } from './routes/_authenticated/mobile-sso'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
@@ -138,6 +142,7 @@ import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
+import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
 import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
@@ -255,6 +260,17 @@ const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
   path: '/workflows',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVoiceRealtimeRoute =
+  AuthenticatedVoiceRealtimeRouteImport.update({
+    id: '/voice-realtime',
+    path: '/voice-realtime',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVoiceCloneRoute = AuthenticatedVoiceCloneRouteImport.update({
+  id: '/voice-clone',
+  path: '/voice-clone',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVirtualOffersRoute =
   AuthenticatedVirtualOffersRouteImport.update({
     id: '/virtual-offers',
@@ -367,6 +383,17 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNftCertificatesRoute =
+  AuthenticatedNftCertificatesRouteImport.update({
+    id: '/nft-certificates',
+    path: '/nft-certificates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMobileSsoRoute = AuthenticatedMobileSsoRouteImport.update({
+  id: '/mobile-sso',
+  path: '/mobile-sso',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
   id: '/mentors',
   path: '/mentors',
@@ -859,6 +886,12 @@ const AuthenticatedAdminJobGradesRoute =
     path: '/admin/job-grades',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminIntegrationsRoute =
+  AuthenticatedAdminIntegrationsRouteImport.update({
+    id: '/admin/integrations',
+    path: '/admin/integrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminIndustryCoaRoute =
   AuthenticatedAdminIndustryCoaRouteImport.update({
     id: '/admin/industry-coa',
@@ -1028,6 +1061,8 @@ export interface FileRoutesByFullPath {
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/mentors': typeof AuthenticatedMentorsRoute
+  '/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1049,6 +1084,8 @@ export interface FileRoutesByFullPath {
   '/vacancies': typeof AuthenticatedVacanciesRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/voice-clone': typeof AuthenticatedVoiceCloneRoute
+  '/voice-realtime': typeof AuthenticatedVoiceRealtimeRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
   '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
@@ -1069,6 +1106,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
+  '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1173,6 +1211,8 @@ export interface FileRoutesByTo {
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/mentors': typeof AuthenticatedMentorsRoute
+  '/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1194,6 +1234,8 @@ export interface FileRoutesByTo {
   '/vacancies': typeof AuthenticatedVacanciesRoute
   '/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/voice-clone': typeof AuthenticatedVoiceCloneRoute
+  '/voice-realtime': typeof AuthenticatedVoiceRealtimeRoute
   '/workflows': typeof AuthenticatedWorkflowsRoute
   '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
@@ -1214,6 +1256,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
+  '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1322,6 +1365,8 @@ export interface FileRoutesById {
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
+  '/_authenticated/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/_authenticated/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/office': typeof AuthenticatedOfficeRoute
   '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1343,6 +1388,8 @@ export interface FileRoutesById {
   '/_authenticated/vacancies': typeof AuthenticatedVacanciesRoute
   '/_authenticated/virtual-jobs': typeof AuthenticatedVirtualJobsRoute
   '/_authenticated/virtual-offers': typeof AuthenticatedVirtualOffersRoute
+  '/_authenticated/voice-clone': typeof AuthenticatedVoiceCloneRoute
+  '/_authenticated/voice-realtime': typeof AuthenticatedVoiceRealtimeRoute
   '/_authenticated/workflows': typeof AuthenticatedWorkflowsRoute
   '/_authenticated/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
@@ -1363,6 +1410,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/_authenticated/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
+  '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
@@ -1471,6 +1519,8 @@ export interface FileRouteTypes {
     | '/manufacturing'
     | '/marketplace'
     | '/mentors'
+    | '/mobile-sso'
+    | '/nft-certificates'
     | '/notifications'
     | '/office'
     | '/office-skills'
@@ -1492,6 +1542,8 @@ export interface FileRouteTypes {
     | '/vacancies'
     | '/virtual-jobs'
     | '/virtual-offers'
+    | '/voice-clone'
+    | '/voice-realtime'
     | '/workflows'
     | '/workforce'
     | '/academies/$slug'
@@ -1512,6 +1564,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/departments'
     | '/admin/industry-coa'
+    | '/admin/integrations'
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
@@ -1616,6 +1669,8 @@ export interface FileRouteTypes {
     | '/manufacturing'
     | '/marketplace'
     | '/mentors'
+    | '/mobile-sso'
+    | '/nft-certificates'
     | '/notifications'
     | '/office'
     | '/office-skills'
@@ -1637,6 +1692,8 @@ export interface FileRouteTypes {
     | '/vacancies'
     | '/virtual-jobs'
     | '/virtual-offers'
+    | '/voice-clone'
+    | '/voice-realtime'
     | '/workflows'
     | '/workforce'
     | '/academies/$slug'
@@ -1657,6 +1714,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/departments'
     | '/admin/industry-coa'
+    | '/admin/integrations'
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
@@ -1764,6 +1822,8 @@ export interface FileRouteTypes {
     | '/_authenticated/manufacturing'
     | '/_authenticated/marketplace'
     | '/_authenticated/mentors'
+    | '/_authenticated/mobile-sso'
+    | '/_authenticated/nft-certificates'
     | '/_authenticated/notifications'
     | '/_authenticated/office'
     | '/_authenticated/office-skills'
@@ -1785,6 +1845,8 @@ export interface FileRouteTypes {
     | '/_authenticated/vacancies'
     | '/_authenticated/virtual-jobs'
     | '/_authenticated/virtual-offers'
+    | '/_authenticated/voice-clone'
+    | '/_authenticated/voice-realtime'
     | '/_authenticated/workflows'
     | '/_authenticated/workforce'
     | '/academies/$slug'
@@ -1805,6 +1867,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/departments'
     | '/_authenticated/admin/industry-coa'
+    | '/_authenticated/admin/integrations'
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/permissions'
@@ -2010,6 +2073,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkflowsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/voice-realtime': {
+      id: '/_authenticated/voice-realtime'
+      path: '/voice-realtime'
+      fullPath: '/voice-realtime'
+      preLoaderRoute: typeof AuthenticatedVoiceRealtimeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voice-clone': {
+      id: '/_authenticated/voice-clone'
+      path: '/voice-clone'
+      fullPath: '/voice-clone'
+      preLoaderRoute: typeof AuthenticatedVoiceCloneRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/virtual-offers': {
       id: '/_authenticated/virtual-offers'
       path: '/virtual-offers'
@@ -2155,6 +2232,20 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nft-certificates': {
+      id: '/_authenticated/nft-certificates'
+      path: '/nft-certificates'
+      fullPath: '/nft-certificates'
+      preLoaderRoute: typeof AuthenticatedNftCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mobile-sso': {
+      id: '/_authenticated/mobile-sso'
+      path: '/mobile-sso'
+      fullPath: '/mobile-sso'
+      preLoaderRoute: typeof AuthenticatedMobileSsoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mentors': {
@@ -2773,6 +2864,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminJobGradesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/integrations': {
+      id: '/_authenticated/admin/integrations'
+      path: '/admin/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/industry-coa': {
       id: '/_authenticated/admin/industry-coa'
       path: '/admin/industry-coa'
@@ -3157,6 +3255,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRouteWithChildren
   AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
+  AuthenticatedMobileSsoRoute: typeof AuthenticatedMobileSsoRoute
+  AuthenticatedNftCertificatesRoute: typeof AuthenticatedNftCertificatesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOfficeRoute: typeof AuthenticatedOfficeRoute
   AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
@@ -3178,6 +3278,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVacanciesRoute: typeof AuthenticatedVacanciesRoute
   AuthenticatedVirtualJobsRoute: typeof AuthenticatedVirtualJobsRoute
   AuthenticatedVirtualOffersRoute: typeof AuthenticatedVirtualOffersRoute
+  AuthenticatedVoiceCloneRoute: typeof AuthenticatedVoiceCloneRoute
+  AuthenticatedVoiceRealtimeRoute: typeof AuthenticatedVoiceRealtimeRoute
   AuthenticatedWorkflowsRoute: typeof AuthenticatedWorkflowsRoute
   AuthenticatedWorkforceRoute: typeof AuthenticatedWorkforceRouteWithChildren
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
@@ -3193,6 +3295,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
   AuthenticatedAdminIndustryCoaRoute: typeof AuthenticatedAdminIndustryCoaRoute
+  AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
@@ -3262,6 +3365,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRouteWithChildren,
   AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
+  AuthenticatedMobileSsoRoute: AuthenticatedMobileSsoRoute,
+  AuthenticatedNftCertificatesRoute: AuthenticatedNftCertificatesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOfficeRoute: AuthenticatedOfficeRoute,
   AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
@@ -3283,6 +3388,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVacanciesRoute: AuthenticatedVacanciesRoute,
   AuthenticatedVirtualJobsRoute: AuthenticatedVirtualJobsRoute,
   AuthenticatedVirtualOffersRoute: AuthenticatedVirtualOffersRoute,
+  AuthenticatedVoiceCloneRoute: AuthenticatedVoiceCloneRoute,
+  AuthenticatedVoiceRealtimeRoute: AuthenticatedVoiceRealtimeRoute,
   AuthenticatedWorkflowsRoute: AuthenticatedWorkflowsRoute,
   AuthenticatedWorkforceRoute: AuthenticatedWorkforceRouteWithChildren,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
@@ -3298,6 +3405,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
   AuthenticatedAdminIndustryCoaRoute: AuthenticatedAdminIndustryCoaRoute,
+  AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
