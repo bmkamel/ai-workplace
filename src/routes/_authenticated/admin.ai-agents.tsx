@@ -10,9 +10,6 @@ export const Route = createFileRoute("/_authenticated/admin/ai-agents")({
   head: () => ({ meta: [{ title: "AI Agents — BMK Admin" }] }),
   component: AdminAiAgents,
 });
-  head: () => ({ meta: [{ title: "AI Agents — BMK Admin" }] }),
-  component: AdminAiAgents,
-});
 
 type Agent = {
   id: string; slug: string; name_en: string; name_ar: string;
