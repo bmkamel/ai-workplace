@@ -149,8 +149,9 @@ export const sendMessage = createServerFn({ method: "POST" })
 /** Public list of enabled agents (slim) for the assistant picker. */
 export const listAgents = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("ai_agents")
       .select("id,slug,name_en,name_ar,description,persona")
       .eq("enabled", true)
