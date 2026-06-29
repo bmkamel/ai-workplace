@@ -290,12 +290,17 @@ function AssistantPage() {
               )}
               {messages.filter((m) => m.role !== "system").map((m) => (
                 <div key={m.id} className={`flex ${m.role === "user" ? (ar ? "justify-start" : "justify-end") : (ar ? "justify-end" : "justify-start")}`}>
-                  <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
-                      m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
-                    }`}
-                  >
-                    {m.content}
+                  <div className={`max-w-[80%] flex items-start gap-2 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                    <div
+                      className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+                        m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                      }`}
+                    >
+                      {m.content}
+                    </div>
+                    {m.role === "assistant" && (
+                      <TTSReader text={m.content} language={ar ? "ar" : "en"} />
+                    )}
                   </div>
                 </div>
               ))}
