@@ -202,9 +202,8 @@ export function QuestMascot() {
     try {
       await award({
         data: {
-          stageKey: "daily",
-          amount: DAILY_BONUS_XP,
-          reason: `daily:bonus:${todayKey()}`,
+          kind: "daily_bonus",
+          dayKey: todayKey(),
         },
       });
       window.localStorage.setItem(`bmk.daily.bonus.${todayKey()}`, "1");
