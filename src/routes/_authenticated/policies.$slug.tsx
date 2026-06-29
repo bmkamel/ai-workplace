@@ -231,9 +231,9 @@ function ScenarioCard({
       try {
         await award({
           data: {
-            stageKey: "policies",
-            amount: 25,
-            reason: `policy:${policySlug}:${scenario.key}`,
+            kind: "policy_scenario",
+            policySlug,
+            scenarioKey: scenario.key,
           },
         });
         setAwarded(true);
