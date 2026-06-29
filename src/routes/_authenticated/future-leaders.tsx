@@ -73,7 +73,7 @@ function HubPage() {
       <div className="rounded-xl border border-gold/30 bg-card/40 p-5 mb-10">
         <div className="flex items-center gap-2 mb-3 text-cream"><Users className="h-4 w-4 text-gold" /> {ar ? "انضم لشركة صديق" : "Join a friend's company"}</div>
         <div className="flex gap-2 max-w-md">
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={ar ? "أدخل كود الدعوة" : "Invite code"} className="flex-1 px-3 py-2 rounded-md bg-bmk-blue/40 border border-gold/30 text-cream text-sm font-mono" />
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={ar ? "أدخل رمز الدعوة" : "Invite code"} className="flex-1 px-3 py-2 rounded-md bg-bmk-blue/40 border border-gold/30 text-cream text-sm font-mono" />
           <button onClick={handleAccept} className="px-4 py-2 rounded-md bg-gold/20 text-gold border border-gold/30 hover:bg-gold/30 text-sm">{ar ? "انضم" : "Join"}</button>
         </div>
       </div>

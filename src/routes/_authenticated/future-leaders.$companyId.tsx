@@ -292,10 +292,10 @@ function TeamTab({ data, refresh }: { data: NonNullable<ReturnType<typeof useCom
           <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full mb-3 px-2 py-2 rounded bg-bmk-blue/40 border border-gold/30 text-cream text-sm">
             {["Finance Manager", "Marketing Manager", "Sales Manager", "HR Manager", "Operations Manager", "Procurement Manager", "Warehouse Manager", "Customer Support"].map((r) => <option key={r}>{r}</option>)}
           </select>
-          <button onClick={makeInvite} disabled={busy} className="w-full text-sm px-3 py-2 rounded bg-gold text-bmk-blue font-semibold hover:opacity-90 disabled:opacity-50">{ar ? "أنشئ كود دعوة" : "Generate invite code"}</button>
+          <button onClick={makeInvite} disabled={busy} className="w-full text-sm px-3 py-2 rounded bg-gold text-bmk-blue font-semibold hover:opacity-90 disabled:opacity-50">{ar ? "أنشئ رمز دعوة" : "Generate invite code"}</button>
           {code && (
             <div className="mt-3 p-3 rounded bg-bmk-blue/40 border border-gold/30">
-              <div className="text-cream/60 text-xs mb-1">{ar ? "شارك هذا الكود مع صديقك:" : "Share this code:"}</div>
+              <div className="text-cream/60 text-xs mb-1">{ar ? "شارك هذا الرمز مع صديقك:" : "Share this code:"}</div>
               <div className="flex items-center gap-2"><code className="font-mono text-gold text-sm flex-1">{code}</code><button onClick={() => { navigator.clipboard.writeText(code); toast.success(ar ? "تم النسخ" : "Copied"); }} className="text-gold/70 hover:text-gold"><Copy className="h-3.5 w-3.5" /></button></div>
               <p className="text-cream/50 text-[10px] mt-2">{ar ? "صالح لمدة ١٤ يوماً — مرة واحدة." : "Valid 14 days · single use."}</p>
             </div>
