@@ -40,7 +40,13 @@ const ar = {
   resetSent: "تم إرسال رابط إعادة التعيين",
   enterEmailFirst: "أدخل البريد الإلكتروني أولاً",
   back: "العودة للرئيسية",
+  chooseTrack: "اختر مسارك",
+  trackPro: "محترفون · محاسبة ومالية",
+  trackProDesc: "للموظفين والخريجين والمهنيين — شركات افتراضية ومحاكاة ERP عالمية وشهادات خبرة موثقة.",
+  trackTeens: "Future Leaders · 15–18 سنة",
+  trackTeensDesc: "للمراهقين — أنشئ شركتك مع أصدقائك، أديروا النقد والمبيعات، وارفعوا سمعتكم في تحديات أسبوعية.",
 };
+
 const en = {
   signIn: "Sign in",
   signUp: "Create account",
