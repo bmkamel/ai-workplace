@@ -143,6 +143,7 @@ import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
+import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin.audit-logs'
 import { Route as AuthenticatedAdminApprovalMatrixRouteImport } from './routes/_authenticated/admin.approval-matrix'
 import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
@@ -888,6 +889,12 @@ const AuthenticatedAdminCompaniesRoute =
     path: '/admin/companies',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminBrandingRoute =
+  AuthenticatedAdminBrandingRouteImport.update({
+    id: '/admin/branding',
+    path: '/admin/branding',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAuditLogsRoute =
   AuthenticatedAdminAuditLogsRouteImport.update({
     id: '/admin/audit-logs',
@@ -1056,6 +1063,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
   '/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
@@ -1200,6 +1208,7 @@ export interface FileRoutesByTo {
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
   '/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
@@ -1348,6 +1357,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
   '/_authenticated/admin/approval-matrix': typeof AuthenticatedAdminApprovalMatrixRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
@@ -1496,6 +1506,7 @@ export interface FileRouteTypes {
     | '/admin/ai-skills'
     | '/admin/approval-matrix'
     | '/admin/audit-logs'
+    | '/admin/branding'
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/content'
@@ -1640,6 +1651,7 @@ export interface FileRouteTypes {
     | '/admin/ai-skills'
     | '/admin/approval-matrix'
     | '/admin/audit-logs'
+    | '/admin/branding'
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/content'
@@ -1787,6 +1799,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ai-skills'
     | '/_authenticated/admin/approval-matrix'
     | '/_authenticated/admin/audit-logs'
+    | '/_authenticated/admin/branding'
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/competencies'
     | '/_authenticated/admin/content'
@@ -2795,6 +2808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCompaniesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/branding': {
+      id: '/_authenticated/admin/branding'
+      path: '/admin/branding'
+      fullPath: '/admin/branding'
+      preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/audit-logs': {
       id: '/_authenticated/admin/audit-logs'
       path: '/admin/audit-logs'
@@ -3167,6 +3187,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminAiSkillsRoute: typeof AuthenticatedAdminAiSkillsRoute
   AuthenticatedAdminApprovalMatrixRoute: typeof AuthenticatedAdminApprovalMatrixRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
+  AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
@@ -3271,6 +3292,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminAiSkillsRoute: AuthenticatedAdminAiSkillsRoute,
   AuthenticatedAdminApprovalMatrixRoute: AuthenticatedAdminApprovalMatrixRoute,
   AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
+  AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
