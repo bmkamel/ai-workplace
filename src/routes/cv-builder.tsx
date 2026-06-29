@@ -230,6 +230,61 @@ function CVBuilderPage() {
   const update = <K extends keyof CVData>(k: K, v: CVData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
 
+  // AI assist
+  const aiAssist = useServerFn(cvAiAssist);
+  const [aiBusy, setAiBusy] = useState<string | null>(null); // "summary" | exp.id
+
+  async function assistSummary() {
+    if (!userId) {
+      toast.error("سجّل الدخول لاستخدام المساعد الذكي");
+      return;
+    }
+    setAiBusy("summary");
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "summary",
+          template,
+          jobTitle: data.jobTitle,
+          context: data.summary,
+          meta: { fullName: data.fullName, skills: data.skills },
+        },
+      });
+      update("summary", res.text);
+      toast.success("تمت كتابة الملخص المهني");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "تعذّر توليد الملخص");
+    } finally {
+      setAiBusy(null);
+    }
+  }
+
+  async function assistExperience(exp: Experience) {
+    if (!userId) {
+      toast.error("سجّل الدخول لاستخدام المساعد الذكي");
+      return;
+    }
+    setAiBusy(exp.id);
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "experience",
+          template,
+          jobTitle: data.jobTitle,
+          context: exp.desc,
+          meta: { title: exp.title, company: exp.company, period: exp.period },
+        },
+      });
+      setExp(exp.id, { desc: res.text });
+      toast.success("تمت إعادة صياغة الخبرة");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "تعذّر صياغة الخبرة");
+    } finally {
+      setAiBusy(null);
+    }
+  }
+
+
   const addExp = () =>
     update("experience", [
       ...data.experience,
