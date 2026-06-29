@@ -150,7 +150,12 @@ export const flAcceptInvite = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ code: z.string().min(6).max(40) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: inv } = await supabase
+    // RLS on fl_invites restricts SELECT/UPDATE to company members/owners,
+    // so the invite lookup runs through the service-role client. We still
+    // require an authenticated caller and only act on a single invite row
+    // matched by its unguessable code.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: inv } = await supabaseAdmin
       .from("fl_invites")
       .select("id,company_id,role,used_by,expires_at")
       .eq("code", data.code.toUpperCase())
@@ -159,8 +164,15 @@ export const flAcceptInvite = createServerFn({ method: "POST" })
     if (inv.used_by) throw new Error("Invite already used");
     if (new Date(inv.expires_at) < new Date()) throw new Error("Invite expired");
 
-    await supabase.from("fl_members").upsert({ company_id: inv.company_id, user_id: userId, role: inv.role });
-    await supabase.from("fl_invites").update({ used_by: userId, used_at: new Date().toISOString() }).eq("id", inv.id);
+    const { error: memberErr } = await supabase
+      .from("fl_members")
+      .upsert({ company_id: inv.company_id, user_id: userId, role: inv.role });
+    if (memberErr) throw new Error(memberErr.message);
+
+    await supabaseAdmin
+      .from("fl_invites")
+      .update({ used_by: userId, used_at: new Date().toISOString() })
+      .eq("id", inv.id);
 
     return { companyId: inv.company_id };
   });
