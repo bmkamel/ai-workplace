@@ -8,7 +8,10 @@ export type ThemeId =
   | "ocean-deep"
   | "charcoal-ember"
   | "cloud-white"
-  | "sunset-blaze";
+  | "sunset-blaze"
+  | "warm-sand"
+  | "sage-cream"
+  | "paper-ink";
 
 export type ThemeMeta = {
   id: ThemeId;
@@ -26,6 +29,9 @@ export const THEMES: ThemeMeta[] = [
   { id: "charcoal-ember",   name_ar: "فحم وجمر",      name_en: "Charcoal Ember",   swatches: ["#1a1a1a", "#2d2d2d", "#e85d3a", "#f5e6dd"] },
   { id: "sunset-blaze",     name_ar: "وهج الغروب",    name_en: "Sunset Blaze",     swatches: ["#1f0d1a", "#3a1530", "#ff6b35", "#fff1e6"] },
   { id: "cloud-white",      name_ar: "أبيض سحابي",    name_en: "Cloud White",      swatches: ["#fafbfc", "#e8ecf1", "#3b82f6", "#0f172a"] },
+  { id: "warm-sand",        name_ar: "رمال دافئة",    name_en: "Warm Sand",        swatches: ["#faf8f5", "#f0ebe3", "#8b7355", "#2b2218"] },
+  { id: "sage-cream",       name_ar: "مريمية وكريمي", name_en: "Sage & Cream",     swatches: ["#f5f0e8", "#dce5d4", "#5a7a55", "#1f2a1c"] },
+  { id: "paper-ink",        name_ar: "ورق وحبر",       name_en: "Paper & Ink",      swatches: ["#f5f3ee", "#e8e4dd", "#2d2d2d", "#0d0d0d"] },
 ];
 
 const STORAGE_KEY = "bmk-theme";
