@@ -338,6 +338,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_manager_memory: {
+        Row: {
+          agent_role: string
+          content: string
+          created_at: string
+          id: string
+          importance: number
+          memory_type: string
+          metadata: Json
+          user_id: string
+        }
+        Insert: {
+          agent_role: string
+          content: string
+          created_at?: string
+          id?: string
+          importance?: number
+          memory_type?: string
+          metadata?: Json
+          user_id: string
+        }
+        Update: {
+          agent_role?: string
+          content?: string
+          created_at?: string
+          id?: string
+          importance?: number
+          memory_type?: string
+          metadata?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_provider_keys: {
         Row: {
           api_key: string
@@ -3622,6 +3655,48 @@ export type Database = {
         }
         Relationships: []
       }
+      industry_coa_templates: {
+        Row: {
+          account_code: string
+          account_name_ar: string
+          account_name_en: string
+          account_type: string
+          id: string
+          ifrs_reference: string | null
+          industry_code: string
+          industry_name_ar: string
+          industry_name_en: string
+          ipsas_reference: string | null
+          notes: string | null
+        }
+        Insert: {
+          account_code: string
+          account_name_ar: string
+          account_name_en: string
+          account_type: string
+          id?: string
+          ifrs_reference?: string | null
+          industry_code: string
+          industry_name_ar: string
+          industry_name_en: string
+          ipsas_reference?: string | null
+          notes?: string | null
+        }
+        Update: {
+          account_code?: string
+          account_name_ar?: string
+          account_name_en?: string
+          account_type?: string
+          id?: string
+          ifrs_reference?: string | null
+          industry_code?: string
+          industry_name_ar?: string
+          industry_name_en?: string
+          ipsas_reference?: string | null
+          notes?: string | null
+        }
+        Relationships: []
+      }
       internal_emails: {
         Row: {
           body: string
@@ -5495,6 +5570,39 @@ export type Database = {
           updated_by?: string | null
           value_ar?: string | null
           value_en?: string | null
+        }
+        Relationships: []
+      }
+      standards_config: {
+        Row: {
+          framework: string
+          id: string
+          is_active: boolean
+          rule_json: Json
+          standard_code: string
+          standard_name_ar: string
+          standard_name_en: string
+          updated_at: string
+        }
+        Insert: {
+          framework: string
+          id?: string
+          is_active?: boolean
+          rule_json?: Json
+          standard_code: string
+          standard_name_ar: string
+          standard_name_en: string
+          updated_at?: string
+        }
+        Update: {
+          framework?: string
+          id?: string
+          is_active?: boolean
+          rule_json?: Json
+          standard_code?: string
+          standard_name_ar?: string
+          standard_name_en?: string
+          updated_at?: string
         }
         Relationships: []
       }
