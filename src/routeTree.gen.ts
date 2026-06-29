@@ -16,6 +16,7 @@ import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
+import { Route as CvBuilderRouteImport } from './routes/cv-builder'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoaTemplatesRouteImport } from './routes/coa-templates'
 import { Route as CareerPathsRouteImport } from './routes/career-paths'
@@ -198,6 +199,11 @@ const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
 const DiagnosticsRoute = DiagnosticsRouteImport.update({
   id: '/diagnostics',
   path: '/diagnostics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CvBuilderRoute = CvBuilderRouteImport.update({
+  id: '/cv-builder',
+  path: '/cv-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -1029,6 +1035,7 @@ export interface FileRoutesByFullPath {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/cv-builder': typeof CvBuilderRoute
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1183,6 +1190,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/cv-builder': typeof CvBuilderRoute
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1341,6 +1349,7 @@ export interface FileRoutesById {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/cv-builder': typeof CvBuilderRoute
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1499,6 +1508,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/coa-templates'
     | '/contact'
+    | '/cv-builder'
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1653,6 +1663,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/coa-templates'
     | '/contact'
+    | '/cv-builder'
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1810,6 +1821,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/coa-templates'
     | '/contact'
+    | '/cv-builder'
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
@@ -1968,6 +1980,7 @@ export interface RootRouteChildren {
   CareerPathsRoute: typeof CareerPathsRouteWithChildren
   CoaTemplatesRoute: typeof CoaTemplatesRoute
   ContactRoute: typeof ContactRoute
+  CvBuilderRoute: typeof CvBuilderRoute
   DiagnosticsRoute: typeof DiagnosticsRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
@@ -2033,6 +2046,13 @@ declare module '@tanstack/react-router' {
       path: '/diagnostics'
       fullPath: '/diagnostics'
       preLoaderRoute: typeof DiagnosticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cv-builder': {
+      id: '/cv-builder'
+      path: '/cv-builder'
+      fullPath: '/cv-builder'
+      preLoaderRoute: typeof CvBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -3543,6 +3563,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareerPathsRoute: CareerPathsRouteWithChildren,
   CoaTemplatesRoute: CoaTemplatesRoute,
   ContactRoute: ContactRoute,
+  CvBuilderRoute: CvBuilderRoute,
   DiagnosticsRoute: DiagnosticsRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,

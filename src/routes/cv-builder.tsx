@@ -1,0 +1,674 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { Download, FileText, Plus, Trash2, Eye, Palette } from "lucide-react";
+import { PageHeader, Section } from "@/components/site/Section";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import { saveAs } from "file-saver";
+import {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  HeadingLevel,
+  AlignmentType,
+  BorderStyle,
+} from "docx";
+
+export const Route = createFileRoute("/cv-builder")({
+  head: () => ({
+    meta: [
+      { title: "صانع السيرة الذاتية المجاني — BMK" },
+      {
+        name: "description",
+        content:
+          "أداة مجانية لإنشاء سيرة ذاتية احترافية بعدة قوالب وتصديرها إلى PDF و Word مباشرة.",
+      },
+      { property: "og:title", content: "صانع السيرة الذاتية المجاني — BMK" },
+      {
+        property: "og:description",
+        content: "أنشئ سيرتك الذاتية مجاناً واختر من قوالب احترافية متعددة.",
+      },
+      { property: "og:url", content: "/cv-builder" },
+    ],
+    links: [{ rel: "canonical", href: "/cv-builder" }],
+  }),
+  component: CVBuilderPage,
+});
+
+type Experience = { id: string; title: string; company: string; period: string; desc: string };
+type Education = { id: string; degree: string; school: string; period: string };
+type CVData = {
+  fullName: string;
+  jobTitle: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  summary: string;
+  experience: Experience[];
+  education: Education[];
+  skills: string;
+  languages: string;
+};
+
+const TEMPLATES = [
+  { id: "classic", name: "كلاسيكي", color: "#1e3a8a" },
+  { id: "modern", name: "عصري", color: "#0f766e" },
+  { id: "elegant", name: "أنيق", color: "#7c2d12" },
+  { id: "minimal", name: "بسيط", color: "#374151" },
+  { id: "executive", name: "تنفيذي", color: "#581c87" },
+] as const;
+
+type TemplateId = (typeof TEMPLATES)[number]["id"];
+
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+const INITIAL: CVData = {
+  fullName: "",
+  jobTitle: "",
+  email: "",
+  phone: "",
+  location: "",
+  linkedin: "",
+  summary: "",
+  experience: [{ id: uid(), title: "", company: "", period: "", desc: "" }],
+  education: [{ id: uid(), degree: "", school: "", period: "" }],
+  skills: "",
+  languages: "",
+};
+
+function CVBuilderPage() {
+  const [data, setData] = useState<CVData>(INITIAL);
+  const [template, setTemplate] = useState<TemplateId>("classic");
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState<"pdf" | "word" | null>(null);
+
+  const update = <K extends keyof CVData>(k: K, v: CVData[K]) =>
+    setData((d) => ({ ...d, [k]: v }));
+
+  const addExp = () =>
+    update("experience", [
+      ...data.experience,
+      { id: uid(), title: "", company: "", period: "", desc: "" },
+    ]);
+  const rmExp = (id: string) =>
+    update("experience", data.experience.filter((e) => e.id !== id));
+  const setExp = (id: string, patch: Partial<Experience>) =>
+    update(
+      "experience",
+      data.experience.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+    );
+
+  const addEdu = () =>
+    update("education", [...data.education, { id: uid(), degree: "", school: "", period: "" }]);
+  const rmEdu = (id: string) =>
+    update("education", data.education.filter((e) => e.id !== id));
+  const setEdu = (id: string, patch: Partial<Education>) =>
+    update(
+      "education",
+      data.education.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+    );
+
+  async function exportPDF() {
+    if (!previewRef.current) return;
+    setBusy("pdf");
+    try {
+      const canvas = await html2canvas(previewRef.current, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+      });
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const imgW = pageW;
+      const imgH = (canvas.height * imgW) / canvas.width;
+      let heightLeft = imgH;
+      let position = 0;
+      pdf.addImage(imgData, "JPEG", 0, position, imgW, imgH);
+      heightLeft -= pageH;
+      while (heightLeft > 0) {
+        position = heightLeft - imgH;
+        pdf.addPage();
+        pdf.addImage(imgData, "JPEG", 0, position, imgW, imgH);
+        heightLeft -= pageH;
+      }
+      pdf.save(`${data.fullName || "CV"}.pdf`);
+      toast.success("تم تصدير السيرة الذاتية بصيغة PDF");
+    } catch (e) {
+      console.error(e);
+      toast.error("تعذّر تصدير PDF");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function exportWord() {
+    setBusy("word");
+    try {
+      const color = TEMPLATES.find((t) => t.id === template)!.color.replace("#", "");
+      const heading = (text: string) =>
+        new Paragraph({
+          spacing: { before: 240, after: 120 },
+          border: {
+            bottom: { color, space: 1, style: BorderStyle.SINGLE, size: 8 },
+          },
+          children: [new TextRun({ text, bold: true, size: 26, color })],
+        });
+      const line = (text: string, opts: { bold?: boolean; size?: number } = {}) =>
+        new Paragraph({
+          children: [new TextRun({ text, bold: opts.bold, size: opts.size ?? 22 })],
+        });
+
+      const children: Paragraph[] = [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [
+            new TextRun({ text: data.fullName || " ", bold: true, size: 40, color }),
+          ],
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: data.jobTitle, size: 26 })],
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 },
+          children: [
+            new TextRun({
+              text: [data.email, data.phone, data.location, data.linkedin]
+                .filter(Boolean)
+                .join("  •  "),
+              size: 20,
+            }),
+          ],
+        }),
+      ];
+
+      if (data.summary) {
+        children.push(heading("الملخص المهني"), line(data.summary));
+      }
+      if (data.experience.some((e) => e.title || e.company)) {
+        children.push(heading("الخبرات العملية"));
+        for (const e of data.experience) {
+          if (!e.title && !e.company) continue;
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({ text: e.title, bold: true, size: 24 }),
+                new TextRun({ text: e.company ? `  —  ${e.company}` : "", size: 22 }),
+              ],
+            }),
+            line(e.period, { size: 20 }),
+            line(e.desc),
+          );
+        }
+      }
+      if (data.education.some((e) => e.degree || e.school)) {
+        children.push(heading("المؤهلات العلمية"));
+        for (const e of data.education) {
+          if (!e.degree && !e.school) continue;
+          children.push(
+            line(`${e.degree}${e.school ? ` — ${e.school}` : ""}`, { bold: true }),
+            line(e.period, { size: 20 }),
+          );
+        }
+      }
+      if (data.skills) children.push(heading("المهارات"), line(data.skills));
+      if (data.languages) children.push(heading("اللغات"), line(data.languages));
+
+      const doc = new Document({
+        styles: {
+          default: { document: { run: { font: "Arial", size: 22 } } },
+          paragraphStyles: [
+            {
+              id: "Heading1",
+              name: "Heading 1",
+              basedOn: "Normal",
+              next: "Normal",
+              quickFormat: true,
+              run: { size: 32, bold: true, font: "Arial" },
+            },
+          ],
+        },
+        sections: [
+          {
+            properties: {
+              page: {
+                size: { width: 11906, height: 16838 },
+                margin: { top: 1080, bottom: 1080, left: 1080, right: 1080 },
+              },
+            },
+            children,
+          },
+        ],
+      });
+
+      const blob = await Packer.toBlob(doc);
+      saveAs(blob, `${data.fullName || "CV"}.docx`);
+      toast.success("تم تصدير السيرة الذاتية بصيغة Word");
+    } catch (e) {
+      console.error(e);
+      toast.error("تعذّر تصدير Word");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="صانع السيرة الذاتية المجاني"
+        subtitle="أنشئ سيرتك الذاتية في دقائق — اختر القالب، املأ بياناتك، وصدّرها بصيغة PDF أو Word."
+      />
+      <Section>
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Form */}
+          <div className="space-y-6">
+            <Card className="p-5 space-y-4">
+              <div className="flex items-center gap-2">
+                <Palette className="h-5 w-5" />
+                <h3 className="font-semibold">اختر القالب</h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    onClick={() => setTemplate(tpl.id)}
+                    className={`px-3 py-2 rounded-md border text-sm transition ${
+                      template === tpl.id
+                        ? "border-primary ring-2 ring-primary/40"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                    style={{ borderTopColor: tpl.color, borderTopWidth: 3 }}
+                  >
+                    {tpl.name}
+                  </button>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="p-5 space-y-3">
+              <h3 className="font-semibold">البيانات الشخصية</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>الاسم الكامل</Label>
+                  <Input
+                    value={data.fullName}
+                    onChange={(e) => update("fullName", e.target.value)}
+                    placeholder="مثال: أحمد محمد"
+                  />
+                </div>
+                <div>
+                  <Label>المسمى الوظيفي</Label>
+                  <Input
+                    value={data.jobTitle}
+                    onChange={(e) => update("jobTitle", e.target.value)}
+                    placeholder="محاسب أول"
+                  />
+                </div>
+                <div>
+                  <Label>البريد</Label>
+                  <Input
+                    value={data.email}
+                    onChange={(e) => update("email", e.target.value)}
+                    placeholder="name@email.com"
+                  />
+                </div>
+                <div>
+                  <Label>الهاتف</Label>
+                  <Input
+                    value={data.phone}
+                    onChange={(e) => update("phone", e.target.value)}
+                    placeholder="+966 5x xxx xxxx"
+                  />
+                </div>
+                <div>
+                  <Label>المدينة</Label>
+                  <Input
+                    value={data.location}
+                    onChange={(e) => update("location", e.target.value)}
+                    placeholder="الرياض، السعودية"
+                  />
+                </div>
+                <div>
+                  <Label>LinkedIn</Label>
+                  <Input
+                    value={data.linkedin}
+                    onChange={(e) => update("linkedin", e.target.value)}
+                    placeholder="linkedin.com/in/..."
+                  />
+                </div>
+              </div>
+              <div>
+                <Label>الملخص المهني</Label>
+                <Textarea
+                  rows={4}
+                  value={data.summary}
+                  onChange={(e) => update("summary", e.target.value)}
+                  placeholder="نبذة مختصرة عن خبرتك وإنجازاتك."
+                />
+              </div>
+            </Card>
+
+            <Card className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">الخبرات العملية</h3>
+                <Button size="sm" variant="outline" onClick={addExp}>
+                  <Plus className="h-4 w-4 me-1" /> إضافة
+                </Button>
+              </div>
+              {data.experience.map((exp) => (
+                <div key={exp.id} className="border rounded-md p-3 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      placeholder="المسمى الوظيفي"
+                      value={exp.title}
+                      onChange={(e) => setExp(exp.id, { title: e.target.value })}
+                    />
+                    <Input
+                      placeholder="الشركة"
+                      value={exp.company}
+                      onChange={(e) => setExp(exp.id, { company: e.target.value })}
+                    />
+                    <Input
+                      className="col-span-2"
+                      placeholder="الفترة (مثال: 2022 - حتى الآن)"
+                      value={exp.period}
+                      onChange={(e) => setExp(exp.id, { period: e.target.value })}
+                    />
+                  </div>
+                  <Textarea
+                    rows={2}
+                    placeholder="أبرز المهام والإنجازات"
+                    value={exp.desc}
+                    onChange={(e) => setExp(exp.id, { desc: e.target.value })}
+                  />
+                  {data.experience.length > 1 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => rmExp(exp.id)}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 me-1" /> حذف
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </Card>
+
+            <Card className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">المؤهلات العلمية</h3>
+                <Button size="sm" variant="outline" onClick={addEdu}>
+                  <Plus className="h-4 w-4 me-1" /> إضافة
+                </Button>
+              </div>
+              {data.education.map((edu) => (
+                <div key={edu.id} className="border rounded-md p-3 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      placeholder="الدرجة / التخصص"
+                      value={edu.degree}
+                      onChange={(e) => setEdu(edu.id, { degree: e.target.value })}
+                    />
+                    <Input
+                      placeholder="الجامعة / المعهد"
+                      value={edu.school}
+                      onChange={(e) => setEdu(edu.id, { school: e.target.value })}
+                    />
+                    <Input
+                      className="col-span-2"
+                      placeholder="الفترة"
+                      value={edu.period}
+                      onChange={(e) => setEdu(edu.id, { period: e.target.value })}
+                    />
+                  </div>
+                  {data.education.length > 1 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => rmEdu(edu.id)}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 me-1" /> حذف
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </Card>
+
+            <Card className="p-5 space-y-3">
+              <h3 className="font-semibold">المهارات واللغات</h3>
+              <div>
+                <Label>المهارات (افصل بفاصلة)</Label>
+                <Textarea
+                  rows={2}
+                  value={data.skills}
+                  onChange={(e) => update("skills", e.target.value)}
+                  placeholder="IFRS, Excel, SAP, تحليل مالي"
+                />
+              </div>
+              <div>
+                <Label>اللغات</Label>
+                <Input
+                  value={data.languages}
+                  onChange={(e) => update("languages", e.target.value)}
+                  placeholder="العربية (لغة أم) — الإنجليزية (متقدم)"
+                />
+              </div>
+            </Card>
+
+            <div className="flex gap-3 sticky bottom-4">
+              <Button onClick={exportPDF} disabled={busy !== null} className="flex-1">
+                <Download className="h-4 w-4 me-2" />
+                {busy === "pdf" ? "جاري التصدير..." : "تصدير PDF"}
+              </Button>
+              <Button
+                onClick={exportWord}
+                disabled={busy !== null}
+                variant="secondary"
+                className="flex-1"
+              >
+                <FileText className="h-4 w-4 me-2" />
+                {busy === "word" ? "جاري التصدير..." : "تصدير Word"}
+              </Button>
+            </div>
+          </div>
+
+          {/* Preview */}
+          <div className="lg:sticky lg:top-4 self-start">
+            <div className="flex items-center gap-2 mb-2 text-sm text-muted-foreground">
+              <Eye className="h-4 w-4" /> معاينة مباشرة
+            </div>
+            <div className="bg-muted/30 rounded-lg p-3 overflow-auto max-h-[85vh]">
+              <div ref={previewRef}>
+                <CVPreview data={data} template={template} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function CVPreview({ data, template }: { data: CVData; template: TemplateId }) {
+  const color = TEMPLATES.find((t) => t.id === template)!.color;
+  const baseStyle: React.CSSProperties = {
+    background: "#fff",
+    color: "#111",
+    width: "210mm",
+    minHeight: "297mm",
+    padding: "18mm",
+    fontFamily: "Arial, sans-serif",
+    direction: "rtl",
+    fontSize: "13px",
+    lineHeight: 1.6,
+    margin: "0 auto",
+    boxShadow: "0 1px 3px rgba(0,0,0,.08)",
+  };
+
+  const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+    <h2
+      style={{
+        color,
+        fontSize: 16,
+        fontWeight: 700,
+        margin: "16px 0 8px",
+        paddingBottom: 4,
+        borderBottom: `2px solid ${color}`,
+      }}
+    >
+      {children}
+    </h2>
+  );
+
+  const Header = () => {
+    if (template === "modern") {
+      return (
+        <div style={{ background: color, color: "#fff", padding: 20, margin: "-18mm -18mm 16px" }}>
+          <div style={{ fontSize: 28, fontWeight: 700 }}>{data.fullName || "اسمك هنا"}</div>
+          <div style={{ fontSize: 15, opacity: 0.9 }}>{data.jobTitle}</div>
+          <div style={{ fontSize: 12, marginTop: 8, opacity: 0.9 }}>
+            {[data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ")}
+          </div>
+        </div>
+      );
+    }
+    if (template === "elegant") {
+      return (
+        <div style={{ textAlign: "center", borderBottom: `3px double ${color}`, paddingBottom: 12 }}>
+          <div style={{ fontSize: 30, fontWeight: 700, color, letterSpacing: 1 }}>
+            {data.fullName || "اسمك هنا"}
+          </div>
+          <div style={{ fontSize: 14, fontStyle: "italic", marginTop: 4 }}>{data.jobTitle}</div>
+          <div style={{ fontSize: 12, marginTop: 6, color: "#555" }}>
+            {[data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ")}
+          </div>
+        </div>
+      );
+    }
+    if (template === "minimal") {
+      return (
+        <div style={{ borderBottom: "1px solid #ddd", paddingBottom: 10 }}>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{data.fullName || "اسمك هنا"}</div>
+          <div style={{ fontSize: 13, color: "#666" }}>{data.jobTitle}</div>
+          <div style={{ fontSize: 11, marginTop: 6, color: "#666" }}>
+            {[data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" | ")}
+          </div>
+        </div>
+      );
+    }
+    if (template === "executive") {
+      return (
+        <div
+          style={{
+            borderRight: `5px solid ${color}`,
+            paddingRight: 14,
+            marginBottom: 8,
+          }}
+        >
+          <div style={{ fontSize: 28, fontWeight: 800, color }}>
+            {data.fullName || "اسمك هنا"}
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>{data.jobTitle}</div>
+          <div style={{ fontSize: 12, marginTop: 6, color: "#555" }}>
+            {[data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ")}
+          </div>
+        </div>
+      );
+    }
+    // classic
+    return (
+      <div style={{ textAlign: "center", paddingBottom: 10 }}>
+        <div style={{ fontSize: 28, fontWeight: 700, color }}>{data.fullName || "اسمك هنا"}</div>
+        <div style={{ fontSize: 14, color: "#444" }}>{data.jobTitle}</div>
+        <div style={{ fontSize: 12, marginTop: 6, color: "#555" }}>
+          {[data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ")}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div style={baseStyle}>
+      <Header />
+      {data.summary && (
+        <>
+          <SectionTitle>الملخص المهني</SectionTitle>
+          <p style={{ whiteSpace: "pre-wrap" }}>{data.summary}</p>
+        </>
+      )}
+      {data.experience.some((e) => e.title || e.company) && (
+        <>
+          <SectionTitle>الخبرات العملية</SectionTitle>
+          {data.experience
+            .filter((e) => e.title || e.company)
+            .map((e) => (
+              <div key={e.id} style={{ marginBottom: 10 }}>
+                <div style={{ fontWeight: 700 }}>
+                  {e.title}
+                  {e.company && <span style={{ fontWeight: 500 }}> — {e.company}</span>}
+                </div>
+                <div style={{ fontSize: 11, color: "#666" }}>{e.period}</div>
+                <div style={{ whiteSpace: "pre-wrap" }}>{e.desc}</div>
+              </div>
+            ))}
+        </>
+      )}
+      {data.education.some((e) => e.degree || e.school) && (
+        <>
+          <SectionTitle>المؤهلات العلمية</SectionTitle>
+          {data.education
+            .filter((e) => e.degree || e.school)
+            .map((e) => (
+              <div key={e.id} style={{ marginBottom: 8 }}>
+                <div style={{ fontWeight: 700 }}>
+                  {e.degree}
+                  {e.school && <span style={{ fontWeight: 500 }}> — {e.school}</span>}
+                </div>
+                <div style={{ fontSize: 11, color: "#666" }}>{e.period}</div>
+              </div>
+            ))}
+        </>
+      )}
+      {data.skills && (
+        <>
+          <SectionTitle>المهارات</SectionTitle>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {data.skills.split(",").map((s, i) => (
+              <span
+                key={i}
+                style={{
+                  background: `${color}15`,
+                  color,
+                  padding: "3px 10px",
+                  borderRadius: 12,
+                  fontSize: 12,
+                }}
+              >
+                {s.trim()}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      {data.languages && (
+        <>
+          <SectionTitle>اللغات</SectionTitle>
+          <p>{data.languages}</p>
+        </>
+      )}
+    </div>
+  );
+}
