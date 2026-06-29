@@ -213,7 +213,10 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       );
     }
 
-    const { data: attempt, error } = await supabase
+    // Privileged write — client-side INSERT/UPDATE on mini_challenge_attempts is locked down
+    // so users can't backfill or alter score/passed values.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: attempt, error } = await supabaseAdmin
       .from("mini_challenge_attempts")
       .insert({
         user_id: userId,
@@ -236,11 +239,13 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
 
-    // Award XP only on pass and only once per challenge_key
+    // Award XP only on pass and only once per challenge_key. XP is capped server-side
+    // so a malicious client cannot ship `data.xp = 99999` and farm points.
+    const MAX_XP_PER_CHALLENGE = 50;
     let xpAwarded = 0;
     if (result.passed && data.xp > 0) {
+      const cappedXp = Math.max(1, Math.min(Math.floor(data.xp), MAX_XP_PER_CHALLENGE));
       const reason = `mini_challenge:${data.challengeKey}`;
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: existing } = await supabaseAdmin
         .from("points_ledger")
         .select("id")
@@ -250,11 +255,11 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       if (!existing || existing.length === 0) {
         const { error: pErr } = await supabaseAdmin.from("points_ledger").insert({
           user_id: userId,
-          delta: data.xp,
+          delta: cappedXp,
           reason,
           metadata: { stage: data.stage, source: "mini_challenge", score: result.score },
         });
-        if (!pErr) xpAwarded = data.xp;
+        if (!pErr) xpAwarded = cappedXp;
       }
     }
 
