@@ -406,7 +406,7 @@ function HomePage() {
               </p>
               <ul className="mt-5 grid sm:grid-cols-2 gap-2 text-sm text-cream/80">
                 {(ar
-                  ? ["فرق متعددة الأدوار", "دردشة فورية وكالندر", "بعثات ديناميكية", "مدرّبون سقراطيون بالذكاء", "محو الأمية المالية", "متصدرون عالميون"]
+                  ? ["فرق متعددة الأدوار", "دردشة فورية وأجندة مواعيد", "بعثات ديناميكية", "مدرّبون سقراطيون بالذكاء", "محو الأمية المالية", "متصدرون عالميون"]
                   : ["Multiplayer team roles", "Realtime chat & calendar", "Dynamic missions", "Socratic AI mentors", "Financial literacy", "Global leaderboard"]
                 ).map((it) => (
                   <li key={it} className="inline-flex items-center gap-2">
