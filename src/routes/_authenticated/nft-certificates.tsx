@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/nft-certificates")({
   component: NftCerts,
 });
 
-type Cert = { id: string; title: string | null; issued_at: string | null };
+type Cert = { id: string; title_ar: string; title_en: string; issued_at: string | null; recipient_name: string };
 type NftRow = {
   id: string;
   certificate_id: string | null;
@@ -36,10 +36,10 @@ function NftCerts() {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const [c, n] = await Promise.all([
-      supabase.from("certificates").select("id,title,issued_at").eq("user_id", u.user.id).order("issued_at", { ascending: false }),
+      supabase.from("certificates").select("id,title_ar,title_en,issued_at,recipient_name").eq("user_id", u.user.id).order("issued_at", { ascending: false }),
       supabase.from("nft_certificates").select("id,certificate_id,chain,status,metadata_uri,tx_hash,created_at").eq("user_id", u.user.id).order("created_at", { ascending: false }),
     ]);
-    setCerts((c.data ?? []) as Cert[]);
+    setCerts((c.data ?? []) as unknown as Cert[]);
     setNfts((n.data ?? []) as NftRow[]);
   }
   useEffect(() => { load(); }, []);
@@ -48,14 +48,13 @@ function NftCerts() {
     if (!selected) return toast.error(ar ? "اختر شهادة" : "Select a certificate");
     const c = certs.find((x) => x.id === selected);
     if (!c) return;
-    const { data: u } = await supabase.auth.getUser();
     setLoading(true);
     try {
       const res = (await callMint({
         data: {
           certificate_id: c.id,
-          title: c.title ?? "BMK Certificate",
-          recipient_name: u.user?.user_metadata?.full_name ?? u.user?.email ?? "BMK Learner",
+          title: ar ? c.title_ar : c.title_en,
+          recipient_name: c.recipient_name,
           issued_at: c.issued_at ?? undefined,
         },
       })) as { status: string; metadata_uri: string | null; note: string };
@@ -91,7 +90,7 @@ function NftCerts() {
               <select value={selected} onChange={(e) => setSelected(e.target.value)}
                 className="w-full rounded-md border border-border/40 bg-background/40 px-3 py-2 text-cream">
                 <option value="">{ar ? "اختر…" : "Choose…"}</option>
-                {certs.map((c) => <option key={c.id} value={c.id}>{c.title ?? c.id.slice(0, 8)}</option>)}
+                {certs.map((c) => <option key={c.id} value={c.id}>{ar ? c.title_ar : c.title_en}</option>)}
               </select>
               <button onClick={mint} disabled={loading || !selected}
                 className="inline-flex items-center gap-2 self-start rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-60">
