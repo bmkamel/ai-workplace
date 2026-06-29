@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff } from "lucide-react";
+import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { cvAiAssist } from "@/lib/cv-ai.functions";
 import { PageHeader, Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
