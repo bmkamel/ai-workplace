@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { Download, FileText, Plus, Trash2, Eye, Palette } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff } from "lucide-react";
 import { PageHeader, Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import fileSaver from "file-saver";
