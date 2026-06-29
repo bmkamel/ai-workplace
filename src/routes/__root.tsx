@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
+import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 
 function NotFoundComponent() {
   return (
@@ -179,6 +180,7 @@ function RootComponent() {
             <SiteFooter />
           </div>
           <Toaster />
+          <DiagOverlay />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>

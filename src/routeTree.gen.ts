@@ -15,6 +15,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
+import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoaTemplatesRouteImport } from './routes/coa-templates'
 import { Route as CareerPathsRouteImport } from './routes/career-paths'
@@ -192,6 +193,11 @@ const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
 const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
   id: '/for-organizations',
   path: '/for-organizations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiagnosticsRoute = DiagnosticsRouteImport.update({
+  id: '/diagnostics',
+  path: '/diagnostics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -1023,6 +1029,7 @@ export interface FileRoutesByFullPath {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
@@ -1176,6 +1183,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
@@ -1333,6 +1341,7 @@ export interface FileRoutesById {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
+  '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
@@ -1490,6 +1499,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/coa-templates'
     | '/contact'
+    | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
@@ -1643,6 +1653,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/coa-templates'
     | '/contact'
+    | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
@@ -1799,6 +1810,7 @@ export interface FileRouteTypes {
     | '/career-paths'
     | '/coa-templates'
     | '/contact'
+    | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
@@ -1956,6 +1968,7 @@ export interface RootRouteChildren {
   CareerPathsRoute: typeof CareerPathsRouteWithChildren
   CoaTemplatesRoute: typeof CoaTemplatesRoute
   ContactRoute: typeof ContactRoute
+  DiagnosticsRoute: typeof DiagnosticsRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
   JobsRoute: typeof JobsRoute
@@ -2013,6 +2026,13 @@ declare module '@tanstack/react-router' {
       path: '/for-organizations'
       fullPath: '/for-organizations'
       preLoaderRoute: typeof ForOrganizationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagnostics': {
+      id: '/diagnostics'
+      path: '/diagnostics'
+      fullPath: '/diagnostics'
+      preLoaderRoute: typeof DiagnosticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -3523,6 +3543,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareerPathsRoute: CareerPathsRouteWithChildren,
   CoaTemplatesRoute: CoaTemplatesRoute,
   ContactRoute: ContactRoute,
+  DiagnosticsRoute: DiagnosticsRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,
   JobsRoute: JobsRoute,
