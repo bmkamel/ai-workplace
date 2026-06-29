@@ -94,12 +94,9 @@ export const postJournalEntry = createServerFn({ method: "POST" })
     const { error: e2 } = await supabase.from("erp_journal_lines").insert(lines);
     if (e2) throw new Error(e2.message);
 
-    // Award points for posting a balanced entry
-    await supabase.from("points_ledger").insert({
-      user_id: userId,
-      delta: 10,
-      reason: "Posted balanced journal entry",
-    });
+    // Award points for posting a balanced entry (service-role only)
+    const { awardPoints } = await import("@/lib/points.server");
+    await awardPoints(userId, 10, "Posted balanced journal entry");
 
     return { id: entry.id, entry_no: entry.entry_no };
   });

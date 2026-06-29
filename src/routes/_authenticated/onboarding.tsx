@@ -209,16 +209,17 @@ function OnboardingPage() {
         toast.error(ar ? "تعذّر حفظ الإعداد" : "Failed to save onboarding");
         return;
       }
-      // Best-effort points award; do NOT block navigation on failure
-      const { data: u } = await supabase.auth.getUser();
-      if (u.user) {
-        const { error: pErr } = await supabase.from("points_ledger").insert({
-          user_id: u.user.id,
-          delta: 100,
-          reason: "onboarding_completed",
-          metadata: { country_id: countryId, industry_id: industryId, job_level_id: levelId },
+      // Best-effort idempotent XP award via server fn (service-role)
+      try {
+        await awardQuestXP({
+          data: {
+            stageKey: "onboarding",
+            amount: 100,
+            reason: "onboarding_completed",
+          },
         });
-        if (pErr) console.warn("points award skipped", pErr.message);
+      } catch (err) {
+        console.warn("points award skipped", (err as Error).message);
       }
       toast.success(ar ? "+100 نقطة 🎉" : "+100 points 🎉");
       navigate({ to: "/journey" });

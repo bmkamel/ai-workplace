@@ -275,12 +275,13 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       // Points
       const earn =
         evalObj.decision === "accepted" ? POINTS_INTERVIEW_ACCEPTED : POINTS_INTERVIEW_COMPLETE;
-      await supabase.from("points_ledger").insert({
-        user_id: userId,
-        delta: earn,
-        reason: ar ? "إكمال المقابلة الافتراضية" : "Completed virtual interview",
-        metadata: { interview_id: interview.id, decision: evalObj.decision },
-      });
+      const { awardPoints } = await import("@/lib/points.server");
+      await awardPoints(
+        userId,
+        earn,
+        ar ? "إكمال المقابلة الافتراضية" : "Completed virtual interview",
+        { interview_id: interview.id, decision: evalObj.decision },
+      );
 
       // Virtual offer for accepted / needs_training
       if (evalObj.decision === "accepted" || evalObj.decision === "needs_training") {

@@ -265,14 +265,15 @@ export const submitTask = createServerFn({ method: "POST" })
       related_task_id: task.id,
     });
 
-    // Points ledger
+    // Points ledger (service-role only)
     if (points > 0) {
-      await supabase.from("points_ledger").insert({
-        user_id: userId,
-        delta: points,
-        reason: ar ? `إنجاز مهمة: ${task.title}` : `Task completed: ${task.title}`,
-        metadata: { task_id: task.id, score },
-      });
+      const { awardPoints } = await import("@/lib/points.server");
+      await awardPoints(
+        userId,
+        points,
+        ar ? `إنجاز مهمة: ${task.title}` : `Task completed: ${task.title}`,
+        { task_id: task.id, score },
+      );
     }
 
     return { score, feedback: parsed.feedback, points };
