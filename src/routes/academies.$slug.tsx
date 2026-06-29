@@ -7,6 +7,7 @@ import { getAcademyBySlug, type StandardItem } from "@/data/academies";
 import { supabase } from "@/integrations/supabase/client";
 import { TemplateCard } from "@/components/coa/TemplateCard";
 import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
+import { PracticeLab } from "@/components/academy/PracticeLab";
 
 
 export const Route = createFileRoute("/academies/$slug")({
@@ -119,6 +120,9 @@ function AcademyDetailPage() {
             <StandardAccordion key={s.code} item={s} isAr={isAr} />
           ))}
         </div>
+
+        <PracticeLab standards={academy.standards} isAr={isAr} />
+
 
 
         <SectionTitle icon={<Award className="h-5 w-5" />} title={L.deliverables} />
