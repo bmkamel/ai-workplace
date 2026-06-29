@@ -119,7 +119,7 @@ function AcademyDetailPage() {
         </p>
         <div className="grid gap-3 mb-14">
           {academy.standards.map((s: StandardItem) => (
-            <StandardAccordion key={s.code} item={s} isAr={isAr} />
+            <StandardAccordion key={s.code} item={s} isAr={isAr} academySlug={academy.slug} />
           ))}
         </div>
 
