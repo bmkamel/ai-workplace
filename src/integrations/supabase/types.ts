@@ -2210,6 +2210,53 @@ export type Database = {
         }
         Relationships: []
       }
+      erp_dynamics_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          legal_entity: string | null
+          tax: number
+          user_id: string
+          vendor_name: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          legal_entity?: string | null
+          tax?: number
+          user_id: string
+          vendor_name: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          legal_entity?: string | null
+          tax?: number
+          user_id?: string
+          vendor_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_dynamics_invoices_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       erp_goods_receipts: {
         Row: {
           created_at: string
@@ -2360,6 +2407,56 @@ export type Database = {
           {
             foreignKeyName: "erp_journal_lines_entry_id_fkey"
             columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "erp_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_odoo_invoices: {
+        Row: {
+          amount: number
+          company_name: string | null
+          created_at: string
+          doc_number: string
+          id: string
+          invoice_date: string
+          journal_entry_id: string | null
+          move_type: string
+          partner_name: string
+          tax: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          company_name?: string | null
+          created_at?: string
+          doc_number: string
+          id?: string
+          invoice_date: string
+          journal_entry_id?: string | null
+          move_type?: string
+          partner_name: string
+          tax?: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          company_name?: string | null
+          created_at?: string
+          doc_number?: string
+          id?: string
+          invoice_date?: string
+          journal_entry_id?: string | null
+          move_type?: string
+          partner_name?: string
+          tax?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_odoo_invoices_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
             isOneToOne: false
             referencedRelation: "erp_journal_entries"
             referencedColumns: ["id"]
