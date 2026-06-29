@@ -81,6 +81,12 @@ export function SiteHeader() {
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 {lang === "ar" ? "لوحتي" : "Dashboard"}
               </Link>
+              <Link
+                to="/profile"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs text-cream/90 hover:border-gold hover:text-gold"
+              >
+                {lang === "ar" ? "ملفي" : "Profile"}
+              </Link>
               <button
                 onClick={signOut}
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs text-cream/90 hover:border-gold hover:text-gold"
