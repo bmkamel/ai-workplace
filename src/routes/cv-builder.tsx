@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
