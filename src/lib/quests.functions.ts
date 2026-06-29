@@ -134,7 +134,7 @@ export const awardQuestXP = createServerFn({ method: "POST" })
       user_id: userId,
       delta: resolved.amount,
       reason: resolved.reason,
-      metadata: resolved.metadata,
+      metadata: resolved.metadata as never,
     });
     if (error) throw new Error(error.message);
 
