@@ -1,6 +1,12 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { LogOut, User as UserIcon, Shield, Users, Sparkles, Briefcase, Award, ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  LogOut, User as UserIcon, Shield, Users, Sparkles, Briefcase, Award, ArrowLeft, ArrowRight,
+  Search, Star, StarOff, Building2, FileText, Wallet, ShoppingCart, Package, Boxes, Banknote,
+  Receipt, BarChart3, LineChart, PieChart, BookOpen, GraduationCap, Brain, ShieldAlert,
+  ClipboardList, Bell, Workflow, Factory, Store, Archive, FileSearch, Library, Leaf, HandCoins,
+  TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
