@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type ThemeId =
+  | "sunrise-coral"
   | "royal-navy"
   | "midnight-indigo"
   | "emerald-prestige"
@@ -21,6 +22,7 @@ export type ThemeMeta = {
 };
 
 export const THEMES: ThemeMeta[] = [
+  { id: "sunrise-coral",    name_ar: "شروق نيلي ومرجاني", name_en: "Sunrise Indigo & Coral", swatches: ["#1e1b4b", "#312e81", "#fb7185", "#fdba74"] },
   { id: "royal-navy",       name_ar: "كحلي ملكي",     name_en: "Royal Navy",       swatches: ["#07182f", "#0c2340", "#c9a84c", "#f5f0e0"] },
   { id: "midnight-indigo",  name_ar: "إنديغو الليل",  name_en: "Midnight Indigo",  swatches: ["#0a0a1a", "#141432", "#4f46e5", "#e2e8f0"] },
   { id: "emerald-prestige", name_ar: "زمرد فاخر",     name_en: "Emerald Prestige", swatches: ["#064e3b", "#0d7a5f", "#c9a84c", "#f5f0e0"] },
@@ -36,7 +38,7 @@ export const THEMES: ThemeMeta[] = [
 
 const STORAGE_KEY = "bmk-theme";
 const BG_STORAGE_KEY = "bmk-bg-color";
-const DEFAULT_THEME: ThemeId = "royal-navy";
+const DEFAULT_THEME: ThemeId = "sunrise-coral";
 
 type Ctx = {
   theme: ThemeId;
