@@ -52,11 +52,13 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedKnowledgeRouteImport } from './routes/_authenticated/knowledge'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
+import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
 import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
@@ -65,10 +67,13 @@ import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_aut
 import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
 import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
 import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
+import { Route as AuthenticatedErpWorkdayRouteImport } from './routes/_authenticated/erp-workday'
 import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
+import { Route as AuthenticatedErpSageRouteImport } from './routes/_authenticated/erp-sage'
 import { Route as AuthenticatedErpQbRouteImport } from './routes/_authenticated/erp-qb'
 import { Route as AuthenticatedErpOracleRouteImport } from './routes/_authenticated/erp-oracle'
 import { Route as AuthenticatedErpOdooRouteImport } from './routes/_authenticated/erp-odoo'
+import { Route as AuthenticatedErpNetsuiteRouteImport } from './routes/_authenticated/erp-netsuite'
 import { Route as AuthenticatedErpDynamicsRouteImport } from './routes/_authenticated/erp-dynamics'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
@@ -104,15 +109,18 @@ import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authent
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
 import { Route as AuthenticatedFutureLeadersCompanyIdRouteImport } from './routes/_authenticated/future-leaders.$companyId'
+import { Route as AuthenticatedErpWorkdayInvoiceRouteImport } from './routes/_authenticated/erp-workday.invoice'
 import { Route as AuthenticatedErpSapVendorsRouteImport } from './routes/_authenticated/erp-sap.vendors'
 import { Route as AuthenticatedErpSapMigoRouteImport } from './routes/_authenticated/erp-sap.migo'
 import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenticated/erp-sap.me21n'
 import { Route as AuthenticatedErpSapFb70RouteImport } from './routes/_authenticated/erp-sap.fb70'
 import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
 import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
+import { Route as AuthenticatedErpSageInvoiceRouteImport } from './routes/_authenticated/erp-sage.invoice'
 import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
 import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_authenticated/erp-oracle.ap-invoice'
 import { Route as AuthenticatedErpOdooBillRouteImport } from './routes/_authenticated/erp-odoo.bill'
+import { Route as AuthenticatedErpNetsuiteBillRouteImport } from './routes/_authenticated/erp-netsuite.bill'
 import { Route as AuthenticatedErpDynamicsInvoiceRouteImport } from './routes/_authenticated/erp-dynamics.invoice'
 import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
 import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
@@ -357,6 +365,11 @@ const AuthenticatedKnowledgeBaseRoute =
     path: '/knowledge-base',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedKnowledgeRoute = AuthenticatedKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
   id: '/journey',
   path: '/journey',
@@ -383,6 +396,11 @@ const AuthenticatedInventoryValuationRoute =
 const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFutureLeadersRoute =
@@ -431,9 +449,19 @@ const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
   path: '/esg',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedErpWorkdayRoute = AuthenticatedErpWorkdayRouteImport.update({
+  id: '/erp-workday',
+  path: '/erp-workday',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedErpSapRoute = AuthenticatedErpSapRouteImport.update({
   id: '/erp-sap',
   path: '/erp-sap',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpSageRoute = AuthenticatedErpSageRouteImport.update({
+  id: '/erp-sage',
+  path: '/erp-sage',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedErpQbRoute = AuthenticatedErpQbRouteImport.update({
@@ -451,6 +479,12 @@ const AuthenticatedErpOdooRoute = AuthenticatedErpOdooRouteImport.update({
   path: '/erp-odoo',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedErpNetsuiteRoute =
+  AuthenticatedErpNetsuiteRouteImport.update({
+    id: '/erp-netsuite',
+    path: '/erp-netsuite',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedErpDynamicsRoute =
   AuthenticatedErpDynamicsRouteImport.update({
     id: '/erp-dynamics',
@@ -647,6 +681,12 @@ const AuthenticatedFutureLeadersCompanyIdRoute =
     path: '/$companyId',
     getParentRoute: () => AuthenticatedFutureLeadersRoute,
   } as any)
+const AuthenticatedErpWorkdayInvoiceRoute =
+  AuthenticatedErpWorkdayInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpWorkdayRoute,
+  } as any)
 const AuthenticatedErpSapVendorsRoute =
   AuthenticatedErpSapVendorsRouteImport.update({
     id: '/vendors',
@@ -680,6 +720,12 @@ const AuthenticatedErpSapCustomersRoute =
     path: '/customers',
     getParentRoute: () => AuthenticatedErpSapRoute,
   } as any)
+const AuthenticatedErpSageInvoiceRoute =
+  AuthenticatedErpSageInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpSageRoute,
+  } as any)
 const AuthenticatedErpQbBillRoute = AuthenticatedErpQbBillRouteImport.update({
   id: '/bill',
   path: '/bill',
@@ -696,6 +742,12 @@ const AuthenticatedErpOdooBillRoute =
     id: '/bill',
     path: '/bill',
     getParentRoute: () => AuthenticatedErpOdooRoute,
+  } as any)
+const AuthenticatedErpNetsuiteBillRoute =
+  AuthenticatedErpNetsuiteBillRouteImport.update({
+    id: '/bill',
+    path: '/bill',
+    getParentRoute: () => AuthenticatedErpNetsuiteRoute,
   } as any)
 const AuthenticatedErpDynamicsInvoiceRoute =
   AuthenticatedErpDynamicsInvoiceRouteImport.update({
@@ -858,10 +910,13 @@ export interface FileRoutesByFullPath {
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/erp-netsuite': typeof AuthenticatedErpNetsuiteRouteWithChildren
   '/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
+  '/erp-sage': typeof AuthenticatedErpSageRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
+  '/erp-workday': typeof AuthenticatedErpWorkdayRouteWithChildren
   '/esg': typeof AuthenticatedEsgRoute
   '/events': typeof AuthenticatedEventsRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -870,11 +925,13 @@ export interface FileRoutesByFullPath {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/journey': typeof AuthenticatedJourneyRouteWithChildren
+  '/knowledge': typeof AuthenticatedKnowledgeRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -924,15 +981,18 @@ export interface FileRoutesByFullPath {
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/erp-netsuite/bill': typeof AuthenticatedErpNetsuiteBillRoute
   '/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
+  '/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -982,10 +1042,13 @@ export interface FileRoutesByTo {
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/erp-netsuite': typeof AuthenticatedErpNetsuiteRouteWithChildren
   '/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
+  '/erp-sage': typeof AuthenticatedErpSageRouteWithChildren
   '/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
+  '/erp-workday': typeof AuthenticatedErpWorkdayRouteWithChildren
   '/esg': typeof AuthenticatedEsgRoute
   '/events': typeof AuthenticatedEventsRoute
   '/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -994,11 +1057,13 @@ export interface FileRoutesByTo {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/journey': typeof AuthenticatedJourneyRouteWithChildren
+  '/knowledge': typeof AuthenticatedKnowledgeRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -1048,15 +1113,18 @@ export interface FileRoutesByTo {
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/contract/$id': typeof AuthenticatedContractIdRoute
   '/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/erp-netsuite/bill': typeof AuthenticatedErpNetsuiteBillRoute
   '/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
+  '/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -1110,10 +1178,13 @@ export interface FileRoutesById {
   '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
   '/_authenticated/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
+  '/_authenticated/erp-netsuite': typeof AuthenticatedErpNetsuiteRouteWithChildren
   '/_authenticated/erp-odoo': typeof AuthenticatedErpOdooRouteWithChildren
   '/_authenticated/erp-oracle': typeof AuthenticatedErpOracleRouteWithChildren
   '/_authenticated/erp-qb': typeof AuthenticatedErpQbRouteWithChildren
+  '/_authenticated/erp-sage': typeof AuthenticatedErpSageRouteWithChildren
   '/_authenticated/erp-sap': typeof AuthenticatedErpSapRouteWithChildren
+  '/_authenticated/erp-workday': typeof AuthenticatedErpWorkdayRouteWithChildren
   '/_authenticated/esg': typeof AuthenticatedEsgRoute
   '/_authenticated/events': typeof AuthenticatedEventsRoute
   '/_authenticated/financial-ratios': typeof AuthenticatedFinancialRatiosRoute
@@ -1122,11 +1193,13 @@ export interface FileRoutesById {
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
   '/_authenticated/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRouteWithChildren
+  '/_authenticated/knowledge': typeof AuthenticatedKnowledgeRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
@@ -1176,15 +1249,18 @@ export interface FileRoutesById {
   '/_authenticated/challenges/$key': typeof AuthenticatedChallengesKeyRoute
   '/_authenticated/contract/$id': typeof AuthenticatedContractIdRoute
   '/_authenticated/erp-dynamics/invoice': typeof AuthenticatedErpDynamicsInvoiceRoute
+  '/_authenticated/erp-netsuite/bill': typeof AuthenticatedErpNetsuiteBillRoute
   '/_authenticated/erp-odoo/bill': typeof AuthenticatedErpOdooBillRoute
   '/_authenticated/erp-oracle/ap-invoice': typeof AuthenticatedErpOracleApInvoiceRoute
   '/_authenticated/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
+  '/_authenticated/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/_authenticated/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
   '/_authenticated/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/_authenticated/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
   '/_authenticated/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/_authenticated/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
   '/_authenticated/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/_authenticated/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/_authenticated/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/_authenticated/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
@@ -1238,10 +1314,13 @@ export interface FileRouteTypes {
     | '/equity-statement'
     | '/erp'
     | '/erp-dynamics'
+    | '/erp-netsuite'
     | '/erp-odoo'
     | '/erp-oracle'
     | '/erp-qb'
+    | '/erp-sage'
     | '/erp-sap'
+    | '/erp-workday'
     | '/esg'
     | '/events'
     | '/financial-ratios'
@@ -1250,11 +1329,13 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/future-leaders'
+    | '/insights'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
     | '/ipsas-reports'
     | '/journey'
+    | '/knowledge'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -1304,15 +1385,18 @@ export interface FileRouteTypes {
     | '/challenges/$key'
     | '/contract/$id'
     | '/erp-dynamics/invoice'
+    | '/erp-netsuite/bill'
     | '/erp-odoo/bill'
     | '/erp-oracle/ap-invoice'
     | '/erp-qb/bill'
+    | '/erp-sage/invoice'
     | '/erp-sap/customers'
     | '/erp-sap/fb60'
     | '/erp-sap/fb70'
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
     | '/erp-sap/vendors'
+    | '/erp-workday/invoice'
     | '/future-leaders/$companyId'
     | '/future-leaders/new'
     | '/interview/$id'
@@ -1362,10 +1446,13 @@ export interface FileRouteTypes {
     | '/equity-statement'
     | '/erp'
     | '/erp-dynamics'
+    | '/erp-netsuite'
     | '/erp-odoo'
     | '/erp-oracle'
     | '/erp-qb'
+    | '/erp-sage'
     | '/erp-sap'
+    | '/erp-workday'
     | '/esg'
     | '/events'
     | '/financial-ratios'
@@ -1374,11 +1461,13 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/future-leaders'
+    | '/insights'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
     | '/ipsas-reports'
     | '/journey'
+    | '/knowledge'
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
@@ -1428,15 +1517,18 @@ export interface FileRouteTypes {
     | '/challenges/$key'
     | '/contract/$id'
     | '/erp-dynamics/invoice'
+    | '/erp-netsuite/bill'
     | '/erp-odoo/bill'
     | '/erp-oracle/ap-invoice'
     | '/erp-qb/bill'
+    | '/erp-sage/invoice'
     | '/erp-sap/customers'
     | '/erp-sap/fb60'
     | '/erp-sap/fb70'
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
     | '/erp-sap/vendors'
+    | '/erp-workday/invoice'
     | '/future-leaders/$companyId'
     | '/future-leaders/new'
     | '/interview/$id'
@@ -1489,10 +1581,13 @@ export interface FileRouteTypes {
     | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
     | '/_authenticated/erp-dynamics'
+    | '/_authenticated/erp-netsuite'
     | '/_authenticated/erp-odoo'
     | '/_authenticated/erp-oracle'
     | '/_authenticated/erp-qb'
+    | '/_authenticated/erp-sage'
     | '/_authenticated/erp-sap'
+    | '/_authenticated/erp-workday'
     | '/_authenticated/esg'
     | '/_authenticated/events'
     | '/_authenticated/financial-ratios'
@@ -1501,11 +1596,13 @@ export interface FileRouteTypes {
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/future-leaders'
+    | '/_authenticated/insights'
     | '/_authenticated/inventory'
     | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
     | '/_authenticated/ipsas-reports'
     | '/_authenticated/journey'
+    | '/_authenticated/knowledge'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
@@ -1555,15 +1652,18 @@ export interface FileRouteTypes {
     | '/_authenticated/challenges/$key'
     | '/_authenticated/contract/$id'
     | '/_authenticated/erp-dynamics/invoice'
+    | '/_authenticated/erp-netsuite/bill'
     | '/_authenticated/erp-odoo/bill'
     | '/_authenticated/erp-oracle/ap-invoice'
     | '/_authenticated/erp-qb/bill'
+    | '/_authenticated/erp-sage/invoice'
     | '/_authenticated/erp-sap/customers'
     | '/_authenticated/erp-sap/fb60'
     | '/_authenticated/erp-sap/fb70'
     | '/_authenticated/erp-sap/me21n'
     | '/_authenticated/erp-sap/migo'
     | '/_authenticated/erp-sap/vendors'
+    | '/_authenticated/erp-workday/invoice'
     | '/_authenticated/future-leaders/$companyId'
     | '/_authenticated/future-leaders/new'
     | '/_authenticated/interview/$id'
@@ -1903,6 +2003,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/knowledge': {
+      id: '/_authenticated/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof AuthenticatedKnowledgeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/journey': {
       id: '/_authenticated/journey'
       path: '/journey'
@@ -1936,6 +2043,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/inventory'
       preLoaderRoute: typeof AuthenticatedInventoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/insights': {
+      id: '/_authenticated/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AuthenticatedInsightsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/future-leaders': {
@@ -1994,11 +2108,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEsgRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/erp-workday': {
+      id: '/_authenticated/erp-workday'
+      path: '/erp-workday'
+      fullPath: '/erp-workday'
+      preLoaderRoute: typeof AuthenticatedErpWorkdayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/erp-sap': {
       id: '/_authenticated/erp-sap'
       path: '/erp-sap'
       fullPath: '/erp-sap'
       preLoaderRoute: typeof AuthenticatedErpSapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-sage': {
+      id: '/_authenticated/erp-sage'
+      path: '/erp-sage'
+      fullPath: '/erp-sage'
+      preLoaderRoute: typeof AuthenticatedErpSageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/erp-qb': {
@@ -2020,6 +2148,13 @@ declare module '@tanstack/react-router' {
       path: '/erp-odoo'
       fullPath: '/erp-odoo'
       preLoaderRoute: typeof AuthenticatedErpOdooRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-netsuite': {
+      id: '/_authenticated/erp-netsuite'
+      path: '/erp-netsuite'
+      fullPath: '/erp-netsuite'
+      preLoaderRoute: typeof AuthenticatedErpNetsuiteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/erp-dynamics': {
@@ -2267,6 +2402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFutureLeadersCompanyIdRouteImport
       parentRoute: typeof AuthenticatedFutureLeadersRoute
     }
+    '/_authenticated/erp-workday/invoice': {
+      id: '/_authenticated/erp-workday/invoice'
+      path: '/invoice'
+      fullPath: '/erp-workday/invoice'
+      preLoaderRoute: typeof AuthenticatedErpWorkdayInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpWorkdayRoute
+    }
     '/_authenticated/erp-sap/vendors': {
       id: '/_authenticated/erp-sap/vendors'
       path: '/vendors'
@@ -2309,6 +2451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpSapCustomersRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
+    '/_authenticated/erp-sage/invoice': {
+      id: '/_authenticated/erp-sage/invoice'
+      path: '/invoice'
+      fullPath: '/erp-sage/invoice'
+      preLoaderRoute: typeof AuthenticatedErpSageInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpSageRoute
+    }
     '/_authenticated/erp-qb/bill': {
       id: '/_authenticated/erp-qb/bill'
       path: '/bill'
@@ -2329,6 +2478,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/erp-odoo/bill'
       preLoaderRoute: typeof AuthenticatedErpOdooBillRouteImport
       parentRoute: typeof AuthenticatedErpOdooRoute
+    }
+    '/_authenticated/erp-netsuite/bill': {
+      id: '/_authenticated/erp-netsuite/bill'
+      path: '/bill'
+      fullPath: '/erp-netsuite/bill'
+      preLoaderRoute: typeof AuthenticatedErpNetsuiteBillRouteImport
+      parentRoute: typeof AuthenticatedErpNetsuiteRoute
     }
     '/_authenticated/erp-dynamics/invoice': {
       id: '/_authenticated/erp-dynamics/invoice'
@@ -2508,6 +2664,20 @@ const AuthenticatedErpDynamicsRouteWithChildren =
     AuthenticatedErpDynamicsRouteChildren,
   )
 
+interface AuthenticatedErpNetsuiteRouteChildren {
+  AuthenticatedErpNetsuiteBillRoute: typeof AuthenticatedErpNetsuiteBillRoute
+}
+
+const AuthenticatedErpNetsuiteRouteChildren: AuthenticatedErpNetsuiteRouteChildren =
+  {
+    AuthenticatedErpNetsuiteBillRoute: AuthenticatedErpNetsuiteBillRoute,
+  }
+
+const AuthenticatedErpNetsuiteRouteWithChildren =
+  AuthenticatedErpNetsuiteRoute._addFileChildren(
+    AuthenticatedErpNetsuiteRouteChildren,
+  )
+
 interface AuthenticatedErpOdooRouteChildren {
   AuthenticatedErpOdooBillRoute: typeof AuthenticatedErpOdooBillRoute
 }
@@ -2544,6 +2714,17 @@ const AuthenticatedErpQbRouteChildren: AuthenticatedErpQbRouteChildren = {
 const AuthenticatedErpQbRouteWithChildren =
   AuthenticatedErpQbRoute._addFileChildren(AuthenticatedErpQbRouteChildren)
 
+interface AuthenticatedErpSageRouteChildren {
+  AuthenticatedErpSageInvoiceRoute: typeof AuthenticatedErpSageInvoiceRoute
+}
+
+const AuthenticatedErpSageRouteChildren: AuthenticatedErpSageRouteChildren = {
+  AuthenticatedErpSageInvoiceRoute: AuthenticatedErpSageInvoiceRoute,
+}
+
+const AuthenticatedErpSageRouteWithChildren =
+  AuthenticatedErpSageRoute._addFileChildren(AuthenticatedErpSageRouteChildren)
+
 interface AuthenticatedErpSapRouteChildren {
   AuthenticatedErpSapCustomersRoute: typeof AuthenticatedErpSapCustomersRoute
   AuthenticatedErpSapFb60Route: typeof AuthenticatedErpSapFb60Route
@@ -2564,6 +2745,20 @@ const AuthenticatedErpSapRouteChildren: AuthenticatedErpSapRouteChildren = {
 
 const AuthenticatedErpSapRouteWithChildren =
   AuthenticatedErpSapRoute._addFileChildren(AuthenticatedErpSapRouteChildren)
+
+interface AuthenticatedErpWorkdayRouteChildren {
+  AuthenticatedErpWorkdayInvoiceRoute: typeof AuthenticatedErpWorkdayInvoiceRoute
+}
+
+const AuthenticatedErpWorkdayRouteChildren: AuthenticatedErpWorkdayRouteChildren =
+  {
+    AuthenticatedErpWorkdayInvoiceRoute: AuthenticatedErpWorkdayInvoiceRoute,
+  }
+
+const AuthenticatedErpWorkdayRouteWithChildren =
+  AuthenticatedErpWorkdayRoute._addFileChildren(
+    AuthenticatedErpWorkdayRouteChildren,
+  )
 
 interface AuthenticatedFutureLeadersRouteChildren {
   AuthenticatedFutureLeadersCompanyIdRoute: typeof AuthenticatedFutureLeadersCompanyIdRoute
@@ -2659,10 +2854,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
   AuthenticatedErpDynamicsRoute: typeof AuthenticatedErpDynamicsRouteWithChildren
+  AuthenticatedErpNetsuiteRoute: typeof AuthenticatedErpNetsuiteRouteWithChildren
   AuthenticatedErpOdooRoute: typeof AuthenticatedErpOdooRouteWithChildren
   AuthenticatedErpOracleRoute: typeof AuthenticatedErpOracleRouteWithChildren
   AuthenticatedErpQbRoute: typeof AuthenticatedErpQbRouteWithChildren
+  AuthenticatedErpSageRoute: typeof AuthenticatedErpSageRouteWithChildren
   AuthenticatedErpSapRoute: typeof AuthenticatedErpSapRouteWithChildren
+  AuthenticatedErpWorkdayRoute: typeof AuthenticatedErpWorkdayRouteWithChildren
   AuthenticatedEsgRoute: typeof AuthenticatedEsgRoute
   AuthenticatedEventsRoute: typeof AuthenticatedEventsRoute
   AuthenticatedFinancialRatiosRoute: typeof AuthenticatedFinancialRatiosRoute
@@ -2671,11 +2869,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedFutureLeadersRoute: typeof AuthenticatedFutureLeadersRouteWithChildren
+  AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
   AuthenticatedIpsasReportsRoute: typeof AuthenticatedIpsasReportsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRouteWithChildren
+  AuthenticatedKnowledgeRoute: typeof AuthenticatedKnowledgeRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
@@ -2749,10 +2949,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
   AuthenticatedErpDynamicsRoute: AuthenticatedErpDynamicsRouteWithChildren,
+  AuthenticatedErpNetsuiteRoute: AuthenticatedErpNetsuiteRouteWithChildren,
   AuthenticatedErpOdooRoute: AuthenticatedErpOdooRouteWithChildren,
   AuthenticatedErpOracleRoute: AuthenticatedErpOracleRouteWithChildren,
   AuthenticatedErpQbRoute: AuthenticatedErpQbRouteWithChildren,
+  AuthenticatedErpSageRoute: AuthenticatedErpSageRouteWithChildren,
   AuthenticatedErpSapRoute: AuthenticatedErpSapRouteWithChildren,
+  AuthenticatedErpWorkdayRoute: AuthenticatedErpWorkdayRouteWithChildren,
   AuthenticatedEsgRoute: AuthenticatedEsgRoute,
   AuthenticatedEventsRoute: AuthenticatedEventsRoute,
   AuthenticatedFinancialRatiosRoute: AuthenticatedFinancialRatiosRoute,
@@ -2761,11 +2964,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedFutureLeadersRoute: AuthenticatedFutureLeadersRouteWithChildren,
+  AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
   AuthenticatedIpsasReportsRoute: AuthenticatedIpsasReportsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRouteWithChildren,
+  AuthenticatedKnowledgeRoute: AuthenticatedKnowledgeRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
