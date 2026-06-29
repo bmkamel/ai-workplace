@@ -263,6 +263,7 @@ function Dashboard() {
             <Link to="/admin/job-grades" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الدرجات" : "Grades"}</Link>
             <Link to="/admin/competencies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الكفاءات" : "Competencies"}</Link>
             <Link to="/admin/vacancies" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "الشواغر" : "Vacancies"}</Link>
+            <Link to="/admin/content" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold/20">{ar ? "محتوى الموقع" : "Site Content"}</Link>
           </>
         )}
       </div>
