@@ -131,6 +131,7 @@ import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin.audit-logs'
@@ -807,6 +808,12 @@ const AuthenticatedAdminDepartmentsRoute =
     path: '/admin/departments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/admin/content',
+    path: '/admin/content',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminCompetenciesRoute =
   AuthenticatedAdminCompetenciesRouteImport.update({
     id: '/admin/competencies',
@@ -971,6 +978,7 @@ export interface FileRoutesByFullPath {
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
@@ -1103,6 +1111,7 @@ export interface FileRoutesByTo {
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
@@ -1239,6 +1248,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
@@ -1375,6 +1385,7 @@ export interface FileRouteTypes {
     | '/admin/audit-logs'
     | '/admin/companies'
     | '/admin/competencies'
+    | '/admin/content'
     | '/admin/departments'
     | '/admin/job-grades'
     | '/admin/modules'
@@ -1507,6 +1518,7 @@ export interface FileRouteTypes {
     | '/admin/audit-logs'
     | '/admin/companies'
     | '/admin/competencies'
+    | '/admin/content'
     | '/admin/departments'
     | '/admin/job-grades'
     | '/admin/modules'
@@ -1642,6 +1654,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/competencies'
+    | '/_authenticated/admin/content'
     | '/_authenticated/admin/departments'
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
@@ -2556,6 +2569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDepartmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/admin/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/competencies': {
       id: '/_authenticated/admin/competencies'
       path: '/admin/competencies'
@@ -2910,6 +2930,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
@@ -3005,6 +3026,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
@@ -3073,13 +3095,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

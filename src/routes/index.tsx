@@ -36,6 +36,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { Section, SectionHeading, BulletList } from "@/components/site/Section";
 import { VideoHero } from "@/components/VideoHero";
 import heroVideo from "@/assets/hero-marketing.mp4.asset.json";
+import { useSiteContent } from "@/hooks/use-site-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,6 +63,7 @@ function HomePage() {
   const { t, lang, dir } = useLang();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   const ar = lang === "ar";
+  const { c, url } = useSiteContent();
 
   const journey = [
     { icon: Compass, ar: "اكتشف نفسك", en: "Discover", desc_ar: "تحليل سيرتك الذاتية وترشيح المسار المناسب", desc_en: "AI CV analysis & path matching" },
@@ -108,13 +110,13 @@ function HomePage() {
           <div className="lg:col-span-7 text-center lg:text-start">
             <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/5 px-4 py-1.5 text-xs font-medium text-gold tracking-wider uppercase">
               <Sparkles className="h-3.5 w-3.5" />
-              {t.home.heroEyebrow}
+              {c("home.hero.eyebrow", t.home.heroEyebrow)}
             </p>
             <h1 className="mt-6 font-display text-4xl md:text-6xl lg:text-7xl font-bold text-cream leading-[1.1]">
-              {t.home.heroTitle}
+              {c("home.hero.title", t.home.heroTitle)}
             </h1>
             <p className="mt-6 text-base md:text-lg text-cream/75 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              {t.home.heroSubtitle}
+              {c("home.hero.subtitle", t.home.heroSubtitle)}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
@@ -122,7 +124,7 @@ function HomePage() {
                 to="/auth"
                 className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 font-semibold text-navy-deep hover:bg-gold-soft transition-all hover:scale-[1.02] shadow-lg shadow-gold/20"
               >
-                {ar ? "ابدأ رحلتك المجانية" : "Start Free Journey"}
+                {c("home.hero.cta_primary", ar ? "ابدأ رحلتك المجانية" : "Start Free Journey")}
                 <Arrow className="h-4 w-4" />
               </Link>
               <Link
@@ -130,7 +132,7 @@ function HomePage() {
                 className="inline-flex items-center gap-2 rounded-md border border-gold/50 px-6 py-3 font-semibold text-cream hover:bg-gold/10 transition-colors"
               >
                 <PlayCircle className="h-4 w-4" />
-                {ar ? "شاهد المحاكاة" : "Watch Demo"}
+                {c("home.hero.cta_secondary", ar ? "شاهد المحاكاة" : "Watch Demo")}
               </Link>
             </div>
 
@@ -154,7 +156,7 @@ function HomePage() {
 
           <div className="lg:col-span-5 space-y-4">
             <VideoHero
-              src={heroVideo.url}
+              src={url("home.hero.video_url", heroVideo.url)}
               aspect="aspect-video"
               overlay={
                 <div className="absolute bottom-4 start-4 text-xs uppercase tracking-wider text-gold/90 font-display">

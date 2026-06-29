@@ -5389,6 +5389,36 @@ export type Database = {
         }
         Relationships: []
       }
+      site_content: {
+        Row: {
+          key: string
+          page: string
+          type: string
+          updated_at: string
+          updated_by: string | null
+          value_ar: string | null
+          value_en: string | null
+        }
+        Insert: {
+          key: string
+          page?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+          value_ar?: string | null
+          value_en?: string | null
+        }
+        Update: {
+          key?: string
+          page?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+          value_ar?: string | null
+          value_en?: string | null
+        }
+        Relationships: []
+      }
       tax_returns: {
         Row: {
           created_at: string

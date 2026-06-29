@@ -5,6 +5,7 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { academies } from "@/data/academies";
 import { VideoHero } from "@/components/VideoHero";
 import explainer from "@/assets/academy-explainer.mp4.asset.json";
+import { useSiteContent } from "@/hooks/use-site-content";
 
 export const Route = createFileRoute("/academies/")({
   head: () => ({
@@ -34,6 +35,7 @@ const ICONS: Record<string, React.ReactNode> = {
 function AcademiesPage() {
   const { t, lang } = useLang();
   const isAr = lang === "ar";
+  const { url } = useSiteContent();
 
   return (
     <>
@@ -41,7 +43,7 @@ function AcademiesPage() {
       <Section>
         <div className="mx-auto max-w-4xl mb-10">
           <VideoHero
-            src={explainer.url}
+            src={url("academies.explainer.video_url", explainer.url)}
             overlay={
               <div className="absolute bottom-4 start-4 max-w-md">
                 <div className="text-xs uppercase tracking-wider text-gold/90 font-display mb-1">
