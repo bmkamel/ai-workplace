@@ -12,6 +12,10 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/auth")({
+  // Auth page depends on browser-only state (Supabase session, localStorage,
+  // window.location). Rendering it on the server produced a Suspense fallback
+  // that didn't match the client tree → hydration mismatch. Disable SSR.
+  ssr: false,
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
