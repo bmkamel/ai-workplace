@@ -66,7 +66,7 @@ export const createPurchaseOrder = createServerFn({ method: "POST" })
     }));
     const { error: e2 } = await supabase.from("erp_po_lines").insert(lines);
     if (e2) throw new Error(e2.message);
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `Created PO ${po_number} (ME21N)` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `Created PO ${po_number} (ME21N)`);
     return { id: po.id, po_number };
   });
 
@@ -130,7 +130,7 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
       invoice_id: inv.id, position: i + 1, gl_account_id: l.gl_account_id,
       description: l.description ?? null, amount: l.amount, tax_rate: l.tax_rate, cost_center: l.cost_center ?? null,
     })));
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 20, reason: `Posted FB60 ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 20, `Posted FB60 ${doc_number}`);
 
     return { doc_number, journal_entry_id: entry.id, gross };
   });
@@ -176,7 +176,7 @@ export const postCustomerInvoice = createServerFn({ method: "POST" })
       invoice_date: data.invoice_date, posting_date: data.posting_date,
       net_amount: data.net_amount, tax_amount: tax, gross_amount: gross, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 20, reason: `Posted FB70 ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 20, `Posted FB70 ${doc_number}`);
     return { doc_number, gross };
   });
 
@@ -209,6 +209,6 @@ export const postGoodsReceipt = createServerFn({ method: "POST" })
       user_id: userId, gr_number, po_id: data.po_id, receipt_date: data.receipt_date,
       total_amount: data.amount, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `Posted MIGO ${gr_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `Posted MIGO ${gr_number}`);
     return { gr_number };
   });
