@@ -159,3 +159,62 @@ function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string })
     </div>
   );
 }
+
+function IndustryTemplatesSection({ slug, isAr }: { slug: string; isAr: boolean }) {
+  const [templates, setTemplates] = useState<IndustryTemplate[]>([]);
+  const [accountsByIndustry, setAccountsByIndustry] = useState<Record<string, IndustryAccount[]>>({});
+
+  useEffect(() => {
+    (async () => {
+      const linkRes = await supabase
+        .from("training_industry_links")
+        .select("industry_code")
+        .eq("academy_slug", slug)
+        .order("priority");
+      const industries = (linkRes.data ?? []).map((l) => l.industry_code as string);
+      if (industries.length === 0) return;
+      const [tplRes, accRes] = await Promise.all([
+        supabase
+          .from("industry_je_templates")
+          .select("*")
+          .in("industry_code", industries)
+          .order("industry_code")
+          .order("template_code"),
+        supabase
+          .from("industry_coa_templates")
+          .select("industry_code,account_code,account_name_en,account_name_ar,account_type")
+          .in("industry_code", industries),
+      ]);
+      setTemplates((tplRes.data ?? []) as unknown as IndustryTemplate[]);
+      const grouped: Record<string, IndustryAccount[]> = {};
+      (accRes.data ?? []).forEach((a) => {
+        const k = a.industry_code as string;
+        (grouped[k] ||= []).push({
+          account_code: a.account_code as string,
+          account_name_en: a.account_name_en as string,
+          account_name_ar: a.account_name_ar as string,
+          account_type: a.account_type as string,
+        });
+      });
+      setAccountsByIndustry(grouped);
+    })();
+  }, [slug]);
+
+  if (templates.length === 0) return null;
+
+  return (
+    <>
+      <SectionTitle icon={<FileSpreadsheet className="h-5 w-5" />} title={isAr ? "قوالب قيود تطبيقية حسب القطاع" : "Industry-specific journal templates"} />
+      <p className="text-sm text-cream/70 -mt-3 mb-5">
+        {isAr
+          ? "قوالب جاهزة مرتبطة بشجرة الحسابات الخاصة بكل قطاع، مع تحقق فوري وفق المعايير."
+          : "Ready-to-post entries tied to each industry's CoA, validated live against the standards."}
+      </p>
+      <div className="grid md:grid-cols-2 gap-4 mb-12">
+        {templates.map((t) => (
+          <TemplateCard key={t.id} tpl={t} accounts={accountsByIndustry[t.industry_code] ?? []} />
+        ))}
+      </div>
+    </>
+  );
+}
