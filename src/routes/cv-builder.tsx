@@ -94,6 +94,7 @@ const INITIAL: CVData = {
 type DraftRow = { id: string; name: string; template: string; updated_at: string };
 
 function CVBuilderPage() {
+  const { draft: draftParam } = Route.useSearch();
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
