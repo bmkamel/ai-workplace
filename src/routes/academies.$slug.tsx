@@ -127,12 +127,17 @@ function AcademyDetailPage() {
 
         <div className="mt-12 card-elevated p-8 text-center">
           <Link
-            to="/auth"
+            to="/academy/$slug"
+            params={{ slug: academy.slug }}
             className="inline-block bg-gold text-navy-deep px-8 py-3 rounded-md font-semibold hover:bg-gold/90 transition-colors"
           >
             {L.enroll}
           </Link>
+          <p className="mt-3 text-xs text-cream/60">
+            {isAr ? "سجّل الدخول لفتح المنهج التفاعلي والاختبارات" : "Sign in to unlock the interactive curriculum & quizzes"}
+          </p>
         </div>
+
       </Section>
     </>
   );
