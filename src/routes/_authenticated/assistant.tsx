@@ -328,6 +328,17 @@ function AssistantPage() {
                 disabled={sending || !activeAgentId}
               />
               <button
+                type="button"
+                onClick={recording ? stopRecording : startRecording}
+                disabled={transcribing || sending || !activeAgentId}
+                title={recording ? (ar ? "إيقاف التسجيل" : "Stop recording") : (ar ? "تسجيل صوتي" : "Voice input")}
+                className={`rounded-lg px-3 py-2 text-sm font-medium flex items-center gap-1.5 transition ${
+                  recording ? "bg-red-500 text-white animate-pulse" : "bg-muted text-foreground hover:bg-muted/80"
+                } disabled:opacity-50`}
+              >
+                {transcribing ? <Loader2 className="h-4 w-4 animate-spin" /> : recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
+              <button
                 type="submit"
                 disabled={sending || !input.trim() || !activeAgentId}
                 className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium disabled:opacity-50 hover:opacity-90 flex items-center gap-1.5"
