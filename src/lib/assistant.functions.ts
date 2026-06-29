@@ -63,8 +63,9 @@ export const sendMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    // Load agent config (RLS allows authenticated read on enabled agents)
-    const { data: agent, error: ae } = await supabase
+    // Load agent config via admin client — system_prompt/persona are restricted columns
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: agent, error: ae } = await supabaseAdmin
       .from("ai_agents")
       .select("id,name_en,name_ar,system_prompt,persona,provider,model,enabled")
       .eq("id", data.agentId)
@@ -148,8 +149,9 @@ export const sendMessage = createServerFn({ method: "POST" })
 /** Public list of enabled agents (slim) for the assistant picker. */
 export const listAgents = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("ai_agents")
       .select("id,slug,name_en,name_ar,description,persona")
       .eq("enabled", true)

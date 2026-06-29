@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Loader2, Save, Bot } from "lucide-react";
+import { adminListAgents, adminUpdateAgent } from "@/lib/admin-agents.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-agents")({
   head: () => ({ meta: [{ title: "AI Agents — BMK Admin" }] }),
@@ -34,8 +35,8 @@ function AdminAiAgents() {
         const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
         setIsAdmin((r ?? []).some((x: { role: string }) => x.role === "admin"));
       }
-      const [{ data: a }, { data: s }, { data: l }] = await Promise.all([
-        supabase.from("ai_agents").select("*").order("name_en"),
+      const [a, { data: s }, { data: l }] = await Promise.all([
+        adminListAgents().catch(() => [] as Agent[]),
         supabase.from("ai_skills").select("id,name_en,name_ar,category_id").order("name_en"),
         supabase.from("ai_agent_skills").select("*"),
       ]);
@@ -53,12 +54,18 @@ function AdminAiAgents() {
   }
 
   async function saveAgent(a: Agent) {
-    const { error } = await supabase.from("ai_agents").update({
-      description: a.description, persona: a.persona, system_prompt: a.system_prompt,
-      version: a.version, provider: a.provider, model: a.model,
-    }).eq("id", a.id);
-    if (error) return toast.error(error.message);
-    toast.success(ar ? "تم الحفظ" : "Saved");
+    try {
+      await adminUpdateAgent({
+        data: {
+          id: a.id,
+          description: a.description, persona: a.persona, system_prompt: a.system_prompt,
+          version: a.version, provider: a.provider, model: a.model,
+        },
+      });
+      toast.success(ar ? "تم الحفظ" : "Saved");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed");
+    }
   }
 
   async function toggleSkill(agentId: string, skillId: string) {
