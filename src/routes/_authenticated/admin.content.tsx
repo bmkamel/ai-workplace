@@ -65,7 +65,7 @@ function AdminContentPage() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }).then(({ data }) => {
+    supabase.rpc("am_i_admin").then(({ data }) => {
       setIsAdmin(Boolean(data));
     });
   }, [user]);

@@ -1,15 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { MINI_CHALLENGES } from "@/data/mini-challenges";
 
 const submitSchema = z.object({
   challengeKey: z.string().min(1).max(120),
   challengeType: z.enum(["mcq", "journal", "interview"]),
   stage: z.string().min(1).max(60),
-  // MCQ
+  // MCQ — only the user's selection comes from the client
   selectedOptionKey: z.string().max(20).optional(),
-  correctOptionKey: z.string().max(20).optional(),
-  // Journal
+  // Journal — only the user's submitted lines come from the client
   journalLines: z
     .array(
       z.object({
@@ -20,23 +20,8 @@ const submitSchema = z.object({
     )
     .max(20)
     .optional(),
-  expectedLines: z
-    .array(
-      z.object({
-        account: z.string().max(120),
-        debit: z.number().nonnegative(),
-        credit: z.number().nonnegative(),
-      }),
-    )
-    .max(20)
-    .optional(),
   // Interview
-  question: z.string().max(2000).optional(),
   answer: z.string().max(8000).optional(),
-  rubric: z.array(z.string()).max(10).optional(),
-  topic: z.string().max(60).optional(),
-  // Reward
-  xp: z.number().int().nonnegative().max(500).default(0),
   lang: z.enum(["ar", "en"]).default("ar"),
 });
 
@@ -198,19 +183,22 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
   .inputValidator((d) => submitSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
+
+    // Look up the authoritative challenge definition server-side. Never trust the
+    // client to ship the correct answer / expected lines / XP value.
+    const def = MINI_CHALLENGES.find((c) => c.key === data.challengeKey);
+    if (!def) throw new Error("Unknown challenge");
+    if (def.type !== data.challengeType) throw new Error("Challenge type mismatch");
+
     let result: GradeResult;
-    if (data.challengeType === "mcq") {
-      result = gradeMcq(data.selectedOptionKey, data.correctOptionKey, data.lang);
-    } else if (data.challengeType === "journal") {
-      result = gradeJournal(data.journalLines, data.expectedLines, data.lang);
+    if (def.type === "mcq") {
+      result = gradeMcq(data.selectedOptionKey, def.correctKey, data.lang);
+    } else if (def.type === "journal") {
+      result = gradeJournal(data.journalLines, def.expected, data.lang);
     } else {
-      result = await gradeInterview(
-        data.question ?? "",
-        data.answer ?? "",
-        data.rubric ?? [],
-        data.topic ?? "",
-        data.lang,
-      );
+      const rubric = data.lang === "ar" ? def.rubricAr : def.rubricEn;
+      const question = data.lang === "ar" ? def.questionAr : def.questionEn;
+      result = await gradeInterview(question, data.answer ?? "", rubric, def.topic, data.lang);
     }
 
     // Privileged write — client-side INSERT/UPDATE on mini_challenge_attempts is locked down
@@ -239,12 +227,13 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
 
-    // Award XP only on pass and only once per challenge_key. XP is capped server-side
-    // so a malicious client cannot ship `data.xp = 99999` and farm points.
+    // Award XP only on pass and only once per challenge_key. XP value comes from the
+    // server-side catalog and is capped so a malicious client can't farm points.
     const MAX_XP_PER_CHALLENGE = 50;
     let xpAwarded = 0;
-    if (result.passed && data.xp > 0) {
-      const cappedXp = Math.max(1, Math.min(Math.floor(data.xp), MAX_XP_PER_CHALLENGE));
+    const catalogXp = Number(def.xp) || 0;
+    if (result.passed && catalogXp > 0) {
+      const cappedXp = Math.max(1, Math.min(Math.floor(catalogXp), MAX_XP_PER_CHALLENGE));
       const reason = `mini_challenge:${data.challengeKey}`;
       const { data: existing } = await supabaseAdmin
         .from("points_ledger")
