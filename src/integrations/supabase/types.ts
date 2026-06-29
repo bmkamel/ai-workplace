@@ -5987,6 +5987,48 @@ export type Database = {
         }
         Relationships: []
       }
+      standard_videos: {
+        Row: {
+          academy_slug: string
+          created_at: string
+          created_by: string | null
+          id: string
+          language: string
+          provider: string | null
+          sort_order: number
+          standard_code: string
+          title: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          academy_slug: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          provider?: string | null
+          sort_order?: number
+          standard_code: string
+          title: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          academy_slug?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          provider?: string | null
+          sort_order?: number
+          standard_code?: string
+          title?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       standards_config: {
         Row: {
           framework: string
