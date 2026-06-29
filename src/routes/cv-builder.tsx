@@ -610,12 +610,30 @@ function CVBuilderPage() {
                 </div>
               </div>
               <div>
-                <Label>الملخص المهني</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label>الملخص المهني</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={assistSummary}
+                    disabled={aiBusy !== null || !userId}
+                    title={userId ? "اكتب ملخصاً بالذكاء الاصطناعي" : "سجّل الدخول لاستخدام المساعد الذكي"}
+                    className="h-7 px-2 text-xs text-primary hover:text-primary"
+                  >
+                    {aiBusy === "summary" ? (
+                      <Loader2 className="h-3.5 w-3.5 me-1 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 me-1" />
+                    )}
+                    {aiBusy === "summary" ? "جاري الصياغة..." : "اكتب بالذكاء الاصطناعي"}
+                  </Button>
+                </div>
                 <Textarea
                   rows={4}
                   value={data.summary}
                   onChange={(e) => update("summary", e.target.value)}
-                  placeholder="نبذة مختصرة عن خبرتك وإنجازاتك."
+                  placeholder="نبذة مختصرة عن خبرتك وإنجازاتك — أو دع الذكاء الاصطناعي يكتبها لك."
                 />
               </div>
             </Card>
