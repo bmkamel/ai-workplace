@@ -50,6 +50,8 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
 import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
+import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
@@ -86,9 +88,11 @@ import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/cr
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
 import { Route as AuthenticatedCompetenciesRouteImport } from './routes/_authenticated/competencies'
 import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
+import { Route as AuthenticatedCohortsRouteImport } from './routes/_authenticated/cohorts'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
+import { Route as AuthenticatedCaseStudyRouteImport } from './routes/_authenticated/case-study'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
@@ -107,6 +111,7 @@ import { Route as AuthenticatedWorkforceRoleRouteImport } from './routes/_authen
 import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
 import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
+import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
@@ -361,6 +366,17 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
+  id: '/mentors',
+  path: '/mentors',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMarketplaceRoute =
+  AuthenticatedMarketplaceRouteImport.update({
+    id: '/marketplace',
+    path: '/marketplace',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedManufacturingRoute =
   AuthenticatedManufacturingRouteImport.update({
     id: '/manufacturing',
@@ -558,6 +574,11 @@ const AuthenticatedCommitmentsRoute =
     path: '/commitments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCohortsRoute = AuthenticatedCohortsRouteImport.update({
+  id: '/cohorts',
+  path: '/cohorts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
@@ -575,6 +596,11 @@ const AuthenticatedCashFlowForecastRoute =
     path: '/cash-flow-forecast',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCaseStudyRoute = AuthenticatedCaseStudyRouteImport.update({
+  id: '/case-study',
+  path: '/case-study',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCareerProgressionRoute =
   AuthenticatedCareerProgressionRouteImport.update({
     id: '/career-progression',
@@ -675,6 +701,12 @@ const AuthenticatedPoliciesSlugRoute =
     id: '/$slug',
     path: '/$slug',
     getParentRoute: () => AuthenticatedPoliciesRoute,
+  } as any)
+const AuthenticatedMarketplaceNewRoute =
+  AuthenticatedMarketplaceNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedMarketplaceRoute,
   } as any)
 const AuthenticatedJourneyStageRoute =
   AuthenticatedJourneyStageRouteImport.update({
@@ -946,9 +978,11 @@ export interface FileRoutesByFullPath {
   '/branches': typeof AuthenticatedBranchesRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/case-study': typeof AuthenticatedCaseStudyRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
+  '/cohorts': typeof AuthenticatedCohortsRoute
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
@@ -985,6 +1019,8 @@ export interface FileRoutesByFullPath {
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/mentors': typeof AuthenticatedMentorsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1051,6 +1087,7 @@ export interface FileRoutesByFullPath {
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
@@ -1085,9 +1122,11 @@ export interface FileRoutesByTo {
   '/branches': typeof AuthenticatedBranchesRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/case-study': typeof AuthenticatedCaseStudyRoute
   '/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
+  '/cohorts': typeof AuthenticatedCohortsRoute
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
@@ -1124,6 +1163,8 @@ export interface FileRoutesByTo {
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/mentors': typeof AuthenticatedMentorsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1190,6 +1231,7 @@ export interface FileRoutesByTo {
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
@@ -1228,9 +1270,11 @@ export interface FileRoutesById {
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
+  '/_authenticated/case-study': typeof AuthenticatedCaseStudyRoute
   '/_authenticated/cash-flow-forecast': typeof AuthenticatedCashFlowForecastRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
+  '/_authenticated/cohorts': typeof AuthenticatedCohortsRoute
   '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
   '/_authenticated/competencies': typeof AuthenticatedCompetenciesRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
@@ -1267,6 +1311,8 @@ export interface FileRoutesById {
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
+  '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/office': typeof AuthenticatedOfficeRoute
   '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
@@ -1333,6 +1379,7 @@ export interface FileRoutesById {
   '/_authenticated/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/_authenticated/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
   '/_authenticated/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
@@ -1371,9 +1418,11 @@ export interface FileRouteTypes {
     | '/branches'
     | '/budgets'
     | '/career-progression'
+    | '/case-study'
     | '/cash-flow-forecast'
     | '/certificates'
     | '/challenges'
+    | '/cohorts'
     | '/commitments'
     | '/competencies'
     | '/contracts'
@@ -1410,6 +1459,8 @@ export interface FileRouteTypes {
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
+    | '/marketplace'
+    | '/mentors'
     | '/notifications'
     | '/office'
     | '/office-skills'
@@ -1476,6 +1527,7 @@ export interface FileRouteTypes {
     | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/marketplace/new'
     | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/welcome/$sessionId'
@@ -1510,9 +1562,11 @@ export interface FileRouteTypes {
     | '/branches'
     | '/budgets'
     | '/career-progression'
+    | '/case-study'
     | '/cash-flow-forecast'
     | '/certificates'
     | '/challenges'
+    | '/cohorts'
     | '/commitments'
     | '/competencies'
     | '/contracts'
@@ -1549,6 +1603,8 @@ export interface FileRouteTypes {
     | '/knowledge-base'
     | '/loans'
     | '/manufacturing'
+    | '/marketplace'
+    | '/mentors'
     | '/notifications'
     | '/office'
     | '/office-skills'
@@ -1615,6 +1671,7 @@ export interface FileRouteTypes {
     | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/marketplace/new'
     | '/policies/$slug'
     | '/training-plan/$offerId'
     | '/welcome/$sessionId'
@@ -1652,9 +1709,11 @@ export interface FileRouteTypes {
     | '/_authenticated/branches'
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
+    | '/_authenticated/case-study'
     | '/_authenticated/cash-flow-forecast'
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
+    | '/_authenticated/cohorts'
     | '/_authenticated/commitments'
     | '/_authenticated/competencies'
     | '/_authenticated/contracts'
@@ -1691,6 +1750,8 @@ export interface FileRouteTypes {
     | '/_authenticated/knowledge-base'
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
+    | '/_authenticated/marketplace'
+    | '/_authenticated/mentors'
     | '/_authenticated/notifications'
     | '/_authenticated/office'
     | '/_authenticated/office-skills'
@@ -1757,6 +1818,7 @@ export interface FileRouteTypes {
     | '/_authenticated/future-leaders/new'
     | '/_authenticated/interview/$id'
     | '/_authenticated/journey/$stage'
+    | '/_authenticated/marketplace/new'
     | '/_authenticated/policies/$slug'
     | '/_authenticated/training-plan/$offerId'
     | '/_authenticated/welcome/$sessionId'
@@ -2082,6 +2144,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mentors': {
+      id: '/_authenticated/mentors'
+      path: '/mentors'
+      fullPath: '/mentors'
+      preLoaderRoute: typeof AuthenticatedMentorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marketplace': {
+      id: '/_authenticated/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/manufacturing': {
       id: '/_authenticated/manufacturing'
       path: '/manufacturing'
@@ -2334,6 +2410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommitmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cohorts': {
+      id: '/_authenticated/cohorts'
+      path: '/cohorts'
+      fullPath: '/cohorts'
+      preLoaderRoute: typeof AuthenticatedCohortsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/challenges': {
       id: '/_authenticated/challenges'
       path: '/challenges'
@@ -2353,6 +2436,13 @@ declare module '@tanstack/react-router' {
       path: '/cash-flow-forecast'
       fullPath: '/cash-flow-forecast'
       preLoaderRoute: typeof AuthenticatedCashFlowForecastRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/case-study': {
+      id: '/_authenticated/case-study'
+      path: '/case-study'
+      fullPath: '/case-study'
+      preLoaderRoute: typeof AuthenticatedCaseStudyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/career-progression': {
@@ -2480,6 +2570,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/policies/$slug'
       preLoaderRoute: typeof AuthenticatedPoliciesSlugRouteImport
       parentRoute: typeof AuthenticatedPoliciesRoute
+    }
+    '/_authenticated/marketplace/new': {
+      id: '/_authenticated/marketplace/new'
+      path: '/new'
+      fullPath: '/marketplace/new'
+      preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
+      parentRoute: typeof AuthenticatedMarketplaceRoute
     }
     '/_authenticated/journey/$stage': {
       id: '/_authenticated/journey/$stage'
@@ -2930,6 +3027,20 @@ const AuthenticatedJourneyRouteChildren: AuthenticatedJourneyRouteChildren = {
 const AuthenticatedJourneyRouteWithChildren =
   AuthenticatedJourneyRoute._addFileChildren(AuthenticatedJourneyRouteChildren)
 
+interface AuthenticatedMarketplaceRouteChildren {
+  AuthenticatedMarketplaceNewRoute: typeof AuthenticatedMarketplaceNewRoute
+}
+
+const AuthenticatedMarketplaceRouteChildren: AuthenticatedMarketplaceRouteChildren =
+  {
+    AuthenticatedMarketplaceNewRoute: AuthenticatedMarketplaceNewRoute,
+  }
+
+const AuthenticatedMarketplaceRouteWithChildren =
+  AuthenticatedMarketplaceRoute._addFileChildren(
+    AuthenticatedMarketplaceRouteChildren,
+  )
+
 interface AuthenticatedPoliciesRouteChildren {
   AuthenticatedPoliciesSlugRoute: typeof AuthenticatedPoliciesSlugRoute
 }
@@ -2983,9 +3094,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
+  AuthenticatedCaseStudyRoute: typeof AuthenticatedCaseStudyRoute
   AuthenticatedCashFlowForecastRoute: typeof AuthenticatedCashFlowForecastRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
+  AuthenticatedCohortsRoute: typeof AuthenticatedCohortsRoute
   AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
   AuthenticatedCompetenciesRoute: typeof AuthenticatedCompetenciesRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
@@ -3022,6 +3135,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
+  AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRouteWithChildren
+  AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOfficeRoute: typeof AuthenticatedOfficeRoute
   AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
@@ -3083,9 +3198,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
+  AuthenticatedCaseStudyRoute: AuthenticatedCaseStudyRoute,
   AuthenticatedCashFlowForecastRoute: AuthenticatedCashFlowForecastRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
+  AuthenticatedCohortsRoute: AuthenticatedCohortsRoute,
   AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
   AuthenticatedCompetenciesRoute: AuthenticatedCompetenciesRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
@@ -3122,6 +3239,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
+  AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRouteWithChildren,
+  AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOfficeRoute: AuthenticatedOfficeRoute,
   AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
