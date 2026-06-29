@@ -34,7 +34,9 @@ export async function awardPointsOnce(
   reason: string,
   metadata?: Record<string, unknown>,
 ): Promise<{ awarded: boolean }> {
+  if (!POINTS_SYSTEM_ENABLED) return { awarded: false };
   if (!userId || !delta) return { awarded: false };
+
   const { data: existing } = await supabaseAdmin
     .from("points_ledger")
     .select("id")
