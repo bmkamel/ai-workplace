@@ -4,8 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Loader2, Save, Bot } from "lucide-react";
+import { adminListAgents, adminUpdateAgent } from "@/lib/admin-agents.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-agents")({
+  head: () => ({ meta: [{ title: "AI Agents — BMK Admin" }] }),
+  component: AdminAiAgents,
+});
   head: () => ({ meta: [{ title: "AI Agents — BMK Admin" }] }),
   component: AdminAiAgents,
 });
