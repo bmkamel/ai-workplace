@@ -44,6 +44,18 @@ function Fb60Page() {
     return { net, tax, gross: net + tax };
   }, [lines]);
 
+  const validation = useMemo(() => {
+    const acctMap = new Map(accounts.map((a) => [a.id, a]));
+    const jLines = lines.flatMap((l) => {
+      const amt = parseFloat(l.amount) || 0; if (amt <= 0 || !l.gl_account_id) return [];
+      const a = acctMap.get(l.gl_account_id);
+      return [{ account_code: a?.code, account_type: a?.type as "asset" | "expense" | undefined, debit: amt, description: l.description }];
+    });
+    if (totals.gross > 0) jLines.push({ account_code: "AP", account_type: "liability" as const, debit: 0, description: "AP" });
+    const findings = validateEntry({ lines: jLines.map((l) => ({ ...l, credit: 0 })).concat([{ account_code: "AP", credit: totals.gross, debit: 0 }]), reference, framework: "IFRS" });
+    return { findings, summary: summarize(findings) };
+  }, [lines, accounts, totals.gross, reference]);
+
   async function submit() {
     if (!vendor_id) return toast.error(ar ? "اختر مورداً" : "Select vendor");
     setBusy(true);
