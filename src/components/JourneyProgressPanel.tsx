@@ -103,10 +103,8 @@ export function JourneyProgressPanel() {
             </p>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-gold text-sm font-semibold">
-          <Star className="w-4 h-4" /> {totalXP} / {maxXP} XP
-        </div>
       </div>
+
 
       {/* Overall bar */}
       <div className="h-2 bg-cream/10 rounded-full overflow-hidden mb-4">
@@ -155,8 +153,9 @@ export function JourneyProgressPanel() {
                 />
               </div>
               <div className="mt-1 text-[10px] text-cream/60">
-                {stat ? `${stat.done}/${stat.total}` : "—"} · {stat?.earnedXP ?? 0} XP
+                {stat ? `${stat.done}/${stat.total}` : "—"}
               </div>
+
             </Link>
           );
         })}

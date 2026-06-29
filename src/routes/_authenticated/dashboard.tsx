@@ -112,9 +112,6 @@ function Dashboard() {
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 text-sm font-semibold text-gold">
-            <Award className="h-4 w-4" /> {points} {t.points}
-          </div>
           <button
             onClick={signOut}
             className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold"
@@ -122,6 +119,7 @@ function Dashboard() {
             <LogOut className="h-4 w-4" /> {t.logout}
           </button>
         </div>
+
       </div>
 
       {/* Permanent journey progress panel */}

@@ -3,6 +3,8 @@
 // can write. Import dynamically from inside server function handlers:
 //   const { awardPoints } = await import("@/lib/points.server");
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { POINTS_SYSTEM_ENABLED } from "@/lib/feature-flags";
+
 
 export async function awardPoints(
   userId: string,
@@ -10,7 +12,10 @@ export async function awardPoints(
   reason: string,
   metadata?: Record<string, unknown>,
 ): Promise<void> {
+  if (!POINTS_SYSTEM_ENABLED) return;
   if (!userId || !delta) return;
+
+
   const { error } = await supabaseAdmin.from("points_ledger").insert({
     user_id: userId,
     delta,
@@ -29,7 +34,9 @@ export async function awardPointsOnce(
   reason: string,
   metadata?: Record<string, unknown>,
 ): Promise<{ awarded: boolean }> {
+  if (!POINTS_SYSTEM_ENABLED) return { awarded: false };
   if (!userId || !delta) return { awarded: false };
+
   const { data: existing } = await supabaseAdmin
     .from("points_ledger")
     .select("id")

@@ -56,12 +56,12 @@ function AnalyticsPage() {
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "لوحة التحليلات التنفيذية" : "Executive Analytics"}</h1>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <KPI icon={Award} label={ar ? "النقاط" : "Points"} value={s.points} accent />
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         <KPI icon={FileCheck} label={ar ? "الشهادات" : "Certificates"} value={s.certs} />
         <KPI icon={Briefcase} label={ar ? "العروض" : "Offers"} value={s.offers} />
         <KPI icon={Workflow} label={ar ? "موافقات معلقة" : "Pending approvals"} value={s.pendingApprovals} />
       </div>
+
 
       <div className="grid lg:grid-cols-2 gap-6">
         <Panel title={ar ? "المهام" : "Tasks"}>
