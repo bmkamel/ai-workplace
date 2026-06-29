@@ -13,11 +13,16 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import * as fileSaver from "file-saver";
-const saveAs: (data: Blob, filename?: string) => void =
-  (fileSaver as unknown as { saveAs?: typeof fileSaver.saveAs }).saveAs ??
-  ((fileSaver as unknown as { default?: { saveAs?: typeof fileSaver.saveAs } }).default?.saveAs as typeof fileSaver.saveAs) ??
-  (fileSaver as unknown as (data: Blob, filename?: string) => void);
+function saveAs(blob: Blob, filename = "download") {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 import {
   Document,
   Packer,
