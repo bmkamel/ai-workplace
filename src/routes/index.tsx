@@ -384,6 +384,75 @@ function HomePage() {
         </div>
       </Section>
 
+      {/* ============== BMK FUTURE LEADERS ============== */}
+      <Section>
+        <div className="card-elevated p-8 md:p-12 relative overflow-hidden border-gold/40">
+          <div className="absolute inset-0 bg-gradient-to-tr from-gold/15 via-transparent to-navy-light/30 pointer-events-none" />
+          <div className="relative grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-xs font-bold tracking-widest uppercase text-gold">
+                <Trophy className="h-3.5 w-3.5" />
+                {ar ? "جديد · للأعمار 15–18" : "New · Ages 15–18"}
+              </span>
+              <h3 className="mt-4 font-display text-2xl md:text-4xl font-bold text-cream leading-tight">
+                {ar ? "BMK Future Leaders — قادة الأعمال المستقبليون" : "BMK Future Leaders — Build Your First Startup"}
+              </h3>
+              <p className="mt-3 text-cream/80 leading-relaxed">
+                {ar
+                  ? "محاكاة ريادة أعمال للمراهقين: أنشئ شركتك مع أصدقائك، وزّعوا الأدوار (CEO, CFO, CMO…)، أديروا النقد والمخزون والمبيعات، وارفعوا سمعة شركتكم في تحديات أسبوعية مع مدرّبين بالذكاء الاصطناعي."
+                  : "An entrepreneurship simulator for teens: create a startup with friends, assign roles (CEO, CFO, CMO…), manage cash, inventory and sales, and climb the leaderboard through weekly challenges with AI mentors."}
+              </p>
+              <ul className="mt-5 grid sm:grid-cols-2 gap-2 text-sm text-cream/80">
+                {(ar
+                  ? ["فرق متعددة الأدوار", "دردشة فورية وكالندر", "بعثات ديناميكية", "مدرّبون سقراطيون بالذكاء", "محو الأمية المالية", "متصدرون عالميون"]
+                  : ["Multiplayer team roles", "Realtime chat & calendar", "Dynamic missions", "Socratic AI mentors", "Financial literacy", "Global leaderboard"]
+                ).map((it) => (
+                  <li key={it} className="inline-flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-gold shrink-0" />
+                    {it}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  to="/auth"
+                  search={{ track: "teens" } as never}
+                  className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-bold text-navy-deep hover:bg-gold-soft shadow-lg shadow-gold/20"
+                >
+                  {ar ? "ابدأ شركتك الآن" : "Launch your startup"}
+                  <Arrow className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/auth"
+                  className="inline-flex items-center gap-2 rounded-md border border-gold/50 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-gold/10"
+                >
+                  {ar ? "انضم لفريق صديقك" : "Join a friend's team"}
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+              {[
+                { k: "CEO", v: ar ? "الرئيس التنفيذي" : "Chief Executive" },
+                { k: "CFO", v: ar ? "المدير المالي" : "Chief Financial" },
+                { k: "CMO", v: ar ? "التسويق والمبيعات" : "Marketing & Sales" },
+                { k: "COO", v: ar ? "العمليات والمخزون" : "Operations & Stock" },
+              ].map((r) => (
+                <div key={r.k} className="rounded-lg border border-gold/30 bg-navy-deep/60 p-4 text-center hover:border-gold transition-colors">
+                  <div className="font-display text-2xl font-bold text-gold">{r.k}</div>
+                  <div className="mt-1 text-xs text-cream/75">{r.v}</div>
+                </div>
+              ))}
+              <div className="col-span-2 rounded-lg border border-border/60 bg-navy/40 p-4 text-center">
+                <div className="text-[11px] uppercase tracking-widest text-cream/60">
+                  {ar ? "ابدأ مجاناً · بدون بطاقة ائتمان" : "Free to start · No credit card"}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+
       {/* ============== AUDIENCE ============== */}
       <Section>
         <SectionHeading title={t.home.audienceTitle} align="center" />
