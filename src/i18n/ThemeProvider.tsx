@@ -35,28 +35,81 @@ export const THEMES: ThemeMeta[] = [
 ];
 
 const STORAGE_KEY = "bmk-theme";
+const BG_STORAGE_KEY = "bmk-bg-color";
 const DEFAULT_THEME: ThemeId = "royal-navy";
 
-type Ctx = { theme: ThemeId; setTheme: (id: ThemeId) => void };
-const ThemeContext = createContext<Ctx>({ theme: DEFAULT_THEME, setTheme: () => {} });
+type Ctx = {
+  theme: ThemeId;
+  setTheme: (id: ThemeId) => void;
+  bgColor: string | null;
+  setBgColor: (hex: string | null) => void;
+};
+const ThemeContext = createContext<Ctx>({
+  theme: DEFAULT_THEME,
+  setTheme: () => {},
+  bgColor: null,
+  setBgColor: () => {},
+});
+
+function applyBgColor(hex: string | null) {
+  const root = document.documentElement;
+  if (!hex) {
+    root.style.removeProperty("--background");
+    root.style.removeProperty("--navy");
+    root.style.removeProperty("--navy-deep");
+    root.style.removeProperty("--bg-glow-1");
+    root.style.removeProperty("--bg-glow-2");
+    root.style.removeProperty("background-color");
+    return;
+  }
+  // Override the main background tokens so the whole app picks it up.
+  root.style.setProperty("--background", hex);
+  root.style.setProperty("--navy", hex);
+  root.style.setProperty("--navy-deep", hex);
+  // Tame the radial glows so they don't fight the chosen color.
+  root.style.setProperty("--bg-glow-1", "transparent");
+  root.style.setProperty("--bg-glow-2", "transparent");
+}
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(DEFAULT_THEME);
+  const [bgColor, setBgColorState] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = (typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY)) as ThemeId | null;
     const initial = saved && THEMES.some((t) => t.id === saved) ? saved : DEFAULT_THEME;
     setThemeState(initial);
     document.documentElement.setAttribute("data-theme", initial);
+
+    const savedBg = typeof window !== "undefined" ? window.localStorage.getItem(BG_STORAGE_KEY) : null;
+    if (savedBg) {
+      setBgColorState(savedBg);
+      applyBgColor(savedBg);
+    }
   }, []);
 
   const setTheme = (id: ThemeId) => {
     setThemeState(id);
     document.documentElement.setAttribute("data-theme", id);
     try { window.localStorage.setItem(STORAGE_KEY, id); } catch { /* ignore */ }
+    // Re-apply override on top of new theme (if any).
+    if (bgColor) applyBgColor(bgColor);
   };
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  const setBgColor = (hex: string | null) => {
+    setBgColorState(hex);
+    applyBgColor(hex);
+    try {
+      if (hex) window.localStorage.setItem(BG_STORAGE_KEY, hex);
+      else window.localStorage.removeItem(BG_STORAGE_KEY);
+    } catch { /* ignore */ }
+  };
+
+  return (
+    <ThemeContext.Provider value={{ theme, setTheme, bgColor, setBgColor }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {
