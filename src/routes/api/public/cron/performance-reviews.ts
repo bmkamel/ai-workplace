@@ -1,13 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireCronSecret } from "@/lib/cron-auth.server";
 
 /**
  * Monthly auto-generated AI performance reviews for active employment contracts.
  * Idempotent per (user_id, period) — skips if a review already exists.
+ * Auth: requires `x-cron-secret` header matching the server-only `CRON_SECRET`.
  */
 export const Route = createFileRoute("/api/public/cron/performance-reviews")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const unauthorized = requireCronSecret(request);
+        if (unauthorized) return unauthorized;
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const now = new Date();
