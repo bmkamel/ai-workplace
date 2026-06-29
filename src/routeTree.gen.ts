@@ -44,6 +44,7 @@ import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authen
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
 import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
+import { Route as AuthenticatedPerformanceReviewsRouteImport } from './routes/_authenticated/performance-reviews'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
@@ -83,6 +84,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
+import { Route as AuthenticatedCompetenciesRouteImport } from './routes/_authenticated/competencies'
 import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
@@ -126,10 +128,12 @@ import { Route as AuthenticatedContractIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
+import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
@@ -322,6 +326,12 @@ const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
   path: '/policies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPerformanceReviewsRoute =
+  AuthenticatedPerformanceReviewsRouteImport.update({
+    id: '/performance-reviews',
+    path: '/performance-reviews',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
   id: '/payroll',
   path: '/payroll',
@@ -534,6 +544,12 @@ const AuthenticatedContractsRoute = AuthenticatedContractsRouteImport.update({
   path: '/contracts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCompetenciesRoute =
+  AuthenticatedCompetenciesRouteImport.update({
+    id: '/competencies',
+    path: '/competencies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommitmentsRoute =
   AuthenticatedCommitmentsRouteImport.update({
     id: '/commitments',
@@ -778,6 +794,12 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminStandardsRoute =
+  AuthenticatedAdminStandardsRouteImport.update({
+    id: '/admin/standards',
+    path: '/admin/standards',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminScenariosRoute =
   AuthenticatedAdminScenariosRouteImport.update({
     id: '/admin/scenarios',
@@ -800,6 +822,12 @@ const AuthenticatedAdminJobGradesRoute =
   AuthenticatedAdminJobGradesRouteImport.update({
     id: '/admin/job-grades',
     path: '/admin/job-grades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminIndustryCoaRoute =
+  AuthenticatedAdminIndustryCoaRouteImport.update({
+    id: '/admin/industry-coa',
+    path: '/admin/industry-coa',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminDepartmentsRoute =
@@ -908,6 +936,7 @@ export interface FileRoutesByFullPath {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/commitments': typeof AuthenticatedCommitmentsRoute
+  '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
@@ -947,6 +976,7 @@ export interface FileRoutesByFullPath {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -980,10 +1010,12 @@ export interface FileRoutesByFullPath {
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
+  '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
@@ -1041,6 +1073,7 @@ export interface FileRoutesByTo {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/commitments': typeof AuthenticatedCommitmentsRoute
+  '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
@@ -1080,6 +1113,7 @@ export interface FileRoutesByTo {
   '/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
+  '/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -1113,10 +1147,12 @@ export interface FileRoutesByTo {
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
+  '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/challenges/$key': typeof AuthenticatedChallengesKeyRoute
@@ -1178,6 +1214,7 @@ export interface FileRoutesById {
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
+  '/_authenticated/competencies': typeof AuthenticatedCompetenciesRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/currencies': typeof AuthenticatedCurrenciesRoute
@@ -1217,6 +1254,7 @@ export interface FileRoutesById {
   '/_authenticated/office-skills': typeof AuthenticatedOfficeSkillsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
+  '/_authenticated/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
   '/_authenticated/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
@@ -1250,10 +1288,12 @@ export interface FileRoutesById {
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/_authenticated/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
+  '/_authenticated/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/challenges/$key': typeof AuthenticatedChallengesKeyRoute
@@ -1315,6 +1355,7 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/challenges'
     | '/commitments'
+    | '/competencies'
     | '/contracts'
     | '/crm'
     | '/currencies'
@@ -1354,6 +1395,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/performance-reviews'
     | '/policies'
     | '/pos'
     | '/procurement'
@@ -1387,10 +1429,12 @@ export interface FileRouteTypes {
     | '/admin/competencies'
     | '/admin/content'
     | '/admin/departments'
+    | '/admin/industry-coa'
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
     | '/admin/scenarios'
+    | '/admin/standards'
     | '/admin/users'
     | '/admin/vacancies'
     | '/challenges/$key'
@@ -1448,6 +1492,7 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/challenges'
     | '/commitments'
+    | '/competencies'
     | '/contracts'
     | '/crm'
     | '/currencies'
@@ -1487,6 +1532,7 @@ export interface FileRouteTypes {
     | '/office-skills'
     | '/onboarding'
     | '/payroll'
+    | '/performance-reviews'
     | '/policies'
     | '/pos'
     | '/procurement'
@@ -1520,10 +1566,12 @@ export interface FileRouteTypes {
     | '/admin/competencies'
     | '/admin/content'
     | '/admin/departments'
+    | '/admin/industry-coa'
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/permissions'
     | '/admin/scenarios'
+    | '/admin/standards'
     | '/admin/users'
     | '/admin/vacancies'
     | '/challenges/$key'
@@ -1584,6 +1632,7 @@ export interface FileRouteTypes {
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
     | '/_authenticated/commitments'
+    | '/_authenticated/competencies'
     | '/_authenticated/contracts'
     | '/_authenticated/crm'
     | '/_authenticated/currencies'
@@ -1623,6 +1672,7 @@ export interface FileRouteTypes {
     | '/_authenticated/office-skills'
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
+    | '/_authenticated/performance-reviews'
     | '/_authenticated/policies'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
@@ -1656,10 +1706,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/competencies'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/departments'
+    | '/_authenticated/admin/industry-coa'
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
+    | '/_authenticated/admin/standards'
     | '/_authenticated/admin/users'
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/challenges/$key'
@@ -1960,6 +2012,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/performance-reviews': {
+      id: '/_authenticated/performance-reviews'
+      path: '/performance-reviews'
+      fullPath: '/performance-reviews'
+      preLoaderRoute: typeof AuthenticatedPerformanceReviewsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/payroll': {
       id: '/_authenticated/payroll'
       path: '/payroll'
@@ -2231,6 +2290,13 @@ declare module '@tanstack/react-router' {
       path: '/contracts'
       fullPath: '/contracts'
       preLoaderRoute: typeof AuthenticatedContractsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/competencies': {
+      id: '/_authenticated/competencies'
+      path: '/competencies'
+      fullPath: '/competencies'
+      preLoaderRoute: typeof AuthenticatedCompetenciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commitments': {
@@ -2534,6 +2600,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/standards': {
+      id: '/_authenticated/admin/standards'
+      path: '/admin/standards'
+      fullPath: '/admin/standards'
+      preLoaderRoute: typeof AuthenticatedAdminStandardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/scenarios': {
       id: '/_authenticated/admin/scenarios'
       path: '/admin/scenarios'
@@ -2560,6 +2633,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/job-grades'
       fullPath: '/admin/job-grades'
       preLoaderRoute: typeof AuthenticatedAdminJobGradesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/industry-coa': {
+      id: '/_authenticated/admin/industry-coa'
+      path: '/admin/industry-coa'
+      fullPath: '/admin/industry-coa'
+      preLoaderRoute: typeof AuthenticatedAdminIndustryCoaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/departments': {
@@ -2865,6 +2945,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
   AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
+  AuthenticatedCompetenciesRoute: typeof AuthenticatedCompetenciesRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedCurrenciesRoute: typeof AuthenticatedCurrenciesRoute
@@ -2904,6 +2985,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOfficeSkillsRoute: typeof AuthenticatedOfficeSkillsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
+  AuthenticatedPerformanceReviewsRoute: typeof AuthenticatedPerformanceReviewsRoute
   AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRouteWithChildren
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
@@ -2932,10 +3014,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
+  AuthenticatedAdminIndustryCoaRoute: typeof AuthenticatedAdminIndustryCoaRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
+  AuthenticatedAdminStandardsRoute: typeof AuthenticatedAdminStandardsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedContractIdRoute: typeof AuthenticatedContractIdRoute
@@ -2961,6 +3045,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
   AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
+  AuthenticatedCompetenciesRoute: AuthenticatedCompetenciesRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedCurrenciesRoute: AuthenticatedCurrenciesRoute,
@@ -3000,6 +3085,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOfficeSkillsRoute: AuthenticatedOfficeSkillsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
+  AuthenticatedPerformanceReviewsRoute: AuthenticatedPerformanceReviewsRoute,
   AuthenticatedPoliciesRoute: AuthenticatedPoliciesRouteWithChildren,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
@@ -3028,10 +3114,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
+  AuthenticatedAdminIndustryCoaRoute: AuthenticatedAdminIndustryCoaRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
+  AuthenticatedAdminStandardsRoute: AuthenticatedAdminStandardsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedContractIdRoute: AuthenticatedContractIdRoute,

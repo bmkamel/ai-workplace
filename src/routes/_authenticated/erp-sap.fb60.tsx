@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { postVendorInvoice } from "@/lib/erp-sap.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { validateEntry, summarize } from "@/lib/standards-validator";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/fb60")({
   component: Fb60Page,
@@ -42,6 +43,19 @@ function Fb60Page() {
     const tax = lines.reduce((s, l) => s + (parseFloat(l.amount) || 0) * ((parseFloat(l.tax_rate) || 0) / 100), 0);
     return { net, tax, gross: net + tax };
   }, [lines]);
+
+  const validation = useMemo(() => {
+    const acctMap = new Map(accounts.map((a) => [a.id, a]));
+    type JL = { account_code?: string; account_type?: "asset" | "liability" | "equity" | "revenue" | "expense"; debit?: number; credit?: number; description?: string };
+    const jLines: JL[] = lines.flatMap((l) => {
+      const amt = parseFloat(l.amount) || 0; if (amt <= 0 || !l.gl_account_id) return [];
+      const a = acctMap.get(l.gl_account_id);
+      return [{ account_code: a?.code, account_type: a?.type as JL["account_type"], debit: amt, credit: 0, description: l.description }];
+    });
+    if (totals.gross > 0) jLines.push({ account_code: "AP", account_type: "liability", debit: 0, credit: totals.gross });
+    const findings = validateEntry({ lines: jLines, reference, framework: "IFRS" });
+    return { findings, summary: summarize(findings) };
+  }, [lines, accounts, totals.gross, reference]);
 
   async function submit() {
     if (!vendor_id) return toast.error(ar ? "اختر مورداً" : "Select vendor");
@@ -108,9 +122,26 @@ function Fb60Page() {
         </table>
       </div>
 
+      {validation.findings.length > 0 && (
+        <div className={`rounded-xl border p-4 mb-4 ${validation.summary.ok ? "border-green-600/40 bg-green-900/10" : "border-red-600/40 bg-red-900/10"}`}>
+          <div className="flex items-center gap-2 mb-2 text-sm font-medium">
+            {validation.summary.ok ? <ShieldCheck className="h-4 w-4 text-green-400" /> : <AlertTriangle className="h-4 w-4 text-red-400" />}
+            <span className="text-cream">{ar ? "محرك التحقق من المعايير (IFRS/IPSAS)" : "Standards Validation Engine (IFRS/IPSAS)"}</span>
+            <span className="text-cream/50">· {validation.summary.errors} {ar ? "خطأ" : "errors"} · {validation.summary.warnings} {ar ? "تحذير" : "warnings"}</span>
+          </div>
+          <ul className="space-y-1 text-xs">
+            {validation.findings.map((f, i) => (
+              <li key={i} className={f.severity === "error" ? "text-red-300" : f.severity === "warning" ? "text-yellow-300" : "text-cream/70"}>
+                <span className="font-mono">[{f.standard}]</span> {ar ? f.message_ar : f.message_en}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-6">
         <button onClick={() => setLines((ls) => [...ls, { gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }])} className="inline-flex items-center gap-1 rounded border border-border/40 px-3 py-1.5 text-sm text-cream/80 hover:border-gold"><Plus className="h-4 w-4" />{ar ? "بند" : "Line"}</button>
-        <button disabled={busy || totals.gross <= 0} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل المستند" : "Post Document")}</button>
+        <button disabled={busy || totals.gross <= 0 || !validation.summary.ok} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل المستند" : "Post Document")}</button>
       </div>
 
       <h2 className="font-display text-lg text-cream mb-2">{ar ? "آخر الفواتير" : "Recent Documents"}</h2>
