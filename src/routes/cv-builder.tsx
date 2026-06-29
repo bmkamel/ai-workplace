@@ -489,9 +489,14 @@ function CVBuilderPage() {
                       : "حفظ تلقائي مفعّل"}
                   </span>
                 </div>
-                <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
-                  <FilePlus2 className="h-4 w-4 me-1" /> نسخة جديدة
-                </Button>
+                <div className="flex gap-2">
+                  <Button asChild size="sm" variant="ghost" className="text-xs">
+                    <Link to="/cv-builder/manage">إدارة النسخ</Link>
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
+                    <FilePlus2 className="h-4 w-4 me-1" /> نسخة جديدة
+                  </Button>
+                </div>
               </div>
               {userId && (
                 <>
