@@ -143,7 +143,7 @@ function AdminStandardsPage() {
       toast.error(ar ? "لا يمكن الحفظ — صحّح الأخطاء أولاً." : "Cannot save — fix validation errors first.");
       return;
     }
-    const { error } = await supabase.from("standards_config").update({ rule_json: parsed }).eq("id", r.id);
+    const { error } = await supabase.from("standards_config").update({ rule_json: parsed as never }).eq("id", r.id);
     if (error) toast.error(error.message);
     else { toast.success(ar ? "حُفظت القاعدة" : "Rule saved"); load(); }
   }
