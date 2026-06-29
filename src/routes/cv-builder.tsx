@@ -126,17 +126,18 @@ function CVBuilderPage() {
         .order("updated_at", { ascending: false });
       if (rows && rows.length > 0) {
         setDrafts(rows.map((r) => ({ id: r.id, name: r.name, template: r.template, updated_at: r.updated_at })));
-        const latest = rows[0];
-        setDraftId(latest.id);
-        setDraftName(latest.name);
-        setTemplate((latest.template as TemplateId) || "classic");
-        if (latest.data && typeof latest.data === "object") {
-          setData({ ...INITIAL, ...(latest.data as Partial<CVData>) });
+        const target = (draftParam && rows.find((r) => r.id === draftParam)) || rows[0];
+        setDraftId(target.id);
+        setDraftName(target.name);
+        setTemplate((target.template as TemplateId) || "classic");
+        if (target.data && typeof target.data === "object") {
+          setData({ ...INITIAL, ...(target.data as Partial<CVData>) });
         }
         setSaveStatus("saved");
       }
       hydratedRef.current = true;
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Debounced auto-save on data/template/name change
