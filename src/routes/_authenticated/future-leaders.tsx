@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { flListMyCompanies, flLeaderboard, flAcceptInvite } from "@/lib/fl.functions";
@@ -8,8 +9,16 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/future-leaders")({
   head: () => ({ meta: [{ title: "BMK Future Leaders" }, { name: "description", content: "Build your own startup, invite friends, and learn business by doing." }] }),
-  component: HubPage,
+  component: FutureLeadersLayout,
 });
+
+function FutureLeadersLayout() {
+  return <Outlet />;
+}
+
+export function FutureLeadersHubPage() {
+  return <HubPage />;
+}
 
 type Company = { id: string; name: string; industry: string; logo_url: string | null; brand_color: string | null; cash: number; reputation: number; level: number; xp: number; owner_id: string };
 

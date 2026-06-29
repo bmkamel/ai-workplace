@@ -114,6 +114,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
+import { Route as AuthenticatedFutureLeadersIndexRouteImport } from './routes/_authenticated/future-leaders.index'
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as ApiPublicClientTelemetryRouteImport } from './routes/api/public/client-telemetry'
@@ -727,6 +728,12 @@ const AuthenticatedWorkspaceIndexRoute =
     path: '/workspace/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFutureLeadersIndexRoute =
+  AuthenticatedFutureLeadersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
 const ApiPublicWebhookRoute = ApiPublicWebhookRouteImport.update({
   id: '/api/public/webhook',
   path: '/api/public/webhook',
@@ -1191,6 +1198,7 @@ export interface FileRoutesByFullPath {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
+  '/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
@@ -1252,7 +1260,6 @@ export interface FileRoutesByTo {
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
-  '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
   '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
@@ -1348,6 +1355,7 @@ export interface FileRoutesByTo {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
+  '/future-leaders': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
@@ -1509,6 +1517,7 @@ export interface FileRoutesById {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
+  '/_authenticated/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
@@ -1670,6 +1679,7 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
+    | '/future-leaders/'
     | '/workspace/'
     | '/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
@@ -1731,7 +1741,6 @@ export interface FileRouteTypes {
     | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
-    | '/future-leaders'
     | '/insights'
     | '/inventory'
     | '/inventory-valuation'
@@ -1827,6 +1836,7 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
+    | '/future-leaders'
     | '/workspace'
     | '/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
@@ -1987,6 +1997,7 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
+    | '/_authenticated/future-leaders/'
     | '/_authenticated/workspace/'
     | '/_authenticated/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
@@ -2758,6 +2769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/future-leaders/': {
+      id: '/_authenticated/future-leaders/'
+      path: '/'
+      fullPath: '/future-leaders/'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersIndexRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
     '/api/public/webhook': {
       id: '/api/public/webhook'
       path: '/api/public/webhook'
@@ -3259,6 +3277,7 @@ const AuthenticatedErpWorkdayRouteWithChildren =
 interface AuthenticatedFutureLeadersRouteChildren {
   AuthenticatedFutureLeadersCompanyIdRoute: typeof AuthenticatedFutureLeadersCompanyIdRoute
   AuthenticatedFutureLeadersNewRoute: typeof AuthenticatedFutureLeadersNewRoute
+  AuthenticatedFutureLeadersIndexRoute: typeof AuthenticatedFutureLeadersIndexRoute
 }
 
 const AuthenticatedFutureLeadersRouteChildren: AuthenticatedFutureLeadersRouteChildren =
@@ -3266,6 +3285,7 @@ const AuthenticatedFutureLeadersRouteChildren: AuthenticatedFutureLeadersRouteCh
     AuthenticatedFutureLeadersCompanyIdRoute:
       AuthenticatedFutureLeadersCompanyIdRoute,
     AuthenticatedFutureLeadersNewRoute: AuthenticatedFutureLeadersNewRoute,
+    AuthenticatedFutureLeadersIndexRoute: AuthenticatedFutureLeadersIndexRoute,
   }
 
 const AuthenticatedFutureLeadersRouteWithChildren =
