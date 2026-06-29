@@ -225,9 +225,9 @@ export function QuestMascot() {
       try {
         const res = await award({
           data: {
-            stageKey: "daily",
-            amount: task.xp,
-            reason: `daily:${task.key}:${todayKey()}`,
+            kind: "daily_task",
+            taskKey: task.key,
+            dayKey: todayKey(),
           },
         });
         const next = new Set(done);
