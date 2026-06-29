@@ -1,12 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Clock, ListChecks, Award, FileSpreadsheet } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, ListChecks, Award, FileSpreadsheet, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
-import { getAcademyBySlug } from "@/data/academies";
+import { getAcademyBySlug, type StandardItem } from "@/data/academies";
 import { supabase } from "@/integrations/supabase/client";
 import { TemplateCard } from "@/components/coa/TemplateCard";
 import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
+
 
 export const Route = createFileRoute("/academies/$slug")({
   loader: ({ params }) => {
@@ -108,21 +109,17 @@ function AcademyDetailPage() {
         </div>
 
         <SectionTitle icon={<ListChecks className="h-5 w-5" />} title={L.standards} />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-14">
-          {academy.standards.map((s: typeof academy.standards[number]) => (
-            <div key={s.code} className="card-elevated p-5">
-              <span className="inline-block rounded bg-gold/15 px-2 py-0.5 text-xs font-bold tracking-wider text-gold">
-                {s.code}
-              </span>
-              <h4 className="mt-2 font-display font-semibold text-cream">
-                {isAr ? s.title.ar : s.title.en}
-              </h4>
-              <p className="mt-1 text-sm text-cream/70 leading-relaxed">
-                {isAr ? s.summary.ar : s.summary.en}
-              </p>
-            </div>
+        <p className="text-sm text-cream/70 -mt-3 mb-5">
+          {isAr
+            ? `${academy.standards.length} معياراً نشطاً — اضغط على أي معيار لقراءة الشرح العميق (النطاق، الإثبات، القياس، الإفصاح، أمثلة، أخطاء شائعة).`
+            : `${academy.standards.length} active standards — click any standard for the deep explanation (scope, recognition, measurement, disclosure, examples, pitfalls).`}
+        </p>
+        <div className="grid gap-3 mb-14">
+          {academy.standards.map((s: StandardItem) => (
+            <StandardAccordion key={s.code} item={s} isAr={isAr} />
           ))}
         </div>
+
 
         <SectionTitle icon={<Award className="h-5 w-5" />} title={L.deliverables} />
         <div className="card-elevated p-6 mb-10">
@@ -218,3 +215,83 @@ function IndustryTemplatesSection({ slug, isAr }: { slug: string; isAr: boolean 
     </>
   );
 }
+
+function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }) {
+  const [open, setOpen] = useState(false);
+  const sections: { label: string; body?: string; bullets?: string[] }[] = [
+    { label: isAr ? "النطاق" : "Scope", body: isAr ? item.scope?.ar : item.scope?.en },
+    { label: isAr ? "الإثبات" : "Recognition", body: isAr ? item.recognition?.ar : item.recognition?.en },
+    { label: isAr ? "القياس" : "Measurement", body: isAr ? item.measurement?.ar : item.measurement?.en },
+    { label: isAr ? "الإفصاح" : "Disclosure", body: isAr ? item.disclosure?.ar : item.disclosure?.en },
+    { label: isAr ? "مثال عملي" : "Worked example", body: isAr ? item.example?.ar : item.example?.en },
+    { label: isAr ? "أخطاء شائعة" : "Common pitfalls", bullets: isAr ? item.pitfalls?.ar : item.pitfalls?.en },
+  ].filter((s) => s.body || (s.bullets && s.bullets.length));
+
+  const hasDeep = sections.length > 0;
+
+  return (
+    <div className="card-elevated overflow-hidden">
+      <button
+        type="button"
+        onClick={() => hasDeep && setOpen((o) => !o)}
+        className={`w-full text-start p-5 flex items-start gap-3 ${hasDeep ? "hover:bg-cream/[0.02] cursor-pointer" : "cursor-default"}`}
+        aria-expanded={open}
+      >
+        <span className="inline-block rounded bg-gold/15 px-2 py-1 text-xs font-bold tracking-wider text-gold whitespace-nowrap">
+          {item.code}
+        </span>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-display font-semibold text-cream">
+            {isAr ? item.title.ar : item.title.en}
+          </h4>
+          <p className="mt-1 text-sm text-cream/70 leading-relaxed">
+            {isAr ? item.summary.ar : item.summary.en}
+          </p>
+          {item.effective && (
+            <p className="mt-1 text-[11px] text-cream/50">
+              {isAr ? "نافذ: " : "Effective: "}{item.effective}
+            </p>
+          )}
+        </div>
+        {hasDeep && (
+          <ChevronDown
+            className={`h-5 w-5 text-gold transition-transform shrink-0 mt-1 ${open ? "rotate-180" : ""}`}
+          />
+        )}
+      </button>
+
+      {open && hasDeep && (
+        <div className="border-t border-border/40 bg-background/40 px-5 py-4 space-y-4">
+          {sections.map((s) => (
+            <div key={s.label}>
+              <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-1.5">
+                {s.label}
+              </h5>
+              {s.body && (
+                <p className="text-sm text-cream/85 leading-relaxed whitespace-pre-line">
+                  {s.body}
+                </p>
+              )}
+              {s.bullets && (
+                <ul className="text-sm text-cream/85 list-disc ps-5 space-y-1">
+                  {s.bullets.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {item.related && item.related.length > 0 && (
+            <div className="pt-2 border-t border-border/30">
+              <span className="text-xs text-cream/60">
+                {isAr ? "معايير ذات صلة: " : "Related: "}
+                <span className="text-gold/90 font-mono">{item.related.join(" · ")}</span>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
