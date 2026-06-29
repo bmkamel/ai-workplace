@@ -29,6 +29,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
 import { Route as AuthenticatedWorkforceRouteImport } from './routes/_authenticated/workforce'
@@ -265,6 +266,11 @@ const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CvBuilderManageRoute = CvBuilderManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
+  getParentRoute: () => CvBuilderRoute,
 } as any)
 const CareerPathsSlugRoute = CareerPathsSlugRouteImport.update({
   id: '/$slug',
@@ -1041,7 +1047,7 @@ export interface FileRoutesByFullPath {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
-  '/cv-builder': typeof CvBuilderRoute
+  '/cv-builder': typeof CvBuilderRouteWithChildren
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1132,6 +1138,7 @@ export interface FileRoutesByFullPath {
   '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
+  '/cv-builder/manage': typeof CvBuilderManageRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1197,7 +1204,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
-  '/cv-builder': typeof CvBuilderRoute
+  '/cv-builder': typeof CvBuilderRouteWithChildren
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1288,6 +1295,7 @@ export interface FileRoutesByTo {
   '/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
+  '/cv-builder/manage': typeof CvBuilderManageRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
@@ -1357,7 +1365,7 @@ export interface FileRoutesById {
   '/career-paths': typeof CareerPathsRouteWithChildren
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
-  '/cv-builder': typeof CvBuilderRoute
+  '/cv-builder': typeof CvBuilderRouteWithChildren
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
@@ -1448,6 +1456,7 @@ export interface FileRoutesById {
   '/_authenticated/workforce': typeof AuthenticatedWorkforceRouteWithChildren
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
+  '/cv-builder/manage': typeof CvBuilderManageRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1608,6 +1617,7 @@ export interface FileRouteTypes {
     | '/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
+    | '/cv-builder/manage'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -1764,6 +1774,7 @@ export interface FileRouteTypes {
     | '/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
+    | '/cv-builder/manage'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
@@ -1923,6 +1934,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workforce'
     | '/academies/$slug'
     | '/career-paths/$slug'
+    | '/cv-builder/manage'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -1992,7 +2004,7 @@ export interface RootRouteChildren {
   CareerPathsRoute: typeof CareerPathsRouteWithChildren
   CoaTemplatesRoute: typeof CoaTemplatesRoute
   ContactRoute: typeof ContactRoute
-  CvBuilderRoute: typeof CvBuilderRoute
+  CvBuilderRoute: typeof CvBuilderRouteWithChildren
   DiagnosticsRoute: typeof DiagnosticsRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
@@ -2150,6 +2162,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/cv-builder/manage': {
+      id: '/cv-builder/manage'
+      path: '/manage'
+      fullPath: '/cv-builder/manage'
+      preLoaderRoute: typeof CvBuilderManageRouteImport
+      parentRoute: typeof CvBuilderRoute
     }
     '/career-paths/$slug': {
       id: '/career-paths/$slug'
@@ -3574,6 +3593,18 @@ const CareerPathsRouteWithChildren = CareerPathsRoute._addFileChildren(
   CareerPathsRouteChildren,
 )
 
+interface CvBuilderRouteChildren {
+  CvBuilderManageRoute: typeof CvBuilderManageRoute
+}
+
+const CvBuilderRouteChildren: CvBuilderRouteChildren = {
+  CvBuilderManageRoute: CvBuilderManageRoute,
+}
+
+const CvBuilderRouteWithChildren = CvBuilderRoute._addFileChildren(
+  CvBuilderRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -3584,7 +3615,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareerPathsRoute: CareerPathsRouteWithChildren,
   CoaTemplatesRoute: CoaTemplatesRoute,
   ContactRoute: ContactRoute,
-  CvBuilderRoute: CvBuilderRoute,
+  CvBuilderRoute: CvBuilderRouteWithChildren,
   DiagnosticsRoute: DiagnosticsRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,

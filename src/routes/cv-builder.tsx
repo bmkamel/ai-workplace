@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Download, FileText, Plus, Trash2, Eye, Palette, Save, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,6 +26,9 @@ import {
 } from "docx";
 
 export const Route = createFileRoute("/cv-builder")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    draft: typeof s.draft === "string" ? s.draft : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "صانع السيرة الذاتية المجاني — BMK" },
@@ -91,6 +94,7 @@ const INITIAL: CVData = {
 type DraftRow = { id: string; name: string; template: string; updated_at: string };
 
 function CVBuilderPage() {
+  const { draft: draftParam } = Route.useSearch();
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
@@ -122,17 +126,18 @@ function CVBuilderPage() {
         .order("updated_at", { ascending: false });
       if (rows && rows.length > 0) {
         setDrafts(rows.map((r) => ({ id: r.id, name: r.name, template: r.template, updated_at: r.updated_at })));
-        const latest = rows[0];
-        setDraftId(latest.id);
-        setDraftName(latest.name);
-        setTemplate((latest.template as TemplateId) || "classic");
-        if (latest.data && typeof latest.data === "object") {
-          setData({ ...INITIAL, ...(latest.data as Partial<CVData>) });
+        const target = (draftParam && rows.find((r) => r.id === draftParam)) || rows[0];
+        setDraftId(target.id);
+        setDraftName(target.name);
+        setTemplate((target.template as TemplateId) || "classic");
+        if (target.data && typeof target.data === "object") {
+          setData({ ...INITIAL, ...(target.data as Partial<CVData>) });
         }
         setSaveStatus("saved");
       }
       hydratedRef.current = true;
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Debounced auto-save on data/template/name change
@@ -484,9 +489,14 @@ function CVBuilderPage() {
                       : "حفظ تلقائي مفعّل"}
                   </span>
                 </div>
-                <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
-                  <FilePlus2 className="h-4 w-4 me-1" /> نسخة جديدة
-                </Button>
+                <div className="flex gap-2">
+                  <Button asChild size="sm" variant="ghost" className="text-xs">
+                    <Link to="/cv-builder/manage">إدارة النسخ</Link>
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
+                    <FilePlus2 className="h-4 w-4 me-1" /> نسخة جديدة
+                  </Button>
+                </div>
               </div>
               {userId && (
                 <>
