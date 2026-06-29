@@ -189,8 +189,8 @@ function OnboardingPage() {
     try {
       const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
       if (isPdf) {
-        const pdfjs: any = await import("pdfjs-dist/build/pdf.mjs");
-        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.mjs?url")).default;
+        const pdfjs: any = await import(/* @vite-ignore */ "pdfjs-dist/build/pdf.mjs" as any);
+        const workerUrl = (await import(/* @vite-ignore */ "pdfjs-dist/build/pdf.worker.mjs?url" as any)).default;
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
         const buf = await file.arrayBuffer();
         const doc = await pdfjs.getDocument({ data: buf }).promise;
