@@ -108,21 +108,17 @@ function AcademyDetailPage() {
         </div>
 
         <SectionTitle icon={<ListChecks className="h-5 w-5" />} title={L.standards} />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-14">
-          {academy.standards.map((s: typeof academy.standards[number]) => (
-            <div key={s.code} className="card-elevated p-5">
-              <span className="inline-block rounded bg-gold/15 px-2 py-0.5 text-xs font-bold tracking-wider text-gold">
-                {s.code}
-              </span>
-              <h4 className="mt-2 font-display font-semibold text-cream">
-                {isAr ? s.title.ar : s.title.en}
-              </h4>
-              <p className="mt-1 text-sm text-cream/70 leading-relaxed">
-                {isAr ? s.summary.ar : s.summary.en}
-              </p>
-            </div>
+        <p className="text-sm text-cream/70 -mt-3 mb-5">
+          {isAr
+            ? `${academy.standards.length} معياراً نشطاً — اضغط على أي معيار لقراءة الشرح العميق (النطاق، الإثبات، القياس، الإفصاح، أمثلة، أخطاء شائعة).`
+            : `${academy.standards.length} active standards — click any standard for the deep explanation (scope, recognition, measurement, disclosure, examples, pitfalls).`}
+        </p>
+        <div className="grid gap-3 mb-14">
+          {academy.standards.map((s) => (
+            <StandardAccordion key={s.code} item={s} isAr={isAr} />
           ))}
         </div>
+
 
         <SectionTitle icon={<Award className="h-5 w-5" />} title={L.deliverables} />
         <div className="card-elevated p-6 mb-10">
