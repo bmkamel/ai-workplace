@@ -111,6 +111,7 @@ import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authent
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
+import { Route as ApiPublicClientTelemetryRouteImport } from './routes/api/public/client-telemetry'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
 import { Route as AuthenticatedWorkforceRoleRouteImport } from './routes/_authenticated/workforce.$role'
 import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
@@ -706,6 +707,12 @@ const ApiPublicStatsRoute = ApiPublicStatsRouteImport.update({
   path: '/api/public/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClientTelemetryRoute =
+  ApiPublicClientTelemetryRouteImport.update({
+    id: '/api/public/client-telemetry',
+    path: '/api/public/client-telemetry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedWorkspaceIdRoute =
   AuthenticatedWorkspaceIdRouteImport.update({
     id: '/workspace/$id',
@@ -1146,6 +1153,7 @@ export interface FileRoutesByFullPath {
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
@@ -1297,6 +1305,7 @@ export interface FileRoutesByTo {
   '/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
@@ -1452,6 +1461,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome/$sessionId': typeof AuthenticatedWelcomeSessionIdRoute
   '/_authenticated/workforce/$role': typeof AuthenticatedWorkforceRoleRoute
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
+  '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
@@ -1607,6 +1617,7 @@ export interface FileRouteTypes {
     | '/welcome/$sessionId'
     | '/workforce/$role'
     | '/workspace/$id'
+    | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
     | '/workspace/'
@@ -1758,6 +1769,7 @@ export interface FileRouteTypes {
     | '/welcome/$sessionId'
     | '/workforce/$role'
     | '/workspace/$id'
+    | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
     | '/workspace'
@@ -1912,6 +1924,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome/$sessionId'
     | '/_authenticated/workforce/$role'
     | '/_authenticated/workspace/$id'
+    | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
     | '/_authenticated/workspace/'
@@ -1937,6 +1950,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
   VerifyRefRoute: typeof VerifyRefRoute
+  ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
   ApiPublicCronDailyCaseStudyRoute: typeof ApiPublicCronDailyCaseStudyRoute
@@ -2658,6 +2672,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/stats'
       fullPath: '/api/public/stats'
       preLoaderRoute: typeof ApiPublicStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/client-telemetry': {
+      id: '/api/public/client-telemetry'
+      path: '/api/public/client-telemetry'
+      fullPath: '/api/public/client-telemetry'
+      preLoaderRoute: typeof ApiPublicClientTelemetryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/workspace/$id': {
@@ -3488,6 +3509,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
   VerifyRefRoute: VerifyRefRoute,
+  ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
   ApiPublicCronDailyCaseStudyRoute: ApiPublicCronDailyCaseStudyRoute,
