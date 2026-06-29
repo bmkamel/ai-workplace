@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
+import { SelectionReader } from "@/components/tts/SelectionReader";
 
 function NotFoundComponent() {
   return (
@@ -181,6 +182,7 @@ function RootComponent() {
           </div>
           <Toaster />
           <DiagOverlay />
+          <SelectionReader />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>

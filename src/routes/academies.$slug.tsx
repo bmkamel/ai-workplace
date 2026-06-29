@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TemplateCard } from "@/components/coa/TemplateCard";
 import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
 import { PracticeLab } from "@/components/academy/PracticeLab";
+import { TTSReader } from "@/components/tts/TTSReader";
 
 
 export const Route = createFileRoute("/academies/$slug")({
@@ -266,6 +267,18 @@ function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }
 
       {open && hasDeep && (
         <div className="border-t border-border/40 bg-background/40 px-5 py-4 space-y-4">
+          <div className="flex justify-end">
+            <TTSReader
+              variant="inline"
+              text={[
+                `${item.code} — ${isAr ? item.title.ar : item.title.en}.`,
+                isAr ? item.summary.ar : item.summary.en,
+                ...sections.map((s) => `${s.label}: ${s.body ?? (s.bullets ?? []).join("، ")}`),
+              ].join("\n")}
+              language={isAr ? "ar" : "en"}
+              label={isAr ? "استمع للشرح الكامل" : "Listen to full explanation"}
+            />
+          </div>
           {sections.map((s) => (
             <div key={s.label}>
               <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-1.5">
