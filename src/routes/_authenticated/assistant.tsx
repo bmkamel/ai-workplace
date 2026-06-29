@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Send, Plus, Trash2, Bot, Loader2 } from "lucide-react";
+import { Sparkles, Send, Plus, Trash2, Bot, Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import {
@@ -10,6 +10,9 @@ import {
   sendMessage,
   deleteConversation,
 } from "@/lib/assistant.functions";
+import { transcribeAudio } from "@/lib/transcribe.functions";
+import { TTSReader } from "@/components/tts/TTSReader";
+import { useTTS } from "@/lib/use-tts";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
   head: () => ({ meta: [{ title: "BMK AI Assistant" }] }),
