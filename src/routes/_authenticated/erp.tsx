@@ -68,6 +68,16 @@ function ErpPage() {
         <p className="text-cream/70 mt-1 text-sm max-w-2xl">{t.subtitle}</p>
       </div>
 
+      <div className="flex flex-wrap gap-2 mb-6">
+        <span className="text-[11px] text-cream/50 self-center mr-2">{ar ? "محاكيات ERP:" : "ERP simulators:"}</span>
+        <a href="/erp-sap" className="text-xs px-3 py-1.5 rounded-full border border-gold/40 text-gold hover:bg-gold/10">SAP S/4HANA</a>
+        <a href="/erp-oracle" className="text-xs px-3 py-1.5 rounded-full border border-red-500/40 text-red-300 hover:bg-red-500/10">Oracle Fusion</a>
+        <a href="/erp-dynamics" className="text-xs px-3 py-1.5 rounded-full border border-sky-500/40 text-sky-300 hover:bg-sky-500/10">Dynamics 365</a>
+        <a href="/erp-odoo" className="text-xs px-3 py-1.5 rounded-full border border-violet-500/40 text-violet-300 hover:bg-violet-500/10">Odoo</a>
+        <a href="/erp-qb" className="text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10">QuickBooks</a>
+      </div>
+
+
       <div className="flex flex-wrap gap-2 border-b border-border/40 mb-6">
         {([["coa", t.coa, Database], ["new", t.newEntry, Plus], ["journal", t.journal, BookOpen], ["tb", t.tb, BarChart3]] as const).map(([k, l, Icon]) => (
           <button key={k} onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold border-b-2 -mb-px ${tab === k ? "border-gold text-gold" : "border-transparent text-cream/60 hover:text-cream"}`}>
