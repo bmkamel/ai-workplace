@@ -10,7 +10,8 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import { saveAs } from "file-saver";
+import fileSaver from "file-saver";
+const { saveAs } = fileSaver;
 import {
   Document,
   Packer,
