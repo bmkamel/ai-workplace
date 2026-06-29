@@ -46,13 +46,14 @@ function Fb60Page() {
 
   const validation = useMemo(() => {
     const acctMap = new Map(accounts.map((a) => [a.id, a]));
-    const jLines = lines.flatMap((l) => {
+    type JL = { account_code?: string; account_type?: "asset" | "liability" | "equity" | "revenue" | "expense"; debit?: number; credit?: number; description?: string };
+    const jLines: JL[] = lines.flatMap((l) => {
       const amt = parseFloat(l.amount) || 0; if (amt <= 0 || !l.gl_account_id) return [];
       const a = acctMap.get(l.gl_account_id);
-      return [{ account_code: a?.code, account_type: a?.type as "asset" | "expense" | undefined, debit: amt, description: l.description }];
+      return [{ account_code: a?.code, account_type: a?.type as JL["account_type"], debit: amt, credit: 0, description: l.description }];
     });
-    if (totals.gross > 0) jLines.push({ account_code: "AP", account_type: "liability" as const, debit: 0, description: "AP" });
-    const findings = validateEntry({ lines: jLines.map((l) => ({ ...l, credit: 0 })).concat([{ account_code: "AP", credit: totals.gross, debit: 0 }]), reference, framework: "IFRS" });
+    if (totals.gross > 0) jLines.push({ account_code: "AP", account_type: "liability", debit: 0, credit: totals.gross });
+    const findings = validateEntry({ lines: jLines, reference, framework: "IFRS" });
     return { findings, summary: summarize(findings) };
   }, [lines, accounts, totals.gross, reference]);
 
