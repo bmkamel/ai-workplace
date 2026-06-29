@@ -416,7 +416,7 @@ function HomePage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to="/auth"
-                  search={{ track: "teens" } as never}
+                  search={{ track: "teens" as const }}
                   className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-bold text-navy-deep hover:bg-gold-soft shadow-lg shadow-gold/20"
                 >
                   {ar ? "ابدأ شركتك الآن" : "Launch your startup"}
