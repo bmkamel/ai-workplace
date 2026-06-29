@@ -896,10 +896,20 @@ function CVBuilderPage() {
               </div>
             </Card>
 
-            <div className="flex gap-3 sticky bottom-4">
-              <Button onClick={exportPDF} disabled={busy !== null} className="flex-1">
+            <div className="flex flex-wrap gap-3 sticky bottom-4">
+              <Button onClick={exportPDF} disabled={busy !== null} className="flex-1 min-w-[140px]">
                 <Download className="h-4 w-4 me-2" />
                 {busy === "pdf" ? "جاري التصدير..." : "تصدير PDF"}
+              </Button>
+              <Button
+                onClick={exportATS}
+                disabled={busy !== null}
+                variant="outline"
+                className="flex-1 min-w-[140px]"
+                title="نسخة نصية بسيطة بدون ألوان أو صور، متوافقة مع أنظمة تتبع المتقدمين (ATS)"
+              >
+                <FileText className="h-4 w-4 me-2" />
+                {busy === "ats" ? "جاري التصدير..." : "تصدير PDF — ATS"}
               </Button>
               <Button
                 onClick={exportWord}
