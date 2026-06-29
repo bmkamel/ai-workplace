@@ -2,12 +2,17 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Mail, Lock, User as UserIcon, Loader2 } from "lucide-react";
+import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useLang } from "@/i18n/LanguageProvider";
 
+const searchSchema = z.object({
+  track: z.enum(["pro", "teens"]).optional(),
+});
+
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
       { title: "تسجيل الدخول — BMK" },
@@ -16,6 +21,7 @@ export const Route = createFileRoute("/auth")({
   }),
   component: AuthPage,
 });
+
 
 const ar = {
   signIn: "تسجيل الدخول",
@@ -34,7 +40,13 @@ const ar = {
   resetSent: "تم إرسال رابط إعادة التعيين",
   enterEmailFirst: "أدخل البريد الإلكتروني أولاً",
   back: "العودة للرئيسية",
+  chooseTrack: "اختر مسارك",
+  trackPro: "محترفون · محاسبة ومالية",
+  trackProDesc: "للموظفين والخريجين والمهنيين — شركات افتراضية ومحاكاة ERP عالمية وشهادات خبرة موثقة.",
+  trackTeens: "Future Leaders · 15–18 سنة",
+  trackTeensDesc: "للمراهقين — أنشئ شركتك مع أصدقائك، أديروا النقد والمبيعات، وارفعوا سمعتكم في تحديات أسبوعية.",
 };
+
 const en = {
   signIn: "Sign in",
   signUp: "Create account",
@@ -52,7 +64,13 @@ const en = {
   resetSent: "Reset link sent",
   enterEmailFirst: "Enter your email first",
   back: "Back to home",
+  chooseTrack: "Choose your track",
+  trackPro: "Professionals · Accounting & Finance",
+  trackProDesc: "For employees, graduates and professionals — virtual companies, world-class ERP simulators, verifiable experience certificates.",
+  trackTeens: "Future Leaders · Ages 15–18",
+  trackTeensDesc: "For teens — build a startup with friends, manage cash and sales, climb the leaderboard through weekly challenges.",
 };
+
 
 const emailSchema = z.string().trim().email().max(255);
 const passSchema = z.string().min(6).max(128);
@@ -63,7 +81,9 @@ function AuthPage() {
   const t = lang === "ar" ? ar : en;
   const navigate = useNavigate();
   const router = useRouter();
+  const search = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [track, setTrack] = useState<"pro" | "teens">(search.track ?? "pro");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -89,18 +109,20 @@ function AuthPage() {
           password: passV,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: nameV },
+            data: { full_name: nameV, track },
           },
         });
         if (error) throw error;
         toast.success(t.signUpOk);
-        // Auto-confirm may or may not be enabled — if a session exists, go to dashboard.
+        try { localStorage.setItem("bmk_track", track); } catch {}
+        // Auto-confirm may or may not be enabled — if a session exists, route by track.
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
-          navigate({ to: "/dashboard", replace: true });
+          navigate({ to: track === "teens" ? "/future-leaders" : "/dashboard", replace: true });
         }
       } else {
+
         const { error } = await supabase.auth.signInWithPassword({
           email: emailV,
           password: passV,
@@ -163,7 +185,45 @@ function AuthPage() {
           </h1>
         </div>
 
+        {mode === "signup" && (
+          <div className="mb-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-cream/70 mb-2">
+              {t.chooseTrack}
+            </div>
+            <div className="grid gap-2">
+              {([
+                { id: "pro", icon: Briefcase, title: t.trackPro, desc: t.trackProDesc },
+                { id: "teens", icon: Trophy, title: t.trackTeens, desc: t.trackTeensDesc },
+              ] as const).map((opt) => {
+                const Icon = opt.icon;
+                const active = track === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTrack(opt.id)}
+                    className={`text-start rounded-md border p-3 transition-colors ${
+                      active
+                        ? "border-gold bg-gold/10"
+                        : "border-border/60 bg-background/40 hover:border-gold/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`h-4 w-4 ${active ? "text-gold" : "text-cream/70"}`} />
+                      <div className={`text-sm font-semibold ${active ? "text-gold" : "text-cream"}`}>
+                        {opt.title}
+                      </div>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-cream/70">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-2">
+
           <button
             type="button"
             disabled={busy}
