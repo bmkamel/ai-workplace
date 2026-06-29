@@ -454,6 +454,27 @@ function HomePage() {
         </div>
       </Section>
 
+      {/* ============== WHAT'S NEW ============== */}
+      <Section>
+        <SectionHeading title={ar ? "جديد على المنصة" : "What's new on BMK"} align="center" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { to: "/marketplace", icon: Layers, t: ar ? "متجر BMK" : "Marketplace", d: ar ? "مناهج وشركات من المجتمع" : "Community curricula & companies" },
+            { to: "/mentors", icon: Users, t: ar ? "المرشدون" : "Mentors", d: ar ? "جلسات 1:1 مع خبراء" : "1:1 sessions with experts" },
+            { to: "/cohorts", icon: Trophy, t: ar ? "أفواج مباشرة" : "Live Cohorts", d: ar ? "دورات جماعية + متصدرون" : "Group bootcamps + leaderboard" },
+            { to: "/case-study", icon: Sparkles, t: ar ? "حالة اليوم" : "Daily Case", d: ar ? "حالة IFRS بالذكاء يومياً" : "Daily AI IFRS case study" },
+          ].map((c) => (
+            <Link key={c.to} to={c.to} className="card-elevated p-5 hover:border-gold/60 transition-colors">
+              <c.icon className="h-6 w-6 text-gold mb-2" />
+              <div className="font-display text-cream font-semibold">{c.t}</div>
+              <div className="text-xs text-cream/60 mt-1">{c.d}</div>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+
+
 
       {/* ============== AUDIENCE ============== */}
       <Section>
