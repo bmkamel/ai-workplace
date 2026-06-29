@@ -666,21 +666,38 @@ function CVBuilderPage() {
                     />
                   </div>
                   <Textarea
-                    rows={2}
-                    placeholder="أبرز المهام والإنجازات"
+                    rows={3}
+                    placeholder="أبرز المهام والإنجازات — أو دع الذكاء الاصطناعي يصيغها."
                     value={exp.desc}
                     onChange={(e) => setExp(exp.id, { desc: e.target.value })}
                   />
-                  {data.experience.length > 1 && (
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
-                      onClick={() => rmExp(exp.id)}
-                      className="text-destructive"
+                      onClick={() => assistExperience(exp)}
+                      disabled={aiBusy !== null || !userId}
+                      className="h-7 px-2 text-xs text-primary hover:text-primary"
                     >
-                      <Trash2 className="h-4 w-4 me-1" /> حذف
+                      {aiBusy === exp.id ? (
+                        <Loader2 className="h-3.5 w-3.5 me-1 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5 me-1" />
+                      )}
+                      {aiBusy === exp.id ? "جاري الصياغة..." : "صياغة احترافية بالذكاء الاصطناعي"}
                     </Button>
-                  )}
+                    {data.experience.length > 1 && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => rmExp(exp.id)}
+                        className="text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4 me-1" /> حذف
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </Card>
