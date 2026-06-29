@@ -1,0 +1,93 @@
+[
+  {
+    "path": "/",
+    "label": "الصفحة الرئيسية",
+    "status": 200,
+    "h1": "تدرّب داخل شركات افتراضية واكتسب خبرة محاسبية حقيقية",
+    "error": null
+  },
+  {
+    "path": "/about",
+    "label": "عن المنصة",
+    "status": 200,
+    "h1": "عن BMK",
+    "error": null
+  },
+  {
+    "path": "/contact",
+    "label": "تواصل معنا",
+    "status": 200,
+    "h1": "تواصل معنا",
+    "error": null
+  },
+  {
+    "path": "/career-paths",
+    "label": "المسارات المهنية",
+    "status": 200,
+    "h1": "المسارات المهنية",
+    "error": null
+  },
+  {
+    "path": "/academies",
+    "label": "الأكاديميات",
+    "status": 200,
+    "h1": "أكاديمية المعايير الدولية",
+    "error": null
+  },
+  {
+    "path": "/for-organizations",
+    "label": "للمؤسسات",
+    "status": 200,
+    "h1": "للمؤسسات",
+    "error": null
+  },
+  {
+    "path": "/jobs",
+    "label": "الوظائف الافتراضية",
+    "status": 200,
+    "h1": "سوق الوظائف",
+    "error": null
+  },
+  {
+    "path": "/simulation",
+    "label": "المحاكاة",
+    "status": 200,
+    "h1": "بيئات المحاكاة العملية",
+    "error": null
+  },
+  {
+    "path": "/assessment",
+    "label": "التقييم",
+    "status": 200,
+    "h1": "التقييم والخبرة الافتراضية والشهادات",
+    "error": null
+  },
+  {
+    "path": "/coa-templates",
+    "label": "قوالب COA",
+    "status": 200,
+    "h1": "قوالب CoA والقيود حسب القطاع",
+    "error": null
+  },
+  {
+    "path": "/intellectual-property",
+    "label": "الملكية الفكرية",
+    "status": 200,
+    "h1": "شروط الملكية الفكرية",
+    "error": null
+  },
+  {
+    "path": "/status",
+    "label": "حالة النظام",
+    "status": 200,
+    "h1": "حالة النظام",
+    "error": null
+  },
+  {
+    "path": "/auth",
+    "label": "تسجيل الدخول",
+    "status": 200,
+    "h1": "",
+    "error": null
+  }
+]

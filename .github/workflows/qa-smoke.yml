@@ -1,0 +1,70 @@
+name: QA Smoke & Typecheck
+
+# يعمل على كل push/PR. لا يحتاج أي أسرار — فحوصات سطحية فقط.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: bunx tsgo --noEmit
+
+      - name: Production build (dev mode)
+        run: bun run build:dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: |
+          pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start dev server
+        run: |
+          bun run dev > /tmp/devserver.log 2>&1 &
+          echo $! > /tmp/devserver.pid
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080 >/dev/null && exit 0
+            sleep 2
+          done
+          tail -200 /tmp/devserver.log; exit 1
+
+      - name: Smoke — core public pages
+        run: python tests/e2e/smoke_pages.py
+
+      - name: Stop dev server
+        if: always()
+        run: |
+          [ -f /tmp/devserver.pid ] && kill "$(cat /tmp/devserver.pid)" 2>/dev/null || true
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-smoke-artifacts
+          path: |
+            tests/e2e/screenshots_smoke/**
+            /tmp/devserver.log
+          if-no-files-found: ignore
+          retention-days: 14

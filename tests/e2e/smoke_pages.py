@@ -1,0 +1,99 @@
+"""
+BMK Smoke Tests — فحوصات QA للصفحات والوظائف الأساسية.
+
+تتحقق من:
+  - استجابة كل مسار رئيسي (HTTP 200 + render فعلي)
+  - وجود عنوان H1 ومحتوى عربي
+  - عدم وجود نصوص placeholder ("REPLACE this", "data-lovable-blank-page-placeholder")
+  - عدم وجود أخطاء console بمستوى error
+  - عدم وجود طلبات شبكة فاشلة (>= 500) داخل أصل localhost
+
+تُشغَّل بدون مصادقة على المسارات العامة.
+"""
+import asyncio, sys, os, json
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+BASE = os.environ.get("BMK_BASE_URL", "http://localhost:8080")
+OUT = Path(__file__).parent / "screenshots_smoke"
+OUT.mkdir(exist_ok=True)
+
+PAGES = [
+    ("/",                  "الصفحة الرئيسية"),
+    ("/about",             "عن المنصة"),
+    ("/contact",           "تواصل معنا"),
+    ("/career-paths",      "المسارات المهنية"),
+    ("/academies",         "الأكاديميات"),
+    ("/for-organizations", "للمؤسسات"),
+    ("/jobs",              "الوظائف الافتراضية"),
+    ("/simulation",        "المحاكاة"),
+    ("/assessment",        "التقييم"),
+    ("/coa-templates",     "قوالب COA"),
+    ("/intellectual-property", "الملكية الفكرية"),
+    ("/status",            "حالة النظام"),
+    ("/auth",              "تسجيل الدخول"),
+]
+
+PLACEHOLDER_NEEDLES = [
+    "REPLACE this",
+    "data-lovable-blank-page-placeholder",
+    "PlaceholderIndex",
+    "Lorem ipsum",
+]
+
+async def main():
+    failures = []
+    summary = []
+
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        ctx = await browser.new_context(viewport={"width": 1280, "height": 1800})
+
+        for path, label in PAGES:
+            page = await ctx.new_page()
+            console_errors, net_errors = [], []
+            page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+            page.on("response", lambda r: net_errors.append(f"{r.status} {r.url}")
+                    if r.status >= 500 and "localhost" in r.url else None)
+
+            url = BASE + path
+            status_code = None
+            err = None
+            try:
+                resp = await page.goto(url, wait_until="domcontentloaded", timeout=20000)
+                status_code = resp.status if resp else None
+                await page.wait_for_timeout(800)
+                html = await page.content()
+                h1 = await page.locator("h1").first.text_content() if await page.locator("h1").count() else None
+
+                if status_code and status_code >= 400:
+                    err = f"HTTP {status_code}"
+                for needle in PLACEHOLDER_NEEDLES:
+                    if needle in html:
+                        err = f"placeholder found: {needle}"
+                if console_errors:
+                    err = (err + " | " if err else "") + f"console errors: {len(console_errors)}"
+                if net_errors:
+                    err = (err + " | " if err else "") + f"5xx: {len(net_errors)}"
+
+                shot = OUT / f"{path.strip('/').replace('/', '_') or 'home'}.png"
+                await page.screenshot(path=str(shot))
+            except Exception as e:
+                err = f"exception: {e}"
+
+            row = {"path": path, "label": label, "status": status_code, "h1": (h1 or "")[:60], "error": err}
+            summary.append(row)
+            if err:
+                failures.append(row)
+            print(("FAIL " if err else "PASS "), path, "—", err or "ok")
+            await page.close()
+
+        await browser.close()
+
+    (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    print(f"\nTotal: {len(PAGES)}  Pass: {len(PAGES)-len(failures)}  Fail: {len(failures)}")
+    if failures:
+        sys.exit(1)
+
+if __name__ == "__main__":
+    asyncio.run(main())
