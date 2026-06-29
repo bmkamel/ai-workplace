@@ -183,19 +183,22 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
   .inputValidator((d) => submitSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
+
+    // Look up the authoritative challenge definition server-side. Never trust the
+    // client to ship the correct answer / expected lines / XP value.
+    const def = MINI_CHALLENGES.find((c) => c.key === data.challengeKey);
+    if (!def) throw new Error("Unknown challenge");
+    if (def.type !== data.challengeType) throw new Error("Challenge type mismatch");
+
     let result: GradeResult;
-    if (data.challengeType === "mcq") {
-      result = gradeMcq(data.selectedOptionKey, data.correctOptionKey, data.lang);
-    } else if (data.challengeType === "journal") {
-      result = gradeJournal(data.journalLines, data.expectedLines, data.lang);
+    if (def.type === "mcq") {
+      result = gradeMcq(data.selectedOptionKey, def.correctKey, data.lang);
+    } else if (def.type === "journal") {
+      result = gradeJournal(data.journalLines, def.expected, data.lang);
     } else {
-      result = await gradeInterview(
-        data.question ?? "",
-        data.answer ?? "",
-        data.rubric ?? [],
-        data.topic ?? "",
-        data.lang,
-      );
+      const rubric = data.lang === "ar" ? def.rubricAr : def.rubricEn;
+      const question = data.lang === "ar" ? def.questionAr : def.questionEn;
+      result = await gradeInterview(question, data.answer ?? "", rubric, def.topic, data.lang);
     }
 
     // Privileged write — client-side INSERT/UPDATE on mini_challenge_attempts is locked down
@@ -224,12 +227,13 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
 
-    // Award XP only on pass and only once per challenge_key. XP is capped server-side
-    // so a malicious client cannot ship `data.xp = 99999` and farm points.
+    // Award XP only on pass and only once per challenge_key. XP value comes from the
+    // server-side catalog and is capped so a malicious client can't farm points.
     const MAX_XP_PER_CHALLENGE = 50;
     let xpAwarded = 0;
-    if (result.passed && data.xp > 0) {
-      const cappedXp = Math.max(1, Math.min(Math.floor(data.xp), MAX_XP_PER_CHALLENGE));
+    const catalogXp = Number(def.xp) || 0;
+    if (result.passed && catalogXp > 0) {
+      const cappedXp = Math.max(1, Math.min(Math.floor(catalogXp), MAX_XP_PER_CHALLENGE));
       const reason = `mini_challenge:${data.challengeKey}`;
       const { data: existing } = await supabaseAdmin
         .from("points_ledger")
