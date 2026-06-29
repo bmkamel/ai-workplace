@@ -46,8 +46,8 @@ jobs:
       - name: Install Capacitor Android
         run: bun add -d @capacitor/cli @capacitor/core @capacitor/android
 
-      - name: Build web bundle
-        run: bun run build
+      - name: Prepare WebView shell
+        run: mkdir -p android-shell && ls android-shell/index.html
 
       - name: Add Android platform
         run: |
