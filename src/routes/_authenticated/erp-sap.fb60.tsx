@@ -122,9 +122,26 @@ function Fb60Page() {
         </table>
       </div>
 
+      {validation.findings.length > 0 && (
+        <div className={`rounded-xl border p-4 mb-4 ${validation.summary.ok ? "border-green-600/40 bg-green-900/10" : "border-red-600/40 bg-red-900/10"}`}>
+          <div className="flex items-center gap-2 mb-2 text-sm font-medium">
+            {validation.summary.ok ? <ShieldCheck className="h-4 w-4 text-green-400" /> : <AlertTriangle className="h-4 w-4 text-red-400" />}
+            <span className="text-cream">{ar ? "محرك التحقق من المعايير (IFRS/IPSAS)" : "Standards Validation Engine (IFRS/IPSAS)"}</span>
+            <span className="text-cream/50">· {validation.summary.errors} {ar ? "خطأ" : "errors"} · {validation.summary.warnings} {ar ? "تحذير" : "warnings"}</span>
+          </div>
+          <ul className="space-y-1 text-xs">
+            {validation.findings.map((f, i) => (
+              <li key={i} className={f.severity === "error" ? "text-red-300" : f.severity === "warning" ? "text-yellow-300" : "text-cream/70"}>
+                <span className="font-mono">[{f.standard}]</span> {ar ? f.message_ar : f.message_en}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-6">
         <button onClick={() => setLines((ls) => [...ls, { gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }])} className="inline-flex items-center gap-1 rounded border border-border/40 px-3 py-1.5 text-sm text-cream/80 hover:border-gold"><Plus className="h-4 w-4" />{ar ? "بند" : "Line"}</button>
-        <button disabled={busy || totals.gross <= 0} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل المستند" : "Post Document")}</button>
+        <button disabled={busy || totals.gross <= 0 || !validation.summary.ok} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل المستند" : "Post Document")}</button>
       </div>
 
       <h2 className="font-display text-lg text-cream mb-2">{ar ? "آخر الفواتير" : "Recent Documents"}</h2>
