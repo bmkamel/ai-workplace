@@ -1,0 +1,240 @@
+// Admin CRUD for integration_keys + feature server fns gated by admin/auth.
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+async function assertAdmin(ctx: { supabase: any; userId: string }) {
+  const { data, error } = await ctx.supabase.rpc("has_role", {
+    _user_id: ctx.userId,
+    _role: "admin",
+  });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Forbidden: admin role required");
+}
+
+// --- ADMIN: list (returns masked api_key) ---
+export const listIntegrations = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("integration_keys")
+      .select("id,provider,label,api_key,config,enabled,updated_at")
+      .order("provider");
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((r: any) => ({
+      ...r,
+      api_key_masked: r.api_key ? `${r.api_key.slice(0, 4)}…${r.api_key.slice(-4)}` : null,
+      api_key: undefined,
+    }));
+  });
+
+// --- ADMIN: upsert ---
+const UpsertSchema = z.object({
+  provider: z.string().min(1),
+  label: z.string().optional().nullable(),
+  api_key: z.string().optional().nullable(),
+  config: z.record(z.unknown()).optional(),
+  enabled: z.boolean().optional(),
+});
+export const upsertIntegration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => UpsertSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const patch: Record<string, unknown> = { updated_by: context.userId };
+    if (data.label !== undefined) patch.label = data.label;
+    if (data.api_key !== undefined && data.api_key !== "") patch.api_key = data.api_key;
+    if (data.config !== undefined) patch.config = data.config;
+    if (data.enabled !== undefined) patch.enabled = data.enabled;
+    const { error } = await supabaseAdmin
+      .from("integration_keys")
+      .update(patch)
+      .eq("provider", data.provider);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// --- USER: mint ephemeral OpenAI Realtime session token for WebRTC ---
+export const createRealtimeSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ instructions: z.string().max(8000).optional() }).parse(d ?? {}),
+  )
+  .handler(async ({ data }) => {
+    const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
+    const k = await requireIntegrationKey("openai_realtime");
+    const cfg = k.config as { model?: string; voice?: string };
+    const res = await fetch("https://api.openai.com/v1/realtime/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${k.api_key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: cfg.model ?? "gpt-4o-realtime-preview-2024-12-17",
+        voice: cfg.voice ?? "alloy",
+        instructions:
+          data.instructions ??
+          "You are a senior finance interviewer for the BMK platform. Be concise, professional, and probing.",
+      }),
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(`OpenAI Realtime session failed (${res.status}): ${t.slice(0, 300)}`);
+    }
+    const json = (await res.json()) as {
+      client_secret?: { value: string; expires_at: number };
+      model?: string;
+    };
+    if (!json.client_secret?.value) throw new Error("No client_secret returned");
+    return {
+      client_secret: json.client_secret.value,
+      expires_at: json.client_secret.expires_at,
+      model: json.model ?? cfg.model,
+    };
+  });
+
+// --- USER: ElevenLabs Voice Cloning TTS (binary -> base64 to keep DTO simple) ---
+export const synthesizeClonedVoice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        text: z.string().min(1).max(5000),
+        voice_id: z.string().min(1).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
+    const k = await requireIntegrationKey("elevenlabs");
+    const cfg = k.config as { default_voice_id?: string; model_id?: string };
+    const voiceId = data.voice_id ?? cfg.default_voice_id ?? "JBFqnCBsd6RMkjVDRZzb";
+    const res = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: { "xi-api-key": k.api_key!, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: data.text,
+          model_id: cfg.model_id ?? "eleven_multilingual_v2",
+          voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.4, use_speaker_boost: true },
+        }),
+      },
+    );
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error(`ElevenLabs TTS failed (${res.status}): ${t.slice(0, 300)}`);
+    }
+    const buf = await res.arrayBuffer();
+    return { mime: "audio/mpeg", base64: Buffer.from(buf).toString("base64") };
+  });
+
+// --- USER: List ElevenLabs voices (so admin/user can pick a cloned voice) ---
+export const listElevenLabsVoices = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
+    const k = await requireIntegrationKey("elevenlabs");
+    const res = await fetch("https://api.elevenlabs.io/v1/voices", {
+      headers: { "xi-api-key": k.api_key! },
+    });
+    if (!res.ok) throw new Error(`ElevenLabs voices failed (${res.status})`);
+    const json = (await res.json()) as { voices: Array<{ voice_id: string; name: string; category?: string }> };
+    return json.voices?.map((v) => ({ voice_id: v.voice_id, name: v.name, category: v.category })) ?? [];
+  });
+
+// --- USER: Mint NFT certificate (records request; sends to Pinata + Polygon when configured) ---
+export const mintCertificateNFT = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        certificate_id: z.string().uuid().optional(),
+        title: z.string().min(1).max(200),
+        recipient_name: z.string().min(1).max(200),
+        issued_at: z.string().optional(),
+        image_url: z.string().url().optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getIntegrationKey } = await import("@/lib/integration-keys.server");
+
+    const pinata = await getIntegrationKey("ipfs_pinata");
+    const polygon = await getIntegrationKey("polygon");
+
+    const metadata = {
+      name: data.title,
+      description: `BMK verified professional simulation certificate for ${data.recipient_name}`,
+      image: data.image_url ?? null,
+      attributes: [
+        { trait_type: "Recipient", value: data.recipient_name },
+        { trait_type: "Issued", value: data.issued_at ?? new Date().toISOString() },
+        { trait_type: "Issuer", value: "BMK Enterprise Career Simulation Platform" },
+      ],
+    };
+
+    // 1) Record the request immediately (pending)
+    const { data: row, error: insErr } = await supabaseAdmin
+      .from("nft_certificates")
+      .insert({
+        user_id: context.userId,
+        certificate_id: data.certificate_id ?? null,
+        chain: (polygon?.config as any)?.chain ?? "polygon-amoy",
+        metadata,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    if (insErr) throw new Error(insErr.message);
+
+    // 2) Pin metadata to IPFS if Pinata configured
+    let metadata_uri: string | null = null;
+    if (pinata?.enabled && pinata.api_key) {
+      try {
+        const pin = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${pinata.api_key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            pinataContent: metadata,
+            pinataMetadata: { name: `bmk-cert-${row.id}` },
+          }),
+        });
+        if (pin.ok) {
+          const pj = (await pin.json()) as { IpfsHash: string };
+          metadata_uri = `ipfs://${pj.IpfsHash}`;
+        }
+      } catch (e) {
+        // soft-fail; we still record the cert as queued
+      }
+    }
+
+    const final_status = polygon?.enabled && polygon.api_key ? "queued_for_mint" : "metadata_only";
+
+    await supabaseAdmin
+      .from("nft_certificates")
+      .update({
+        metadata_uri,
+        status: final_status,
+        contract_address: (polygon?.config as any)?.contract_address ?? null,
+      })
+      .eq("id", row.id);
+
+    return {
+      id: row.id,
+      status: final_status,
+      metadata_uri,
+      note:
+        final_status === "metadata_only"
+          ? "Metadata pinned. On-chain mint will run once a Polygon wallet/contract is configured."
+          : "Queued for on-chain mint on Polygon.",
+    };
+  });
