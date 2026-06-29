@@ -263,6 +263,15 @@ function AssistantPage() {
               {activeAgent?.persona && (
                 <div className="text-xs text-muted-foreground hidden md:block max-w-md truncate">{activeAgent.persona}</div>
               )}
+              <button
+                type="button"
+                onClick={toggleAutoSpeak}
+                title={ar ? "نطق الردود تلقائياً" : "Auto-speak replies"}
+                className={`ms-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${autoSpeak ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}
+              >
+                {autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                {ar ? (autoSpeak ? "نطق تلقائي" : "صامت") : (autoSpeak ? "Auto voice" : "Muted")}
+              </button>
             </header>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
