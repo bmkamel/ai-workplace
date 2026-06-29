@@ -105,7 +105,6 @@ export function JourneyProgressPanel() {
         </div>
       </div>
 
-      </div>
 
       {/* Overall bar */}
       <div className="h-2 bg-cream/10 rounded-full overflow-hidden mb-4">
