@@ -369,3 +369,32 @@
   --input: oklch(0.80 0.01 85 / 80%);
   --ring: var(--gold);
 }
+
+/* Sunrise Indigo & Coral — vibrant default theme */
+:root[data-theme="sunrise-coral"] {
+  --navy-deep: oklch(0.22 0.10 285);          /* #1e1b4b */
+  --navy: oklch(0.28 0.12 285);                /* #312e81 */
+  --navy-light: oklch(0.42 0.16 285);
+  --gold: oklch(0.72 0.20 25);                 /* coral #fb7185 */
+  --gold-soft: oklch(0.82 0.14 55);            /* peach */
+  --cream: oklch(0.97 0.015 285);
+  --background: var(--navy-deep);
+  --foreground: var(--cream);
+  --card: oklch(0.30 0.12 285);
+  --card-foreground: var(--cream);
+  --popover: oklch(0.30 0.12 285);
+  --popover-foreground: var(--cream);
+  --muted: oklch(0.34 0.10 285);
+  --muted-foreground: oklch(0.82 0.05 285);
+  --primary: var(--gold);
+  --primary-foreground: oklch(0.20 0.08 285);
+  --secondary: oklch(0.36 0.14 285);
+  --secondary-foreground: var(--cream);
+  --accent: var(--gold);
+  --accent-foreground: oklch(0.20 0.08 285);
+  --border: oklch(0.50 0.10 285 / 35%);
+  --input: oklch(0.50 0.10 285 / 35%);
+  --ring: var(--gold);
+  --bg-glow-1: oklch(0.62 0.22 20 / 22%);      /* coral glow */
+  --bg-glow-2: oklch(0.55 0.20 280 / 28%);     /* indigo glow */
+}
