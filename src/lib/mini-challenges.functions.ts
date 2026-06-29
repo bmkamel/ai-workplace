@@ -197,7 +197,7 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => submitSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { userId, supabase } = context;
+    const { userId } = context;
     let result: GradeResult;
     if (data.challengeType === "mcq") {
       result = gradeMcq(data.selectedOptionKey, data.correctOptionKey, data.lang);
