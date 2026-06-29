@@ -74,7 +74,7 @@ export const kbAsk = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY!;
     const vec = await embed(data.question);
     const { data: matches, error } = await context.supabase
-      .rpc("kb_match_documents", { query_embedding: vec as any, match_count: 5, framework_filter: data.framework ?? null });
+      .rpc("kb_match_documents", { query_embedding: vec as any, match_count: 5, framework_filter: data.framework ?? undefined });
     if (error) throw new Error(error.message);
 
     const ctx = (matches ?? []).map((m: any, i: number) =>

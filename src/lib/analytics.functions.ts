@@ -34,7 +34,7 @@ export const getMyInsights = createServerFn({ method: "GET" })
       supabase.from("employment_contracts").select("id,status,created_at").eq("user_id", userId),
       supabase.from("erp_journal_entries").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "posted"),
       supabase.from("analytics_events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("event_type", "kb_ask"),
-      supabase.from("academy_progress").select("status").eq("user_id", userId),
+      supabase.from("academy_progress").select("id").eq("user_id", userId),
     ]);
 
     // Aggregate XP by day (last 14 days)
@@ -66,8 +66,7 @@ export const getMyInsights = createServerFn({ method: "GET" })
       else if (i > 0) break;
     }
 
-    const lessonsList = lessons.data ?? [];
-    const lessonsCompleted = lessonsList.filter((l) => l.status === "completed").length;
+    const lessonsCompleted = (lessons.data ?? []).length;
 
     // Heuristic insights
     const insights: Array<{ type: "tip" | "warn" | "win"; msg_en: string; msg_ar: string }> = [];
