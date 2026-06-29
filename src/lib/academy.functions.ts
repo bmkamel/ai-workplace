@@ -38,11 +38,8 @@ export const submitQuiz = createServerFn({ method: "POST" })
     );
 
     if (passed) {
-      await supabase.from("points_ledger").insert({
-        user_id: userId,
-        delta: 25,
-        reason: "Completed academy lesson",
-      });
+      const { awardPoints } = await import("@/lib/points.server");
+      await awardPoints(userId, 25, "Completed academy lesson");
     }
 
     return { score, total, passed };

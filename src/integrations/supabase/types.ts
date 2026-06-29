@@ -2119,9 +2119,12 @@ export type Database = {
           code: string
           created_at: string
           id: string
+          ifrs_reference: string | null
+          ipsas_reference: string | null
           is_active: boolean
           name_ar: string
           name_en: string
+          session_id: string | null
           type: Database["public"]["Enums"]["account_type"]
           user_id: string
         }
@@ -2129,9 +2132,12 @@ export type Database = {
           code: string
           created_at?: string
           id?: string
+          ifrs_reference?: string | null
+          ipsas_reference?: string | null
           is_active?: boolean
           name_ar: string
           name_en: string
+          session_id?: string | null
           type: Database["public"]["Enums"]["account_type"]
           user_id: string
         }
@@ -2139,13 +2145,24 @@ export type Database = {
           code?: string
           created_at?: string
           id?: string
+          ifrs_reference?: string | null
+          ipsas_reference?: string | null
           is_active?: boolean
           name_ar?: string
           name_en?: string
+          session_id?: string | null
           type?: Database["public"]["Enums"]["account_type"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "erp_accounts_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_customer_invoices: {
         Row: {
@@ -2212,6 +2229,7 @@ export type Database = {
           credit_limit: number | null
           id: string
           name: string
+          session_id: string | null
           tax_id: string | null
           user_id: string
         }
@@ -2222,6 +2240,7 @@ export type Database = {
           credit_limit?: number | null
           id?: string
           name: string
+          session_id?: string | null
           tax_id?: string | null
           user_id: string
         }
@@ -2232,10 +2251,19 @@ export type Database = {
           credit_limit?: number | null
           id?: string
           name?: string
+          session_id?: string | null
           tax_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "erp_customers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_dynamics_invoices: {
         Row: {
@@ -2292,6 +2320,7 @@ export type Database = {
           journal_entry_id: string | null
           po_id: string | null
           receipt_date: string
+          session_id: string | null
           total_amount: number
           user_id: string
         }
@@ -2302,6 +2331,7 @@ export type Database = {
           journal_entry_id?: string | null
           po_id?: string | null
           receipt_date?: string
+          session_id?: string | null
           total_amount?: number
           user_id: string
         }
@@ -2312,6 +2342,7 @@ export type Database = {
           journal_entry_id?: string | null
           po_id?: string | null
           receipt_date?: string
+          session_id?: string | null
           total_amount?: number
           user_id?: string
         }
@@ -2330,6 +2361,13 @@ export type Database = {
             referencedRelation: "erp_purchase_orders"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "erp_goods_receipts_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
         ]
       }
       erp_journal_entries: {
@@ -2344,6 +2382,7 @@ export type Database = {
           id: string
           posted_at: string | null
           profit_center_id: string | null
+          session_id: string | null
           status: Database["public"]["Enums"]["journal_status"]
           total_amount: number
           user_id: string
@@ -2359,6 +2398,7 @@ export type Database = {
           id?: string
           posted_at?: string | null
           profit_center_id?: string | null
+          session_id?: string | null
           status?: Database["public"]["Enums"]["journal_status"]
           total_amount?: number
           user_id: string
@@ -2374,6 +2414,7 @@ export type Database = {
           id?: string
           posted_at?: string | null
           profit_center_id?: string | null
+          session_id?: string | null
           status?: Database["public"]["Enums"]["journal_status"]
           total_amount?: number
           user_id?: string
@@ -2391,6 +2432,13 @@ export type Database = {
             columns: ["profit_center_id"]
             isOneToOne: false
             referencedRelation: "profit_centers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "erp_journal_entries_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -2630,6 +2678,7 @@ export type Database = {
           notes: string | null
           po_date: string
           po_number: string
+          session_id: string | null
           status: string
           total_amount: number
           user_id: string
@@ -2642,6 +2691,7 @@ export type Database = {
           notes?: string | null
           po_date?: string
           po_number: string
+          session_id?: string | null
           status?: string
           total_amount?: number
           user_id: string
@@ -2654,12 +2704,20 @@ export type Database = {
           notes?: string | null
           po_date?: string
           po_number?: string
+          session_id?: string | null
           status?: string
           total_amount?: number
           user_id?: string
           vendor_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "erp_purchase_orders_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "erp_purchase_orders_vendor_id_fkey"
             columns: ["vendor_id"]
@@ -2762,6 +2820,7 @@ export type Database = {
           po_id: string | null
           posting_date: string
           reference: string | null
+          session_id: string | null
           status: string
           tax_amount: number
           user_id: string
@@ -2778,6 +2837,7 @@ export type Database = {
           po_id?: string | null
           posting_date?: string
           reference?: string | null
+          session_id?: string | null
           status?: string
           tax_amount?: number
           user_id: string
@@ -2794,6 +2854,7 @@ export type Database = {
           po_id?: string | null
           posting_date?: string
           reference?: string | null
+          session_id?: string | null
           status?: string
           tax_amount?: number
           user_id?: string
@@ -2815,6 +2876,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "erp_vendor_invoices_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "erp_vendor_invoices_vendor_id_fkey"
             columns: ["vendor_id"]
             isOneToOne: false
@@ -2831,6 +2899,7 @@ export type Database = {
           id: string
           name: string
           payment_terms: string | null
+          session_id: string | null
           tax_id: string | null
           user_id: string
         }
@@ -2841,6 +2910,7 @@ export type Database = {
           id?: string
           name: string
           payment_terms?: string | null
+          session_id?: string | null
           tax_id?: string | null
           user_id: string
         }
@@ -2851,10 +2921,19 @@ export type Database = {
           id?: string
           name?: string
           payment_terms?: string | null
+          session_id?: string | null
           tax_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "erp_vendors_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       erp_vi_lines: {
         Row: {

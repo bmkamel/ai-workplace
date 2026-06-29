@@ -46,7 +46,7 @@ export const postOracleApInvoice = createServerFn({ method: "POST" })
       business_unit: data.business_unit ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `Oracle AP ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `Oracle AP ${doc_number}`);
     return { doc_number, journal_entry_id: entry.id };
   });
 
@@ -98,7 +98,7 @@ export const postQbBill = createServerFn({ method: "POST" })
       txn_date: data.txn_date, amount: data.amount, tax: data.tax,
       memo: data.memo ?? null, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 12, reason: `QB ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 12, `QB ${doc_number}`);
     return { doc_number };
   });
 
@@ -142,7 +142,7 @@ export const postDynamicsInvoice = createServerFn({ method: "POST" })
       legal_entity: data.legal_entity ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `D365 ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `D365 ${doc_number}`);
     return { doc_number };
   });
 
@@ -195,6 +195,6 @@ export const postOdooInvoice = createServerFn({ method: "POST" })
       company_name: data.company_name ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 12, reason: `Odoo ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 12, `Odoo ${doc_number}`);
     return { doc_number };
   });

@@ -55,7 +55,7 @@ export const postWorkdayInvoice = createServerFn({ method: "POST" })
       company: data.company ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: je,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `Workday ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `Workday ${doc_number}`);
     return { doc_number };
   });
 
@@ -104,7 +104,7 @@ export const postNetsuiteInvoice = createServerFn({ method: "POST" })
       subsidiary: data.subsidiary ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: entry.id,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `NetSuite ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `NetSuite ${doc_number}`);
     return { doc_number };
   });
 
@@ -134,6 +134,6 @@ export const postSageInvoice = createServerFn({ method: "POST" })
       site: data.site ?? null, invoice_date: data.invoice_date,
       amount: data.amount, tax: data.tax, journal_entry_id: je,
     });
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: 15, reason: `Sage ${doc_number}` });
+    await (await import("@/lib/points.server")).awardPoints(userId, 15, `Sage ${doc_number}`);
     return { doc_number };
   });

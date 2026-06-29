@@ -78,6 +78,6 @@ export const resolveCorporateEvent = createServerFn({ method: "POST" })
     await supabase.from("corporate_events").update({
       status: "resolved", resolved_at: new Date().toISOString(),
     }).eq("id", data.id);
-    await supabase.from("points_ledger").insert({ user_id: userId, delta: ev.xp_reward, reason: `Corporate event resolved` });
+    await (await import("@/lib/points.server")).awardPoints(userId, ev.xp_reward, `Corporate event resolved`);
     return { ok: true };
   });
