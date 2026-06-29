@@ -35,6 +35,15 @@ function AssistantPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingConv, setLoadingConv] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("bmk_assistant_autospeak") !== "0";
+  });
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const { speak, stop: stopTTS } = useTTS({ language: ar ? "ar" : "en" });
 
   const endRef = useRef<HTMLDivElement | null>(null);
 
