@@ -222,7 +222,7 @@ function IndustryTemplatesSection({ slug, isAr }: { slug: string; isAr: boolean 
   );
 }
 
-function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }) {
+function StandardAccordion({ item, isAr, academySlug }: { item: StandardItem; isAr: boolean; academySlug: string }) {
   const [open, setOpen] = useState(false);
   const sections: { label: string; body?: string; bullets?: string[] }[] = [
     { label: isAr ? "النطاق" : "Scope", body: isAr ? item.scope?.ar : item.scope?.en },
