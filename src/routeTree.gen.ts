@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as JobsRouteImport } from './routes/jobs'
@@ -163,6 +164,11 @@ import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/ap
 import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
 
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SimulationRoute = SimulationRouteImport.update({
   id: '/simulation',
   path: '/simulation',
@@ -1022,6 +1028,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/status': typeof StatusRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1174,6 +1181,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/status': typeof StatusRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1330,6 +1338,7 @@ export interface FileRoutesById {
   '/jobs': typeof JobsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/status': typeof StatusRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1486,6 +1495,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/status'
     | '/achievements'
     | '/aging-reports'
     | '/analytics'
@@ -1638,6 +1648,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/status'
     | '/achievements'
     | '/aging-reports'
     | '/analytics'
@@ -1793,6 +1804,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/reset-password'
     | '/simulation'
+    | '/status'
     | '/_authenticated/achievements'
     | '/_authenticated/aging-reports'
     | '/_authenticated/analytics'
@@ -1949,6 +1961,7 @@ export interface RootRouteChildren {
   JobsRoute: typeof JobsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
+  StatusRoute: typeof StatusRoute
   VerifyRefRoute: typeof VerifyRefRoute
   ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
@@ -1960,6 +1973,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/simulation': {
       id: '/simulation'
       path: '/simulation'
@@ -3508,6 +3528,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsRoute: JobsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
+  StatusRoute: StatusRoute,
   VerifyRefRoute: VerifyRefRoute,
   ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
