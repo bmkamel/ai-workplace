@@ -3,6 +3,8 @@
 // can write. Import dynamically from inside server function handlers:
 //   const { awardPoints } = await import("@/lib/points.server");
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { POINTS_SYSTEM_ENABLED } from "@/lib/feature-flags";
+
 
 export async function awardPoints(
   userId: string,
