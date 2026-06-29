@@ -55,7 +55,16 @@ export const requestPromotion = createServerFn({ method: "POST" })
     const { data: scores } = await supabase.from("user_competency_scores").select("current_level").eq("user_id", userId);
     const avgCompetency = scores && scores.length > 0 ? (scores.reduce((s, x) => s + Number(x.current_level ?? 0), 0) / scores.length) * 20 : 0;
 
-    const { error } = await supabase.from("user_career_progression").insert({
+    // Server-side eligibility gate — prevents clients from looping the endpoint
+    // to self-promote. Requires real competency evidence before progression.
+    const MIN_COMPETENCY = 70;
+    if (avgCompetency < MIN_COMPETENCY) {
+      throw new Error(`Not eligible for promotion: competency ${Math.round(avgCompetency)} < ${MIN_COMPETENCY}`);
+    }
+
+    // Privileged write — client-side INSERT on user_career_progression is revoked.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("user_career_progression").insert({
       user_id: userId,
       level_code: next.code,
       promoted_by: "ai_manager",
