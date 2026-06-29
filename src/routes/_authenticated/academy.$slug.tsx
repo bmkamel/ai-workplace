@@ -6,6 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { submitQuiz } from "@/lib/academy.functions";
 import { toast } from "sonner";
+import { TTSReader } from "@/components/tts/TTSReader";
 
 export const Route = createFileRoute("/_authenticated/academy/$slug")({
   head: () => ({ meta: [{ title: "أكاديمية BMK" }] }),
@@ -105,7 +106,15 @@ function AcademyPage() {
       ) : (
         <article className="space-y-6">
           <div className="rounded-2xl border border-gold/30 bg-gradient-to-br from-navy-deep to-background p-6">
-            <h2 className="font-display text-2xl font-bold text-cream mb-3">{ar ? activeLesson.title_ar : activeLesson.title_en}</h2>
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <h2 className="font-display text-2xl font-bold text-cream">{ar ? activeLesson.title_ar : activeLesson.title_en}</h2>
+              <TTSReader
+                variant="inline"
+                language={ar ? "ar" : "en"}
+                text={`${ar ? activeLesson.title_ar : activeLesson.title_en}. ${ar ? activeLesson.content_ar : activeLesson.content_en}`}
+                label={ar ? "استمع للدرس" : "Listen to lesson"}
+              />
+            </div>
             <p className="text-cream/85 leading-relaxed whitespace-pre-line">{ar ? activeLesson.content_ar : activeLesson.content_en}</p>
           </div>
 
@@ -115,8 +124,13 @@ function AcademyPage() {
               <ol className="space-y-5">
                 {quizzes.map((q, qi) => (
                   <li key={q.id}>
-                    <p className="font-semibold text-cream mb-2">{qi + 1}. {ar ? q.question_ar : q.question_en}</p>
-                    <div className="grid gap-2">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <p className="font-semibold text-cream">{qi + 1}. {ar ? q.question_ar : q.question_en}</p>
+                      <TTSReader
+                        text={`${ar ? q.question_ar : q.question_en}. ${q.options.map((o, i) => `${i + 1}: ${o}`).join(". ")}`}
+                        language={ar ? "ar" : "en"}
+                      />
+                    </div>
                       {q.options.map((opt, oi) => {
                         const picked = answers[qi] === oi;
                         const showCorrect = result && oi === q.correct_index;
