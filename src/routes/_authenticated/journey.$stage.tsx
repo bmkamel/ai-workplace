@@ -144,9 +144,8 @@ function StageQuestPage() {
         if (becameAll && !bonusAwarded) {
           const bonus = await award({
             data: {
+              kind: "journey_bonus",
               stageKey,
-              amount: stageBonus,
-              reason: `journey.${stageKey}.bonus`,
             },
           });
           if (bonus.awarded) {
