@@ -202,9 +202,8 @@ export function QuestMascot() {
     try {
       await award({
         data: {
-          stageKey: "daily",
-          amount: DAILY_BONUS_XP,
-          reason: `daily:bonus:${todayKey()}`,
+          kind: "daily_bonus",
+          dayKey: todayKey(),
         },
       });
       window.localStorage.setItem(`bmk.daily.bonus.${todayKey()}`, "1");
@@ -226,9 +225,9 @@ export function QuestMascot() {
       try {
         const res = await award({
           data: {
-            stageKey: "daily",
-            amount: task.xp,
-            reason: `daily:${task.key}:${todayKey()}`,
+            kind: "daily_task",
+            taskKey: task.key,
+            dayKey: todayKey(),
           },
         });
         const next = new Set(done);

@@ -214,9 +214,7 @@ function OnboardingPage() {
       try {
         await awardQuestXP({
           data: {
-            stageKey: "onboarding",
-            amount: 100,
-            reason: "onboarding_completed",
+            kind: "onboarding_complete",
           },
         });
       } catch (err) {

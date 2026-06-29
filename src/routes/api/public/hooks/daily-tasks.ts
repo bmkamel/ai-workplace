@@ -1,18 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { timingSafeEqual } from "crypto";
 
 /**
  * Daily auto-generation of work tasks for every active workspace session.
  * Triggered by pg_cron once a day; idempotent because the helper only tops
  * each session up to the daily target.
+ *
+ * Auth: requires a long random shared secret in the `x-cron-secret` header,
+ * matching the server-only `CRON_SECRET` env var. The Supabase publishable
+ * key is NOT acceptable here — it ships in every client bundle.
  */
 export const Route = createFileRoute("/api/public/hooks/daily-tasks")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Light validation: require Supabase anon apikey header (set by pg_cron).
-        const anon = request.headers.get("apikey");
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
-        if (!anon || !expected || anon !== expected) {
+        const provided = request.headers.get("x-cron-secret") ?? "";
+        const expected = process.env.CRON_SECRET ?? "";
+        const ok = (() => {
+          if (!provided || !expected) return false;
+          const a = Buffer.from(provided);
+          const b = Buffer.from(expected);
+          if (a.length !== b.length) return false;
+          try {
+            return timingSafeEqual(a, b);
+          } catch {
+            return false;
+          }
+        })();
+        if (!ok) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },

@@ -130,9 +130,9 @@ function StageQuestPage() {
         // Award task XP (idempotent server-side by reason)
         const res = await award({
           data: {
+            kind: "journey_task",
             stageKey,
-            amount: xp,
-            reason: `journey.${stageKey}.${taskKey}`,
+            taskKey,
           },
         });
         if (res.awarded) {
@@ -144,9 +144,8 @@ function StageQuestPage() {
         if (becameAll && !bonusAwarded) {
           const bonus = await award({
             data: {
+              kind: "journey_bonus",
               stageKey,
-              amount: stageBonus,
-              reason: `journey.${stageKey}.bonus`,
             },
           });
           if (bonus.awarded) {
