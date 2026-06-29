@@ -215,3 +215,83 @@ function IndustryTemplatesSection({ slug, isAr }: { slug: string; isAr: boolean 
     </>
   );
 }
+
+function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }) {
+  const [open, setOpen] = useState(false);
+  const sections: { label: string; body?: string; bullets?: string[] }[] = [
+    { label: isAr ? "النطاق" : "Scope", body: isAr ? item.scope?.ar : item.scope?.en },
+    { label: isAr ? "الإثبات" : "Recognition", body: isAr ? item.recognition?.ar : item.recognition?.en },
+    { label: isAr ? "القياس" : "Measurement", body: isAr ? item.measurement?.ar : item.measurement?.en },
+    { label: isAr ? "الإفصاح" : "Disclosure", body: isAr ? item.disclosure?.ar : item.disclosure?.en },
+    { label: isAr ? "مثال عملي" : "Worked example", body: isAr ? item.example?.ar : item.example?.en },
+    { label: isAr ? "أخطاء شائعة" : "Common pitfalls", bullets: isAr ? item.pitfalls?.ar : item.pitfalls?.en },
+  ].filter((s) => s.body || (s.bullets && s.bullets.length));
+
+  const hasDeep = sections.length > 0;
+
+  return (
+    <div className="card-elevated overflow-hidden">
+      <button
+        type="button"
+        onClick={() => hasDeep && setOpen((o) => !o)}
+        className={`w-full text-start p-5 flex items-start gap-3 ${hasDeep ? "hover:bg-cream/[0.02] cursor-pointer" : "cursor-default"}`}
+        aria-expanded={open}
+      >
+        <span className="inline-block rounded bg-gold/15 px-2 py-1 text-xs font-bold tracking-wider text-gold whitespace-nowrap">
+          {item.code}
+        </span>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-display font-semibold text-cream">
+            {isAr ? item.title.ar : item.title.en}
+          </h4>
+          <p className="mt-1 text-sm text-cream/70 leading-relaxed">
+            {isAr ? item.summary.ar : item.summary.en}
+          </p>
+          {item.effective && (
+            <p className="mt-1 text-[11px] text-cream/50">
+              {isAr ? "نافذ: " : "Effective: "}{item.effective}
+            </p>
+          )}
+        </div>
+        {hasDeep && (
+          <ChevronDown
+            className={`h-5 w-5 text-gold transition-transform shrink-0 mt-1 ${open ? "rotate-180" : ""}`}
+          />
+        )}
+      </button>
+
+      {open && hasDeep && (
+        <div className="border-t border-border/40 bg-background/40 px-5 py-4 space-y-4">
+          {sections.map((s) => (
+            <div key={s.label}>
+              <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-1.5">
+                {s.label}
+              </h5>
+              {s.body && (
+                <p className="text-sm text-cream/85 leading-relaxed whitespace-pre-line">
+                  {s.body}
+                </p>
+              )}
+              {s.bullets && (
+                <ul className="text-sm text-cream/85 list-disc ps-5 space-y-1">
+                  {s.bullets.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {item.related && item.related.length > 0 && (
+            <div className="pt-2 border-t border-border/30">
+              <span className="text-xs text-cream/60">
+                {isAr ? "معايير ذات صلة: " : "Related: "}
+                <span className="text-gold/90 font-mono">{item.related.join(" · ")}</span>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
