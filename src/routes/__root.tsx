@@ -157,6 +157,11 @@ function RootComponent() {
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
+    if (typeof window !== "undefined" && "serviceWorker" in navigator && window.location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
 

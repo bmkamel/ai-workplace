@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>غير متصل — BMK</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07182f; color: #f6ecd5; font-family: Tajawal, system-ui, sans-serif; padding: 24px; text-align: center; }
+      .card { max-width: 480px; }
+      h1 { font-size: 2rem; color: #d4af37; margin: 0 0 8px; }
+      p { color: #f6ecd5cc; margin: 0 0 24px; line-height: 1.7; }
+      button { background: #d4af37; color: #07182f; border: 0; font-weight: 700; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+      .en { color: #f6ecd599; font-size: 0.85rem; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>أنت غير متصل</h1>
+      <p>لا يوجد اتصال بالإنترنت حالياً. سيتم استعادة الجلسة فور عودة الاتصال.</p>
+      <button onclick="location.reload()">إعادة المحاولة</button>
+      <p class="en">You're offline. Reconnect to continue your simulation.</p>
+    </div>
+  </body>
+</html>
