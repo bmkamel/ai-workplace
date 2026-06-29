@@ -1245,6 +1245,38 @@ export type Database = {
         }
         Relationships: []
       }
+      cohort_enrollments: {
+        Row: {
+          cohort_id: string
+          id: string
+          joined_at: string
+          user_id: string
+          weekly_xp: number | null
+        }
+        Insert: {
+          cohort_id: string
+          id?: string
+          joined_at?: string
+          user_id: string
+          weekly_xp?: number | null
+        }
+        Update: {
+          cohort_id?: string
+          id?: string
+          joined_at?: string
+          user_id?: string
+          weekly_xp?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_enrollments_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "live_cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commitments: {
         Row: {
           amount: number
@@ -1776,6 +1808,42 @@ export type Database = {
           summary?: string | null
           user_id?: string
           years_experience?: number | null
+        }
+        Relationships: []
+      }
+      daily_case_studies: {
+        Row: {
+          case_date: string
+          created_at: string
+          difficulty: string | null
+          id: string
+          ifrs_topics: string[] | null
+          industry: string | null
+          questions: Json
+          scenario: string
+          title: string
+        }
+        Insert: {
+          case_date: string
+          created_at?: string
+          difficulty?: string | null
+          id?: string
+          ifrs_topics?: string[] | null
+          industry?: string | null
+          questions?: Json
+          scenario: string
+          title: string
+        }
+        Update: {
+          case_date?: string
+          created_at?: string
+          difficulty?: string | null
+          id?: string
+          ifrs_topics?: string[] | null
+          industry?: string | null
+          questions?: Json
+          scenario?: string
+          title?: string
         }
         Relationships: []
       }
@@ -4489,6 +4557,42 @@ export type Database = {
         }
         Relationships: []
       }
+      live_cohorts: {
+        Row: {
+          capacity: number | null
+          created_at: string
+          curriculum_slug: string | null
+          description: string | null
+          ends_at: string
+          id: string
+          instructor_id: string | null
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          capacity?: number | null
+          created_at?: string
+          curriculum_slug?: string | null
+          description?: string | null
+          ends_at: string
+          id?: string
+          instructor_id?: string | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          capacity?: number | null
+          created_at?: string
+          curriculum_slug?: string | null
+          description?: string | null
+          ends_at?: string
+          id?: string
+          instructor_id?: string | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
       loans: {
         Row: {
           created_at: string
@@ -4574,6 +4678,125 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      marketplace_listings: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          downloads: number | null
+          id: string
+          is_published: boolean
+          kind: string
+          owner_id: string
+          payload: Json
+          price_credits: number
+          rating: number | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          downloads?: number | null
+          id?: string
+          is_published?: boolean
+          kind: string
+          owner_id: string
+          payload?: Json
+          price_credits?: number
+          rating?: number | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          downloads?: number | null
+          id?: string
+          is_published?: boolean
+          kind?: string
+          owner_id?: string
+          payload?: Json
+          price_credits?: number
+          rating?: number | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      marketplace_purchases: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          price_credits: number
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          price_credits?: number
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          price_credits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_purchases_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mentor_sessions: {
+        Row: {
+          created_at: string
+          duration_minutes: number
+          id: string
+          mentee_id: string | null
+          mentor_id: string
+          notes: string | null
+          price_credits: number
+          scheduled_at: string
+          status: string
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          mentee_id?: string | null
+          mentor_id: string
+          notes?: string | null
+          price_credits?: number
+          scheduled_at: string
+          status?: string
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          mentee_id?: string | null
+          mentor_id?: string
+          notes?: string | null
+          price_credits?: number
+          scheduled_at?: string
+          status?: string
+          topic?: string
+        }
+        Relationships: []
       }
       mini_challenge_attempts: {
         Row: {
@@ -5361,6 +5584,30 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          keys: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          keys: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          keys?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       risk_register: {
         Row: {
           ai_assessment: Json | null
@@ -5645,6 +5892,42 @@ export type Database = {
           taxable_amount?: number
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      tenant_branding: {
+        Row: {
+          created_at: string
+          custom_domain: string | null
+          display_name: string
+          hero_tagline: string | null
+          hero_tagline_ar: string | null
+          id: string
+          logo_url: string | null
+          primary_color: string | null
+          tenant_slug: string
+        }
+        Insert: {
+          created_at?: string
+          custom_domain?: string | null
+          display_name: string
+          hero_tagline?: string | null
+          hero_tagline_ar?: string | null
+          id?: string
+          logo_url?: string | null
+          primary_color?: string | null
+          tenant_slug: string
+        }
+        Update: {
+          created_at?: string
+          custom_domain?: string | null
+          display_name?: string
+          hero_tagline?: string | null
+          hero_tagline_ar?: string | null
+          id?: string
+          logo_url?: string | null
+          primary_color?: string | null
+          tenant_slug?: string
         }
         Relationships: []
       }
