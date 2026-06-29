@@ -131,6 +131,7 @@ function AcademyPage() {
                         language={ar ? "ar" : "en"}
                       />
                     </div>
+                    <div className="grid gap-2">
                       {q.options.map((opt, oi) => {
                         const picked = answers[qi] === oi;
                         const showCorrect = result && oi === q.correct_index;
