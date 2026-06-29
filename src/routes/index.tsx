@@ -397,7 +397,7 @@ function HomePage() {
                 {ar ? "جديد · للأعمار 15–18" : "New · Ages 15–18"}
               </span>
               <h3 className="mt-4 font-display text-2xl md:text-4xl font-bold text-cream leading-tight">
-                {ar ? "BMK Future Leaders — قادة الأعمال المستقبليون" : "BMK Future Leaders — Build Your First Startup"}
+                {ar ? "BMK Future Leaders — قادة أعمال المستقبل" : "BMK Future Leaders — Build Your First Startup"}
               </h3>
               <p className="mt-3 text-cream/80 leading-relaxed">
                 {ar
