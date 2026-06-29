@@ -3765,6 +3765,51 @@ export type Database = {
         }
         Relationships: []
       }
+      industry_je_templates: {
+        Row: {
+          created_at: string
+          framework: string
+          id: string
+          industry_code: string
+          lines: Json
+          name_ar: string
+          name_en: string
+          scenario_ar: string | null
+          scenario_en: string | null
+          standard_ref: string | null
+          template_code: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          framework?: string
+          id?: string
+          industry_code: string
+          lines?: Json
+          name_ar: string
+          name_en: string
+          scenario_ar?: string | null
+          scenario_en?: string | null
+          standard_ref?: string | null
+          template_code: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          framework?: string
+          id?: string
+          industry_code?: string
+          lines?: Json
+          name_ar?: string
+          name_en?: string
+          scenario_ar?: string | null
+          scenario_en?: string | null
+          standard_ref?: string | null
+          template_code?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       integration_keys: {
         Row: {
           api_key: string | null
@@ -6020,6 +6065,30 @@ export type Database = {
           logo_url?: string | null
           primary_color?: string | null
           tenant_slug?: string
+        }
+        Relationships: []
+      }
+      training_industry_links: {
+        Row: {
+          academy_slug: string
+          created_at: string
+          id: string
+          industry_code: string
+          priority: number
+        }
+        Insert: {
+          academy_slug: string
+          created_at?: string
+          id?: string
+          industry_code: string
+          priority?: number
+        }
+        Update: {
+          academy_slug?: string
+          created_at?: string
+          id?: string
+          industry_code?: string
+          priority?: number
         }
         Relationships: []
       }
