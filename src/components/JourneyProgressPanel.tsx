@@ -103,9 +103,8 @@ export function JourneyProgressPanel() {
             </p>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-gold text-sm font-semibold">
-          <Star className="w-4 h-4" /> {totalXP} / {maxXP} XP
-        </div>
+      </div>
+
       </div>
 
       {/* Overall bar */}
