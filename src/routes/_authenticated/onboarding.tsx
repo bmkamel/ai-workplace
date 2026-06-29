@@ -5,6 +5,7 @@ import { Check, ChevronRight, ChevronLeft, Upload, Sparkles, Globe2, Building2, 
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { analyzeCv } from "@/lib/onboarding.functions";
+import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
