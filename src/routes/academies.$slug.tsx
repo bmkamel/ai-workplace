@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TemplateCard } from "@/components/coa/TemplateCard";
 import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
 import { PracticeLab } from "@/components/academy/PracticeLab";
+import { TTSReader } from "@/components/tts/TTSReader";
 
 
 export const Route = createFileRoute("/academies/$slug")({
