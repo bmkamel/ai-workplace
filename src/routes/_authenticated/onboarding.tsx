@@ -186,8 +186,35 @@ function OnboardingPage() {
 
   async function handleFile(file: File) {
     setCvFileName(file.name);
-    const text = await file.text();
-    setCvText(text.slice(0, 50000));
+    try {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      if (isPdf) {
+        const pdfjs: any = await import("pdfjs-dist/build/pdf.mjs");
+        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.mjs?url")).default;
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+        const buf = await file.arrayBuffer();
+        const doc = await pdfjs.getDocument({ data: buf }).promise;
+        let out = "";
+        for (let i = 1; i <= doc.numPages; i++) {
+          const page = await doc.getPage(i);
+          const content = await page.getTextContent();
+          out += content.items.map((it: any) => it.str).join(" ") + "\n";
+          if (out.length > 50000) break;
+        }
+        const cleaned = out.replace(/\s+/g, " ").trim();
+        if (cleaned.length < 20) {
+          toast.error(ar ? "تعذّر استخراج نص من هذا الـ PDF (قد يكون صورة ممسوحة)." : "Could not extract text from this PDF (it may be scanned).");
+          return;
+        }
+        setCvText(cleaned.slice(0, 50000));
+      } else {
+        const text = await file.text();
+        setCvText(text.slice(0, 50000));
+      }
+    } catch (e) {
+      console.error("file read error", e);
+      toast.error(ar ? "تعذّر قراءة الملف" : "Failed to read file");
+    }
   }
 
   async function finish() {
