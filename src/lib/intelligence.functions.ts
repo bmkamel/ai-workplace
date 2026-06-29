@@ -124,9 +124,10 @@ export const submitOfficeExercise = createServerFn({ method: "POST" })
     }).select().single();
     if (error) throw error;
 
-    // Log achievement (best-effort)
+    // Log achievement via privileged client (client-side INSERT is revoked for safety)
     const code = ex.app === "excel" ? "excel_tasks" : ex.app === "word" ? "word_docs" : "ppt_decks";
-    await supabase.from("user_achievements").insert({ user_id: userId, achievement_code: code, amount: 1, evidence_type: "office_submission", evidence_ref: row.id });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("user_achievements").insert({ user_id: userId, achievement_code: code, amount: 1, evidence_type: "office_submission", evidence_ref: row.id });
 
     return { ok: true, submission: row };
   });
