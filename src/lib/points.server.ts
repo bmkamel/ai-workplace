@@ -11,8 +11,9 @@ export async function awardPoints(
   delta: number,
   reason: string,
   metadata?: Record<string, unknown>,
-): Promise<void> {
+  if (!POINTS_SYSTEM_ENABLED) return;
   if (!userId || !delta) return;
+
   const { error } = await supabaseAdmin.from("points_ledger").insert({
     user_id: userId,
     delta,
