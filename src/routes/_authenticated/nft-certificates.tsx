@@ -9,7 +9,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_authenticated/nft-certificates")({
   head: () => ({ meta: [{ title: "شهادات NFT — BMK" }] }),
-  component: NftCerts;
+  component: NftCerts,
 });
 
 type Cert = { id: string; title: string | null; issued_at: string | null };
