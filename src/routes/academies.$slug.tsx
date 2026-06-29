@@ -115,7 +115,7 @@ function AcademyDetailPage() {
             : `${academy.standards.length} active standards — click any standard for the deep explanation (scope, recognition, measurement, disclosure, examples, pitfalls).`}
         </p>
         <div className="grid gap-3 mb-14">
-          {academy.standards.map((s) => (
+          {academy.standards.map((s: StandardItem) => (
             <StandardAccordion key={s.code} item={s} isAr={isAr} />
           ))}
         </div>
