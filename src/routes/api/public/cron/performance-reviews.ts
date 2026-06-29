@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 /**
  * Monthly auto-generated AI performance reviews for active employment contracts.
- * Idempotent per (user_id, period) — skips if a review already exists this month.
+ * Idempotent per (user_id, period) — skips if a review already exists.
  */
 export const Route = createFileRoute("/api/public/cron/performance-reviews")({
   server: {
@@ -16,40 +16,43 @@ export const Route = createFileRoute("/api/public/cron/performance-reviews")({
 
           const { data: contracts } = await supabaseAdmin
             .from("employment_contracts")
-            .select("user_id, job_title")
+            .select("user_id")
             .eq("status", "active");
 
           let created = 0;
           for (const c of contracts ?? []) {
+            const userId = c.user_id;
+            if (!userId) continue;
+
             const { data: existing } = await supabaseAdmin
               .from("performance_reviews")
               .select("id")
-              .eq("user_id", c.user_id)
+              .eq("user_id", userId)
               .eq("period_start", periodStart)
               .maybeSingle();
             if (existing) continue;
 
-            // Aggregate XP and tasks in the period
-            const { data: xp } = await supabaseAdmin
+            const { data: xpRows } = await supabaseAdmin
               .from("points_ledger")
-              .select("points")
-              .eq("user_id", c.user_id)
+              .select("delta")
+              .eq("user_id", userId)
               .gte("created_at", periodStart)
               .lte("created_at", periodEnd + "T23:59:59");
-            const totalXp = (xp ?? []).reduce((s, r) => s + (r.points ?? 0), 0);
+            const totalXp = (xpRows ?? []).reduce(
+              (s: number, r: { delta: number | null }) => s + (r.delta ?? 0),
+              0,
+            );
 
-            const rating = totalXp > 500 ? 5 : totalXp > 300 ? 4 : totalXp > 150 ? 3 : 2;
-            const summary = `مراجعة آلية للفترة ${periodStart} → ${periodEnd}. إجمالي النقاط: ${totalXp}. التقييم: ${rating}/5.`;
+            const score = Math.min(100, Math.round((totalXp / 500) * 100));
+            const assessment = `مراجعة آلية للفترة ${periodStart} → ${periodEnd}. إجمالي النقاط: ${totalXp}. التقدير: ${score}/100.`;
 
             await supabaseAdmin.from("performance_reviews").insert({
-              user_id: c.user_id,
+              user_id: userId,
               period_start: periodStart,
               period_end: periodEnd,
-              overall_rating: rating,
-              summary,
-              strengths: totalXp > 300 ? ["انتظام في إنجاز المهام", "تطبيق معايير IFRS"] : ["الالتزام بالحضور"],
-              improvements: totalXp < 300 ? ["زيادة معدل إنجاز المهام اليومية", "إكمال مزيد من الأكاديميات"] : ["تطوير مهارات قيادية"],
-              reviewer: "AI Manager",
+              overall_score: score,
+              ai_assessment: assessment,
+              promotion_recommended: score >= 80,
             });
             created++;
           }

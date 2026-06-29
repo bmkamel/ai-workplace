@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/public/cron/daily-case-study")({
             title: parsed.title ?? "حالة اليوم",
             industry,
             scenario: parsed.scenario ?? "",
-            questions: parsed.questions ?? [],
+            questions: (parsed.questions ?? []) as never,
             ifrs_topics: parsed.ifrs_topics ?? [],
             difficulty: "intermediate",
           });
