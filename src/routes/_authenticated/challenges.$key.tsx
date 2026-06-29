@@ -81,12 +81,12 @@ function ChallengeRunner() {
         challengeKey: challenge.key,
         challengeType: challenge.type,
         stage: challenge.stage,
-        xp: challenge.xp,
         lang,
       };
       let payload: Record<string, unknown>;
       if (challenge.type === "mcq") {
-        payload = { ...base, selectedOptionKey: mcqChoice, correctOptionKey: challenge.correctKey };
+        // Correct answer is resolved server-side from the catalog.
+        payload = { ...base, selectedOptionKey: mcqChoice };
       } else if (challenge.type === "journal") {
         payload = {
           ...base,
@@ -97,16 +97,10 @@ function ChallengeRunner() {
               debit: Number(l.debit) || 0,
               credit: Number(l.credit) || 0,
             })),
-          expectedLines: challenge.expected,
         };
       } else {
-        payload = {
-          ...base,
-          question: lang === "ar" ? challenge.questionAr : challenge.questionEn,
-          answer,
-          rubric: lang === "ar" ? challenge.rubricAr : challenge.rubricEn,
-          topic: challenge.topic,
-        };
+        // Question/rubric/topic are loaded server-side from the catalog.
+        payload = { ...base, answer };
       }
       const r = (await submit({ data: payload as never })) as GradeResp;
       setResult(r);
