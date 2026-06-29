@@ -44,11 +44,13 @@ export const upsertIntegration = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch: Record<string, unknown> = { updated_by: context.userId };
-    if (data.label !== undefined) patch.label = data.label;
-    if (data.api_key !== undefined && data.api_key !== "") patch.api_key = data.api_key;
-    if (data.config !== undefined) patch.config = data.config;
-    if (data.enabled !== undefined) patch.enabled = data.enabled;
+    const patch = {
+      updated_by: context.userId,
+      ...(data.label !== undefined ? { label: data.label } : {}),
+      ...(data.api_key !== undefined && data.api_key !== "" ? { api_key: data.api_key } : {}),
+      ...(data.config !== undefined ? { config: data.config as any } : {}),
+      ...(data.enabled !== undefined ? { enabled: data.enabled } : {}),
+    };
     const { error } = await supabaseAdmin
       .from("integration_keys")
       .update(patch)
