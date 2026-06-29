@@ -37,7 +37,7 @@ export function ThemeSwitcher() {
           <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream/60">
             {ar ? "اختر الثيم" : "Pick a theme"}
           </p>
-          <ul className="max-h-80 overflow-y-auto">
+          <ul className="max-h-[70vh] overflow-y-auto overscroll-contain">
             {THEMES.map((t) => (
               <li key={t.id}>
                 <button
