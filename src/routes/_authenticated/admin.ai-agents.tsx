@@ -54,12 +54,18 @@ function AdminAiAgents() {
   }
 
   async function saveAgent(a: Agent) {
-    const { error } = await supabase.from("ai_agents").update({
-      description: a.description, persona: a.persona, system_prompt: a.system_prompt,
-      version: a.version, provider: a.provider, model: a.model,
-    }).eq("id", a.id);
-    if (error) return toast.error(error.message);
-    toast.success(ar ? "تم الحفظ" : "Saved");
+    try {
+      await adminUpdateAgent({
+        data: {
+          id: a.id,
+          description: a.description, persona: a.persona, system_prompt: a.system_prompt,
+          version: a.version, provider: a.provider, model: a.model,
+        },
+      });
+      toast.success(ar ? "تم الحفظ" : "Saved");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed");
+    }
   }
 
   async function toggleSkill(agentId: string, skillId: string) {
