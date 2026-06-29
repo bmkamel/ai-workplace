@@ -153,8 +153,9 @@ export function JourneyProgressPanel() {
                 />
               </div>
               <div className="mt-1 text-[10px] text-cream/60">
-                {stat ? `${stat.done}/${stat.total}` : "—"} · {stat?.earnedXP ?? 0} XP
+                {stat ? `${stat.done}/${stat.total}` : "—"}
               </div>
+
             </Link>
           );
         })}
