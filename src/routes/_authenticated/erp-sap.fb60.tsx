@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { postVendorInvoice } from "@/lib/erp-sap.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { validateEntry, summarize } from "@/lib/standards-validator";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/fb60")({
   component: Fb60Page,
