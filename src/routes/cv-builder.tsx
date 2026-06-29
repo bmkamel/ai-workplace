@@ -86,11 +86,144 @@ const INITIAL: CVData = {
   languages: "",
 };
 
+type DraftRow = { id: string; name: string; template: string; updated_at: string };
+
 function CVBuilderPage() {
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<"pdf" | "word" | null>(null);
+
+  // Auto-save state
+  const [userId, setUserId] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState<string>("سيرتي الذاتية");
+  const [drafts, setDrafts] = useState<DraftRow[]>([]);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "offline" | "error">("idle");
+  const hydratedRef = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Load user + latest draft on mount
+  useEffect(() => {
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id ?? null;
+      setUserId(uid);
+      if (!uid) {
+        setSaveStatus("offline");
+        hydratedRef.current = true;
+        return;
+      }
+      const { data: rows } = await supabase
+        .from("cv_drafts")
+        .select("id,name,template,data,updated_at")
+        .order("updated_at", { ascending: false });
+      if (rows && rows.length > 0) {
+        setDrafts(rows.map((r) => ({ id: r.id, name: r.name, template: r.template, updated_at: r.updated_at })));
+        const latest = rows[0];
+        setDraftId(latest.id);
+        setDraftName(latest.name);
+        setTemplate((latest.template as TemplateId) || "classic");
+        if (latest.data && typeof latest.data === "object") {
+          setData({ ...INITIAL, ...(latest.data as Partial<CVData>) });
+        }
+        setSaveStatus("saved");
+      }
+      hydratedRef.current = true;
+    })();
+  }, []);
+
+  // Debounced auto-save on data/template/name change
+  useEffect(() => {
+    if (!hydratedRef.current || !userId) return;
+    setSaveStatus("saving");
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      try {
+        if (draftId) {
+          const { error } = await supabase
+            .from("cv_drafts")
+            .update({ name: draftName, template, data: data as any })
+            .eq("id", draftId);
+          if (error) throw error;
+        } else {
+          const { data: ins, error } = await supabase
+            .from("cv_drafts")
+            .insert({ user_id: userId, name: draftName, template, data: data as any })
+            .select("id,name,template,updated_at")
+            .single();
+          if (error) throw error;
+          if (ins) {
+            setDraftId(ins.id);
+            setDrafts((d) => [{ id: ins.id, name: ins.name, template: ins.template, updated_at: ins.updated_at }, ...d]);
+          }
+        }
+        setSaveStatus("saved");
+        setDrafts((list) =>
+          list.map((d) => (d.id === draftId ? { ...d, name: draftName, template, updated_at: new Date().toISOString() } : d)),
+        );
+      } catch (e) {
+        console.error(e);
+        setSaveStatus("error");
+      }
+    }, 1200);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, template, draftName, userId]);
+
+  async function loadDraft(id: string) {
+    const { data: row, error } = await supabase
+      .from("cv_drafts")
+      .select("id,name,template,data")
+      .eq("id", id)
+      .maybeSingle();
+    if (error || !row) {
+      toast.error("تعذّر تحميل النسخة");
+      return;
+    }
+    hydratedRef.current = false;
+    setDraftId(row.id);
+    setDraftName(row.name);
+    setTemplate((row.template as TemplateId) || "classic");
+    setData({ ...INITIAL, ...((row.data as Partial<CVData>) || {}) });
+    setSaveStatus("saved");
+    setTimeout(() => (hydratedRef.current = true), 50);
+  }
+
+  async function newDraft() {
+    if (!userId) {
+      toast.error("سجّل الدخول لحفظ نسخة جديدة");
+      return;
+    }
+    hydratedRef.current = false;
+    setDraftId(null);
+    setDraftName(`سيرتي الذاتية ${drafts.length + 1}`);
+    setData(INITIAL);
+    setTemplate("classic");
+    setSaveStatus("idle");
+    setTimeout(() => (hydratedRef.current = true), 50);
+  }
+
+  async function deleteDraft(id: string) {
+    if (!confirm("هل تريد حذف هذه النسخة نهائياً؟")) return;
+    const { error } = await supabase.from("cv_drafts").delete().eq("id", id);
+    if (error) {
+      toast.error("تعذّر الحذف");
+      return;
+    }
+    setDrafts((d) => d.filter((x) => x.id !== id));
+    if (draftId === id) {
+      hydratedRef.current = false;
+      setDraftId(null);
+      setData(INITIAL);
+      setDraftName("سيرتي الذاتية");
+      setSaveStatus("idle");
+      setTimeout(() => (hydratedRef.current = true), 50);
+    }
+    toast.success("تم الحذف");
+  }
 
   const update = <K extends keyof CVData>(k: K, v: CVData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
