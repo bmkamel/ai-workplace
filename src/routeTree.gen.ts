@@ -146,6 +146,8 @@ import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
 import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
+import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
+import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
 
 const SimulationRoute = SimulationRouteImport.update({
@@ -902,6 +904,18 @@ const ApiPublicHooksDailyTasksRoute =
     path: '/api/public/hooks/daily-tasks',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronPerformanceReviewsRoute =
+  ApiPublicCronPerformanceReviewsRouteImport.update({
+    id: '/api/public/cron/performance-reviews',
+    path: '/api/public/cron/performance-reviews',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCronDailyCaseStudyRoute =
+  ApiPublicCronDailyCaseStudyRouteImport.update({
+    id: '/api/public/cron/daily-case-study',
+    path: '/api/public/cron/daily-case-study',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedInterviewIdScorecardRoute =
   AuthenticatedInterviewIdScorecardRouteImport.update({
     id: '/scorecard',
@@ -1046,6 +1060,8 @@ export interface FileRoutesByFullPath {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
+  '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRoutesByTo {
@@ -1183,6 +1199,8 @@ export interface FileRoutesByTo {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
+  '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRoutesById {
@@ -1324,6 +1342,8 @@ export interface FileRoutesById {
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
+  '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
+  '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRouteTypes {
@@ -1465,6 +1485,8 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/workspace/'
     | '/interview/$id/scorecard'
+    | '/api/public/cron/daily-case-study'
+    | '/api/public/cron/performance-reviews'
     | '/api/public/hooks/daily-tasks'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1602,6 +1624,8 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/workspace'
     | '/interview/$id/scorecard'
+    | '/api/public/cron/daily-case-study'
+    | '/api/public/cron/performance-reviews'
     | '/api/public/hooks/daily-tasks'
   id:
     | '__root__'
@@ -1742,6 +1766,8 @@ export interface FileRouteTypes {
     | '/api/public/webhook'
     | '/_authenticated/workspace/'
     | '/_authenticated/interview/$id/scorecard'
+    | '/api/public/cron/daily-case-study'
+    | '/api/public/cron/performance-reviews'
     | '/api/public/hooks/daily-tasks'
   fileRoutesById: FileRoutesById
 }
@@ -1762,6 +1788,8 @@ export interface RootRouteChildren {
   VerifyRefRoute: typeof VerifyRefRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
+  ApiPublicCronDailyCaseStudyRoute: typeof ApiPublicCronDailyCaseStudyRoute
+  ApiPublicCronPerformanceReviewsRoute: typeof ApiPublicCronPerformanceReviewsRoute
   ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
 }
 
@@ -2726,6 +2754,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/performance-reviews': {
+      id: '/api/public/cron/performance-reviews'
+      path: '/api/public/cron/performance-reviews'
+      fullPath: '/api/public/cron/performance-reviews'
+      preLoaderRoute: typeof ApiPublicCronPerformanceReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/daily-case-study': {
+      id: '/api/public/cron/daily-case-study'
+      path: '/api/public/cron/daily-case-study'
+      fullPath: '/api/public/cron/daily-case-study'
+      preLoaderRoute: typeof ApiPublicCronDailyCaseStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/interview/$id/scorecard': {
       id: '/_authenticated/interview/$id/scorecard'
       path: '/scorecard'
@@ -3178,6 +3220,8 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRefRoute: VerifyRefRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
+  ApiPublicCronDailyCaseStudyRoute: ApiPublicCronDailyCaseStudyRoute,
+  ApiPublicCronPerformanceReviewsRoute: ApiPublicCronPerformanceReviewsRoute,
   ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
 }
 export const routeTree = rootRouteImport
