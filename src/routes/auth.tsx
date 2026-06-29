@@ -185,7 +185,45 @@ function AuthPage() {
           </h1>
         </div>
 
+        {mode === "signup" && (
+          <div className="mb-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-cream/70 mb-2">
+              {t.chooseTrack}
+            </div>
+            <div className="grid gap-2">
+              {([
+                { id: "pro", icon: Briefcase, title: t.trackPro, desc: t.trackProDesc },
+                { id: "teens", icon: Trophy, title: t.trackTeens, desc: t.trackTeensDesc },
+              ] as const).map((opt) => {
+                const Icon = opt.icon;
+                const active = track === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTrack(opt.id)}
+                    className={`text-start rounded-md border p-3 transition-colors ${
+                      active
+                        ? "border-gold bg-gold/10"
+                        : "border-border/60 bg-background/40 hover:border-gold/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`h-4 w-4 ${active ? "text-gold" : "text-cream/70"}`} />
+                      <div className={`text-sm font-semibold ${active ? "text-gold" : "text-cream"}`}>
+                        {opt.title}
+                      </div>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-cream/70">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-2">
+
           <button
             type="button"
             disabled={busy}
