@@ -111,6 +111,9 @@ function AssistantPage() {
       });
       setActiveConvId(res.conversationId);
       setMessages((m) => [...m, res.message]);
+      if (autoSpeak && res.message.content) {
+        speak(res.message.content).catch(() => {});
+      }
       // refresh sidebar
       const cv = await listConversations();
       setConversations(cv);
@@ -119,6 +122,57 @@ function AssistantPage() {
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
     } finally {
       setSending(false);
+    }
+  }
+
+  function toggleAutoSpeak() {
+    setAutoSpeak((v) => {
+      const next = !v;
+      if (typeof window !== "undefined") localStorage.setItem("bmk_assistant_autospeak", next ? "1" : "0");
+      if (!next) stopTTS();
+      return next;
+    });
+  }
+
+  async function startRecording() {
+    if (recording || transcribing) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: mime });
+        if (blob.size < 1024) { toast.error(ar ? "التسجيل قصير جداً" : "Recording too short"); return; }
+        setTranscribing(true);
+        try {
+          const buf = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = "";
+          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+          const base64 = btoa(binary);
+          const { text } = await transcribeAudio({ data: { audioBase64: base64, mime, language: ar ? "ar" : "en" } });
+          if (text) setInput((prev) => (prev ? prev + " " : "") + text);
+        } catch (err) {
+          toast.error((err as Error).message);
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch (e) {
+      toast.error(ar ? "تعذّر الوصول للميكروفون" : "Microphone access denied");
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorderRef.current && recording) {
+      mediaRecorderRef.current.stop();
+      setRecording(false);
     }
   }
 
