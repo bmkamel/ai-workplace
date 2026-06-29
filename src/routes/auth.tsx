@@ -81,7 +81,9 @@ function AuthPage() {
   const t = lang === "ar" ? ar : en;
   const navigate = useNavigate();
   const router = useRouter();
+  const search = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [track, setTrack] = useState<"pro" | "teens">(search.track ?? "pro");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -107,18 +109,20 @@ function AuthPage() {
           password: passV,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: nameV },
+            data: { full_name: nameV, track },
           },
         });
         if (error) throw error;
         toast.success(t.signUpOk);
-        // Auto-confirm may or may not be enabled — if a session exists, go to dashboard.
+        try { localStorage.setItem("bmk_track", track); } catch {}
+        // Auto-confirm may or may not be enabled — if a session exists, route by track.
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
-          navigate({ to: "/dashboard", replace: true });
+          navigate({ to: track === "teens" ? "/future-leaders" : "/dashboard", replace: true });
         }
       } else {
+
         const { error } = await supabase.auth.signInWithPassword({
           email: emailV,
           password: passV,
