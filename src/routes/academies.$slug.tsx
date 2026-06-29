@@ -9,6 +9,7 @@ import { TemplateCard } from "@/components/coa/TemplateCard";
 import type { IndustryAccount, IndustryTemplate } from "@/lib/coa-templates";
 import { PracticeLab } from "@/components/academy/PracticeLab";
 import { TTSReader } from "@/components/tts/TTSReader";
+import { StandardVideos } from "@/components/academy/StandardVideos";
 
 
 export const Route = createFileRoute("/academies/$slug")({
@@ -118,7 +119,7 @@ function AcademyDetailPage() {
         </p>
         <div className="grid gap-3 mb-14">
           {academy.standards.map((s: StandardItem) => (
-            <StandardAccordion key={s.code} item={s} isAr={isAr} />
+            <StandardAccordion key={s.code} item={s} isAr={isAr} academySlug={academy.slug} />
           ))}
         </div>
 
@@ -221,7 +222,7 @@ function IndustryTemplatesSection({ slug, isAr }: { slug: string; isAr: boolean 
   );
 }
 
-function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }) {
+function StandardAccordion({ item, isAr, academySlug }: { item: StandardItem; isAr: boolean; academySlug: string }) {
   const [open, setOpen] = useState(false);
   const sections: { label: string; body?: string; bullets?: string[] }[] = [
     { label: isAr ? "النطاق" : "Scope", body: isAr ? item.scope?.ar : item.scope?.en },
@@ -306,6 +307,7 @@ function StandardAccordion({ item, isAr }: { item: StandardItem; isAr: boolean }
               </span>
             </div>
           )}
+          <StandardVideos academySlug={academySlug} standardCode={item.code} isAr={isAr} />
         </div>
       )}
     </div>
