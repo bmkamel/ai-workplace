@@ -64,7 +64,13 @@ const en = {
   resetSent: "Reset link sent",
   enterEmailFirst: "Enter your email first",
   back: "Back to home",
+  chooseTrack: "Choose your track",
+  trackPro: "Professionals · Accounting & Finance",
+  trackProDesc: "For employees, graduates and professionals — virtual companies, world-class ERP simulators, verifiable experience certificates.",
+  trackTeens: "Future Leaders · Ages 15–18",
+  trackTeensDesc: "For teens — build a startup with friends, manage cash and sales, climb the leaderboard through weekly challenges.",
 };
+
 
 const emailSchema = z.string().trim().email().max(255);
 const passSchema = z.string().min(6).max(128);
