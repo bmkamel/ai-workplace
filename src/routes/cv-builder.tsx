@@ -98,7 +98,7 @@ function CVBuilderPage() {
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState<"pdf" | "word" | null>(null);
+  const [busy, setBusy] = useState<"pdf" | "ats" | "word" | null>(null);
 
   // Auto-save state
   const [userId, setUserId] = useState<string | null>(null);
