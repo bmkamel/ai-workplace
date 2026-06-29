@@ -5,6 +5,7 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { academies } from "@/data/academies";
 import { VideoHero } from "@/components/VideoHero";
 import explainer from "@/assets/academy-explainer.mp4.asset.json";
+import { useSiteContent } from "@/hooks/use-site-content";
 
 export const Route = createFileRoute("/academies/")({
   head: () => ({
