@@ -146,7 +146,7 @@ function DifferentiatorsSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">ما الذي يجعلنا مختلفين</div>
-      <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+      <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
         الفرق ليس في المحتوى — <span style={{ color: clay }}>في التجربة</span>.
       </h2>
       <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `${ink}18` }}>
@@ -178,7 +178,7 @@ function TeamNoteSection() {
           <div className="mt-4 text-xs uppercase tracking-[0.3em] opacity-70">الفريق</div>
         </div>
         <div className="md:col-span-2">
-          <h2 className="text-2xl md:text-4xl leading-[1.3]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+          <h2 className="text-xl md:text-3xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
             بُنيت BMK بواسطة محاسبين قبل أن يبنيها مبرمجون.
           </h2>
           <p className="mt-6 text-lg opacity-80 leading-relaxed">

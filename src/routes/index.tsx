@@ -61,7 +61,7 @@ function Hero() {
 
         {/* editorial headline */}
         <h1
-          className="mt-8 text-[34px] leading-[1.35] md:text-[80px] md:leading-[1.1] tracking-tight"
+          className="mt-8 text-[30px] leading-[1.5] md:text-[64px] md:leading-[1.25] tracking-tight"
           style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}
         >
           تدرّب داخل <span style={{ color: clay }}>شركة افتراضية</span>
@@ -141,7 +141,7 @@ function ProofBento() {
       <div className="grid grid-cols-12 gap-6 items-end mb-14">
         <div className="col-span-12 md:col-span-7">
           <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
-          <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+          <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
             ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> قبل الوظيفة.
           </h2>
         </div>
@@ -217,7 +217,7 @@ function SimulatorsSection() {
     <section style={{ background: ink, color: cream }} className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
-          <h2 className="text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+          <h2 className="text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
             محاكيات ERP <span style={{ color: clay }}>مطابقة 100%</span> للأنظمة الحقيقية.
           </h2>
           <Link to="/simulation" className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100">استكشف كل المحاكيات ←</Link>
@@ -251,7 +251,7 @@ function JourneySection() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">الرحلة</div>
-      <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+      <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
         من التسجيل إلى <span style={{ color: clay }}>خبرة حقيقية</span> — خمس محطات.
       </h2>
       <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
