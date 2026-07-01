@@ -38,7 +38,7 @@ function Manifesto() {
       <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, ${clay}33, transparent 60%)` }} />
       <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-20 text-center">
         <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · 2026</div>
-        <h1 className="mt-8 text-5xl md:text-8xl leading-[0.98] tracking-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+        <h1 className="mt-8 text-5xl md:text-8xl leading-[0.98] tracking-tight" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
           نحن لا نُعلّم المحاسبة.<br />
           نحن <em style={{ color: clay }}>نُوظّفك افتراضياً</em>.
         </h1>
@@ -59,11 +59,11 @@ function StoryEditorial() {
         <div className="col-span-12 md:col-span-5">
           <div className="sticky top-24">
             <div className="text-xs uppercase tracking-[0.3em] opacity-60">القصة</div>
-            <h2 className="mt-4 text-4xl md:text-5xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+            <h2 className="mt-4 text-4xl md:text-5xl leading-tight" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
               بدأت من سؤال واحد.
             </h2>
             <div className="mt-8 rounded-2xl p-6" style={{ background: clay, color: "#fff" }}>
-              <p className="text-xl leading-relaxed" style={{ fontFamily: "'DM Serif Display', serif" }}>
+              <p className="text-xl leading-relaxed" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
                 "لماذا يجب أن ندفع سنتين من عمرنا ثمناً لتعلّم ما كان يمكن أن نتعلّمه في بيئة محاكاة قبل التخرّج؟"
               </p>
             </div>
@@ -104,7 +104,7 @@ function PillarsSection() {
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `${clay}33`, color: clay }}>{p.icon}</div>
             <div>
               <div className="text-sm uppercase tracking-[0.3em] opacity-80">{p.k}</div>
-              <p className="mt-3 text-xl md:text-2xl leading-snug" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>{p.t}</p>
+              <p className="mt-3 text-xl md:text-2xl leading-snug" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>{p.t}</p>
             </div>
           </div>
         ))}
@@ -126,7 +126,7 @@ function NumbersBand() {
       <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
         {nums.map((n) => (
           <div key={n.k}>
-            <div className="text-6xl md:text-7xl leading-none" style={{ fontFamily: "'DM Serif Display', serif" }}>{n.k}</div>
+            <div className="text-6xl md:text-7xl leading-none" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>{n.k}</div>
             <div className="mt-3 text-sm opacity-90">{n.v}</div>
           </div>
         ))}
@@ -146,7 +146,7 @@ function DifferentiatorsSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">ما الذي يجعلنا مختلفين</div>
-      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
         الفرق ليس في المحتوى — <em style={{ color: clay }}>في التجربة</em>.
       </h2>
       <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `${ink}18` }}>
@@ -178,7 +178,7 @@ function TeamNoteSection() {
           <div className="mt-4 text-xs uppercase tracking-[0.3em] opacity-70">الفريق</div>
         </div>
         <div className="md:col-span-2">
-          <h2 className="text-3xl md:text-5xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+          <h2 className="text-3xl md:text-5xl leading-tight" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
             بُنيت BMK بواسطة محاسبين قبل أن يبنيها مبرمجون.
           </h2>
           <p className="mt-6 text-lg opacity-80 leading-relaxed">
@@ -196,7 +196,7 @@ function CtaClose() {
   return (
     <section className="mx-auto max-w-5xl px-6 py-28 text-center">
       <Rocket className="mx-auto h-8 w-8" style={{ color: clay }} />
-      <h2 className="mt-6 text-4xl md:text-7xl leading-[1.05]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+      <h2 className="mt-6 text-4xl md:text-7xl leading-[1.05]" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
         جاهز <em style={{ color: clay }}>للدوام</em>؟
       </h2>
       <div className="mt-10 flex flex-wrap justify-center gap-4">
