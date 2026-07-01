@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpLeft, Compass, Target, HeartHandshake, Rocket, Users } from "lucide-react";
+import { SiteThemeShell } from "@/components/SiteThemeShell";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
@@ -12,25 +13,28 @@ export const Route = createFileRoute("/about")({
   }),
 });
 
-const cream = "#F2EEE5";
-const ink = "#0E0E0E";
-const clay = "#FF5B22";
-const forest = "#143A2E";
-const sand = "#E4DDCD";
+const cream = "var(--th-bg)";
+const ink = "var(--th-fg)";
+const clay = "var(--th-accent)";
+const forest = "var(--th-alt)";
+const sand = "var(--th-muted)";
 
 function AboutPage() {
   return (
-    <div dir="rtl" style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans','IBM Plex Sans Arabic',sans-serif" }} className="min-h-screen">
-      <Manifesto />
-      <StoryEditorial />
-      <PillarsSection />
-      <NumbersBand />
-      <DifferentiatorsSection />
-      <TeamNoteSection />
-      <CtaClose />
-    </div>
+    <SiteThemeShell>
+      <div dir="rtl" className="min-h-screen">
+        <Manifesto />
+        <StoryEditorial />
+        <PillarsSection />
+        <NumbersBand />
+        <DifferentiatorsSection />
+        <TeamNoteSection />
+        <CtaClose />
+      </div>
+    </SiteThemeShell>
   );
 }
+
 
 /* -------- MANIFESTO HERO -------- */
 function Manifesto() {
