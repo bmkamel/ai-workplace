@@ -42,13 +42,13 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       {/* grain / noise-ish backdrop shapes */}
-      <div aria-hidden className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${clay}22, transparent 60%)` }} />
-      <div aria-hidden className="absolute top-20 -right-20 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(circle, ${forest}22, transparent 60%)` }} />
+      <div aria-hidden className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${clay} 13%, transparent), transparent 60%)` }} />
+      <div aria-hidden className="absolute top-20 -right-20 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${forest} 13%, transparent), transparent 60%)` }} />
 
       <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-24 md:pt-28 md:pb-32">
         {/* eyebrow */}
         <div className="flex items-center gap-3 text-sm flex-wrap">
-          <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `${ink}22` }}>
+          <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `color-mix(in srgb, ${ink} 13%, transparent)` }}>
             <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: clay }} />
             صُنعت للخليج والشرق الأوسط · SA · AE · KW · QA · OM · BH
           </span>
@@ -84,7 +84,7 @@ function Hero() {
           <Link
             to="/about"
             className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-base font-medium hover:bg-black/5"
-            style={{ borderColor: `${ink}33` }}
+            style={{ borderColor: `color-mix(in srgb, ${ink} 20%, transparent)` }}
           >
             <Play className="h-4 w-4" />
             كيف تعمل المنصة؟
@@ -116,7 +116,7 @@ function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg:
 function MarqueeStrip() {
   const items = ["ZATCA e-Invoicing", "UAE Corporate Tax 9%", "GCC VAT", "SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "SOCPA", "ADGM · DIFC", "AI Interviews", "NFT Certificates"];
   return (
-    <section className="border-y" style={{ borderColor: `${ink}18`, background: cream }}>
+    <section className="border-y" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)`, background: cream }}>
       <div className="overflow-hidden py-5">
         <div className="flex animate-[marquee_40s_linear_infinite] gap-10 whitespace-nowrap">
           {[...items, ...items, ...items].map((t, i) => (
@@ -223,7 +223,7 @@ function SimulatorsSection() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
           {sims.map((s) => (
-            <div key={s.name} className="group rounded-3xl p-6 border transition-colors hover:bg-white/5" style={{ borderColor: `${cream}22` }}>
+            <div key={s.name} className="group rounded-3xl p-6 border transition-colors hover:bg-white/5" style={{ borderColor: `color-mix(in srgb, ${cream} 13%, transparent)` }}>
               <div className="text-xs uppercase tracking-[0.25em] opacity-60">{s.tag}</div>
               <div className="mt-4 text-2xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{s.name}</div>
               <p className="mt-3 text-sm opacity-75 leading-relaxed">{s.note}</p>
@@ -255,7 +255,7 @@ function JourneySection() {
       </h2>
       <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
         {steps.map((s, i) => (
-          <li key={s.n} className="relative rounded-2xl p-6 border" style={{ borderColor: `${ink}18`, background: i % 2 ? sand : "#fff" }}>
+          <li key={s.n} className="relative rounded-2xl p-6 border" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)`, background: i % 2 ? sand : "#fff" }}>
             <div className="text-5xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em', color: clay }}>{s.n}</div>
             <div className="mt-4 text-lg font-semibold">{s.t}</div>
             <p className="mt-2 text-sm opacity-75">{s.d}</p>
@@ -303,7 +303,7 @@ function FinalCTA() {
               <Link to="/auth" className="inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold" style={{ background: clay, color: "#fff" }}>
                 <Sparkles className="h-5 w-5" /> أنشئ حسابك المجاني
               </Link>
-              <Link to="/career-paths" className="inline-flex items-center gap-2 rounded-full border px-6 py-4" style={{ borderColor: `${cream}33`, color: cream }}>
+              <Link to="/career-paths" className="inline-flex items-center gap-2 rounded-full border px-6 py-4" style={{ borderColor: `color-mix(in srgb, ${cream} 20%, transparent)`, color: cream }}>
                 <Briefcase className="h-4 w-4" /> استعرض المسارات المهنية
               </Link>
             </div>
