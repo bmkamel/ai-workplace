@@ -38,15 +38,17 @@ function Manifesto() {
     <section className="relative overflow-hidden">
       <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, ${clay}33, transparent 60%)` }} />
       <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-20 text-center">
-        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · 2026</div>
+        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · Gulf 2026</div>
         <h1 className="mt-8 text-4xl md:text-7xl leading-[1.25] tracking-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          نحن لا نُعلّم المحاسبة.<br />
-          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span>.
+          مبنيّة للخليج.<br />
+          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span> في الرياض ودبي.
         </h1>
         <p className="mt-10 mx-auto max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          آلاف الخرّيجين يدخلون سوق العمل بشهادات جامعية وبدون خبرة عملية. BMK يُلغي هذه الفجوة —
-          يمنحك شركة كاملة، مدير، عملاء، وأنظمة ERP حقيقية تعمل عليها كل يوم.
+          من خرّيجي السعودية والإمارات والكويت وقطر وعُمان والبحرين — تدخل BMK بشهادة،
+          وتخرج بخبرة معتمدة على معايير ZATCA و FTA و SOCPA، وأنظمة SAP و Oracle
+          كما تعمل في كبرى شركات المنطقة.
         </p>
+
       </div>
     </section>
   );
