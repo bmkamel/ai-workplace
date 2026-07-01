@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpLeft, Compass, Target, HeartHandshake, Rocket, Users } from "lucide-react";
+import { SiteThemeShell } from "@/components/SiteThemeShell";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
@@ -12,31 +13,34 @@ export const Route = createFileRoute("/about")({
   }),
 });
 
-const cream = "#F2EEE5";
-const ink = "#0E0E0E";
-const clay = "#FF5B22";
-const forest = "#143A2E";
-const sand = "#E4DDCD";
+const cream = "var(--th-bg)";
+const ink = "var(--th-fg)";
+const clay = "var(--th-accent)";
+const forest = "var(--th-alt)";
+const sand = "var(--th-muted)";
 
 function AboutPage() {
   return (
-    <div dir="rtl" style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans','IBM Plex Sans Arabic',sans-serif" }} className="min-h-screen">
-      <Manifesto />
-      <StoryEditorial />
-      <PillarsSection />
-      <NumbersBand />
-      <DifferentiatorsSection />
-      <TeamNoteSection />
-      <CtaClose />
-    </div>
+    <SiteThemeShell>
+      <div dir="rtl" className="min-h-screen">
+        <Manifesto />
+        <StoryEditorial />
+        <PillarsSection />
+        <NumbersBand />
+        <DifferentiatorsSection />
+        <TeamNoteSection />
+        <CtaClose />
+      </div>
+    </SiteThemeShell>
   );
 }
+
 
 /* -------- MANIFESTO HERO -------- */
 function Manifesto() {
   return (
     <section className="relative overflow-hidden">
-      <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, ${clay}33, transparent 60%)` }} />
+      <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${clay} 20%, transparent), transparent 60%)` }} />
       <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-20 text-center">
         <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · Gulf 2026</div>
         <h1 className="mt-8 text-4xl md:text-7xl leading-[1.25] tracking-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
@@ -106,7 +110,7 @@ function PillarsSection() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {pillars.map((p, i) => (
           <div key={p.k} className="rounded-3xl p-8 min-h-[260px] flex flex-col justify-between" style={{ background: i === 1 ? ink : i === 2 ? forest : sand, color: i === 0 ? ink : cream }}>
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `${clay}33`, color: clay }}>{p.icon}</div>
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${clay} 20%, transparent)`, color: clay }}>{p.icon}</div>
             <div>
               <div className="text-sm uppercase tracking-[0.3em] opacity-80">{p.k}</div>
               <p className="mt-3 text-xl md:text-2xl leading-snug" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{p.t}</p>
@@ -154,9 +158,9 @@ function DifferentiatorsSection() {
       <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
         الفرق ليس في المحتوى — <span style={{ color: clay }}>في التجربة</span>.
       </h2>
-      <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `${ink}18` }}>
+      <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)` }}>
         {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-2 border-b last:border-b-0" style={{ borderColor: `${ink}12` }}>
+          <div key={i} className="grid grid-cols-2 border-b last:border-b-0" style={{ borderColor: `color-mix(in srgb, ${ink} 7%, transparent)` }}>
             <div className="p-6 md:p-8 opacity-60 line-through decoration-1" style={{ background: sand }}>
               {row.li}
             </div>
@@ -210,7 +214,7 @@ function CtaClose() {
         <Link to="/auth" className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-semibold" style={{ background: ink, color: cream }}>
           ابدأ الآن مجاناً <ArrowUpLeft className="h-5 w-5" />
         </Link>
-        <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border px-7 py-4" style={{ borderColor: `${ink}33` }}>
+        <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border px-7 py-4" style={{ borderColor: `color-mix(in srgb, ${ink} 20%, transparent)` }}>
           تحدّث معنا
         </Link>
       </div>
