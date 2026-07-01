@@ -40,7 +40,7 @@ function Manifesto() {
         <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · 2026</div>
         <h1 className="mt-8 text-4xl md:text-7xl leading-[1.25] tracking-tight" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
           نحن لا نُعلّم المحاسبة.<br />
-          نحن <em style={{ color: clay }}>نُوظّفك افتراضياً</em>.
+          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span>.
         </h1>
         <p className="mt-10 mx-auto max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
           آلاف الخرّيجين يدخلون سوق العمل بشهادات جامعية وبدون خبرة عملية. BMK يُلغي هذه الفجوة —
@@ -147,7 +147,7 @@ function DifferentiatorsSection() {
     <section className="mx-auto max-w-6xl px-6 py-24">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">ما الذي يجعلنا مختلفين</div>
       <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-        الفرق ليس في المحتوى — <em style={{ color: clay }}>في التجربة</em>.
+        الفرق ليس في المحتوى — <span style={{ color: clay }}>في التجربة</span>.
       </h2>
       <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `${ink}18` }}>
         {rows.map((row, i) => (
@@ -197,7 +197,7 @@ function CtaClose() {
     <section className="mx-auto max-w-5xl px-6 py-28 text-center">
       <Rocket className="mx-auto h-8 w-8" style={{ color: clay }} />
       <h2 className="mt-6 text-3xl md:text-6xl leading-[1.25]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-        جاهز <em style={{ color: clay }}>للدوام</em>؟
+        جاهز <span style={{ color: clay }}>للدوام</span>؟
       </h2>
       <div className="mt-10 flex flex-wrap justify-center gap-4">
         <Link to="/auth" className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-semibold" style={{ background: ink, color: cream }}>

@@ -64,7 +64,7 @@ function Hero() {
           className="mt-8 text-[34px] leading-[1.35] md:text-[80px] md:leading-[1.1] tracking-tight"
           style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}
         >
-          تدرّب داخل <em style={{ color: clay, fontStyle: "italic" }}>شركة افتراضية</em>
+          تدرّب داخل <span style={{ color: clay }}>شركة افتراضية</span>
           <br />
           قبل أن تُوقّع أوّل عقد عمل.
         </h1>
@@ -142,7 +142,7 @@ function ProofBento() {
         <div className="col-span-12 md:col-span-7">
           <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
           <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-            ليست كورسات. <em style={{ color: clay }}>وظيفة كاملة</em> قبل الوظيفة.
+            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> قبل الوظيفة.
           </h2>
         </div>
         <p className="col-span-12 md:col-span-5 text-base md:text-lg opacity-75">
@@ -218,7 +218,7 @@ function SimulatorsSection() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
           <h2 className="text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-            محاكيات ERP <em style={{ color: clay }}>مطابقة 100%</em> للأنظمة الحقيقية.
+            محاكيات ERP <span style={{ color: clay }}>مطابقة 100%</span> للأنظمة الحقيقية.
           </h2>
           <Link to="/simulation" className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100">استكشف كل المحاكيات ←</Link>
         </div>
@@ -252,7 +252,7 @@ function JourneySection() {
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">الرحلة</div>
       <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-        من التسجيل إلى <em style={{ color: clay }}>خبرة حقيقية</em> — خمس محطات.
+        من التسجيل إلى <span style={{ color: clay }}>خبرة حقيقية</span> — خمس محطات.
       </h2>
       <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
         {steps.map((s, i) => (
@@ -276,7 +276,7 @@ function TestimonialSection() {
           {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
         </div>
         <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-          "أوّل مرة أحس إني <em style={{ color: clay }}>فعلاً اشتغلت</em> قبل ما أشتغل.
+          "أوّل مرة أحس إني <span style={{ color: clay }}>فعلاً اشتغلت</span> قبل ما أشتغل.
           خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
         </blockquote>
         <div className="mt-8 text-sm opacity-70">— خرّيج محاسبة، أول تعيين خلال 6 أسابيع</div>
@@ -293,7 +293,7 @@ function FinalCTA() {
         <div aria-hidden className="absolute -top-20 -right-20 h-96 w-96 rounded-full blur-3xl opacity-40" style={{ background: clay }} />
         <div className="relative grid md:grid-cols-2 gap-10 items-end">
           <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
-            وظيفتك الأولى تبدأ اليوم — <em style={{ color: clay }}>افتراضياً</em>.
+            وظيفتك الأولى تبدأ اليوم — <span style={{ color: clay }}>افتراضياً</span>.
           </h2>
           <div>
             <p className="opacity-80 mb-8 text-lg">
