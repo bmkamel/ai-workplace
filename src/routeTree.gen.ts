@@ -25,7 +25,6 @@ import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
@@ -247,11 +246,6 @@ const AboutRoute = AboutRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CareerPathsIndexRoute = CareerPathsIndexRouteImport.update({
@@ -1053,7 +1047,7 @@ const AuthenticatedInterviewIdScorecardRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/academies': typeof AcademiesRouteWithChildren
   '/assessment': typeof AssessmentRoute
@@ -1214,7 +1208,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
@@ -1373,7 +1367,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/academies': typeof AcademiesRouteWithChildren
@@ -1856,7 +1849,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/daily-tasks'
   id:
     | '__root__'
-    | '/'
     | '/_authenticated'
     | '/about'
     | '/academies'
@@ -2019,7 +2011,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AcademiesRoute: typeof AcademiesRouteWithChildren
@@ -2157,13 +2148,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/career-paths/': {
@@ -3648,7 +3632,6 @@ const CvBuilderRouteWithChildren = CvBuilderRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AcademiesRoute: AcademiesRouteWithChildren,
