@@ -310,6 +310,8 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/competencies", ar: "الكفاءات", en: "Competencies", Icon: Target },
     { to: "/admin/vacancies", ar: "الشواغر", en: "Vacancies", Icon: ClipboardList },
     { to: "/admin/content", ar: "محتوى الموقع", en: "Site Content", Icon: FileText },
+    { to: "/admin/site-themes", ar: "تصاميم الصفحة الرئيسية", en: "Site Themes", Icon: Palette },
+
     { to: "/admin/ai-skills", ar: "مهارات AI", en: "AI Skills", Icon: Sparkles },
     { to: "/admin/ai-agents", ar: "وكلاء AI", en: "AI Agents", Icon: Brain },
     { to: "/admin/ai-providers", ar: "مزوّدو AI", en: "AI Providers", Icon: Cog },
