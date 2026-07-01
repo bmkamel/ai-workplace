@@ -279,10 +279,11 @@ function TestimonialSection() {
           {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
         </div>
         <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          "أوّل مرة أحس إني <span style={{ color: clay }}>فعلاً اشتغلت</span> قبل ما أشتغل.
-          خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
+          "دخلت أوّل مقابلة في دبي وأنا <span style={{ color: clay }}>عارف SAP</span> وZATCA
+          كأني اشتغلت سنة. الفرق واضح من أوّل خمس دقائق."
         </blockquote>
-        <div className="mt-8 text-sm opacity-70">— خرّيج محاسبة، أول تعيين خلال 6 أسابيع</div>
+        <div className="mt-8 text-sm opacity-70">— محاسب سعودي، تعيين في شركة مقرها دبي خلال 6 أسابيع</div>
+
       </div>
     </section>
   );
