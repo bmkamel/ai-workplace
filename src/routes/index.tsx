@@ -142,15 +142,16 @@ function ProofBento() {
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="grid grid-cols-12 gap-6 items-end mb-14">
         <div className="col-span-12 md:col-span-7">
-          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
+          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK · صُنعت للخليج</div>
           <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> قبل الوظيفة.
+            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> في بيئة خليجية.
           </h2>
         </div>
         <p className="col-span-12 md:col-span-5 text-base md:text-lg opacity-75">
-          ما ستحصل عليه هنا لن تجده في يوتيوب ولا في شهادة تدريبية: بيئة عمل نابضة تُشبه أوّل يوم لك في شركة عالمية،
-          مع مدير يراجع أدائك وذكاء اصطناعي يقيس تقدّمك لحظة بلحظة.
+          شركات افتراضية بأسماء ومعاملات من قلب السوق — الرياض، جدة، دبي، أبوظبي، الدوحة، الكويت والمنامة.
+          فواتير بالريال والدرهم، امتثال ZATCA و FTA، ومدير افتراضي يتحدث لغتك المهنية.
         </p>
+
       </div>
 
       <div className="grid grid-cols-12 gap-5">
