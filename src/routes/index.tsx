@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpLeft, Sparkles, Building2, Briefcase, GraduationCap, Bot, LineChart, ShieldCheck, Play, Star } from "lucide-react";
+import { SiteThemeShell } from "@/components/SiteThemeShell";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -11,35 +12,30 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-/* ================================================================
-   BMK — Home (Editorial / Warm Neutral / Electric Accent — 2026)
-   Palette: cream #F2EEE5 · ink #0E0E0E · clay #FF5B22 · forest #143A2E
-   Fonts:   DM Serif Display (H) · Fira Sans (Body)
-   ================================================================ */
-
-const cream = "#F2EEE5";
-const ink = "#0E0E0E";
-const clay = "#FF5B22";
-const forest = "#143A2E";
-const sand = "#E4DDCD";
+/* Theme tokens are provided by <SiteThemeShell> via CSS variables:
+   --th-bg  --th-fg  --th-accent  --th-alt  --th-muted  --th-soft  --th-font */
+const cream = "var(--th-bg)";
+const ink = "var(--th-fg)";
+const clay = "var(--th-accent)";
+const forest = "var(--th-alt)";
+const sand = "var(--th-muted)";
 
 function HomePage() {
   return (
-    <div
-      dir="rtl"
-      style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans', 'IBM Plex Sans Arabic', sans-serif" }}
-      className="min-h-screen selection:bg-[#FF5B22] selection:text-white"
-    >
-      <Hero />
-      <MarqueeStrip />
-      <ProofBento />
-      <SimulatorsSection />
-      <JourneySection />
-      <TestimonialSection />
-      <FinalCTA />
-    </div>
+    <SiteThemeShell>
+      <div dir="rtl" className="min-h-screen">
+        <Hero />
+        <MarqueeStrip />
+        <ProofBento />
+        <SimulatorsSection />
+        <JourneySection />
+        <TestimonialSection />
+        <FinalCTA />
+      </div>
+    </SiteThemeShell>
   );
 }
+
 
 /* ---------------- HERO ---------------- */
 function Hero() {
