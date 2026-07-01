@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const FONT_SERIF = "'Libre Baskerville', 'Playfair Display', serif";
+const FONT_SERIF = "'Amiri', 'Libre Baskerville', 'Playfair Display', serif";
 const FONT_SANS = "'IBM Plex Sans Arabic', 'Cairo', sans-serif";
 
 // Brand palette
