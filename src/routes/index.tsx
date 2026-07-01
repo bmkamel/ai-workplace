@@ -118,7 +118,7 @@ function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg:
 
 /* ---------------- MARQUEE ---------------- */
 function MarqueeStrip() {
-  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "P2P Cycle", "O2C Cycle", "AI Interviews", "NFT Certificates"];
+  const items = ["ZATCA e-Invoicing", "UAE Corporate Tax 9%", "GCC VAT", "SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "SOCPA", "ADGM · DIFC", "AI Interviews", "NFT Certificates"];
   return (
     <section className="border-y" style={{ borderColor: `${ink}18`, background: cream }}>
       <div className="overflow-hidden py-5">
