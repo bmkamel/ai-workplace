@@ -96,9 +96,10 @@ function StoryEditorial() {
 /* -------- PILLARS BENTO -------- */
 function PillarsSection() {
   const pillars = [
-    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نُصبح المسار الافتراضي الأول للمحاسبين والماليين في المنطقة قبل دخول سوق العمل." },
-    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة مهنية موثّقة عبر محاكاة واقعية وذكاء اصطناعي." },
-    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الصدق مع المستخدم، الجودة قبل السرعة، والاعتراف بأن التعلّم يجب أن يُشبه العمل الحقيقي." },
+    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نكون المسار الافتراضي الأول لمحاسبي وماليّي الخليج والشرق الأوسط قبل دخول سوق العمل." },
+    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة موثّقة معتمدة على معايير ZATCA و FTA و SOCPA و IFRS." },
+    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الجودة الخليجية، الصدق مع المستخدم، وبيئة عمل تُحاكي واقع شركات المنطقة من الرياض إلى الدوحة." },
+
   ];
   return (
     <section className="mx-auto max-w-7xl px-6 py-24">
