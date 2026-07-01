@@ -57,12 +57,11 @@ function AboutPage() {
               قصتنا · Since Day One
             </span>
             <h1
-              className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.15] mt-4"
-              style={{ fontFamily: FONT_SERIF }}
+              className="text-4xl md:text-6xl lg:text-7xl font-bold mt-4"
+              style={{ fontFamily: FONT_SERIF, lineHeight: 1.35 }}
             >
-              وُلدنا من إحباط <span style={{ color: PINK }}>حقيقي</span> —
-              <br />
-              وأصبحنا حلاً <span style={{ color: PINK }}>عملياً</span>.
+              <span className="block">وُلدنا من إحباط <span style={{ color: PINK }}>حقيقي</span> —</span>
+              <span className="block">وأصبحنا حلاً <span style={{ color: PINK }}>عملياً</span>.</span>
             </h1>
             <p className="mt-6 text-base md:text-xl max-w-2xl leading-relaxed opacity-90" style={{ color: GRAY }}>
               كل خريج محاسبة في العالم العربي يواجه السؤال نفسه في أول مقابلة:
