@@ -61,7 +61,7 @@ function HomePage() {
             <div className="relative z-10">
               <span
                 className="inline-block text-sm md:text-base italic mb-4"
-                style={{ color: PINK, fontFamily: FONT_SERIF }}
+                style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 BMK — From Learning to Professional Experience
               </span>
@@ -159,7 +159,7 @@ function HomePage() {
             <div className="flex-1 relative z-10">
               <h3
                 className="text-2xl md:text-3xl font-bold mb-3"
-                style={{ color: NAVY, fontFamily: FONT_SERIF }}
+                style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 قصة نجاحك تبدأ بمحاكاة واحدة.
               </h3>
@@ -185,13 +185,13 @@ function HomePage() {
         <div className="mb-10 md:mb-14 max-w-3xl">
           <span
             className="italic text-lg mb-2 block"
-            style={{ color: PINK, fontFamily: FONT_SERIF }}
+            style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             رحلتك في سبع محطات
           </span>
           <h2
             className="text-3xl md:text-5xl font-bold leading-tight"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             من أول سيرة ذاتية إلى شهادة خبرة موثّقة.
           </h2>
@@ -239,7 +239,7 @@ function HomePage() {
                   </div>
                   <span
                     className="text-xs tracking-widest opacity-60"
-                    style={{ fontFamily: FONT_SERIF }}
+                    style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
                   >
                     {s.num}
                   </span>
@@ -247,7 +247,7 @@ function HomePage() {
                 <div className="mt-6">
                   <h3
                     className="text-xl md:text-2xl font-bold mb-2"
-                    style={{ fontFamily: FONT_SERIF }}
+                    style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
                   >
                     {s.title}
                   </h3>
@@ -269,13 +269,13 @@ function HomePage() {
             <div className="md:col-span-7">
               <span
                 className="italic text-lg mb-2 block"
-                style={{ color: PINK, fontFamily: FONT_SERIF }}
+                style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 محاكيات ERP حقيقية
               </span>
               <h2
                 className="text-3xl md:text-5xl font-bold leading-tight"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 لا شرائح ولا شروحات نظرية — بل شاشات هي ذاتها التي يستخدمها المحترفون.
               </h2>
@@ -318,13 +318,13 @@ function HomePage() {
         <div className="mb-10 max-w-3xl">
           <span
             className="italic text-lg mb-2 block"
-            style={{ color: PINK, fontFamily: FONT_SERIF }}
+            style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             لماذا BMK؟
           </span>
           <h2
             className="text-3xl md:text-5xl font-bold leading-tight"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             الفجوة الحقيقية ليست في المعرفة — بل في التجربة.
           </h2>
@@ -338,7 +338,7 @@ function HomePage() {
             <Sparkles className="h-8 w-8 mb-4" style={{ color: PINK }} />
             <h3
               className="text-2xl md:text-3xl font-bold mb-3"
-              style={{ color: NAVY, fontFamily: FONT_SERIF }}
+              style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
             >
               ذكاء اصطناعي يفهم مسارك
             </h3>
@@ -356,7 +356,7 @@ function HomePage() {
               <Trophy className="h-8 w-8 mb-4" style={{ color: NAVY }} />
               <h3
                 className="text-2xl md:text-3xl font-bold mb-3"
-                style={{ color: NAVY, fontFamily: FONT_SERIF }}
+                style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 خبرة تُقاس بالنتائج
               </h3>
@@ -421,7 +421,7 @@ function HomePage() {
             <div>
               <h3
                 className="text-2xl font-bold mb-2"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 للطلاب والخريجين
               </h3>
@@ -447,7 +447,7 @@ function HomePage() {
             <div>
               <h3
                 className="text-2xl font-bold mb-2"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 للمحاسبين المحترفين
               </h3>
@@ -473,7 +473,7 @@ function HomePage() {
             <div>
               <h3
                 className="text-2xl font-bold mb-2"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 للشركات والجامعات
               </h3>
@@ -507,7 +507,7 @@ function HomePage() {
           <div className="relative z-10 max-w-3xl mx-auto">
             <h2
               className="text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6"
-              style={{ fontFamily: FONT_SERIF }}
+              style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
             >
               خطوة واحدة تفصلك عن أول <span style={{ color: PINK }}>خبرة مهنية</span> حقيقية.
             </h2>

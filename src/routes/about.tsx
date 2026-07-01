@@ -52,7 +52,7 @@ function AboutPage() {
           >
             <span
               className="italic text-base md:text-lg"
-              style={{ color: PINK, fontFamily: FONT_SERIF }}
+              style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
             >
               قصتنا · Since Day One
             </span>
@@ -82,7 +82,7 @@ function AboutPage() {
             <div>
               <div
                 className="text-5xl md:text-6xl font-bold mb-2"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 2024
               </div>
@@ -112,13 +112,13 @@ function AboutPage() {
             <div>
               <span
                 className="italic text-sm mb-1 block"
-                style={{ color: PINK, fontFamily: FONT_SERIF }}
+                style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 رؤيتنا
               </span>
               <h2
                 className="text-2xl md:text-4xl font-bold mb-3"
-                style={{ color: NAVY, fontFamily: FONT_SERIF }}
+                style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 أن يصبح كل محاسب عربي جاهزاً لسوق العمل يوم تخرّجه.
               </h2>
@@ -142,13 +142,13 @@ function AboutPage() {
             <div>
               <span
                 className="italic text-sm mb-1 block"
-                style={{ color: PINK, fontFamily: FONT_SERIF }}
+                style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 رسالتنا
               </span>
               <h2
                 className="text-2xl md:text-4xl font-bold mb-3"
-                style={{ fontFamily: FONT_SERIF }}
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
               >
                 نصنع خبرة قابلة للقياس — قبل الوظيفة الأولى.
               </h2>
@@ -169,14 +169,14 @@ function AboutPage() {
         >
           <span
             className="absolute top-8 right-10 text-9xl leading-none opacity-20 select-none"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
             aria-hidden
           >
             "
           </span>
           <p
             className="text-2xl md:text-4xl lg:text-5xl leading-[1.4] max-w-4xl mx-auto italic font-bold"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             التعليم أخبرك <span style={{ color: PINK }}>ماذا</span> تفعل.
             <br />
@@ -193,13 +193,13 @@ function AboutPage() {
         <div className="mb-10 max-w-3xl">
           <span
             className="italic text-lg mb-2 block"
-            style={{ color: PINK, fontFamily: FONT_SERIF }}
+            style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             ما يميّزنا
           </span>
           <h2
             className="text-3xl md:text-5xl font-bold leading-tight"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             أربع قناعات تصنع الفرق بيننا وبين أي منصة تعليم أخرى.
           </h2>
@@ -252,7 +252,7 @@ function AboutPage() {
             >
               <f.icon className="h-8 w-8" style={{ color: f.bg === NAVY ? PINK : NAVY }} />
               <div className="mt-6">
-                <h3 className="text-xl md:text-2xl font-bold mb-2" style={{ fontFamily: FONT_SERIF }}>
+                <h3 className="text-xl md:text-2xl font-bold mb-2" style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}>
                   {f.title}
                 </h3>
                 <p className="text-sm md:text-base opacity-85">{f.desc}</p>
@@ -267,13 +267,13 @@ function AboutPage() {
         <div className="mb-10 max-w-3xl">
           <span
             className="italic text-lg mb-2 block"
-            style={{ color: PINK, fontFamily: FONT_SERIF }}
+            style={{ color: PINK, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             قيمنا
           </span>
           <h2
             className="text-3xl md:text-5xl font-bold leading-tight"
-            style={{ color: NAVY, fontFamily: FONT_SERIF }}
+            style={{ color: NAVY, fontFamily: FONT_SERIF, lineHeight: 1.5 }}
           >
             ثلاث قيم لا نتنازل عنها.
           </h2>
@@ -311,7 +311,7 @@ function AboutPage() {
               <div>
                 <h3
                   className="text-xl md:text-2xl font-bold mb-2"
-                  style={{ fontFamily: FONT_SERIF }}
+                  style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
                 >
                   {v.title}
                 </h3>
@@ -331,7 +331,7 @@ function AboutPage() {
           <div className="md:col-span-8 relative z-10">
             <h2
               className="text-3xl md:text-5xl font-bold leading-tight mb-4"
-              style={{ fontFamily: FONT_SERIF }}
+              style={{ fontFamily: FONT_SERIF, lineHeight: 1.5 }}
             >
               جاهز أن تنضم إلى <span style={{ color: PINK }}>الرحلة</span>؟
             </h2>
