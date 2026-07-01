@@ -61,8 +61,8 @@ function Hero() {
 
         {/* editorial headline */}
         <h1
-          className="mt-8 text-[44px] leading-[1.05] md:text-[92px] md:leading-[0.98] tracking-tight"
-          style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}
+          className="mt-8 text-[34px] leading-[1.35] md:text-[80px] md:leading-[1.1] tracking-tight"
+          style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}
         >
           تدرّب داخل <em style={{ color: clay, fontStyle: "italic" }}>شركة افتراضية</em>
           <br />
@@ -141,7 +141,7 @@ function ProofBento() {
       <div className="grid grid-cols-12 gap-6 items-end mb-14">
         <div className="col-span-12 md:col-span-7">
           <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
-          <h2 className="mt-4 text-4xl md:text-6xl leading-tight" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
+          <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
             ليست كورسات. <em style={{ color: clay }}>وظيفة كاملة</em> قبل الوظيفة.
           </h2>
         </div>
@@ -198,7 +198,7 @@ function BentoCard({
         </div>
       </div>
       <div className="mt-8">
-        <h3 className="text-2xl md:text-3xl leading-tight" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>{title}</h3>
+        <h3 className="text-2xl md:text-3xl leading-tight" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>{title}</h3>
         <p className="mt-3 text-sm md:text-base opacity-80 leading-relaxed">{body}</p>
       </div>
     </div>
@@ -217,7 +217,7 @@ function SimulatorsSection() {
     <section style={{ background: ink, color: cream }} className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
-          <h2 className="text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
+          <h2 className="text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
             محاكيات ERP <em style={{ color: clay }}>مطابقة 100%</em> للأنظمة الحقيقية.
           </h2>
           <Link to="/simulation" className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100">استكشف كل المحاكيات ←</Link>
@@ -251,7 +251,7 @@ function JourneySection() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">الرحلة</div>
-      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
+      <h2 className="mt-4 text-3xl md:text-5xl leading-[1.3] max-w-3xl" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
         من التسجيل إلى <em style={{ color: clay }}>خبرة حقيقية</em> — خمس محطات.
       </h2>
       <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -275,7 +275,7 @@ function TestimonialSection() {
         <div className="flex justify-center gap-1 mb-8" style={{ color: clay }}>
           {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
         </div>
-        <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
+        <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
           "أوّل مرة أحس إني <em style={{ color: clay }}>فعلاً اشتغلت</em> قبل ما أشتغل.
           خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
         </blockquote>
@@ -292,7 +292,7 @@ function FinalCTA() {
       <div className="rounded-[36px] p-10 md:p-20 relative overflow-hidden" style={{ background: ink, color: cream }}>
         <div aria-hidden className="absolute -top-20 -right-20 h-96 w-96 rounded-full blur-3xl opacity-40" style={{ background: clay }} />
         <div className="relative grid md:grid-cols-2 gap-10 items-end">
-          <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'Amiri','Amiri','DM Serif Display', serif" }}>
+          <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'Amiri','DM Serif Display', serif" }}>
             وظيفتك الأولى تبدأ اليوم — <em style={{ color: clay }}>افتراضياً</em>.
           </h2>
           <div>
