@@ -147,7 +147,6 @@ import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
 import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_authenticated/admin.standard-videos'
-import { Route as AuthenticatedAdminSiteThemesRouteImport } from './routes/_authenticated/admin.site-themes'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
@@ -920,12 +919,6 @@ const AuthenticatedAdminStandardVideosRoute =
     path: '/admin/standard-videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminSiteThemesRoute =
-  AuthenticatedAdminSiteThemesRouteImport.update({
-    id: '/admin/site-themes',
-    path: '/admin/site-themes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAdminScenariosRoute =
   AuthenticatedAdminScenariosRouteImport.update({
     id: '/admin/scenarios',
@@ -1181,7 +1174,6 @@ export interface FileRoutesByFullPath {
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
-  '/admin/site-themes': typeof AuthenticatedAdminSiteThemesRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1340,7 +1332,6 @@ export interface FileRoutesByTo {
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
-  '/admin/site-themes': typeof AuthenticatedAdminSiteThemesRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1504,7 +1495,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
-  '/_authenticated/admin/site-themes': typeof AuthenticatedAdminSiteThemesRoute
   '/_authenticated/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/_authenticated/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1668,7 +1658,6 @@ export interface FileRouteTypes {
     | '/admin/modules'
     | '/admin/permissions'
     | '/admin/scenarios'
-    | '/admin/site-themes'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -1827,7 +1816,6 @@ export interface FileRouteTypes {
     | '/admin/modules'
     | '/admin/permissions'
     | '/admin/scenarios'
-    | '/admin/site-themes'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -1990,7 +1978,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
-    | '/_authenticated/admin/site-themes'
     | '/_authenticated/admin/standard-videos'
     | '/_authenticated/admin/standards'
     | '/_authenticated/admin/users'
@@ -3026,13 +3013,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStandardVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/site-themes': {
-      id: '/_authenticated/admin/site-themes'
-      path: '/admin/site-themes'
-      fullPath: '/admin/site-themes'
-      preLoaderRoute: typeof AuthenticatedAdminSiteThemesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin/scenarios': {
       id: '/_authenticated/admin/scenarios'
       path: '/admin/scenarios'
@@ -3500,7 +3480,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
-  AuthenticatedAdminSiteThemesRoute: typeof AuthenticatedAdminSiteThemesRoute
   AuthenticatedAdminStandardVideosRoute: typeof AuthenticatedAdminStandardVideosRoute
   AuthenticatedAdminStandardsRoute: typeof AuthenticatedAdminStandardsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
@@ -3613,7 +3592,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
-  AuthenticatedAdminSiteThemesRoute: AuthenticatedAdminSiteThemesRoute,
   AuthenticatedAdminStandardVideosRoute: AuthenticatedAdminStandardVideosRoute,
   AuthenticatedAdminStandardsRoute: AuthenticatedAdminStandardsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,

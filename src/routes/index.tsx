@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpLeft, Sparkles, Building2, Briefcase, GraduationCap, Bot, LineChart, ShieldCheck, Play, Star } from "lucide-react";
-import { SiteThemeShell } from "@/components/SiteThemeShell";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -12,65 +11,68 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-/* Theme tokens are provided by <SiteThemeShell> via CSS variables:
-   --th-bg  --th-fg  --th-accent  --th-alt  --th-muted  --th-soft  --th-font */
-const cream = "var(--th-bg)";
-const ink = "var(--th-fg)";
-const clay = "var(--th-accent)";
-const forest = "var(--th-alt)";
-const sand = "var(--th-muted)";
+/* ================================================================
+   BMK — Home (Editorial / Warm Neutral / Electric Accent — 2026)
+   Palette: cream #F2EEE5 · ink #0E0E0E · clay #FF5B22 · forest #143A2E
+   Fonts:   DM Serif Display (H) · Fira Sans (Body)
+   ================================================================ */
+
+const cream = "#F2EEE5";
+const ink = "#0E0E0E";
+const clay = "#FF5B22";
+const forest = "#143A2E";
+const sand = "#E4DDCD";
 
 function HomePage() {
   return (
-    <SiteThemeShell>
-      <div dir="rtl" className="min-h-screen">
-        <Hero />
-        <MarqueeStrip />
-        <ProofBento />
-        <SimulatorsSection />
-        <JourneySection />
-        <TestimonialSection />
-        <FinalCTA />
-      </div>
-    </SiteThemeShell>
+    <div
+      dir="rtl"
+      style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans', 'IBM Plex Sans Arabic', sans-serif" }}
+      className="min-h-screen selection:bg-[#FF5B22] selection:text-white"
+    >
+      <Hero />
+      <MarqueeStrip />
+      <ProofBento />
+      <SimulatorsSection />
+      <JourneySection />
+      <TestimonialSection />
+      <FinalCTA />
+    </div>
   );
 }
-
 
 /* ---------------- HERO ---------------- */
 function Hero() {
   return (
     <section className="relative overflow-hidden">
       {/* grain / noise-ish backdrop shapes */}
-      <div aria-hidden className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${clay} 13%, transparent), transparent 60%)` }} />
-      <div aria-hidden className="absolute top-20 -right-20 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${forest} 13%, transparent), transparent 60%)` }} />
+      <div aria-hidden className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${clay}22, transparent 60%)` }} />
+      <div aria-hidden className="absolute top-20 -right-20 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(circle, ${forest}22, transparent 60%)` }} />
 
       <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-24 md:pt-28 md:pb-32">
         {/* eyebrow */}
-        <div className="flex items-center gap-3 text-sm flex-wrap">
-          <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `color-mix(in srgb, ${ink} 13%, transparent)` }}>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `${ink}22` }}>
             <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: clay }} />
-            صُنعت للخليج والشرق الأوسط · SA · AE · KW · QA · OM · BH
+            الجيل الجديد من تعلّم المحاسبة والمالية
           </span>
           <span className="hidden md:inline text-xs opacity-60">From Learning → Professional Experience</span>
         </div>
 
         {/* editorial headline */}
         <h1
-          className="mt-8 text-[30px] leading-[1.5] md:text-[64px] md:leading-[1.25] tracking-tight"
-          style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}
+          className="mt-8 text-[44px] leading-[1.05] md:text-[92px] md:leading-[0.98] tracking-tight"
+          style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}
         >
-          خبرة <span style={{ color: clay }}>محاسب خليجي</span> جاهز للسوق
+          تدرّب داخل <em style={{ color: clay, fontStyle: "italic" }}>شركة افتراضية</em>
           <br />
-          قبل أوّل مقابلة عمل في الرياض أو دبي.
+          قبل أن تُوقّع أوّل عقد عمل.
         </h1>
 
         <p className="mt-8 max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          BMK يُدرّبك داخل شركات افتراضية بمعايير السوق الخليجي — فوترة إلكترونية ZATCA،
-          ضريبة الشركات الإماراتية، ضريبة القيمة المضافة الخليجية، وأنظمة SAP و Oracle
-          كما تعمل فعلاً في أرامكو، إعمار، والقابضة.
+          BMK يمنحك بيئة عمل كاملة — موظفين، مدراء، عملاء، أنظمة ERP حقيقية، ومهام يومية —
+          حتى تبني خبرة مهنية موثّقة قبل أن يسألك أحد "عندك خبرة؟".
         </p>
-
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
@@ -84,7 +86,7 @@ function Hero() {
           <Link
             to="/about"
             className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-base font-medium hover:bg-black/5"
-            style={{ borderColor: `color-mix(in srgb, ${ink} 20%, transparent)` }}
+            style={{ borderColor: `${ink}33` }}
           >
             <Play className="h-4 w-4" />
             كيف تعمل المنصة؟
@@ -106,7 +108,7 @@ function Hero() {
 function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg: string; fg: string; className?: string }) {
   return (
     <div className={`rounded-3xl p-6 md:p-8 ${className}`} style={{ background: bg, color: fg }}>
-      <div className="text-4xl md:text-5xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{k}</div>
+      <div className="text-4xl md:text-5xl" style={{ fontFamily: "'DM Serif Display', serif" }}>{k}</div>
       <div className="mt-2 text-sm md:text-base opacity-90 leading-snug">{v}</div>
     </div>
   );
@@ -114,9 +116,9 @@ function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg:
 
 /* ---------------- MARQUEE ---------------- */
 function MarqueeStrip() {
-  const items = ["ZATCA e-Invoicing", "UAE Corporate Tax 9%", "GCC VAT", "SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "SOCPA", "ADGM · DIFC", "AI Interviews", "NFT Certificates"];
+  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "P2P Cycle", "O2C Cycle", "AI Interviews", "NFT Certificates"];
   return (
-    <section className="border-y" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)`, background: cream }}>
+    <section className="border-y" style={{ borderColor: `${ink}18`, background: cream }}>
       <div className="overflow-hidden py-5">
         <div className="flex animate-[marquee_40s_linear_infinite] gap-10 whitespace-nowrap">
           {[...items, ...items, ...items].map((t, i) => (
@@ -138,16 +140,15 @@ function ProofBento() {
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="grid grid-cols-12 gap-6 items-end mb-14">
         <div className="col-span-12 md:col-span-7">
-          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK · صُنعت للخليج</div>
-          <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> في بيئة خليجية.
+          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
+          <h2 className="mt-4 text-4xl md:text-6xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+            ليست كورسات. <em style={{ color: clay }}>وظيفة كاملة</em> قبل الوظيفة.
           </h2>
         </div>
         <p className="col-span-12 md:col-span-5 text-base md:text-lg opacity-75">
-          شركات افتراضية بأسماء ومعاملات من قلب السوق — الرياض، جدة، دبي، أبوظبي، الدوحة، الكويت والمنامة.
-          فواتير بالريال والدرهم، امتثال ZATCA و FTA، ومدير افتراضي يتحدث لغتك المهنية.
+          ما ستحصل عليه هنا لن تجده في يوتيوب ولا في شهادة تدريبية: بيئة عمل نابضة تُشبه أوّل يوم لك في شركة عالمية،
+          مع مدير يراجع أدائك وذكاء اصطناعي يقيس تقدّمك لحظة بلحظة.
         </p>
-
       </div>
 
       <div className="grid grid-cols-12 gap-5">
@@ -197,7 +198,7 @@ function BentoCard({
         </div>
       </div>
       <div className="mt-8">
-        <h3 className="text-2xl md:text-3xl leading-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{title}</h3>
+        <h3 className="text-2xl md:text-3xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>{title}</h3>
         <p className="mt-3 text-sm md:text-base opacity-80 leading-relaxed">{body}</p>
       </div>
     </div>
@@ -216,16 +217,16 @@ function SimulatorsSection() {
     <section style={{ background: ink, color: cream }} className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
-          <h2 className="text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-            محاكيات ERP <span style={{ color: clay }}>مطابقة 100%</span> للأنظمة الحقيقية.
+          <h2 className="text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+            محاكيات ERP <em style={{ color: clay }}>مطابقة 100%</em> للأنظمة الحقيقية.
           </h2>
           <Link to="/simulation" className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100">استكشف كل المحاكيات ←</Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
           {sims.map((s) => (
-            <div key={s.name} className="group rounded-3xl p-6 border transition-colors hover:bg-white/5" style={{ borderColor: `color-mix(in srgb, ${cream} 13%, transparent)` }}>
+            <div key={s.name} className="group rounded-3xl p-6 border transition-colors hover:bg-white/5" style={{ borderColor: `${cream}22` }}>
               <div className="text-xs uppercase tracking-[0.25em] opacity-60">{s.tag}</div>
-              <div className="mt-4 text-2xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{s.name}</div>
+              <div className="mt-4 text-2xl" style={{ fontFamily: "'DM Serif Display', serif" }}>{s.name}</div>
               <p className="mt-3 text-sm opacity-75 leading-relaxed">{s.note}</p>
               <div className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: clay }}>
                 جرّب المحاكي <ArrowUpLeft className="h-4 w-4" />
@@ -250,13 +251,13 @@ function JourneySection() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">الرحلة</div>
-      <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-        من التسجيل إلى <span style={{ color: clay }}>خبرة حقيقية</span> — خمس محطات.
+      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+        من التسجيل إلى <em style={{ color: clay }}>خبرة حقيقية</em> — خمس محطات.
       </h2>
       <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
         {steps.map((s, i) => (
-          <li key={s.n} className="relative rounded-2xl p-6 border" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)`, background: i % 2 ? sand : "#fff" }}>
-            <div className="text-5xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em', color: clay }}>{s.n}</div>
+          <li key={s.n} className="relative rounded-2xl p-6 border" style={{ borderColor: `${ink}18`, background: i % 2 ? sand : "#fff" }}>
+            <div className="text-5xl" style={{ fontFamily: "'DM Serif Display', serif", color: clay }}>{s.n}</div>
             <div className="mt-4 text-lg font-semibold">{s.t}</div>
             <p className="mt-2 text-sm opacity-75">{s.d}</p>
           </li>
@@ -274,12 +275,11 @@ function TestimonialSection() {
         <div className="flex justify-center gap-1 mb-8" style={{ color: clay }}>
           {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
         </div>
-        <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          "دخلت أوّل مقابلة في دبي وأنا <span style={{ color: clay }}>عارف SAP</span> وZATCA
-          كأني اشتغلت سنة. الفرق واضح من أوّل خمس دقائق."
+        <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+          "أوّل مرة أحس إني <em style={{ color: clay }}>فعلاً اشتغلت</em> قبل ما أشتغل.
+          خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
         </blockquote>
-        <div className="mt-8 text-sm opacity-70">— محاسب سعودي، تعيين في شركة مقرها دبي خلال 6 أسابيع</div>
-
+        <div className="mt-8 text-sm opacity-70">— خرّيج محاسبة، أول تعيين خلال 6 أسابيع</div>
       </div>
     </section>
   );
@@ -292,8 +292,8 @@ function FinalCTA() {
       <div className="rounded-[36px] p-10 md:p-20 relative overflow-hidden" style={{ background: ink, color: cream }}>
         <div aria-hidden className="absolute -top-20 -right-20 h-96 w-96 rounded-full blur-3xl opacity-40" style={{ background: clay }} />
         <div className="relative grid md:grid-cols-2 gap-10 items-end">
-          <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-            وظيفتك الأولى تبدأ اليوم — <span style={{ color: clay }}>افتراضياً</span>.
+          <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+            وظيفتك الأولى تبدأ اليوم — <em style={{ color: clay }}>افتراضياً</em>.
           </h2>
           <div>
             <p className="opacity-80 mb-8 text-lg">
@@ -303,7 +303,7 @@ function FinalCTA() {
               <Link to="/auth" className="inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold" style={{ background: clay, color: "#fff" }}>
                 <Sparkles className="h-5 w-5" /> أنشئ حسابك المجاني
               </Link>
-              <Link to="/career-paths" className="inline-flex items-center gap-2 rounded-full border px-6 py-4" style={{ borderColor: `color-mix(in srgb, ${cream} 20%, transparent)`, color: cream }}>
+              <Link to="/career-paths" className="inline-flex items-center gap-2 rounded-full border px-6 py-4" style={{ borderColor: `${cream}33`, color: cream }}>
                 <Briefcase className="h-4 w-4" /> استعرض المسارات المهنية
               </Link>
             </div>

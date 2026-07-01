@@ -1,58 +1,51 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpLeft, Compass, Target, HeartHandshake, Rocket, Users } from "lucide-react";
-import { SiteThemeShell } from "@/components/SiteThemeShell";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "عن BMK — منصة المحاكاة المهنية للخليج والشرق الأوسط" },
-      { name: "description", content: "قصة BMK: أوّل بيئة عمل افتراضية للمحاسبين والماليين في السعودية والإمارات ودول الخليج — امتثال ZATCA و FTA و SOCPA، وشركات على نمط أرامكو وإعمار وأدنوك." },
-
+      { title: "عن BMK — منصة المحاكاة المهنية بالذكاء الاصطناعي" },
+      { name: "description", content: "قصة BMK: لماذا بنينا أوّل بيئة عمل افتراضية عربية للمحاسبين والماليين، وكيف نحوّل التعلّم إلى خبرة موثّقة." },
     ],
   }),
 });
 
-const cream = "var(--th-bg)";
-const ink = "var(--th-fg)";
-const clay = "var(--th-accent)";
-const forest = "var(--th-alt)";
-const sand = "var(--th-muted)";
+const cream = "#F2EEE5";
+const ink = "#0E0E0E";
+const clay = "#FF5B22";
+const forest = "#143A2E";
+const sand = "#E4DDCD";
 
 function AboutPage() {
   return (
-    <SiteThemeShell>
-      <div dir="rtl" className="min-h-screen">
-        <Manifesto />
-        <StoryEditorial />
-        <PillarsSection />
-        <NumbersBand />
-        <DifferentiatorsSection />
-        <TeamNoteSection />
-        <CtaClose />
-      </div>
-    </SiteThemeShell>
+    <div dir="rtl" style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans','IBM Plex Sans Arabic',sans-serif" }} className="min-h-screen">
+      <Manifesto />
+      <StoryEditorial />
+      <PillarsSection />
+      <NumbersBand />
+      <DifferentiatorsSection />
+      <TeamNoteSection />
+      <CtaClose />
+    </div>
   );
 }
-
 
 /* -------- MANIFESTO HERO -------- */
 function Manifesto() {
   return (
     <section className="relative overflow-hidden">
-      <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, color-mix(in srgb, ${clay} 20%, transparent), transparent 60%)` }} />
+      <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, ${clay}33, transparent 60%)` }} />
       <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-20 text-center">
-        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · Gulf 2026</div>
-        <h1 className="mt-8 text-4xl md:text-7xl leading-[1.25] tracking-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          مبنيّة للخليج.<br />
-          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span> في الرياض ودبي.
+        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · 2026</div>
+        <h1 className="mt-8 text-5xl md:text-8xl leading-[0.98] tracking-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+          نحن لا نُعلّم المحاسبة.<br />
+          نحن <em style={{ color: clay }}>نُوظّفك افتراضياً</em>.
         </h1>
         <p className="mt-10 mx-auto max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          من خرّيجي السعودية والإمارات والكويت وقطر وعُمان والبحرين — تدخل BMK بشهادة،
-          وتخرج بخبرة معتمدة على معايير ZATCA و FTA و SOCPA، وأنظمة SAP و Oracle
-          كما تعمل في كبرى شركات المنطقة.
+          آلاف الخرّيجين يدخلون سوق العمل بشهادات جامعية وبدون خبرة عملية. BMK يُلغي هذه الفجوة —
+          يمنحك شركة كاملة، مدير، عملاء، وأنظمة ERP حقيقية تعمل عليها كل يوم.
         </p>
-
       </div>
     </section>
   );
@@ -66,11 +59,11 @@ function StoryEditorial() {
         <div className="col-span-12 md:col-span-5">
           <div className="sticky top-24">
             <div className="text-xs uppercase tracking-[0.3em] opacity-60">القصة</div>
-            <h2 className="mt-4 text-4xl md:text-5xl leading-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+            <h2 className="mt-4 text-4xl md:text-5xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
               بدأت من سؤال واحد.
             </h2>
             <div className="mt-8 rounded-2xl p-6" style={{ background: clay, color: "#fff" }}>
-              <p className="text-xl leading-relaxed" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+              <p className="text-xl leading-relaxed" style={{ fontFamily: "'DM Serif Display', serif" }}>
                 "لماذا يجب أن ندفع سنتين من عمرنا ثمناً لتعلّم ما كان يمكن أن نتعلّمه في بيئة محاكاة قبل التخرّج؟"
               </p>
             </div>
@@ -78,19 +71,18 @@ function StoryEditorial() {
         </div>
         <div className="col-span-12 md:col-span-7 space-y-6 text-lg leading-[1.9] opacity-90">
           <p>
-            رأينا خرّيجي المحاسبة في الرياض وجدة والدمام يقفون أمام أول شاشة SAP في أرامكو أو سابك ولا يعرفون من أين يبدؤون.
-            رأينا شركات في دبي وأبوظبي ترفض سِيَراً ذاتية لامعة لأنها "بلا خبرة".
-            ورأينا شركات خليجية تُنفق ملايين الريالات والدراهم لتدريب موظفين من الصفر على ZATCA و FTA.
+            رأينا محاسبين خرّيجين يقفون أمام أول شاشة SAP في حياتهم ولا يعرفون من أين يبدؤون.
+            رأينا مسؤولي توظيف يرفضون سِيَراً ذاتية لامعة لأنها "بلا خبرة".
+            ورأينا شركات تنفق ملايين لتدريب موظفين من الصفر.
           </p>
           <p>
-            فسألنا: ماذا لو صنعنا شركة خليجية كاملة داخل المتصفح؟ شركة بعملاء بالريال والدرهم،
-            بفواتير إلكترونية معتمدة من ZATCA، ومدير مالي يُراسلك على البريد كل صباح ويسألك عن قيود إثبات الإيراد وفق IFRS 15؟
+            فسألنا: ماذا لو صنعنا شركة كاملة داخل المتصفح؟ شركة لها عملاء وموردون وميزانية،
+            ولها مدير مالي يُراسلك على البريد كل صباح ويسألك عن قيود إثبات الإيراد؟
           </p>
           <p>
             هكذا وُلد BMK — <span style={{ color: clay, fontWeight: 600 }}>ليس منصة تعليم</span>،
-            بل <span style={{ color: clay, fontWeight: 600 }}>وظيفة خليجية كاملة</span> تحدث قبل أن يكتب أحد على سيرتك الذاتية.
+            بل <span style={{ color: clay, fontWeight: 600 }}>وظيفة كاملة</span> تحدث قبل أن يكتب أحد على سيرتك الذاتية.
           </p>
-
         </div>
       </div>
     </section>
@@ -100,20 +92,19 @@ function StoryEditorial() {
 /* -------- PILLARS BENTO -------- */
 function PillarsSection() {
   const pillars = [
-    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نكون المسار الافتراضي الأول لمحاسبي وماليّي الخليج والشرق الأوسط قبل دخول سوق العمل." },
-    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة موثّقة معتمدة على معايير ZATCA و FTA و SOCPA و IFRS." },
-    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الجودة الخليجية، الصدق مع المستخدم، وبيئة عمل تُحاكي واقع شركات المنطقة من الرياض إلى الدوحة." },
-
+    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نُصبح المسار الافتراضي الأول للمحاسبين والماليين في المنطقة قبل دخول سوق العمل." },
+    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة مهنية موثّقة عبر محاكاة واقعية وذكاء اصطناعي." },
+    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الصدق مع المستخدم، الجودة قبل السرعة، والاعتراف بأن التعلّم يجب أن يُشبه العمل الحقيقي." },
   ];
   return (
     <section className="mx-auto max-w-7xl px-6 py-24">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {pillars.map((p, i) => (
           <div key={p.k} className="rounded-3xl p-8 min-h-[260px] flex flex-col justify-between" style={{ background: i === 1 ? ink : i === 2 ? forest : sand, color: i === 0 ? ink : cream }}>
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${clay} 20%, transparent)`, color: clay }}>{p.icon}</div>
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `${clay}33`, color: clay }}>{p.icon}</div>
             <div>
               <div className="text-sm uppercase tracking-[0.3em] opacity-80">{p.k}</div>
-              <p className="mt-3 text-xl md:text-2xl leading-snug" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{p.t}</p>
+              <p className="mt-3 text-xl md:text-2xl leading-snug" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>{p.t}</p>
             </div>
           </div>
         ))}
@@ -135,7 +126,7 @@ function NumbersBand() {
       <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
         {nums.map((n) => (
           <div key={n.k}>
-            <div className="text-6xl md:text-7xl leading-none" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>{n.k}</div>
+            <div className="text-6xl md:text-7xl leading-none" style={{ fontFamily: "'DM Serif Display', serif" }}>{n.k}</div>
             <div className="mt-3 text-sm opacity-90">{n.v}</div>
           </div>
         ))}
@@ -155,12 +146,12 @@ function DifferentiatorsSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
       <div className="text-xs uppercase tracking-[0.3em] opacity-60">ما الذي يجعلنا مختلفين</div>
-      <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5] max-w-3xl" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-        الفرق ليس في المحتوى — <span style={{ color: clay }}>في التجربة</span>.
+      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+        الفرق ليس في المحتوى — <em style={{ color: clay }}>في التجربة</em>.
       </h2>
-      <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `color-mix(in srgb, ${ink} 9%, transparent)` }}>
+      <div className="mt-12 rounded-3xl overflow-hidden border" style={{ borderColor: `${ink}18` }}>
         {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-2 border-b last:border-b-0" style={{ borderColor: `color-mix(in srgb, ${ink} 7%, transparent)` }}>
+          <div key={i} className="grid grid-cols-2 border-b last:border-b-0" style={{ borderColor: `${ink}12` }}>
             <div className="p-6 md:p-8 opacity-60 line-through decoration-1" style={{ background: sand }}>
               {row.li}
             </div>
@@ -187,15 +178,13 @@ function TeamNoteSection() {
           <div className="mt-4 text-xs uppercase tracking-[0.3em] opacity-70">الفريق</div>
         </div>
         <div className="md:col-span-2">
-          <h2 className="text-xl md:text-3xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
+          <h2 className="text-3xl md:text-5xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
             بُنيت BMK بواسطة محاسبين قبل أن يبنيها مبرمجون.
           </h2>
           <p className="mt-6 text-lg opacity-80 leading-relaxed">
-            كل معيار تراه، كل قيد يُولَّد، كل شاشة ERP، مرّت على يد محاسبين قانونيين خليجيين
-            (SOCPA · CPA) واستشاريي SAP و Oracle عملوا في أرامكو، إعمار، أدنوك، والقابضة
-            قبل أن يلمسها مهندس واحد. لهذا BMK يُشبه العمل الخليجي — لأنه بُني من داخله.
+            كل معيار تراه، كل قيد يُولَّد، كل شاشة ERP، مرّت على يد خبراء IFRS واستشاريي SAP و Oracle
+            قبل أن يلمسها مهندس واحد. لهذا BMK يُشبه العمل — لأنه بُني من داخل العمل.
           </p>
-
         </div>
       </div>
     </section>
@@ -207,14 +196,14 @@ function CtaClose() {
   return (
     <section className="mx-auto max-w-5xl px-6 py-28 text-center">
       <Rocket className="mx-auto h-8 w-8" style={{ color: clay }} />
-      <h2 className="mt-6 text-3xl md:text-6xl leading-[1.25]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-        جاهز <span style={{ color: clay }}>للدوام</span>؟
+      <h2 className="mt-6 text-4xl md:text-7xl leading-[1.05]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
+        جاهز <em style={{ color: clay }}>للدوام</em>؟
       </h2>
       <div className="mt-10 flex flex-wrap justify-center gap-4">
         <Link to="/auth" className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-semibold" style={{ background: ink, color: cream }}>
           ابدأ الآن مجاناً <ArrowUpLeft className="h-5 w-5" />
         </Link>
-        <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border px-7 py-4" style={{ borderColor: `color-mix(in srgb, ${ink} 20%, transparent)` }}>
+        <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border px-7 py-4" style={{ borderColor: `${ink}33` }}>
           تحدّث معنا
         </Link>
       </div>

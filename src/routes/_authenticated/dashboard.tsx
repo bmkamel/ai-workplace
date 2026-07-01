@@ -5,7 +5,7 @@ import {
   Search, Star, StarOff, Building2, FileText, Wallet, ShoppingCart, Package, Boxes, Banknote,
   Receipt, BarChart3, LineChart, PieChart, BookOpen, GraduationCap, Brain, ShieldAlert,
   ClipboardList, Bell, Workflow, Factory, Store, Archive, FileSearch, Library, Leaf, HandCoins,
-  TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail, Palette,
+  TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -310,8 +310,6 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/competencies", ar: "الكفاءات", en: "Competencies", Icon: Target },
     { to: "/admin/vacancies", ar: "الشواغر", en: "Vacancies", Icon: ClipboardList },
     { to: "/admin/content", ar: "محتوى الموقع", en: "Site Content", Icon: FileText },
-    { to: "/admin/site-themes", ar: "تصاميم الصفحة الرئيسية", en: "Site Themes", Icon: Palette },
-
     { to: "/admin/ai-skills", ar: "مهارات AI", en: "AI Skills", Icon: Sparkles },
     { to: "/admin/ai-agents", ar: "وكلاء AI", en: "AI Agents", Icon: Brain },
     { to: "/admin/ai-providers", ar: "مزوّدو AI", en: "AI Providers", Icon: Cog },

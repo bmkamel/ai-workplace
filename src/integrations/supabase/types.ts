@@ -5987,27 +5987,6 @@ export type Database = {
         }
         Relationships: []
       }
-      site_theme_settings: {
-        Row: {
-          active_theme: string
-          id: number
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          active_theme?: string
-          id?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          active_theme?: string
-          id?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
       standard_videos: {
         Row: {
           academy_slug: string
