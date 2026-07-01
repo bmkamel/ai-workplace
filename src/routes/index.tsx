@@ -1,236 +1,205 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpLeft, Sparkles, Building2, Briefcase, GraduationCap, Bot, LineChart, ShieldCheck, Play, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Bot,
+  BriefcaseBusiness,
+  Building2,
+  CheckCircle2,
+  ChevronLeft,
+  GraduationCap,
+  MonitorCog,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Star,
+} from "lucide-react";
+
+import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "BMK — تدرّب داخل شركة افتراضية قبل وظيفتك الأولى" },
-      { name: "description", content: "منصة BMK للمحاكاة المهنية: اعمل داخل شركات افتراضية بذكاء اصطناعي، أتقن SAP و Oracle، وابنِ خبرة حقيقية قبل أول وظيفة." },
+      { title: "BMK — محاكاة المسارات المهنية للمحاسبين" },
+      {
+        name: "description",
+        content:
+          "BMK منصة عربية للمحاكاة المهنية والتدريب العملي للمحاسبين والماليين عبر شركات افتراضية وأنظمة ERP وتقييمات ذكاء اصطناعي.",
+      },
     ],
   }),
 });
 
-/* ================================================================
-   BMK — Home (Editorial / Warm Neutral / Electric Accent — 2026)
-   Palette: cream #F2EEE5 · ink #0E0E0E · clay #FF5B22 · forest #143A2E
-   Fonts:   DM Serif Display (H) · Fira Sans (Body)
-   ================================================================ */
-
-const cream = "#F2EEE5";
-const ink = "#0E0E0E";
-const clay = "#FF5B22";
-const forest = "#143A2E";
-const sand = "#E4DDCD";
-
 function HomePage() {
   return (
-    <div
-      dir="rtl"
-      style={{ backgroundColor: cream, color: ink, fontFamily: "'Fira Sans', 'IBM Plex Sans Arabic', sans-serif" }}
-      className="min-h-screen selection:bg-[#FF5B22] selection:text-white"
-    >
+    <div dir="rtl" className="min-h-screen overflow-hidden bg-background text-cream">
       <Hero />
-      <MarqueeStrip />
-      <ProofBento />
-      <SimulatorsSection />
-      <JourneySection />
-      <TestimonialSection />
-      <FinalCTA />
+      <TrustBar />
+      <SimulationPreview />
+      <ExperienceGrid />
+      <Journey />
+      <FinalCta />
     </div>
   );
 }
 
-/* ---------------- HERO ---------------- */
 function Hero() {
-  return (
-    <section className="relative overflow-hidden">
-      {/* grain / noise-ish backdrop shapes */}
-      <div aria-hidden className="absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${clay}22, transparent 60%)` }} />
-      <div aria-hidden className="absolute top-20 -right-20 h-[420px] w-[420px] rounded-full opacity-70 blur-3xl" style={{ background: `radial-gradient(circle, ${forest}22, transparent 60%)` }} />
+  const proof = ["بدون بطاقة ائتمان", "عربي و English", "شهادات موثقة"];
 
-      <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-24 md:pt-28 md:pb-32">
-        {/* eyebrow */}
-        <div className="flex items-center gap-3 text-sm">
-          <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `${ink}22` }}>
-            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: clay }} />
-            الجيل الجديد من تعلّم المحاسبة والمالية
-          </span>
-          <span className="hidden md:inline text-xs opacity-60">From Learning → Professional Experience</span>
+  return (
+    <section className="relative isolate min-h-[calc(100svh-4rem)] overflow-hidden border-b border-border/40 hero-gradient">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 opacity-70"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 10%, color-mix(in oklab, var(--navy-light) 42%, transparent), transparent 46%), linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent) 1px, transparent 1px), linear-gradient(0deg, color-mix(in oklab, var(--gold) 7%, transparent) 1px, transparent 1px)",
+          backgroundSize: "auto, 72px 72px, 72px 72px",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-navy-deep to-transparent"
+      />
+
+      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl flex-col justify-center px-5 py-16 text-center sm:px-6 lg:px-8">
+        <div className="mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-gold/50 bg-navy-deep/55 px-4 py-2 text-sm font-medium text-gold shadow-[0_0_40px_color-mix(in_oklab,var(--gold)_14%,transparent)] backdrop-blur md:text-base">
+          <Sparkles className="h-4 w-4 shrink-0" />
+          <span className="truncate">المنصة العربية الأولى للمحاكاة المهنية</span>
         </div>
 
-        {/* editorial headline */}
-        <h1
-          className="mt-8 text-[44px] leading-[1.05] md:text-[92px] md:leading-[0.98] tracking-tight"
-          style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}
-        >
-          تدرّب داخل <em style={{ color: clay, fontStyle: "italic" }}>شركة افتراضية</em>
-          <br />
-          قبل أن تُوقّع أوّل عقد عمل.
+        <h1 className="mx-auto mt-8 max-w-5xl text-balance text-[3.15rem] font-extrabold leading-[1.16] tracking-normal text-cream sm:text-6xl md:text-7xl lg:text-8xl">
+          تدرّب داخل شركات افتراضية واكتسب خبرة محاسبية حقيقية
         </h1>
 
-        <p className="mt-8 max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          BMK يمنحك بيئة عمل كاملة — موظفين، مدراء، عملاء، أنظمة ERP حقيقية، ومهام يومية —
-          حتى تبني خبرة مهنية موثّقة قبل أن يسألك أحد "عندك خبرة؟".
+        <p className="mx-auto mt-7 max-w-3xl text-pretty text-lg leading-9 text-cream/72 sm:text-xl md:text-2xl md:leading-10">
+          BMK تسد الفجوة بين التعليم الأكاديمي وسوق العمل من خلال محاكاة واقعية للأنظمة المحاسبية والمالية والضرائب والتدقيق.
         </p>
 
-        <div className="mt-10 flex flex-wrap items-center gap-4">
+        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             to="/auth"
-            className="group inline-flex items-center gap-3 rounded-full px-7 py-4 text-base font-semibold transition-transform hover:-translate-y-0.5"
-            style={{ background: ink, color: cream }}
+            className="group inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 text-lg font-bold text-navy-deep shadow-[0_18px_50px_color-mix(in_oklab,var(--gold)_22%,transparent)] transition hover:-translate-y-0.5 hover:bg-gold-soft sm:w-auto"
           >
-            ابدأ رحلتك مجاناً
-            <ArrowUpLeft className="h-5 w-5 transition-transform group-hover:rotate-12" />
+            ابدأ رحلتك المجانية
+            <ArrowLeft className="h-5 w-5 transition group-hover:-translate-x-1" />
           </Link>
           <Link
-            to="/about"
-            className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-base font-medium hover:bg-black/5"
-            style={{ borderColor: `${ink}33` }}
+            to="/simulation"
+            className="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-gold/45 bg-navy/45 px-8 py-4 text-lg font-semibold text-cream backdrop-blur transition hover:border-gold hover:bg-navy-light/35 sm:w-auto"
           >
-            <Play className="h-4 w-4" />
-            كيف تعمل المنصة؟
+            <PlayCircle className="h-5 w-5 text-gold" />
+            شاهد المحاكاة
           </Link>
         </div>
 
-        {/* asymmetric stat card cluster */}
-        <div className="mt-20 grid grid-cols-12 gap-4 md:gap-6">
-          <StatBlock className="col-span-6 md:col-span-3" k="14+" v="محاكي أنظمة ERP" bg={forest} fg={cream} />
-          <StatBlock className="col-span-6 md:col-span-3" k="110+" v="مهارة ذكاء اصطناعي" bg={sand} fg={ink} />
-          <StatBlock className="col-span-6 md:col-span-4" k="34" v="معيار IFRS / IPSAS بشرح عميق" bg={clay} fg="#fff" />
-          <StatBlock className="col-span-6 md:col-span-2" k="24" v="تطبيق داخل سطح المكتب الافتراضي" bg={ink} fg={cream} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg: string; fg: string; className?: string }) {
-  return (
-    <div className={`rounded-3xl p-6 md:p-8 ${className}`} style={{ background: bg, color: fg }}>
-      <div className="text-4xl md:text-5xl" style={{ fontFamily: "'DM Serif Display', serif" }}>{k}</div>
-      <div className="mt-2 text-sm md:text-base opacity-90 leading-snug">{v}</div>
-    </div>
-  );
-}
-
-/* ---------------- MARQUEE ---------------- */
-function MarqueeStrip() {
-  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "P2P Cycle", "O2C Cycle", "AI Interviews", "NFT Certificates"];
-  return (
-    <section className="border-y" style={{ borderColor: `${ink}18`, background: cream }}>
-      <div className="overflow-hidden py-5">
-        <div className="flex animate-[marquee_40s_linear_infinite] gap-10 whitespace-nowrap">
-          {[...items, ...items, ...items].map((t, i) => (
-            <span key={i} className="text-sm md:text-base opacity-70 inline-flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: clay }} />
-              {t}
+        <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-cream/64 md:text-base">
+          {proof.map((item) => (
+            <span key={item} className="inline-flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-gold" />
+              {item}
             </span>
           ))}
         </div>
-      </div>
-      <style>{`@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-33.333%) } }`}</style>
-    </section>
-  );
-}
 
-/* ---------------- PROOF / BENTO WHY ---------------- */
-function ProofBento() {
-  return (
-    <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
-      <div className="grid grid-cols-12 gap-6 items-end mb-14">
-        <div className="col-span-12 md:col-span-7">
-          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
-          <h2 className="mt-4 text-4xl md:text-6xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
-            ليست كورسات. <em style={{ color: clay }}>وظيفة كاملة</em> قبل الوظيفة.
-          </h2>
-        </div>
-        <p className="col-span-12 md:col-span-5 text-base md:text-lg opacity-75">
-          ما ستحصل عليه هنا لن تجده في يوتيوب ولا في شهادة تدريبية: بيئة عمل نابضة تُشبه أوّل يوم لك في شركة عالمية،
-          مع مدير يراجع أدائك وذكاء اصطناعي يقيس تقدّمك لحظة بلحظة.
+        <p className="mx-auto mt-11 max-w-2xl text-balance text-lg italic leading-8 text-gold/90 md:text-xl">
+          From Learning to Professional Experience · من التعلم إلى الخبرة المهنية
         </p>
-      </div>
 
-      <div className="grid grid-cols-12 gap-5">
-        <BentoCard className="col-span-12 md:col-span-7 md:row-span-2" bg={ink} fg={cream}
-          icon={<Building2 className="h-6 w-6" />}
-          eyebrow="سطح مكتب افتراضي"
-          title="شركة كاملة تفتح على شاشتك."
-          body="بريد إلكتروني حقيقي، اجتماعات، مهام يومية تُولّد تلقائياً، 24 تطبيقاً محاسبياً ومالياً — كأنك موظف من اليوم الأول."
-          accent={clay}
-        />
-        <BentoCard className="col-span-12 md:col-span-5" bg={sand} fg={ink}
-          icon={<Bot className="h-6 w-6" />}
-          eyebrow="مقابلة عمل ذكية"
-          title="مقابلة صوتية أو مرئية بذكاء اصطناعي."
-          body="أسئلة معايَرة بحسب رتبة الوظيفة، وتقييم فوري ينتهي بعرض عمل رقمي." accent={clay} />
-        <BentoCard className="col-span-6 md:col-span-3" bg={clay} fg="#fff"
-          icon={<LineChart className="h-6 w-6" />}
-          eyebrow="ERP حقيقي"
-          title="SAP · Oracle · QuickBooks."
-          body="شاشات مطابقة، أكواد معاملات حقيقية (XK01 / ME21N)، وقيود تُولَّد آلياً."
-          accent="#fff" />
-        <BentoCard className="col-span-6 md:col-span-2" bg={forest} fg={cream}
-          icon={<GraduationCap className="h-5 w-5" />}
-          eyebrow="أكاديميات"
-          title="IFRS + IPSAS بعمق."
-          body="34 معياراً بشرح تحريري وتمارين تفاعلية."
-          accent={clay} />
-        <BentoCard className="col-span-12 md:col-span-5" bg="#fff" fg={ink}
-          icon={<ShieldCheck className="h-6 w-6" />}
-          eyebrow="شهادات موثّقة"
-          title="شهادة PDF + NFT قابلة للتحقق."
-          body="خبرة يستطيع صاحب العمل التأكد منها بضغطة زر." accent={clay} />
+        <div className="mx-auto mt-14 w-full max-w-5xl overflow-hidden rounded-[2rem] border border-gold/35 bg-card/55 shadow-2xl shadow-navy-deep/60 backdrop-blur">
+          <video
+            className="aspect-[16/7] w-full object-cover opacity-95"
+            src={heroMarketing.url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="عرض مرئي لمحاكاة BMK المهنية"
+          />
+        </div>
       </div>
     </section>
   );
 }
 
-function BentoCard({
-  className = "", bg, fg, icon, eyebrow, title, body, accent,
-}: { className?: string; bg: string; fg: string; icon: React.ReactNode; eyebrow: string; title: string; body: string; accent: string }) {
+function TrustBar() {
+  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "IFRS", "IPSAS", "AI Interview", "Virtual Office"];
   return (
-    <div className={`rounded-3xl p-7 md:p-9 flex flex-col justify-between min-h-[220px] ${className}`} style={{ background: bg, color: fg }}>
-      <div className="flex items-center justify-between">
-        <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] opacity-80">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full" style={{ background: `${accent}22`, color: accent }}>{icon}</span>
-          {eyebrow}
-        </div>
+    <section className="border-y border-border/40 bg-navy-deep/80 py-5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-5 text-sm font-semibold text-cream/62 sm:px-6 lg:px-8">
+        {items.map((item) => (
+          <span key={item} className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+            {item}
+          </span>
+        ))}
       </div>
-      <div className="mt-8">
-        <h3 className="text-2xl md:text-3xl leading-tight" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>{title}</h3>
-        <p className="mt-3 text-sm md:text-base opacity-80 leading-relaxed">{body}</p>
-      </div>
-    </div>
+    </section>
   );
 }
 
-/* ---------------- SIMULATORS ---------------- */
-function SimulatorsSection() {
-  const sims = [
-    { name: "SAP S/4HANA", tag: "Fiori UX", note: "دورة P2P كاملة بأكواد المعاملات الحقيقية." },
-    { name: "Oracle Fusion", tag: "Redwood", note: "إدارة أصول ثابتة، ذمم، وحسابات عامة." },
-    { name: "QuickBooks", tag: "SMB", note: "محاكاة كاملة لشركة صغيرة/متوسطة." },
-    { name: "Dynamics 365", tag: "Enterprise", note: "تقارير مالية IFRS جاهزة." },
+function SimulationPreview() {
+  const cards = [
+    { icon: <MonitorCog className="h-6 w-6" />, title: "محاكي برامج محاسبية", text: "شاشات تدريب تحاكي طريقة عمل SAP و Oracle و QuickBooks من القيود حتى التقارير." },
+    { icon: <BriefcaseBusiness className="h-6 w-6" />, title: "شركة افتراضية كاملة", text: "عملاء، موردون، بنوك، مخزون، أصول ثابتة، وفواتير مرتبطة بنشاط الشركة." },
+    { icon: <Bot className="h-6 w-6" />, title: "مدير ومقابلات بالذكاء الاصطناعي", text: "أسئلة مرتبطة بالوظيفة، تقييم أداء، وتوصيات تدريب بعد المقابلة." },
   ];
+
   return (
-    <section style={{ background: ink, color: cream }} className="py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
-          <h2 className="text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
-            محاكيات ERP <em style={{ color: clay }}>مطابقة 100%</em> للأنظمة الحقيقية.
-          </h2>
-          <Link to="/simulation" className="text-sm underline underline-offset-4 opacity-80 hover:opacity-100">استكشف كل المحاكيات ←</Link>
+    <section className="bg-navy py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <div>
+            <span className="inline-flex rounded-full border border-gold/35 px-4 py-2 text-sm font-semibold text-gold">
+              تجربة عمل لا تشبه الكورسات
+            </span>
+            <h2 className="mt-6 text-balance text-4xl font-extrabold leading-tight text-cream md:text-6xl">
+              افتح سطح مكتبك الافتراضي وابدأ يومك كموظف فعلي.
+            </h2>
+            <p className="mt-5 text-lg leading-9 text-cream/70">
+              بدلاً من مشاهدة شرح طويل فقط، تستلم بريد عمل، تنفّذ مهمة مالية، تدخل نظام ERP، وتراجع نتيجتك مع مدير افتراضي.
+            </p>
+            <Link to="/workspace" className="mt-8 inline-flex items-center gap-2 font-bold text-gold hover:text-gold-soft">
+              انتقل إلى سطح المكتب <ChevronLeft className="h-5 w-5" />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {cards.map((card, index) => (
+              <article
+                key={card.title}
+                className={`rounded-2xl border border-border/60 bg-card/80 p-6 shadow-xl shadow-navy-deep/25 ${index === 0 ? "sm:col-span-2" : ""}`}
+              >
+                <div className="mb-7 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold">
+                  {card.icon}
+                </div>
+                <h3 className="text-2xl font-bold text-cream">{card.title}</h3>
+                <p className="mt-3 leading-8 text-cream/68">{card.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-          {sims.map((s) => (
-            <div key={s.name} className="group rounded-3xl p-6 border transition-colors hover:bg-white/5" style={{ borderColor: `${cream}22` }}>
-              <div className="text-xs uppercase tracking-[0.25em] opacity-60">{s.tag}</div>
-              <div className="mt-4 text-2xl" style={{ fontFamily: "'DM Serif Display', serif" }}>{s.name}</div>
-              <p className="mt-3 text-sm opacity-75 leading-relaxed">{s.note}</p>
-              <div className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: clay }}>
-                جرّب المحاكي <ArrowUpLeft className="h-4 w-4" />
-              </div>
+      </div>
+    </section>
+  );
+}
+
+function ExperienceGrid() {
+  const blocks = [
+    { n: "24", label: "تطبيق داخل سطح المكتب الافتراضي" },
+    { n: "14+", label: "محاكي ERP وأنظمة أعمال" },
+    { n: "34", label: "معيار IFRS و IPSAS بشرح عميق" },
+    { n: "110+", label: "مهارة ذكاء اصطناعي للتدريب والتقييم" },
+  ];
+
+  return (
+    <section className="bg-navy-deep py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="grid gap-5 md:grid-cols-4">
+          {blocks.map((block) => (
+            <div key={block.label} className="rounded-2xl border border-gold/24 bg-navy/70 p-7 text-center">
+              <div className="text-5xl font-extrabold text-gold md:text-6xl">{block.n}</div>
+              <p className="mt-4 leading-7 text-cream/68">{block.label}</p>
             </div>
           ))}
         </div>
@@ -239,75 +208,70 @@ function SimulatorsSection() {
   );
 }
 
-/* ---------------- JOURNEY ---------------- */
-function JourneySection() {
+function Journey() {
   const steps = [
-    { n: "01", t: "أنشئ حسابك", d: "نبني ملفك المهني ونحلّل مستواك بالذكاء الاصطناعي." },
-    { n: "02", t: "مقابلة افتراضية", d: "صوت أو فيديو مع مقيّم AI — تقييم فوري." },
-    { n: "03", t: "عرض وعقد عمل", d: "شروط، ساعات، ومسار تدريبي مُخصَّص." },
-    { n: "04", t: "ابدأ الدوام", d: "مهام يومية، ERP حقيقي، مدير يتابعك." },
-    { n: "05", t: "شهادة موثّقة", d: "PDF + NFT + سجل خبرة قابل للتحقق." },
+    { icon: <GraduationCap className="h-6 w-6" />, title: "تعرف على رحلتك", text: "Onboarding تفاعلي يشرح المراحل، النقاط، المهام، وطريقة التقدم." },
+    { icon: <Building2 className="h-6 w-6" />, title: "ادخل شركة افتراضية", text: "بيانات حقيقية للتدريب حسب القطاع: عملاء، موردون، مخزون، بنوك، وأصول." },
+    { icon: <ShieldCheck className="h-6 w-6" />, title: "أنهِ المهام واحصل على إثبات", text: "تقييم عملي، سجل أداء، وشهادة قابلة للتحقق بعد إتمام المسار." },
   ];
-  return (
-    <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
-      <div className="text-xs uppercase tracking-[0.3em] opacity-60">الرحلة</div>
-      <h2 className="mt-4 text-4xl md:text-6xl leading-tight max-w-3xl" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
-        من التسجيل إلى <em style={{ color: clay }}>خبرة حقيقية</em> — خمس محطات.
-      </h2>
-      <ol className="mt-14 grid grid-cols-1 md:grid-cols-5 gap-4">
-        {steps.map((s, i) => (
-          <li key={s.n} className="relative rounded-2xl p-6 border" style={{ borderColor: `${ink}18`, background: i % 2 ? sand : "#fff" }}>
-            <div className="text-5xl" style={{ fontFamily: "'DM Serif Display', serif", color: clay }}>{s.n}</div>
-            <div className="mt-4 text-lg font-semibold">{s.t}</div>
-            <p className="mt-2 text-sm opacity-75">{s.d}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
 
-/* ---------------- TESTIMONIAL ---------------- */
-function TestimonialSection() {
   return (
-    <section className="py-24 md:py-32" style={{ background: sand }}>
-      <div className="mx-auto max-w-5xl px-6 text-center">
-        <div className="flex justify-center gap-1 mb-8" style={{ color: clay }}>
-          {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
+    <section className="bg-background py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="text-sm font-bold text-gold">رحلة واضحة من أول تسجيل</span>
+          <h2 className="mt-4 text-balance text-4xl font-extrabold leading-tight md:text-6xl">
+            من التعلم إلى الخبرة المهنية في مسار ممتع يشبه اللعبة.
+          </h2>
         </div>
-        <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
-          "أوّل مرة أحس إني <em style={{ color: clay }}>فعلاً اشتغلت</em> قبل ما أشتغل.
-          خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
-        </blockquote>
-        <div className="mt-8 text-sm opacity-70">— خرّيج محاسبة، أول تعيين خلال 6 أسابيع</div>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <article key={step.title} className="relative rounded-2xl border border-border/60 bg-card/75 p-7">
+              <div className="mb-8 flex items-center justify-between">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-navy-deep">
+                  {step.icon}
+                </div>
+                <span className="text-4xl font-black text-gold/35">0{index + 1}</span>
+              </div>
+              <h3 className="text-2xl font-bold">{step.title}</h3>
+              <p className="mt-3 leading-8 text-cream/68">{step.text}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-12 rounded-[2rem] border border-gold/25 bg-navy-deep/70 p-8 text-center md:p-10">
+          <div className="mb-5 flex justify-center gap-1 text-gold">
+            {[...Array(5)].map((_, index) => (
+              <Star key={index} className="h-5 w-5 fill-current" />
+            ))}
+          </div>
+          <blockquote className="mx-auto max-w-4xl text-balance text-2xl font-bold leading-10 md:text-4xl md:leading-[1.45]">
+            “أول مرة أشعر أني أعمل فعلاً داخل شركة قبل أول وظيفة — المهام، الأنظمة، والمدير الافتراضي جعلوا التدريب تجربة حقيقية.”
+          </blockquote>
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- FINAL CTA ---------------- */
-function FinalCTA() {
+function FinalCta() {
   return (
-    <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
-      <div className="rounded-[36px] p-10 md:p-20 relative overflow-hidden" style={{ background: ink, color: cream }}>
-        <div aria-hidden className="absolute -top-20 -right-20 h-96 w-96 rounded-full blur-3xl opacity-40" style={{ background: clay }} />
-        <div className="relative grid md:grid-cols-2 gap-10 items-end">
-          <h2 className="text-4xl md:text-6xl leading-[1.05]" style={{ fontFamily: "'DM Serif Display','Amiri', serif" }}>
-            وظيفتك الأولى تبدأ اليوم — <em style={{ color: clay }}>افتراضياً</em>.
-          </h2>
-          <div>
-            <p className="opacity-80 mb-8 text-lg">
-              انضم لآلاف المتدرّبين الذين يبنون خبرتهم داخل BMK. مجاناً للبدء، بدون بطاقة ائتمان.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link to="/auth" className="inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold" style={{ background: clay, color: "#fff" }}>
-                <Sparkles className="h-5 w-5" /> أنشئ حسابك المجاني
-              </Link>
-              <Link to="/career-paths" className="inline-flex items-center gap-2 rounded-full border px-6 py-4" style={{ borderColor: `${cream}33`, color: cream }}>
-                <Briefcase className="h-4 w-4" /> استعرض المسارات المهنية
-              </Link>
-            </div>
-          </div>
+    <section className="bg-navy-deep px-5 py-20 text-center sm:px-6 md:py-28 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <h2 className="text-balance text-4xl font-extrabold leading-tight md:text-6xl">
+          جاهز تبدأ أول يوم عمل افتراضي؟
+        </h2>
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-cream/70">
+          أنشئ حسابك، اختر مسارك، وخذ تجربة مهنية قابلة للقياس قبل دخول سوق العمل.
+        </p>
+        <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
+          <Link to="/auth" className="inline-flex items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 font-bold text-navy-deep hover:bg-gold-soft">
+            ابدأ الآن مجاناً <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <Link to="/about" className="inline-flex items-center justify-center rounded-2xl border border-border px-8 py-4 font-semibold text-cream hover:border-gold hover:text-gold">
+            اعرف أكثر عن BMK
+          </Link>
         </div>
       </div>
     </section>
