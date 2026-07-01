@@ -66,12 +66,12 @@ function HomePage() {
                 BMK — From Learning to Professional Experience
               </span>
               <h1
-                className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.15] mb-6"
-                style={{ fontFamily: FONT_SERIF }}
+                className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6"
+                style={{ fontFamily: FONT_SERIF, lineHeight: 1.35 }}
               >
-                لا تَدرُس المحاسبة،
-                <br />
-                <span style={{ color: PINK }}>عِش تفاصيلها</span> كأنك في قلب العمل.
+                <span className="block">لا تَدرُس المحاسبة،</span>
+                <span className="block" style={{ color: PINK }}>عِش تفاصيلها</span>
+                <span className="block">كأنك في قلب العمل.</span>
               </h1>
               <p
                 className="text-base md:text-xl leading-relaxed max-w-2xl opacity-90"
