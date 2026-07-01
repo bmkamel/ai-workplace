@@ -51,10 +51,10 @@ function Hero() {
 
       <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-24 md:pt-28 md:pb-32">
         {/* eyebrow */}
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-3 text-sm flex-wrap">
           <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `${ink}22` }}>
             <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: clay }} />
-            الجيل الجديد من تعلّم المحاسبة والمالية
+            صُنعت للخليج والشرق الأوسط · SA · AE · KW · QA · OM · BH
           </span>
           <span className="hidden md:inline text-xs opacity-60">From Learning → Professional Experience</span>
         </div>
@@ -64,15 +64,17 @@ function Hero() {
           className="mt-8 text-[30px] leading-[1.5] md:text-[64px] md:leading-[1.25] tracking-tight"
           style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}
         >
-          تدرّب داخل <span style={{ color: clay }}>شركة افتراضية</span>
+          خبرة <span style={{ color: clay }}>محاسب خليجي</span> جاهز للسوق
           <br />
-          قبل أن تُوقّع أوّل عقد عمل.
+          قبل أوّل مقابلة عمل في الرياض أو دبي.
         </h1>
 
         <p className="mt-8 max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          BMK يمنحك بيئة عمل كاملة — موظفين، مدراء، عملاء، أنظمة ERP حقيقية، ومهام يومية —
-          حتى تبني خبرة مهنية موثّقة قبل أن يسألك أحد "عندك خبرة؟".
+          BMK يُدرّبك داخل شركات افتراضية بمعايير السوق الخليجي — فوترة إلكترونية ZATCA،
+          ضريبة الشركات الإماراتية، ضريبة القيمة المضافة الخليجية، وأنظمة SAP و Oracle
+          كما تعمل فعلاً في أرامكو، إعمار، والقابضة.
         </p>
+
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
