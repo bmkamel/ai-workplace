@@ -5,8 +5,9 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "عن BMK — منصة المحاكاة المهنية بالذكاء الاصطناعي" },
-      { name: "description", content: "قصة BMK: لماذا بنينا أوّل بيئة عمل افتراضية عربية للمحاسبين والماليين، وكيف نحوّل التعلّم إلى خبرة موثّقة." },
+      { title: "عن BMK — منصة المحاكاة المهنية للخليج والشرق الأوسط" },
+      { name: "description", content: "قصة BMK: أوّل بيئة عمل افتراضية للمحاسبين والماليين في السعودية والإمارات ودول الخليج — امتثال ZATCA و FTA و SOCPA، وشركات على نمط أرامكو وإعمار وأدنوك." },
+
     ],
   }),
 });
@@ -37,15 +38,17 @@ function Manifesto() {
     <section className="relative overflow-hidden">
       <div aria-hidden className="absolute -top-20 left-1/2 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-3xl opacity-40" style={{ background: `radial-gradient(circle, ${clay}33, transparent 60%)` }} />
       <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-20 text-center">
-        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · 2026</div>
+        <div className="text-xs uppercase tracking-[0.35em] opacity-70">Manifesto · Gulf 2026</div>
         <h1 className="mt-8 text-4xl md:text-7xl leading-[1.25] tracking-tight" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          نحن لا نُعلّم المحاسبة.<br />
-          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span>.
+          مبنيّة للخليج.<br />
+          نحن <span style={{ color: clay }}>نُوظّفك افتراضياً</span> في الرياض ودبي.
         </h1>
         <p className="mt-10 mx-auto max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          آلاف الخرّيجين يدخلون سوق العمل بشهادات جامعية وبدون خبرة عملية. BMK يُلغي هذه الفجوة —
-          يمنحك شركة كاملة، مدير، عملاء، وأنظمة ERP حقيقية تعمل عليها كل يوم.
+          من خرّيجي السعودية والإمارات والكويت وقطر وعُمان والبحرين — تدخل BMK بشهادة،
+          وتخرج بخبرة معتمدة على معايير ZATCA و FTA و SOCPA، وأنظمة SAP و Oracle
+          كما تعمل في كبرى شركات المنطقة.
         </p>
+
       </div>
     </section>
   );
@@ -71,18 +74,19 @@ function StoryEditorial() {
         </div>
         <div className="col-span-12 md:col-span-7 space-y-6 text-lg leading-[1.9] opacity-90">
           <p>
-            رأينا محاسبين خرّيجين يقفون أمام أول شاشة SAP في حياتهم ولا يعرفون من أين يبدؤون.
-            رأينا مسؤولي توظيف يرفضون سِيَراً ذاتية لامعة لأنها "بلا خبرة".
-            ورأينا شركات تنفق ملايين لتدريب موظفين من الصفر.
+            رأينا خرّيجي المحاسبة في الرياض وجدة والدمام يقفون أمام أول شاشة SAP في أرامكو أو سابك ولا يعرفون من أين يبدؤون.
+            رأينا شركات في دبي وأبوظبي ترفض سِيَراً ذاتية لامعة لأنها "بلا خبرة".
+            ورأينا شركات خليجية تُنفق ملايين الريالات والدراهم لتدريب موظفين من الصفر على ZATCA و FTA.
           </p>
           <p>
-            فسألنا: ماذا لو صنعنا شركة كاملة داخل المتصفح؟ شركة لها عملاء وموردون وميزانية،
-            ولها مدير مالي يُراسلك على البريد كل صباح ويسألك عن قيود إثبات الإيراد؟
+            فسألنا: ماذا لو صنعنا شركة خليجية كاملة داخل المتصفح؟ شركة بعملاء بالريال والدرهم،
+            بفواتير إلكترونية معتمدة من ZATCA، ومدير مالي يُراسلك على البريد كل صباح ويسألك عن قيود إثبات الإيراد وفق IFRS 15؟
           </p>
           <p>
             هكذا وُلد BMK — <span style={{ color: clay, fontWeight: 600 }}>ليس منصة تعليم</span>،
-            بل <span style={{ color: clay, fontWeight: 600 }}>وظيفة كاملة</span> تحدث قبل أن يكتب أحد على سيرتك الذاتية.
+            بل <span style={{ color: clay, fontWeight: 600 }}>وظيفة خليجية كاملة</span> تحدث قبل أن يكتب أحد على سيرتك الذاتية.
           </p>
+
         </div>
       </div>
     </section>
@@ -92,9 +96,10 @@ function StoryEditorial() {
 /* -------- PILLARS BENTO -------- */
 function PillarsSection() {
   const pillars = [
-    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نُصبح المسار الافتراضي الأول للمحاسبين والماليين في المنطقة قبل دخول سوق العمل." },
-    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة مهنية موثّقة عبر محاكاة واقعية وذكاء اصطناعي." },
-    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الصدق مع المستخدم، الجودة قبل السرعة، والاعتراف بأن التعلّم يجب أن يُشبه العمل الحقيقي." },
+    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نكون المسار الافتراضي الأول لمحاسبي وماليّي الخليج والشرق الأوسط قبل دخول سوق العمل." },
+    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة موثّقة معتمدة على معايير ZATCA و FTA و SOCPA و IFRS." },
+    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الجودة الخليجية، الصدق مع المستخدم، وبيئة عمل تُحاكي واقع شركات المنطقة من الرياض إلى الدوحة." },
+
   ];
   return (
     <section className="mx-auto max-w-7xl px-6 py-24">
@@ -182,9 +187,11 @@ function TeamNoteSection() {
             بُنيت BMK بواسطة محاسبين قبل أن يبنيها مبرمجون.
           </h2>
           <p className="mt-6 text-lg opacity-80 leading-relaxed">
-            كل معيار تراه، كل قيد يُولَّد، كل شاشة ERP، مرّت على يد خبراء IFRS واستشاريي SAP و Oracle
-            قبل أن يلمسها مهندس واحد. لهذا BMK يُشبه العمل — لأنه بُني من داخل العمل.
+            كل معيار تراه، كل قيد يُولَّد، كل شاشة ERP، مرّت على يد محاسبين قانونيين خليجيين
+            (SOCPA · CPA) واستشاريي SAP و Oracle عملوا في أرامكو، إعمار، أدنوك، والقابضة
+            قبل أن يلمسها مهندس واحد. لهذا BMK يُشبه العمل الخليجي — لأنه بُني من داخله.
           </p>
+
         </div>
       </div>
     </section>

@@ -51,10 +51,10 @@ function Hero() {
 
       <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-24 md:pt-28 md:pb-32">
         {/* eyebrow */}
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-3 text-sm flex-wrap">
           <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1" style={{ borderColor: `${ink}22` }}>
             <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: clay }} />
-            الجيل الجديد من تعلّم المحاسبة والمالية
+            صُنعت للخليج والشرق الأوسط · SA · AE · KW · QA · OM · BH
           </span>
           <span className="hidden md:inline text-xs opacity-60">From Learning → Professional Experience</span>
         </div>
@@ -64,15 +64,17 @@ function Hero() {
           className="mt-8 text-[30px] leading-[1.5] md:text-[64px] md:leading-[1.25] tracking-tight"
           style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}
         >
-          تدرّب داخل <span style={{ color: clay }}>شركة افتراضية</span>
+          خبرة <span style={{ color: clay }}>محاسب خليجي</span> جاهز للسوق
           <br />
-          قبل أن تُوقّع أوّل عقد عمل.
+          قبل أوّل مقابلة عمل في الرياض أو دبي.
         </h1>
 
         <p className="mt-8 max-w-2xl text-lg md:text-xl opacity-80 leading-relaxed">
-          BMK يمنحك بيئة عمل كاملة — موظفين، مدراء، عملاء، أنظمة ERP حقيقية، ومهام يومية —
-          حتى تبني خبرة مهنية موثّقة قبل أن يسألك أحد "عندك خبرة؟".
+          BMK يُدرّبك داخل شركات افتراضية بمعايير السوق الخليجي — فوترة إلكترونية ZATCA،
+          ضريبة الشركات الإماراتية، ضريبة القيمة المضافة الخليجية، وأنظمة SAP و Oracle
+          كما تعمل فعلاً في أرامكو، إعمار، والقابضة.
         </p>
+
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
@@ -116,7 +118,7 @@ function StatBlock({ k, v, bg, fg, className = "" }: { k: string; v: string; bg:
 
 /* ---------------- MARQUEE ---------------- */
 function MarqueeStrip() {
-  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "P2P Cycle", "O2C Cycle", "AI Interviews", "NFT Certificates"];
+  const items = ["ZATCA e-Invoicing", "UAE Corporate Tax 9%", "GCC VAT", "SAP S/4HANA", "Oracle Fusion", "QuickBooks", "Microsoft Dynamics 365", "Odoo", "IFRS 15", "IPSAS 33", "SOCPA", "ADGM · DIFC", "AI Interviews", "NFT Certificates"];
   return (
     <section className="border-y" style={{ borderColor: `${ink}18`, background: cream }}>
       <div className="overflow-hidden py-5">
@@ -140,15 +142,16 @@ function ProofBento() {
     <section className="mx-auto max-w-7xl px-6 py-24 md:py-32">
       <div className="grid grid-cols-12 gap-6 items-end mb-14">
         <div className="col-span-12 md:col-span-7">
-          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK</div>
+          <div className="text-xs uppercase tracking-[0.3em] opacity-60">لماذا BMK · صُنعت للخليج</div>
           <h2 className="mt-4 text-2xl md:text-4xl leading-[1.5]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> قبل الوظيفة.
+            ليست كورسات. <span style={{ color: clay }}>وظيفة كاملة</span> في بيئة خليجية.
           </h2>
         </div>
         <p className="col-span-12 md:col-span-5 text-base md:text-lg opacity-75">
-          ما ستحصل عليه هنا لن تجده في يوتيوب ولا في شهادة تدريبية: بيئة عمل نابضة تُشبه أوّل يوم لك في شركة عالمية،
-          مع مدير يراجع أدائك وذكاء اصطناعي يقيس تقدّمك لحظة بلحظة.
+          شركات افتراضية بأسماء ومعاملات من قلب السوق — الرياض، جدة، دبي، أبوظبي، الدوحة، الكويت والمنامة.
+          فواتير بالريال والدرهم، امتثال ZATCA و FTA، ومدير افتراضي يتحدث لغتك المهنية.
         </p>
+
       </div>
 
       <div className="grid grid-cols-12 gap-5">
@@ -276,10 +279,11 @@ function TestimonialSection() {
           {[...Array(5)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
         </div>
         <blockquote className="text-3xl md:text-5xl leading-[1.2]" style={{ fontFamily: "'Tajawal','Cairo','DM Serif Display', sans-serif", fontWeight: 800, letterSpacing: '-0.02em' }}>
-          "أوّل مرة أحس إني <span style={{ color: clay }}>فعلاً اشتغلت</span> قبل ما أشتغل.
-          خرجت من BMK بخبرة تسنة كاملة قبل أوّل مقابلة."
+          "دخلت أوّل مقابلة في دبي وأنا <span style={{ color: clay }}>عارف SAP</span> وZATCA
+          كأني اشتغلت سنة. الفرق واضح من أوّل خمس دقائق."
         </blockquote>
-        <div className="mt-8 text-sm opacity-70">— خرّيج محاسبة، أول تعيين خلال 6 أسابيع</div>
+        <div className="mt-8 text-sm opacity-70">— محاسب سعودي، تعيين في شركة مقرها دبي خلال 6 أسابيع</div>
+
       </div>
     </section>
   );
