@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
+  ArrowRight,
   Sparkles,
   Target,
   Lightbulb,
@@ -16,35 +17,171 @@ import {
   Handshake,
   Link as LinkIcon,
 } from "lucide-react";
+import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "عن BMK — لماذا بنينا شركة افتراضية للتعلّم" },
+      { title: "About BMK — Why we built a virtual company for learning" },
       {
         name: "description",
         content:
-          "لا يحتاج العالم إلى المزيد من الدورات، بل إلى خبرة عمل حقيقية. قصة BMK ورؤيتنا لمستقبل المسارات المهنية.",
+          "The world doesn't need more courses — it needs real work experience. The BMK story and our vision for the future of careers.",
       },
-      { property: "og:title", content: "عن BMK" },
-      { property: "og:description", content: "الخبرة قبل أول يوم عمل." },
+      { property: "og:title", content: "About BMK" },
+      { property: "og:description", content: "Experience before your first day of work." },
     ],
   }),
 });
 
+const COPY = {
+  ar: {
+    badge: "عن المنصة",
+    heroTitle1: "نحن لا نُعلّم.",
+    heroTitle2: "نحن نُوظّفك.",
+    heroSub:
+      "داخل شركة افتراضية كاملة، مع مدير ذكي، وزملاء، وأنظمة ERP حقيقية — قبل أول يوم في وظيفتك الحقيقية.",
+    missionEyebrow: "مهمتنا",
+    missionA: "العالم لا يحتاج إلى المزيد من الدورات على الإنترنت.",
+    missionB: "يحتاج إلى خبرة عمل حقيقية.",
+    problemEyebrow: "المشكلة",
+    pillars: [
+      { t: "لدى الخرّيجين معرفة", d: "سنوات من الدراسة، شهادات لامعة، ومفاهيم محفوظة." },
+      { t: "أصحاب العمل يريدون خبرة", d: "مهارات عملية، قرارات حقيقية، وأداء موثّق." },
+      { t: "بينهما فجوة تُهدر المواهب", d: "أشخاص موهوبون لا يصلون إلى إمكاناتهم الحقيقية." },
+    ],
+    solutionEyebrow: "الحل",
+    solutionLead1: "بنينا مؤسسة افتراضية يصبح فيها المتعلّم",
+    solutionLead2: "موظّفاً",
+    solutionItems: [
+      { t: "شركة كاملة", d: "أقسام، عملاء، موردون، ميزانية." },
+      { t: "مدير ذكي", d: "يوجّه، يقيّم، ويعطي ملاحظات يومية." },
+      { t: "زملاء افتراضيون", d: "تعاون، اجتماعات، ورسائل." },
+      { t: "أنظمة ERP", d: "SAP و Oracle و Dynamics بشكل عملي." },
+    ],
+    philoEyebrow: "فلسفتنا",
+    pairs: [
+      ["لا تُشاهد.", "اعمل."],
+      ["لا تحفظ.", "مارِس."],
+      ["لا تدرس.", "عِش التجربة."],
+      ["لا تتعلّم وحدك.", "اعمل مع الذكاء الاصطناعي."],
+    ],
+    howEyebrow: "كيف يعمل",
+    how: [
+      "اختر مسارك المهني",
+      "تقييم بالذكاء الاصطناعي",
+      "الانضمام إلى شركة افتراضية",
+      "مهام أعمال حقيقية",
+      "تقييمات أداء يومية",
+      "الترقية",
+      "شهادة رقمية",
+      "جاهز لسوق العمل",
+    ],
+    futureEyebrow: "الرؤية المستقبلية",
+    future: [
+      "مديرون بالذكاء الاصطناعي",
+      "مرشد مهني ذكي",
+      "فرق متعدّدة اللاعبين",
+      "مؤسسات افتراضية موسّعة",
+      "سوق توظيف متكامل",
+      "شهادات بلوكشين",
+      "شراكات مؤسسية",
+      "بطولات عالمية",
+    ],
+    closeA: "الخبرة المهنية لا يجب أن تبدأ في يومك الأول بالعمل.",
+    closeB: "يجب أن تبدأ لحظة قرارك بناء مستقبلك.",
+    ctaStart: "ابدأ الآن",
+  },
+  en: {
+    badge: "About the platform",
+    heroTitle1: "We don't teach.",
+    heroTitle2: "We hire you.",
+    heroSub:
+      "Inside a full virtual company, with an AI manager, colleagues, and real ERP systems — before your first day on the real job.",
+    missionEyebrow: "Our mission",
+    missionA: "The world doesn't need more online courses.",
+    missionB: "It needs real work experience.",
+    problemEyebrow: "The problem",
+    pillars: [
+      { t: "Graduates have knowledge", d: "Years of study, bright degrees, memorized concepts." },
+      { t: "Employers want experience", d: "Practical skills, real decisions, documented performance." },
+      { t: "A gap that wastes talent", d: "Talented people never reach their full potential." },
+    ],
+    solutionEyebrow: "The solution",
+    solutionLead1: "We built a virtual enterprise where the learner becomes",
+    solutionLead2: "an employee",
+    solutionItems: [
+      { t: "A full company", d: "Departments, clients, vendors, budget." },
+      { t: "AI manager", d: "Guides, evaluates, and gives daily feedback." },
+      { t: "Virtual colleagues", d: "Collaboration, meetings, and messages." },
+      { t: "ERP systems", d: "SAP, Oracle, and Dynamics hands-on." },
+    ],
+    philoEyebrow: "Our philosophy",
+    pairs: [
+      ["Don't watch.", "Do."],
+      ["Don't memorize.", "Practice."],
+      ["Don't just study.", "Live the experience."],
+      ["Don't learn alone.", "Work with AI."],
+    ],
+    howEyebrow: "How it works",
+    how: [
+      "Choose your career path",
+      "AI assessment",
+      "Join a virtual company",
+      "Real business tasks",
+      "Daily performance reviews",
+      "Get promoted",
+      "Digital certificate",
+      "Ready for the market",
+    ],
+    futureEyebrow: "Future vision",
+    future: [
+      "AI executive team",
+      "Smart career mentor",
+      "Multiplayer teams",
+      "Expanded virtual enterprises",
+      "Integrated hiring marketplace",
+      "Blockchain certificates",
+      "Enterprise partnerships",
+      "Global tournaments",
+    ],
+    closeA: "Professional experience shouldn't start on your first day of work.",
+    closeB: "It should start the moment you decide to build your future.",
+    ctaStart: "Start now",
+  },
+} as const;
+
+type T = typeof COPY["ar"];
+
+const FUTURE_ICONS = [
+  <Brain />,
+  <Compass />,
+  <Users />,
+  <Building2 />,
+  <Handshake />,
+  <LinkIcon />,
+  <Network />,
+  <Trophy />,
+];
+
+const SOLUTION_ICONS = [<Building2 />, <Brain />, <Users />, <Network />];
+
 function AboutPage() {
+  const { lang, dir } = useLang();
+  const t = COPY[lang];
+  const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   return (
-    <div dir="rtl" className="relative min-h-screen overflow-x-hidden bg-navy-deep text-cream">
+    <div dir={dir} className="relative min-h-screen overflow-x-hidden bg-navy-deep text-cream">
       <Backdrop />
-      <Manifesto />
-      <Mission />
-      <Problem />
-      <Solution />
-      <Philosophy />
-      <HowItWorks />
-      <FutureVision />
-      <Closing />
+      <Manifesto t={t} />
+      <Mission t={t} />
+      <Problem t={t} />
+      <Solution t={t} />
+      <Philosophy t={t} />
+      <HowItWorks t={t} dir={dir} />
+      <FutureVision t={t} />
+      <Closing t={t} Arrow={Arrow} />
     </div>
   );
 }
@@ -72,9 +209,7 @@ function Backdrop() {
   );
 }
 
-/* ────────────────────── MANIFESTO ────────────────────── */
-
-function Manifesto() {
+function Manifesto({ t }: { t: T }) {
   return (
     <section className="relative flex min-h-[80vh] items-center px-5 py-24 sm:px-6 md:py-32 lg:px-8">
       <div className="mx-auto max-w-5xl text-center">
@@ -85,7 +220,7 @@ function Manifesto() {
           className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy/40 px-4 py-1.5 text-xs font-medium text-gold backdrop-blur-md md:text-sm"
         >
           <Sparkles className="h-3.5 w-3.5" />
-          عن المنصة
+          {t.badge}
         </motion.span>
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
@@ -93,10 +228,10 @@ function Manifesto() {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="mt-8 text-balance text-5xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-6xl md:text-7xl lg:text-8xl"
         >
-          نحن لا نُعلّم.
+          {t.heroTitle1}
           <br />
           <span className="bg-gradient-to-l from-gold via-gold-soft to-gold bg-clip-text text-transparent">
-            نحن نُوظّفك.
+            {t.heroTitle2}
           </span>
         </motion.h1>
         <motion.p
@@ -105,57 +240,45 @@ function Manifesto() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="mx-auto mt-8 max-w-2xl text-pretty text-lg leading-8 text-cream/70 md:text-xl"
         >
-          داخل شركة افتراضية كاملة، مع مدير ذكي، وزملاء، وأنظمة ERP حقيقية — قبل أول يوم في وظيفتك الحقيقية.
+          {t.heroSub}
         </motion.p>
       </div>
     </section>
   );
 }
 
-/* ────────────────────── MISSION ────────────────────── */
-
-function Mission() {
+function Mission({ t }: { t: T }) {
   return (
-    <StoryBlock eyebrow="مهمتنا" icon={<Target className="h-5 w-5" />}>
+    <StoryBlock eyebrow={t.missionEyebrow} icon={<Target className="h-5 w-5" />}>
       <div className="text-4xl font-extrabold leading-[1.2] text-cream md:text-6xl">
-        العالم لا يحتاج إلى المزيد من الدورات على الإنترنت.
+        {t.missionA}
         <br />
-        <span className="text-gold">يحتاج إلى خبرة عمل حقيقية.</span>
+        <span className="text-gold">{t.missionB}</span>
       </div>
     </StoryBlock>
   );
 }
 
-/* ────────────────────── PROBLEM ────────────────────── */
-
-function Problem() {
+function Problem({ t }: { t: T }) {
   return (
-    <StoryBlock eyebrow="المشكلة" icon={<Lightbulb className="h-5 w-5" />} muted>
+    <StoryBlock eyebrow={t.problemEyebrow} icon={<Lightbulb className="h-5 w-5" />} muted>
       <div className="grid gap-8 md:grid-cols-3">
-        <Pillar t="لدى الخرّيجين معرفة" d="سنوات من الدراسة، شهادات لامعة، ومفاهيم محفوظة." />
-        <Pillar t="أصحاب العمل يريدون خبرة" d="مهارات عملية، قرارات حقيقية، وأداء موثّق." />
-        <Pillar t="بينهما فجوة تُهدر المواهب" d="أشخاص موهوبون لا يصلون إلى إمكاناتهم الحقيقية." />
+        {t.pillars.map((p) => (
+          <Pillar key={p.t} t={p.t} d={p.d} />
+        ))}
       </div>
     </StoryBlock>
   );
 }
 
-/* ────────────────────── SOLUTION ────────────────────── */
-
-function Solution() {
-  const items = [
-    { icon: <Building2 />, t: "شركة كاملة", d: "أقسام، عملاء، موردون، ميزانية." },
-    { icon: <Brain />, t: "مدير ذكي", d: "يوجّه، يقيّم، ويعطي ملاحظات يومية." },
-    { icon: <Users />, t: "زملاء افتراضيون", d: "تعاون، اجتماعات، ورسائل." },
-    { icon: <Network />, t: "أنظمة ERP", d: "SAP و Oracle و Dynamics بشكل عملي." },
-  ];
+function Solution({ t }: { t: T }) {
   return (
-    <StoryBlock eyebrow="الحل" icon={<Compass className="h-5 w-5" />}>
+    <StoryBlock eyebrow={t.solutionEyebrow} icon={<Compass className="h-5 w-5" />}>
       <div className="mb-10 text-2xl leading-10 text-cream/80 md:text-3xl">
-        بنينا مؤسسة افتراضية يصبح فيها المتعلّم <span className="font-bold text-gold">موظّفاً</span>.
+        {t.solutionLead1} <span className="font-bold text-gold">{t.solutionLead2}</span>.
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((it, i) => (
+        {t.solutionItems.map((it, i) => (
           <motion.div
             key={it.t}
             initial={{ opacity: 0, y: 20 }}
@@ -165,7 +288,7 @@ function Solution() {
             className="rounded-3xl border border-border/50 bg-card/50 p-6 backdrop-blur"
           >
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
-              {it.icon}
+              {SOLUTION_ICONS[i]}
             </div>
             <div className="mt-4 text-lg font-bold text-cream">{it.t}</div>
             <div className="mt-1 text-sm text-cream/60">{it.d}</div>
@@ -176,19 +299,11 @@ function Solution() {
   );
 }
 
-/* ────────────────────── PHILOSOPHY ────────────────────── */
-
-function Philosophy() {
-  const pairs = [
-    ["لا تُشاهد.", "اعمل."],
-    ["لا تحفظ.", "مارِس."],
-    ["لا تدرس.", "عِش التجربة."],
-    ["لا تتعلّم وحدك.", "اعمل مع الذكاء الاصطناعي."],
-  ];
+function Philosophy({ t }: { t: T }) {
   return (
-    <StoryBlock eyebrow="فلسفتنا" icon={<Sparkles className="h-5 w-5" />} muted>
+    <StoryBlock eyebrow={t.philoEyebrow} icon={<Sparkles className="h-5 w-5" />} muted>
       <div className="space-y-6 md:space-y-8">
-        {pairs.map(([l, r], i) => (
+        {t.pairs.map(([l, r], i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0, x: -20 }}
@@ -206,24 +321,13 @@ function Philosophy() {
   );
 }
 
-/* ────────────────────── HOW IT WORKS ────────────────────── */
-
-const HOW = [
-  "اختر مسارك المهني",
-  "تقييم بالذكاء الاصطناعي",
-  "الانضمام إلى شركة افتراضية",
-  "مهام أعمال حقيقية",
-  "تقييمات أداء يومية",
-  "الترقية",
-  "شهادة رقمية",
-  "جاهز لسوق العمل",
-];
-
-function HowItWorks() {
+function HowItWorks({ t, dir }: { t: T; dir: "rtl" | "ltr" }) {
+  const border = dir === "rtl" ? "border-r pr-8" : "border-l pl-8";
+  const badgePos = dir === "rtl" ? "right-[-2.4rem]" : "left-[-2.4rem]";
   return (
-    <StoryBlock eyebrow="كيف يعمل" icon={<Rocket className="h-5 w-5" />}>
-      <ol className="relative mt-6 space-y-6 border-r border-gold/30 pr-8">
-        {HOW.map((step, i) => (
+    <StoryBlock eyebrow={t.howEyebrow} icon={<Rocket className="h-5 w-5" />}>
+      <ol className={`relative mt-6 space-y-6 border-gold/30 ${border}`}>
+        {t.how.map((step, i) => (
           <motion.li
             key={step}
             initial={{ opacity: 0, x: 20 }}
@@ -232,7 +336,7 @@ function HowItWorks() {
             transition={{ duration: 0.4, delay: i * 0.05 }}
             className="relative"
           >
-            <span className="absolute right-[-2.4rem] top-1 flex h-8 w-8 items-center justify-center rounded-full border border-gold bg-navy-deep text-xs font-bold text-gold">
+            <span className={`absolute ${badgePos} top-1 flex h-8 w-8 items-center justify-center rounded-full border border-gold bg-navy-deep text-xs font-bold text-gold`}>
               {String(i + 1).padStart(2, "0")}
             </span>
             <div className="text-xl font-semibold text-cream md:text-2xl">{step}</div>
@@ -243,26 +347,13 @@ function HowItWorks() {
   );
 }
 
-/* ────────────────────── FUTURE VISION ────────────────────── */
-
-const FUTURE = [
-  { icon: <Brain />, t: "مديرون بالذكاء الاصطناعي" },
-  { icon: <Compass />, t: "مرشد مهني ذكي" },
-  { icon: <Users />, t: "فرق متعدّدة اللاعبين" },
-  { icon: <Building2 />, t: "مؤسسات افتراضية موسّعة" },
-  { icon: <Handshake />, t: "سوق توظيف متكامل" },
-  { icon: <LinkIcon />, t: "شهادات بلوكشين" },
-  { icon: <Network />, t: "شراكات مؤسسية" },
-  { icon: <Trophy />, t: "بطولات عالمية" },
-];
-
-function FutureVision() {
+function FutureVision({ t }: { t: T }) {
   return (
-    <StoryBlock eyebrow="الرؤية المستقبلية" icon={<Award className="h-5 w-5" />} muted>
+    <StoryBlock eyebrow={t.futureEyebrow} icon={<Award className="h-5 w-5" />} muted>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {FUTURE.map((f, i) => (
+        {t.future.map((f, i) => (
           <motion.div
-            key={f.t}
+            key={f}
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -270,9 +361,9 @@ function FutureVision() {
             className="rounded-2xl border border-gold/25 bg-navy/50 p-5 text-center backdrop-blur transition hover:border-gold"
           >
             <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
-              {f.icon}
+              {FUTURE_ICONS[i]}
             </div>
-            <div className="mt-3 text-sm font-bold text-cream md:text-base">{f.t}</div>
+            <div className="mt-3 text-sm font-bold text-cream md:text-base">{f}</div>
           </motion.div>
         ))}
       </div>
@@ -280,9 +371,7 @@ function FutureVision() {
   );
 }
 
-/* ────────────────────── CLOSING ────────────────────── */
-
-function Closing() {
+function Closing({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
   return (
     <section className="relative px-5 py-28 text-center sm:px-6 md:py-40 lg:px-8">
       <div
@@ -300,10 +389,10 @@ function Closing() {
         transition={{ duration: 0.8 }}
         className="mx-auto max-w-4xl text-balance text-4xl font-extrabold leading-[1.15] text-cream md:text-6xl"
       >
-        الخبرة المهنية لا يجب أن تبدأ في يومك الأول بالعمل.
+        {t.closeA}
         <br />
         <span className="bg-gradient-to-l from-gold via-gold-soft to-gold bg-clip-text text-transparent">
-          يجب أن تبدأ لحظة قرارك بناء مستقبلك.
+          {t.closeB}
         </span>
       </motion.h2>
       <div className="mt-12">
@@ -311,15 +400,13 @@ function Closing() {
           to="/auth"
           className="group inline-flex items-center gap-3 rounded-2xl bg-gold px-10 py-5 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
         >
-          ابدأ الآن
-          <ArrowLeft className="h-5 w-5 transition group-hover:-translate-x-1" />
+          {t.ctaStart}
+          <Arrow className="h-5 w-5" />
         </Link>
       </div>
     </section>
   );
 }
-
-/* ────────────────────── STORY BLOCK ────────────────────── */
 
 function StoryBlock({
   eyebrow,
