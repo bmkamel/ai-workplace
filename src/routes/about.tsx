@@ -150,7 +150,7 @@ const COPY = {
     closeB: "It should start the moment you decide to build your future.",
     ctaStart: "Start now",
   },
-} as const;
+};
 
 type T = typeof COPY["ar"];
 

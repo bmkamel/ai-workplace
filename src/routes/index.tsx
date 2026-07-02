@@ -245,7 +245,7 @@ const COPY = {
     ctaFree: "Start free today",
     ctaStory: "Read our story →",
   },
-} as const;
+};
 
 const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "Power BI", "Excel", "QuickBooks", "Odoo", "ERPNext", "NetSuite"];
 
