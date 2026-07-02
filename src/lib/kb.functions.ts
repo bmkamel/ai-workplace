@@ -72,7 +72,6 @@ export const kbAsk = createServerFn({ method: "POST" })
     lang: z.enum(["ar", "en"]).default("en"),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.LOVABLE_API_KEY!;
     const vec = await embed(data.question);
     const { data: matches, error } = await context.supabase
       .rpc("kb_match_documents", { query_embedding: vec as any, match_count: 5, framework_filter: data.framework ?? undefined });
@@ -85,20 +84,16 @@ export const kbAsk = createServerFn({ method: "POST" })
       ? "أنت خبير محاسبي ومدقق محترف. أجب فقط بناءً على المصادر المرفقة. اذكر [Source N] بعد كل ادعاء. إذا لم تجد إجابة قل بصراحة."
       : "You are an expert IFRS/IPSAS accountant and auditor. Answer ONLY from the provided sources. Cite [Source N] after each claim. If sources do not cover the question, say so honestly.";
 
-    const res = await fetch(CHAT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: sys },
-          { role: "user", content: `Question: ${data.question}\n\nSources:\n${ctx || "(no matches)"}` },
-        ],
-      }),
+    const chat = await aiChat({
+      messages: [
+        { role: "system", content: sys },
+        { role: "user", content: `Question: ${data.question}\n\nSources:\n${ctx || "(no matches)"}` },
+      ],
+      operation: "kb_ask",
+      userId: context.user?.id,
+      agentCode: "kb-agent",
     });
-    if (!res.ok) throw new Error(`AI failed: ${res.status}`);
-    const json = await res.json();
-    const answer = json.choices?.[0]?.message?.content ?? "";
+    const answer = chat.content ?? "";
 
     return {
       answer,
