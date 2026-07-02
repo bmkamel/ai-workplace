@@ -199,8 +199,7 @@ async function resolveApiKey(providerCode: string, envKey: string | undefined): 
   }
 }
 
-export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
-  const providerCode = opts.provider ?? "lovable";
+async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
   const cfg = PROVIDER_DEFAULTS[providerCode];
   if (!cfg) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown AI provider: ${providerCode}`, provider: providerCode });
   const apiKey = await resolveApiKey(providerCode, cfg.envKey);
@@ -218,22 +217,15 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
   const maxRetries = Math.max(0, opts.maxRetries ?? 2);
-  const startedAt = Date.now();
   let lastErr: unknown;
   for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
     try {
       const { content, usage } = await callOnce(cfg, providerCode, body, headers);
       const latencyMs = Date.now() - startedAt;
       void logUsage({
-        user_id: opts.userId,
-        agent_code: opts.agentCode,
-        provider: providerCode,
-        model,
-        operation: opts.operation,
-        latency_ms: latencyMs,
-        usage,
-        status: "success",
-        metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
+        user_id: opts.userId, agent_code: opts.agentCode, provider: providerCode,
+        model, operation: opts.operation, latency_ms: latencyMs, usage,
+        status: "success", metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
       });
       return { content, provider: providerCode, model, attempts: attempt, usage, latencyMs };
     } catch (e) {
@@ -242,19 +234,137 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
       await sleep(400 * Math.pow(2.5, attempt - 1));
     }
   }
-  const latencyMs = Date.now() - startedAt;
-  void logUsage({
-    user_id: opts.userId,
-    agent_code: opts.agentCode,
-    provider: providerCode,
-    model,
-    operation: opts.operation,
-    latency_ms: latencyMs,
-    status: "error",
-    error_message: lastErr instanceof Error ? lastErr.message.slice(0, 500) : String(lastErr).slice(0, 500),
-    metadata: { code: lastErr instanceof AIGatewayError ? lastErr.code : "unknown", ...(opts.metadata ?? {}) },
-  });
   throw lastErr;
+}
+
+/**
+ * Primary entrypoint. When `opts.provider` is set, calls only that provider.
+ * When omitted, cascades through enabled providers in priority order (fallback chain).
+ * Missing keys or non-retryable upstream errors skip to the next provider automatically.
+ */
+export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
+  const startedAt = Date.now();
+
+  // Explicit provider — no fallback
+  if (opts.provider) {
+    try {
+      return await callProviderOnce(opts.provider, opts, startedAt);
+    } catch (err) {
+      void logUsage({
+        user_id: opts.userId, agent_code: opts.agentCode,
+        provider: opts.provider, model: opts.model ?? PROVIDER_DEFAULTS[opts.provider]?.model ?? "unknown",
+        operation: opts.operation, latency_ms: Date.now() - startedAt,
+        status: "error",
+        error_message: err instanceof Error ? err.message.slice(0, 500) : String(err).slice(0, 500),
+        metadata: { code: err instanceof AIGatewayError ? err.code : "unknown", ...(opts.metadata ?? {}) },
+      });
+      throw err;
+    }
+  }
+
+  // Auto-fallback chain: read enabled providers in priority order
+  const chain = await getProviderChain();
+  const errors: { provider: string; code: string; message: string }[] = [];
+  for (const providerCode of chain) {
+    try {
+      return await callProviderOnce(providerCode, opts, startedAt);
+    } catch (e) {
+      const code = e instanceof AIGatewayError ? e.code : "unknown";
+      const message = e instanceof Error ? e.message.slice(0, 300) : String(e);
+      errors.push({ provider: providerCode, code, message });
+      // payment_required and rate_limited are worth trying next provider; others too
+      continue;
+    }
+  }
+  // All providers failed
+  const summary = errors.map(e => `${e.provider}:${e.code}`).join(", ") || "no providers configured";
+  void logUsage({
+    user_id: opts.userId, agent_code: opts.agentCode,
+    provider: "chain", model: opts.model ?? "auto", operation: opts.operation,
+    latency_ms: Date.now() - startedAt, status: "error",
+    error_message: `All providers failed: ${summary}`,
+    metadata: { errors, ...(opts.metadata ?? {}) },
+  });
+  throw new AIGatewayError({
+    code: errors[0]?.code === "payment_required" ? "payment_required" : "upstream_error",
+    message: `All AI providers failed: ${summary}`,
+    provider: "chain",
+  });
+}
+
+let _chainCache: { chain: string[]; at: number } | null = null;
+
+async function getProviderChain(): Promise<string[]> {
+  // 30-second cache to avoid a DB round-trip on every call
+  if (_chainCache && Date.now() - _chainCache.at < 30_000) return _chainCache.chain;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("ai_providers")
+      .select("code, priority, status")
+      .eq("status", "available")
+      .order("priority", { ascending: true });
+    const chain = (data ?? [])
+      .map((r: { code: string }) => r.code)
+      .filter((c: string) => PROVIDER_DEFAULTS[c]);
+    // Fallback to lovable if no rows / DB unavailable
+    if (chain.length === 0) chain.push("lovable");
+    _chainCache = { chain, at: Date.now() };
+    return chain;
+  } catch {
+    return ["lovable"];
+  }
+}
+
+/** Force a refresh of the provider chain cache (call after admin updates priorities/status). */
+export function invalidateProviderChainCache(): void {
+  _chainCache = null;
+}
+
+/** Live probe: send a 1-token ping to each provider that has a key configured. Returns per-provider status. */
+export async function probeAllProviders(): Promise<Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }>> {
+  const results: Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }> = [];
+  for (const [code, cfg] of Object.entries(PROVIDER_DEFAULTS)) {
+    const apiKey = await resolveApiKey(code, cfg.envKey);
+    if (cfg.envKey && !apiKey) {
+      results.push({ provider: code, ok: false, latency_ms: 0, error: "missing_key" });
+      continue;
+    }
+    const started = Date.now();
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
+      const res = await fetch(cfg.url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [{ role: "user", content: "ping" }],
+          max_tokens: 1,
+          temperature: 0,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const latency = Date.now() - started;
+      results.push({ provider: code, ok: res.ok, latency_ms: latency, status: res.status });
+    } catch (e) {
+      results.push({ provider: code, ok: false, latency_ms: Date.now() - started, error: (e as Error).message.slice(0, 120) });
+    }
+  }
+  // Persist last-check status
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const now = new Date().toISOString();
+    for (const r of results) {
+      await supabaseAdmin.from("ai_providers").update({
+        last_health_check: now,
+        last_health_status: r.ok ? "ok" : (r.error ?? `http_${r.status ?? "err"}`),
+        last_health_latency_ms: r.latency_ms,
+      }).eq("code", r.provider);
+    }
+  } catch { /* best effort */ }
+  invalidateProviderChainCache();
+  return results;
 }
 
 /** JSON-mode call that parses safely. */
