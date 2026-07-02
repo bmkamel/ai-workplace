@@ -185,6 +185,25 @@ function AdminProviders() {
               const show = reveal[r.code];
               return (
                 <tr key={r.id} className="border-t border-border/30 align-top">
+                  <td className="p-3">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <button
+                        onClick={() => movePriority(r.code, -1)}
+                        className="p-0.5 text-cream/60 hover:text-gold disabled:opacity-30"
+                        aria-label="Move up"
+                      >
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-mono text-xs text-cream/70">{r.priority}</span>
+                      <button
+                        onClick={() => movePriority(r.code, 1)}
+                        className="p-0.5 text-cream/60 hover:text-gold disabled:opacity-30"
+                        aria-label="Move down"
+                      >
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
                   <td className="p-3 font-mono text-gold whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       {r.code}
