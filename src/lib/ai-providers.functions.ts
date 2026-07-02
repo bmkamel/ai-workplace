@@ -82,3 +82,51 @@ export const deleteProviderKey = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** Admin-only: update provider priority (lower = tried first in fallback chain). */
+export const updateProviderPriority = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ code: z.string().min(1), priority: z.number().int().min(0).max(9999) }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("ai_providers")
+      .update({ priority: data.priority })
+      .eq("code", data.code);
+    if (error) throw new Error(error.message);
+    invalidateProviderChainCache();
+    return { ok: true };
+  });
+
+/** Admin-only: update provider status (available|planned|disabled). */
+export const updateProviderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      code: z.string().min(1),
+      status: z.enum(["available", "planned", "disabled"]),
+    }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("ai_providers")
+      .update({ status: data.status })
+      .eq("code", data.code);
+    if (error) throw new Error(error.message);
+    invalidateProviderChainCache();
+    return { ok: true };
+  });
+
+/** Admin-only: probe every provider with a 1-token ping; persists last-check status. */
+export const runProviderHealthCheck = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const results = await probeAllProviders();
+    return { results };
+  });
