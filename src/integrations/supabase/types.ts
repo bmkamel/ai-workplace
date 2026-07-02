@@ -589,6 +589,30 @@ export type Database = {
           },
         ]
       }
+      ai_usage_daily: {
+        Row: {
+          call_count: number
+          day: string
+          token_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          call_count?: number
+          day?: string
+          token_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          call_count?: number
+          day?: string
+          token_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_workforce: {
         Row: {
           avatar_url: string | null
