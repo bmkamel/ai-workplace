@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PROVIDER_DEFAULTS } from "./ai-gateway.server";
+import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache } from "./ai-gateway.server";
 import { z } from "zod";
 
 export type ProviderKeyStatus = {
