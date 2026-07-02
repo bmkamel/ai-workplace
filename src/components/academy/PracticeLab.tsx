@@ -80,6 +80,7 @@ export function PracticeLab({
       {tab === "quiz" && <QuickQuiz standards={standards} isAr={isAr} />}
       {tab === "match" && <MatchGame standards={standards} isAr={isAr} />}
       {tab === "journal" && <JournalDrill isAr={isAr} />}
+      {tab === "capstone" && <CapstoneRunner standards={standards} isAr={isAr} />}
     </div>
   );
 }
