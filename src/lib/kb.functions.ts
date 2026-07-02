@@ -90,7 +90,7 @@ export const kbAsk = createServerFn({ method: "POST" })
         { role: "user", content: `Question: ${data.question}\n\nSources:\n${ctx || "(no matches)"}` },
       ],
       operation: "kb_ask",
-      userId: context.user?.id,
+      userId: context.userId,
       agentCode: "kb-agent",
     });
     const answer = chat.content ?? "";
