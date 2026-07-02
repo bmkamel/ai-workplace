@@ -144,24 +144,36 @@ function AdminProviders() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
-      <div className="flex items-center gap-3 mb-6">
-        <Cpu className="h-6 w-6 text-gold" />
-        <h1 className="font-display text-2xl font-bold text-cream">{ar ? "مزوّدو الذكاء الاصطناعي" : "AI Providers"}</h1>
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <Cpu className="h-6 w-6 text-gold" />
+          <h1 className="font-display text-2xl font-bold text-cream">{ar ? "مزوّدو الذكاء الاصطناعي" : "AI Providers"}</h1>
+        </div>
+        <button
+          onClick={runHealthCheck}
+          disabled={healthBusy}
+          className="inline-flex items-center gap-2 rounded-md border border-gold/40 text-gold px-3 py-1.5 text-sm hover:bg-gold/10 disabled:opacity-50"
+        >
+          {healthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
+          {ar ? "فحص التوفر الآن" : "Run health check"}
+        </button>
       </div>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "أضف مفاتيح API للمزوّدات مباشرة من هنا. تُخزَّن بأمان (مرئية للمسؤولين فقط) ويستخدمها BMK Gateway تلقائياً."
-          : "Add provider API keys directly here. Stored securely (admin-only) and used by BMK Gateway automatically."}
+          ? "ترتيب الأولوية يحدّد أي مزوّد يُجرَّب أولاً عند الاستدعاء التلقائي (الأقل رقماً = أولى). إذا فشل، ينتقل الجيتواي تلقائياً للمزوّد التالي."
+          : "Priority order defines the auto-fallback chain (lower number = tried first). On failure the gateway cascades to the next provider automatically."}
       </p>
 
       <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-card/60 text-cream/70">
             <tr>
+              <th className="text-center p-3 w-20">#</th>
               <th className="text-start p-3">Code</th>
               <th className="text-start p-3">Name</th>
               <th className="text-start p-3">{ar ? "النموذج الافتراضي" : "Default Model"}</th>
               <th className="text-start p-3 min-w-[320px]">{ar ? "مفتاح API" : "API Key"}</th>
+              <th className="text-start p-3">{ar ? "الحالة الصحية" : "Health"}</th>
               <th className="text-start p-3">Status</th>
               <th className="p-3" />
             </tr>
