@@ -282,10 +282,24 @@ function AdminProviders() {
                     )}
                   </td>
                   <td className="p-3">
+                    {r.last_health_status === "ok" ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 text-emerald-300 px-2 py-0.5 text-xs">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {r.last_health_latency_ms ? `${r.last_health_latency_ms}ms` : "ok"}
+                      </span>
+                    ) : r.last_health_status ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-red-500/15 text-red-300 px-2 py-0.5 text-xs" title={r.last_health_status}>
+                        <XCircle className="h-3 w-3" /> {r.last_health_status.slice(0, 14)}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-cream/40">—</span>
+                    )}
+                  </td>
+                  <td className="p-3">
                     <span className={`rounded px-2 py-0.5 text-xs ${r.status === "available" ? "bg-emerald-500/20 text-emerald-300" : r.status === "planned" ? "bg-cream/10 text-cream/60" : "bg-amber-500/20 text-amber-300"}`}>{r.status}</span>
                   </td>
                   <td className="p-3 text-end">
-                    <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} className="rounded bg-card border border-border/40 px-2 py-1 text-cream text-xs">
+                    <select value={r.status} onChange={(e) => setStatus(r.code, e.target.value)} className="rounded bg-card border border-border/40 px-2 py-1 text-cream text-xs">
                       <option value="available">available</option>
                       <option value="planned">planned</option>
                       <option value="disabled">disabled</option>
