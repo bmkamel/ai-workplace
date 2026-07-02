@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { aiChat } from "@/lib/ai-gateway.server";
 
 const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
 const CHAT_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
