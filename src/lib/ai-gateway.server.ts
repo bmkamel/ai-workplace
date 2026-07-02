@@ -237,6 +237,38 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
   throw lastErr;
 }
 
+/** Default per-user daily call cap. Override with env AI_DAILY_CALL_LIMIT. */
+const DAILY_CALL_LIMIT = Number(process.env.AI_DAILY_CALL_LIMIT ?? 200);
+
+async function checkAndIncrementUsage(userId: string): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const day = new Date().toISOString().slice(0, 10);
+    const { data: row } = await supabaseAdmin
+      .from("ai_usage_daily")
+      .select("call_count")
+      .eq("user_id", userId)
+      .eq("day", day)
+      .maybeSingle();
+    const current = (row as { call_count?: number } | null)?.call_count ?? 0;
+    if (current >= DAILY_CALL_LIMIT) {
+      throw new AIGatewayError({
+        code: "rate_limited",
+        message: `Daily AI limit reached (${DAILY_CALL_LIMIT}/day)`,
+        provider: "bmk-guard",
+        status: 429,
+      });
+    }
+    await supabaseAdmin
+      .from("ai_usage_daily")
+      .upsert({ user_id: userId, day, call_count: current + 1, updated_at: new Date().toISOString() },
+        { onConflict: "user_id,day" });
+  } catch (e) {
+    if (e instanceof AIGatewayError) throw e;
+    // If the counter table is unreachable, allow the call rather than block users.
+  }
+}
+
 /**
  * Primary entrypoint. When `opts.provider` is set, calls only that provider.
  * When omitted, cascades through enabled providers in priority order (fallback chain).
@@ -244,6 +276,7 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
  */
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
+  if (opts.userId) await checkAndIncrementUsage(opts.userId);
 
   // Explicit provider — no fallback
   if (opts.provider) {
