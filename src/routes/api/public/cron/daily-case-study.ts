@@ -35,7 +35,6 @@ export const Route = createFileRoute("/api/public/cron/daily-case-study")({
               ],
               operation: "daily_case_study",
               agentCode: "daily-case",
-              responseFormat: "json",
             });
             parsed = data ?? { title: "حالة اليوم", scenario: raw, questions: [], ifrs_topics: [] };
           } catch (e) {
