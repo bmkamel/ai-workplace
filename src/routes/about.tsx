@@ -1,255 +1,370 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
-  Compass,
-  Target,
-  HeartHandshake,
-  Rocket,
-  Users,
   Sparkles,
+  Target,
+  Lightbulb,
+  Compass,
+  Rocket,
+  Brain,
+  Users,
+  Building2,
+  Award,
+  Network,
+  Trophy,
+  Handshake,
+  Link as LinkIcon,
 } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "عن BMK — منصة المحاكاة المهنية بالذكاء الاصطناعي" },
+      { title: "عن BMK — لماذا بنينا شركة افتراضية للتعلّم" },
       {
         name: "description",
         content:
-          "قصة BMK: لماذا بنينا أوّل بيئة عمل افتراضية عربية للمحاسبين والماليين، وكيف نحوّل التعلّم إلى خبرة موثّقة.",
+          "لا يحتاج العالم إلى المزيد من الدورات، بل إلى خبرة عمل حقيقية. قصة BMK ورؤيتنا لمستقبل المسارات المهنية.",
       },
+      { property: "og:title", content: "عن BMK" },
+      { property: "og:description", content: "الخبرة قبل أول يوم عمل." },
     ],
   }),
 });
 
 function AboutPage() {
   return (
-    <div dir="rtl" className="min-h-screen overflow-hidden bg-background text-cream">
+    <div dir="rtl" className="relative min-h-screen overflow-x-hidden bg-navy-deep text-cream">
+      <Backdrop />
       <Manifesto />
-      <TrustBar />
-      <Story />
-      <Pillars />
-      <Numbers />
-      <Differentiators />
-      <TeamNote />
-      <CtaClose />
+      <Mission />
+      <Problem />
+      <Solution />
+      <Philosophy />
+      <HowItWorks />
+      <FutureVision />
+      <Closing />
     </div>
   );
 }
 
-function Manifesto() {
+function Backdrop() {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/40 hero-gradient">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 opacity-70"
+        className="absolute inset-0 opacity-40"
         style={{
           background:
-            "radial-gradient(circle at 50% 10%, color-mix(in oklab, var(--navy-light) 42%, transparent), transparent 46%), linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent) 1px, transparent 1px), linear-gradient(0deg, color-mix(in oklab, var(--gold) 7%, transparent) 1px, transparent 1px)",
-          backgroundSize: "auto, 72px 72px, 72px 72px",
+            "radial-gradient(900px 600px at 20% -10%, color-mix(in oklab, var(--navy-light) 55%, transparent), transparent 60%), radial-gradient(700px 500px at 80% 30%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 60%)",
         }}
       />
       <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-navy-deep to-transparent"
+        className="absolute inset-0 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(color-mix(in oklab, var(--gold) 70%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--gold) 70%, transparent) 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
+          maskImage: "radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%)",
+        }}
       />
+    </div>
+  );
+}
 
-      <div className="mx-auto max-w-5xl px-5 py-20 text-center sm:px-6 md:py-28 lg:px-8">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-gold/50 bg-navy-deep/55 px-4 py-2 text-sm font-medium text-gold backdrop-blur md:text-base">
-          <Sparkles className="h-4 w-4" />
-          عن BMK
-        </div>
-        <h1 className="mx-auto mt-8 max-w-4xl text-balance text-5xl font-extrabold leading-[1.14] text-cream md:text-7xl lg:text-8xl">
-          نحن لا نُعلّم المحاسبة. نحن <span className="text-gold">نُوظّفك افتراضياً</span>.
-        </h1>
-        <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-cream/72 md:text-xl">
-          BMK يمنحك شركة كاملة، مدير، عملاء، وأنظمة ERP حقيقية تعمل عليها كل يوم — قبل أول وظيفة حقيقية.
-        </p>
+/* ────────────────────── MANIFESTO ────────────────────── */
+
+function Manifesto() {
+  return (
+    <section className="relative flex min-h-[80vh] items-center px-5 py-24 sm:px-6 md:py-32 lg:px-8">
+      <div className="mx-auto max-w-5xl text-center">
+        <motion.span
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy/40 px-4 py-1.5 text-xs font-medium text-gold backdrop-blur-md md:text-sm"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          عن المنصة
+        </motion.span>
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="mt-8 text-balance text-5xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-6xl md:text-7xl lg:text-8xl"
+        >
+          نحن لا نُعلّم.
+          <br />
+          <span className="bg-gradient-to-l from-gold via-gold-soft to-gold bg-clip-text text-transparent">
+            نحن نُوظّفك.
+          </span>
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="mx-auto mt-8 max-w-2xl text-pretty text-lg leading-8 text-cream/70 md:text-xl"
+        >
+          داخل شركة افتراضية كاملة، مع مدير ذكي، وزملاء، وأنظمة ERP حقيقية — قبل أول يوم في وظيفتك الحقيقية.
+        </motion.p>
       </div>
     </section>
   );
 }
 
-function TrustBar() {
-  const items = ["SAP S/4HANA", "Oracle Fusion", "QuickBooks", "IFRS", "IPSAS", "AI Interview"];
+/* ────────────────────── MISSION ────────────────────── */
+
+function Mission() {
   return (
-    <section className="border-y border-border/40 bg-navy-deep/80 py-5">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-5 text-sm font-semibold text-cream/62 sm:px-6 lg:px-8">
-        {items.map((item) => (
-          <span key={item} className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            {item}
-          </span>
+    <StoryBlock eyebrow="مهمتنا" icon={<Target className="h-5 w-5" />}>
+      <div className="text-4xl font-extrabold leading-[1.2] text-cream md:text-6xl">
+        العالم لا يحتاج إلى المزيد من الدورات على الإنترنت.
+        <br />
+        <span className="text-gold">يحتاج إلى خبرة عمل حقيقية.</span>
+      </div>
+    </StoryBlock>
+  );
+}
+
+/* ────────────────────── PROBLEM ────────────────────── */
+
+function Problem() {
+  return (
+    <StoryBlock eyebrow="المشكلة" icon={<Lightbulb className="h-5 w-5" />} muted>
+      <div className="grid gap-8 md:grid-cols-3">
+        <Pillar t="لدى الخرّيجين معرفة" d="سنوات من الدراسة، شهادات لامعة، ومفاهيم محفوظة." />
+        <Pillar t="أصحاب العمل يريدون خبرة" d="مهارات عملية، قرارات حقيقية، وأداء موثّق." />
+        <Pillar t="بينهما فجوة تُهدر المواهب" d="أشخاص موهوبون لا يصلون إلى إمكاناتهم الحقيقية." />
+      </div>
+    </StoryBlock>
+  );
+}
+
+/* ────────────────────── SOLUTION ────────────────────── */
+
+function Solution() {
+  const items = [
+    { icon: <Building2 />, t: "شركة كاملة", d: "أقسام، عملاء، موردون، ميزانية." },
+    { icon: <Brain />, t: "مدير ذكي", d: "يوجّه، يقيّم، ويعطي ملاحظات يومية." },
+    { icon: <Users />, t: "زملاء افتراضيون", d: "تعاون، اجتماعات، ورسائل." },
+    { icon: <Network />, t: "أنظمة ERP", d: "SAP و Oracle و Dynamics بشكل عملي." },
+  ];
+  return (
+    <StoryBlock eyebrow="الحل" icon={<Compass className="h-5 w-5" />}>
+      <div className="mb-10 text-2xl leading-10 text-cream/80 md:text-3xl">
+        بنينا مؤسسة افتراضية يصبح فيها المتعلّم <span className="font-bold text-gold">موظّفاً</span>.
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((it, i) => (
+          <motion.div
+            key={it.t}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: i * 0.08 }}
+            className="rounded-3xl border border-border/50 bg-card/50 p-6 backdrop-blur"
+          >
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
+              {it.icon}
+            </div>
+            <div className="mt-4 text-lg font-bold text-cream">{it.t}</div>
+            <div className="mt-1 text-sm text-cream/60">{it.d}</div>
+          </motion.div>
         ))}
       </div>
-    </section>
+    </StoryBlock>
   );
 }
 
-function Story() {
-  return (
-    <section className="bg-navy py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
-          <div>
-            <span className="text-sm font-bold text-gold">القصة</span>
-            <h2 className="mt-4 text-balance text-4xl font-extrabold leading-tight text-cream md:text-5xl">
-              بدأت من سؤال واحد.
-            </h2>
-            <div className="mt-8 rounded-2xl border border-gold/40 bg-navy-deep/70 p-6">
-              <p className="text-xl leading-9 text-gold">
-                "لماذا نُنفق سنتين من عمرنا لتعلّم ما كان يمكن أن نتعلّمه في بيئة محاكاة قبل التخرّج؟"
-              </p>
-            </div>
-          </div>
-          <div className="space-y-5 text-lg leading-9 text-cream/72">
-            <p>
-              رأينا خرّيجين يقفون أمام أول شاشة SAP في حياتهم دون أن يعرفوا من أين يبدؤون،
-              ومسؤولي توظيف يرفضون سيراً لامعة لأنها "بلا خبرة".
-            </p>
-            <p>
-              فسألنا: ماذا لو صنعنا شركة كاملة داخل المتصفح؟ لها عملاء وموردون وميزانية،
-              ومدير مالي يُراسلك كل صباح ويسألك عن قيود إثبات الإيراد؟
-            </p>
-            <p>
-              هكذا وُلد BMK — <span className="font-bold text-gold">ليس منصة تعليم</span>،
-              بل <span className="font-bold text-gold">وظيفة كاملة</span> تحدث قبل أن تُكتب سيرتك الذاتية.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+/* ────────────────────── PHILOSOPHY ────────────────────── */
 
-function Pillars() {
-  const pillars = [
-    { icon: <Compass className="h-6 w-6" />, k: "الرؤية", t: "أن نُصبح المسار الافتراضي الأول للمحاسبين والماليين في المنطقة قبل دخول سوق العمل." },
-    { icon: <Target className="h-6 w-6" />, k: "الرسالة", t: "تحويل التعلّم النظري إلى خبرة مهنية موثّقة عبر محاكاة واقعية وذكاء اصطناعي." },
-    { icon: <HeartHandshake className="h-6 w-6" />, k: "القيم", t: "الصدق مع المستخدم، الجودة قبل السرعة، وأن التعلّم يجب أن يُشبه العمل الحقيقي." },
+function Philosophy() {
+  const pairs = [
+    ["لا تُشاهد.", "اعمل."],
+    ["لا تحفظ.", "مارِس."],
+    ["لا تدرس.", "عِش التجربة."],
+    ["لا تتعلّم وحدك.", "اعمل مع الذكاء الاصطناعي."],
   ];
   return (
-    <section className="bg-navy-deep py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-4 md:grid-cols-3">
-          {pillars.map((p) => (
-            <article key={p.k} className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-xl shadow-navy-deep/25">
-              <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold">
-                {p.icon}
-              </div>
-              <div className="text-sm font-bold uppercase tracking-widest text-gold">{p.k}</div>
-              <p className="mt-3 text-lg leading-8 text-cream/80">{p.t}</p>
-            </article>
-          ))}
-        </div>
+    <StoryBlock eyebrow="فلسفتنا" icon={<Sparkles className="h-5 w-5" />} muted>
+      <div className="space-y-6 md:space-y-8">
+        {pairs.map(([l, r], i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: i * 0.08 }}
+            className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-border/30 pb-6 text-3xl font-bold md:text-5xl"
+          >
+            <span className="text-cream/40 line-through decoration-cream/25">{l}</span>
+            <span className="text-gold">{r}</span>
+          </motion.div>
+        ))}
       </div>
-    </section>
+    </StoryBlock>
   );
 }
 
-function Numbers() {
-  const nums = [
-    { n: "24", label: "تطبيق داخل سطح المكتب الافتراضي" },
-    { n: "14+", label: "محاكي أنظمة ERP" },
-    { n: "34", label: "معيار IFRS و IPSAS" },
-    { n: "110+", label: "مهارة ذكاء اصطناعي" },
-  ];
+/* ────────────────────── HOW IT WORKS ────────────────────── */
+
+const HOW = [
+  "اختر مسارك المهني",
+  "تقييم بالذكاء الاصطناعي",
+  "الانضمام إلى شركة افتراضية",
+  "مهام أعمال حقيقية",
+  "تقييمات أداء يومية",
+  "الترقية",
+  "شهادة رقمية",
+  "جاهز لسوق العمل",
+];
+
+function HowItWorks() {
   return (
-    <section className="bg-navy py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-4">
-          {nums.map((b) => (
-            <div key={b.label} className="rounded-2xl border border-gold/24 bg-navy-deep/70 p-7 text-center">
-              <div className="text-5xl font-extrabold text-gold md:text-6xl">{b.n}</div>
-              <p className="mt-4 leading-7 text-cream/68">{b.label}</p>
+    <StoryBlock eyebrow="كيف يعمل" icon={<Rocket className="h-5 w-5" />}>
+      <ol className="relative mt-6 space-y-6 border-r border-gold/30 pr-8">
+        {HOW.map((step, i) => (
+          <motion.li
+            key={step}
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: i * 0.05 }}
+            className="relative"
+          >
+            <span className="absolute right-[-2.4rem] top-1 flex h-8 w-8 items-center justify-center rounded-full border border-gold bg-navy-deep text-xs font-bold text-gold">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div className="text-xl font-semibold text-cream md:text-2xl">{step}</div>
+          </motion.li>
+        ))}
+      </ol>
+    </StoryBlock>
+  );
+}
+
+/* ────────────────────── FUTURE VISION ────────────────────── */
+
+const FUTURE = [
+  { icon: <Brain />, t: "مديرون بالذكاء الاصطناعي" },
+  { icon: <Compass />, t: "مرشد مهني ذكي" },
+  { icon: <Users />, t: "فرق متعدّدة اللاعبين" },
+  { icon: <Building2 />, t: "مؤسسات افتراضية موسّعة" },
+  { icon: <Handshake />, t: "سوق توظيف متكامل" },
+  { icon: <LinkIcon />, t: "شهادات بلوكشين" },
+  { icon: <Network />, t: "شراكات مؤسسية" },
+  { icon: <Trophy />, t: "بطولات عالمية" },
+];
+
+function FutureVision() {
+  return (
+    <StoryBlock eyebrow="الرؤية المستقبلية" icon={<Award className="h-5 w-5" />} muted>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {FUTURE.map((f, i) => (
+          <motion.div
+            key={f.t}
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: i * 0.05 }}
+            className="rounded-2xl border border-gold/25 bg-navy/50 p-5 text-center backdrop-blur transition hover:border-gold"
+          >
+            <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
+              {f.icon}
             </div>
-          ))}
-        </div>
+            <div className="mt-3 text-sm font-bold text-cream md:text-base">{f.t}</div>
+          </motion.div>
+        ))}
       </div>
-    </section>
+    </StoryBlock>
   );
 }
 
-function Differentiators() {
-  const rows = [
-    { l: "تشاهد فيديو", r: "تفتح تذكرة عميل حقيقية وتُعالجها" },
-    { l: "شهادة حضور", r: "شهادة خبرة موثّقة بالبلوكشين" },
-    { l: "امتحان اختياري", r: "مدير يراجع عملك يومياً" },
-    { l: "بيئة تعليم", r: "بيئة عمل — بريد، اجتماعات، ERP" },
-  ];
-  return (
-    <section className="bg-navy-deep py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <span className="text-sm font-bold text-gold">ما الذي يجعلنا مختلفين</span>
-        <h2 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold leading-tight text-cream md:text-5xl">
-          الفرق ليس في المحتوى — <span className="text-gold">في التجربة</span>.
-        </h2>
-        <div className="mt-10 overflow-hidden rounded-2xl border border-border/60">
-          <div className="grid grid-cols-2 bg-navy/60 text-sm font-bold text-cream/60">
-            <div className="p-4">الكورسات التقليدية</div>
-            <div className="p-4 text-gold">BMK</div>
-          </div>
-          {rows.map((row, i) => (
-            <div key={i} className="grid grid-cols-2 border-t border-border/50">
-              <div className="p-5 text-cream/50 line-through decoration-cream/30 md:p-6">{row.l}</div>
-              <div className="bg-card/60 p-5 font-medium text-cream md:p-6">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-gold" />
-                  {row.r}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+/* ────────────────────── CLOSING ────────────────────── */
 
-function TeamNote() {
+function Closing() {
   return (
-    <section className="bg-navy py-16 md:py-24">
-      <div className="mx-auto grid max-w-5xl gap-10 px-5 sm:px-6 md:grid-cols-3 lg:px-8">
-        <div>
-          <Users className="h-8 w-8 text-gold" />
-          <div className="mt-4 text-sm font-bold uppercase tracking-widest text-gold">الفريق</div>
-        </div>
-        <div className="md:col-span-2">
-          <h2 className="text-balance text-3xl font-extrabold leading-tight text-cream md:text-5xl">
-            بُنيت BMK بواسطة محاسبين قبل أن يبنيها مبرمجون.
-          </h2>
-          <p className="mt-5 text-lg leading-8 text-cream/72">
-            كل معيار، كل قيد، وكل شاشة ERP مرّت على يد خبراء IFRS واستشاريي SAP و Oracle قبل أن يلمسها مهندس واحد.
-            لهذا BMK يُشبه العمل — لأنه بُني من داخل العمل.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CtaClose() {
-  return (
-    <section className="bg-navy-deep px-5 py-20 text-center sm:px-6 md:py-24 lg:px-8">
-      <Rocket className="mx-auto h-8 w-8 text-gold" />
-      <h2 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-extrabold leading-tight text-cream md:text-6xl">
-        جاهز <span className="text-gold">للدوام</span>؟
-      </h2>
-      <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
+    <section className="relative px-5 py-28 text-center sm:px-6 md:py-40 lg:px-8">
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(500px 260px at 50% 50%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%)",
+        }}
+      />
+      <motion.h2
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8 }}
+        className="mx-auto max-w-4xl text-balance text-4xl font-extrabold leading-[1.15] text-cream md:text-6xl"
+      >
+        الخبرة المهنية لا يجب أن تبدأ في يومك الأول بالعمل.
+        <br />
+        <span className="bg-gradient-to-l from-gold via-gold-soft to-gold bg-clip-text text-transparent">
+          يجب أن تبدأ لحظة قرارك بناء مستقبلك.
+        </span>
+      </motion.h2>
+      <div className="mt-12">
         <Link
           to="/auth"
-          className="inline-flex items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 font-bold text-navy-deep hover:bg-gold-soft"
+          className="group inline-flex items-center gap-3 rounded-2xl bg-gold px-10 py-5 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
         >
-          سجّل الآن <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <Link
-          to="/simulation"
-          className="inline-flex items-center justify-center rounded-2xl border border-gold/45 bg-navy/45 px-8 py-4 font-semibold text-cream hover:border-gold hover:text-gold"
-        >
-          اكتشف المزيد مع التجربة
+          ابدأ الآن
+          <ArrowLeft className="h-5 w-5 transition group-hover:-translate-x-1" />
         </Link>
       </div>
     </section>
+  );
+}
+
+/* ────────────────────── STORY BLOCK ────────────────────── */
+
+function StoryBlock({
+  eyebrow,
+  icon,
+  children,
+  muted,
+}: {
+  eyebrow: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  muted?: boolean;
+}) {
+  return (
+    <section className={`relative px-5 py-20 sm:px-6 md:py-28 lg:px-8 ${muted ? "bg-navy/40" : ""}`}>
+      <div className="mx-auto max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 inline-flex items-center gap-3"
+        >
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-navy/40 text-gold">
+            {icon}
+          </span>
+          <span className="text-sm font-bold uppercase tracking-[0.2em] text-gold">{eyebrow}</span>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+        >
+          {children}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function Pillar({ t, d }: { t: string; d: string }) {
+  return (
+    <div className="rounded-3xl border border-border/50 bg-card/50 p-7 backdrop-blur">
+      <div className="text-xl font-bold text-cream md:text-2xl">{t}</div>
+      <div className="mt-3 text-cream/60">{d}</div>
+    </div>
   );
 }
