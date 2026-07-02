@@ -34,12 +34,21 @@ function AdminProviders() {
   const fetchKeys = useServerFn(getProviderKeyStatus);
   const saveKey = useServerFn(setProviderKey);
   const removeKey = useServerFn(deleteProviderKey);
+  const updatePriority = useServerFn(updateProviderPriority);
+  const updateStatus = useServerFn(updateProviderStatus);
+  const runHealth = useServerFn(runProviderHealthCheck);
+  const [healthBusy, setHealthBusy] = useState(false);
 
   async function reloadKeys() {
     const statuses = await fetchKeys().catch(() => [] as ProviderKeyStatus[]);
     const map: Record<string, ProviderKeyStatus> = {};
     for (const s of statuses) map[s.code] = s;
     setKeys(map);
+  }
+
+  async function reloadProviders() {
+    const { data } = await supabase.from("ai_providers").select("*").order("priority", { ascending: true });
+    setRows((data ?? []) as Provider[]);
   }
 
   useEffect(() => {
@@ -51,7 +60,7 @@ function AdminProviders() {
       setIsAdmin(admin);
       if (admin) {
         const [{ data }, statuses] = await Promise.all([
-          supabase.from("ai_providers").select("*").order("code"),
+          supabase.from("ai_providers").select("*").order("priority", { ascending: true }),
           fetchKeys().catch(() => [] as ProviderKeyStatus[]),
         ]);
         setRows((data ?? []) as Provider[]);
@@ -65,11 +74,42 @@ function AdminProviders() {
   if (isAdmin === null) return <div className="p-8 text-cream/60">…</div>;
   if (!isAdmin) return <Navigate to="/dashboard" />;
 
-  async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("ai_providers").update({ status }).eq("id", id);
-    if (error) { toast.error(error.message); return; }
-    setRows((rs) => rs.map((r) => r.id === id ? { ...r, status } : r));
-    toast.success(ar ? "تم التحديث" : "Updated");
+  async function setStatus(code: string, status: string) {
+    try {
+      await updateStatus({ data: { code, status: status as "available" | "planned" | "disabled" } });
+      setRows((rs) => rs.map((r) => r.code === code ? { ...r, status } : r));
+      toast.success(ar ? "تم التحديث" : "Updated");
+    } catch (e) { toast.error((e as Error).message); }
+  }
+
+  async function movePriority(code: string, direction: -1 | 1) {
+    const sorted = [...rows].sort((a, b) => a.priority - b.priority);
+    const idx = sorted.findIndex((r) => r.code === code);
+    if (idx < 0) return;
+    const swap = sorted[idx + direction];
+    if (!swap) return;
+    const cur = sorted[idx];
+    try {
+      await Promise.all([
+        updatePriority({ data: { code: cur.code, priority: swap.priority } }),
+        updatePriority({ data: { code: swap.code, priority: cur.priority } }),
+      ]);
+      await reloadProviders();
+    } catch (e) { toast.error((e as Error).message); }
+  }
+
+  async function runHealthCheck() {
+    setHealthBusy(true);
+    try {
+      const { results } = await runHealth();
+      const okCount = results.filter((r) => r.ok).length;
+      toast.success(ar ? `فحص ${results.length} مزوّد — ${okCount} يعمل` : `Checked ${results.length} providers — ${okCount} healthy`);
+      await reloadProviders();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setHealthBusy(false);
+    }
   }
 
   async function save(code: string) {
