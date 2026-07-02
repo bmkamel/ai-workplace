@@ -28,6 +28,7 @@ export function SiteHeader() {
     { to: "/assessment", label: t.nav.assessment },
     { to: "/jobs", label: t.nav.jobs },
     { to: "/for-organizations", label: t.nav.organizations },
+    { to: "/pricing", label: "الأسعار" },
     { to: "/cv-builder", label: "صانع السيرة" },
   ] as const;
 
