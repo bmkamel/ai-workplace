@@ -1,103 +1,79 @@
-# نظام إدارة محتوى الصفحات (CMS) للأدمن
+# BMK — Final Production Audit & Delivery Plan
 
-## الهدف
-تمكين الأدمن من تعديل نصوص الصفحات الرئيسية وروابط الفيديوهات من لوحة تحكم داخل المنصة دون الحاجة لتعديل الكود.
+This is a very large mandate covering audit, redesign, content expansion, AI architecture, docs, videos, and deployment. Attempting all of it in a single pass would produce shallow, unverifiable changes across ~150+ files. I'm proposing a **phased delivery** so each phase is shippable and verifiable before moving on.
 
-## البنية
-
-### 1. قاعدة البيانات (migration واحد)
-جدول `site_content` كمخزن key-value مرن:
-
-```
-site_content
-- key         text PK         (مثال: home.hero.title, academies.video.url)
-- value_ar    text
-- value_en    text
-- type        text            ('text' | 'richtext' | 'url' | 'video')
-- page        text            (home, about, academies, ...) للتجميع في الـ UI
-- updated_at  timestamptz
-- updated_by  uuid
-```
-+ GRANT SELECT للـ anon/authenticated، GRANT ALL للـ service_role
-+ RLS: قراءة عامة، كتابة فقط لمن لديه دور `admin` (عبر `has_role`)
-
-### 2. طبقة الـ Server Functions
-ملف `src/lib/site-content.functions.ts`:
-- `getSiteContent({ page? })` — عام، يجلب القيم
-- `upsertSiteContent({ key, value_ar, value_en, type, page })` — محمي بـ `requireSupabaseAuth` + فحص دور admin
-
-### 3. Hook موحّد
-`src/hooks/use-site-content.ts`:
-- يجلب محتوى الصفحة مرة واحدة عبر TanStack Query
-- يوفر `c(key, fallback)` يرجع النص بحسب اللغة الحالية مع fallback للترجمة الثابتة في `translations.ts`
-
-### 4. تعديل الصفحات الرئيسية
-استبدال النصوص الثابتة في:
-- `src/routes/index.tsx` (الهيرو، البطاقات، CTA، بيانات الاتصال، روابط الفيديو)
-- `src/routes/about.tsx`, `contact.tsx`, `for-organizations.tsx`, `simulation.tsx`, `intellectual-property.tsx`
-- `src/routes/academies.index.tsx` و `career-paths.index.tsx` (روابط الفيديو والعناوين)
-
-النمط: `c('home.hero.title', t.home.heroTitle)` — أي قيمة من DB تتجاوز الترجمة الافتراضية، وإن لم توجد تُعرض الترجمة الأصلية. لا يكسر أي شيء قائم.
-
-### 5. واجهة الأدمن
-صفحة جديدة `src/routes/_authenticated/admin.content.tsx`:
-- تبويبات لكل صفحة (Home / About / Academies / ...)
-- لكل مفتاح: حقلان (عربي/إنجليزي) + معاينة فورية
-- لحقول الفيديو: حقل URL + معاينة `<video>`
-- زر "إعادة تعيين للقيمة الافتراضية" يحذف السجل
-- زر إضافة مفتاح مخصص
-
-إضافة رابط "محتوى الموقع" في قائمة الأدمن داخل `SiteHeader` (يظهر فقط لذوي دور admin).
-
-### 6. الفيديوهات
-المفاتيح الافتراضية:
-- `home.hero.video.url` → `hero-marketing.mp4`
-- `academies.explainer.video.url` → `academy-explainer.mp4`
-- `home.tour.video.url` → `company-tour.mp4`
-
-الأدمن يقدر يستبدلها بأي URL (CDN, YouTube embed, إلخ).
-
-## ملاحظات
-- لا تغيير على هيكل i18n الحالي — الترجمات الثابتة تبقى كـ fallback آمن.
-- التغييرات تظهر فوراً بعد الحفظ (invalidate الـ query).
-- الأدمن فقط يعدل؛ القراءة عامة عبر الـ anon key.
-
-هل أبدأ التنفيذ؟
+Please confirm the phase order (or reprioritize), and I'll execute phase by phase without further approval within each phase.
 
 ---
 
-## إضافة إلى البرومبت الرئيسي (ERP Simulators Fidelity Requirement)
+## Phase 1 — Stabilization & Defect Sweep (ship first)
+Goal: zero errors, clean build, all existing routes functional.
+- Full TypeScript + ESLint sweep; fix all errors/warnings.
+- Runtime error scan (console + network + Playwright smoke on 20 key routes).
+- Broken asset / video / image / route audit (incl. homepage `hero-marketing.mp4`).
+- Security scan pass: RLS, GRANTs, secret exposure, route protection.
+- Performance quick wins: lazy-load heavy routes, image formats, bundle check.
 
-**متطلب إلزامي لجميع محاكيات البرامج المحاسبية والـ ERP في المنصة (SAP S/4HANA, Oracle Fusion, Microsoft Dynamics 365, Odoo, QuickBooks, Workday, NetSuite, Sage X3, وأي محاكي مستقبلي):**
+## Phase 2 — AI Multi-Provider Architecture
+- Unify all AI calls behind a single `aiRouter` with provider priority, fallback, health check.
+- Providers: Lovable AI Gateway (default, free-tier), Groq, OpenAI, Gemini direct.
+- Admin UI (`/admin/ai`): enable/disable, priority ordering, key status, usage stats, live availability probe.
+- Migrate existing AI callers (interview, CV, tutor, assistant) to the router.
 
-### 1. مطابقة بصرية ووظيفية 100% للبرامج الحقيقية
-- شكل الشاشات، ألوان الواجهة، أيقونات المستخدم، ترتيب الحقول، والقوائم الجانبية يجب أن تحاكي البرنامج الأصلي بدقة (SAP GUI Fiori Look & Feel، Oracle Fusion Redwood UI، Dynamics 365 Unified Interface، Odoo Backend, QuickBooks Online, إلخ).
-- استخدام أكواد المعاملات (Transaction Codes) الحقيقية: XK01 / ME21N / MIGO / FB60 / FB70 / F-53 / FBL1N... إلخ لـ SAP، والمكافئات لبقية الأنظمة.
-- شاشات إدخال البيانات، رسائل النظام، أرقام المستندات، وتسلسل الترقيم يجب أن يطابق آلية العمل الفعلية.
+## Phase 3 — Educational Content Completion (IFRS + IPSAS)
+- Coverage matrix: list every active IFRS (1–19), IAS (1–41 active), IPSAS (1–42), Conceptual Framework.
+- Gap fill: any missing standard gets full structure (Objective, Scope, Recognition, Measurement, Presentation, Disclosure, Examples, JEs, Common Mistakes, Best Practices, Summary).
+- Structured schema so PracticeLab auto-generates quizzes/flashcards from every standard.
 
-### 2. ترابط كامل بين الوحدات (End-to-End Integration)
-- كل عملية تشغيلية (Procure-to-Pay، Order-to-Cash، Record-to-Report، Hire-to-Retire، Asset Lifecycle) يجب أن تُنشئ القيود المحاسبية تلقائياً في GL وتحدّث المخازن والأرصدة البنكية والأصول الثابتة والذمم والموردين في نفس اللحظة.
-- الترابط بين: أمر الشراء → استلام البضاعة → فاتورة المورد → السداد → كشف البنك → المطابقة البنكية → القيد في GL → التقارير المالية.
+## Phase 4 — Interactive Learning Expansion
+- Per-standard: quiz, flashcards, matching, fill-blank, journal-entry drill, end-of-module exam, instant AI feedback.
+- Progress tracking in `academy_progress`; certificates on module completion.
+- AI explainer wired to each quiz answer.
 
-### 3. قاعدة بيانات مبذورة (Seeded Master & Transactional Data) لكل شركة افتراضية
-لكل شركة افتراضية يجب توفير بيانات تجريبية واقعية جاهزة للتدرب عليها:
-- **بيانات رئيسية:** عملاء (مع حدود ائتمان وشروط سداد)، موردين (مع بيانات ضريبية وبنكية)، أصناف مخازن (SKUs) بأسعار وأرصدة، حسابات بنكية، مراكز تكلفة، أقسام، موظفين، أصول ثابتة (مع تواريخ اقتناء وإهلاك متراكم).
-- **بيانات حركات:** فواتير بيع وشراء سابقة، إيصالات استلام ومناولة مخزون، سندات قبض وصرف، حركات بنكية وكشوف حساب للمطابقة، قيود افتتاحية، دفعات رواتب، إهلاكات شهرية.
-- **دليل الحسابات:** يجب أن يكون خاصاً بنوع الشركة ومجال عملها (تصنيع، تجارة، مقاولات، خدمات، بنوك، حكومي، صحي، تعليمي، NGO، عقاري) طبقاً لقوالب COA القطاعية الموجودة في المنصة.
-- الحجم: لا يقل عن 50 عميلاً + 50 مورداً + 100 صنف + 200 حركة تاريخية لكل شركة افتراضية حتى يشعر المستخدم أنه يعمل على بيانات حقيقية.
+## Phase 5 — Resume Builder Hardening (auth-gated)
+- Enforce auth gate; move to `_authenticated/cv-builder`.
+- Add: cover letter generator, ATS score, keyword optimization, AI rewrite/grammar, DOCX export polish, Arabic RTL templates.
+- Save drafts to `cv_drafts`, integrate with profile.
 
-### 4. تقارير مطابقة للأصل
-كل برنامج يجب أن يُخرج تقاريره بنفس تخطيط ورموز التقارير الأصلية:
-- SAP: S_ALR_87012277 (Trial Balance)، FBL3N (GL Line Items)، F.01 (Balance Sheet).
-- Oracle: Trial Balance – Detail، Account Analysis.
-- QuickBooks: Profit & Loss، Balance Sheet، A/R Aging Summary.
-- ونفس المنطق لباقي الأنظمة.
+## Phase 6 — Homepage & About Refinement
+- Concise enterprise copy; verify hero video across breakpoints (mobile 384px is current viewport).
+- Trim redundant sections; strengthen CTAs; a11y & Lighthouse pass.
+- About page: executive tone, remove duplication.
 
-### 5. عزل الجلسات
-بيانات كل مستخدم معزولة عن الآخرين (Multi-tenant Simulation Isolation) مع إمكانية إعادة تهيئة (Reset) لبيانات المحاكاة والعودة للحالة الأولية.
+## Phase 7 — ERP Simulator Realism Pass
+- Cross-check SAP/Oracle/Dynamics/QuickBooks/NetSuite/Odoo/Workday/Sage simulators against real UX (screens, T-codes, navigation).
+- Seed sector-specific master data (customers, vendors, items, banks, fixed assets, invoices) linked to virtual company industry.
+- CoA linked to industry template.
 
-### 6. آلية العمل (Workflows)
-- مصفوفات الاعتماد (Approval Matrix)، فصل المهام (SoD)، دورة الاعتماد الإلكترونية.
-- الرسائل التحذيرية، رسائل الأخطاء، ورسائل النجاح يجب أن تحاكي البرنامج الأصلي.
+## Phase 8 — UI/UX + Accessibility + Performance
+- Design token audit; spacing/typography/color consistency.
+- ARIA, keyboard nav, focus rings, `h-dvh` fixes.
+- Route-level code-split; image format conversion; query cache tuning.
 
-**هذا المتطلب أساسي وغير قابل للتفاوض لكل محاكي ERP يُضاف مستقبلاً.**
+## Phase 9 — Documentation & Delivery Assets
+- `/mnt/documents/`: Technical docs (architecture, schema, AI, security, deployment, admin, maintenance, backup, extension).
+- User manuals: student, professional, administrator.
+- Executive presentation (PPTX).
+- Screenshots + flowcharts (Playwright-captured).
+- **Not included**: promotional videos (require video production tools/actors outside sandbox scope) — I'll deliver storyboards + scripts instead unless you want AI-generated video via `videogen`.
+
+## Phase 10 — Final Acceptance
+- Full Playwright regression across all major flows.
+- Security scan clean.
+- Build clean.
+- Publish.
+
+---
+
+## Notes / Trade-offs
+- **Time**: realistically 8–15 turns per phase depending on defect volume. I'll ship each phase and report before starting the next.
+- **Scope guardrails**: I will not remove existing features. I will replace shallow content but keep routes/URLs stable.
+- **Videos**: real promo/walkthrough videos are outside what I can produce reliably; I'll deliver scripts + AI-generated clips via `videogen` if you want.
+- **Certifications/legal review** of IFRS/IPSAS content: I'll produce high-quality educational content, but final CPA/expert sign-off is out of scope.
+
+---
+
+## Decision needed
+1. Approve phased approach and start with **Phase 1 (Stabilization)** now?
+2. Any phase to reprioritize or drop?
+3. For Phase 9 videos: storyboards+scripts, AI-generated clips, or skip?
