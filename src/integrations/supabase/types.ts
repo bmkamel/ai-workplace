@@ -400,7 +400,11 @@ export type Database = {
           created_at: string
           default_model: string | null
           id: string
+          last_health_check: string | null
+          last_health_latency_ms: number | null
+          last_health_status: string | null
           name: string
+          priority: number
           status: string
         }
         Insert: {
@@ -410,7 +414,11 @@ export type Database = {
           created_at?: string
           default_model?: string | null
           id?: string
+          last_health_check?: string | null
+          last_health_latency_ms?: number | null
+          last_health_status?: string | null
           name: string
+          priority?: number
           status?: string
         }
         Update: {
@@ -420,7 +428,11 @@ export type Database = {
           created_at?: string
           default_model?: string | null
           id?: string
+          last_health_check?: string | null
+          last_health_latency_ms?: number | null
+          last_health_status?: string | null
           name?: string
+          priority?: number
           status?: string
         }
         Relationships: []

@@ -4,15 +4,23 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Cpu, ExternalLink, Check, KeyRound, Gift, Save, Trash2, Eye, EyeOff } from "lucide-react";
-import { getProviderKeyStatus, setProviderKey, deleteProviderKey, type ProviderKeyStatus } from "@/lib/ai-providers.functions";
+import { Cpu, ExternalLink, Check, KeyRound, Gift, Save, Trash2, Eye, EyeOff, Activity, ChevronUp, ChevronDown, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import {
+  getProviderKeyStatus, setProviderKey, deleteProviderKey,
+  updateProviderPriority, updateProviderStatus, runProviderHealthCheck,
+  type ProviderKeyStatus,
+} from "@/lib/ai-providers.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-providers")({
   head: () => ({ meta: [{ title: "مزوّدو AI — BMK" }] }),
   component: AdminProviders,
 });
 
-type Provider = { id: string; code: string; name: string; base_url: string | null; default_model: string | null; status: string };
+type Provider = {
+  id: string; code: string; name: string; base_url: string | null;
+  default_model: string | null; status: string; priority: number;
+  last_health_check: string | null; last_health_status: string | null; last_health_latency_ms: number | null;
+};
 
 function AdminProviders() {
   const { lang } = useLang();
@@ -26,12 +34,21 @@ function AdminProviders() {
   const fetchKeys = useServerFn(getProviderKeyStatus);
   const saveKey = useServerFn(setProviderKey);
   const removeKey = useServerFn(deleteProviderKey);
+  const updatePriority = useServerFn(updateProviderPriority);
+  const updateStatus = useServerFn(updateProviderStatus);
+  const runHealth = useServerFn(runProviderHealthCheck);
+  const [healthBusy, setHealthBusy] = useState(false);
 
   async function reloadKeys() {
     const statuses = await fetchKeys().catch(() => [] as ProviderKeyStatus[]);
     const map: Record<string, ProviderKeyStatus> = {};
     for (const s of statuses) map[s.code] = s;
     setKeys(map);
+  }
+
+  async function reloadProviders() {
+    const { data } = await supabase.from("ai_providers").select("*").order("priority", { ascending: true });
+    setRows((data ?? []) as Provider[]);
   }
 
   useEffect(() => {
@@ -43,7 +60,7 @@ function AdminProviders() {
       setIsAdmin(admin);
       if (admin) {
         const [{ data }, statuses] = await Promise.all([
-          supabase.from("ai_providers").select("*").order("code"),
+          supabase.from("ai_providers").select("*").order("priority", { ascending: true }),
           fetchKeys().catch(() => [] as ProviderKeyStatus[]),
         ]);
         setRows((data ?? []) as Provider[]);
@@ -57,11 +74,42 @@ function AdminProviders() {
   if (isAdmin === null) return <div className="p-8 text-cream/60">…</div>;
   if (!isAdmin) return <Navigate to="/dashboard" />;
 
-  async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("ai_providers").update({ status }).eq("id", id);
-    if (error) { toast.error(error.message); return; }
-    setRows((rs) => rs.map((r) => r.id === id ? { ...r, status } : r));
-    toast.success(ar ? "تم التحديث" : "Updated");
+  async function setStatus(code: string, status: string) {
+    try {
+      await updateStatus({ data: { code, status: status as "available" | "planned" | "disabled" } });
+      setRows((rs) => rs.map((r) => r.code === code ? { ...r, status } : r));
+      toast.success(ar ? "تم التحديث" : "Updated");
+    } catch (e) { toast.error((e as Error).message); }
+  }
+
+  async function movePriority(code: string, direction: -1 | 1) {
+    const sorted = [...rows].sort((a, b) => a.priority - b.priority);
+    const idx = sorted.findIndex((r) => r.code === code);
+    if (idx < 0) return;
+    const swap = sorted[idx + direction];
+    if (!swap) return;
+    const cur = sorted[idx];
+    try {
+      await Promise.all([
+        updatePriority({ data: { code: cur.code, priority: swap.priority } }),
+        updatePriority({ data: { code: swap.code, priority: cur.priority } }),
+      ]);
+      await reloadProviders();
+    } catch (e) { toast.error((e as Error).message); }
+  }
+
+  async function runHealthCheck() {
+    setHealthBusy(true);
+    try {
+      const { results } = await runHealth();
+      const okCount = results.filter((r) => r.ok).length;
+      toast.success(ar ? `فحص ${results.length} مزوّد — ${okCount} يعمل` : `Checked ${results.length} providers — ${okCount} healthy`);
+      await reloadProviders();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setHealthBusy(false);
+    }
   }
 
   async function save(code: string) {
@@ -96,24 +144,36 @@ function AdminProviders() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
-      <div className="flex items-center gap-3 mb-6">
-        <Cpu className="h-6 w-6 text-gold" />
-        <h1 className="font-display text-2xl font-bold text-cream">{ar ? "مزوّدو الذكاء الاصطناعي" : "AI Providers"}</h1>
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <Cpu className="h-6 w-6 text-gold" />
+          <h1 className="font-display text-2xl font-bold text-cream">{ar ? "مزوّدو الذكاء الاصطناعي" : "AI Providers"}</h1>
+        </div>
+        <button
+          onClick={runHealthCheck}
+          disabled={healthBusy}
+          className="inline-flex items-center gap-2 rounded-md border border-gold/40 text-gold px-3 py-1.5 text-sm hover:bg-gold/10 disabled:opacity-50"
+        >
+          {healthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
+          {ar ? "فحص التوفر الآن" : "Run health check"}
+        </button>
       </div>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "أضف مفاتيح API للمزوّدات مباشرة من هنا. تُخزَّن بأمان (مرئية للمسؤولين فقط) ويستخدمها BMK Gateway تلقائياً."
-          : "Add provider API keys directly here. Stored securely (admin-only) and used by BMK Gateway automatically."}
+          ? "ترتيب الأولوية يحدّد أي مزوّد يُجرَّب أولاً عند الاستدعاء التلقائي (الأقل رقماً = أولى). إذا فشل، ينتقل الجيتواي تلقائياً للمزوّد التالي."
+          : "Priority order defines the auto-fallback chain (lower number = tried first). On failure the gateway cascades to the next provider automatically."}
       </p>
 
       <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-card/60 text-cream/70">
             <tr>
+              <th className="text-center p-3 w-20">#</th>
               <th className="text-start p-3">Code</th>
               <th className="text-start p-3">Name</th>
               <th className="text-start p-3">{ar ? "النموذج الافتراضي" : "Default Model"}</th>
               <th className="text-start p-3 min-w-[320px]">{ar ? "مفتاح API" : "API Key"}</th>
+              <th className="text-start p-3">{ar ? "الحالة الصحية" : "Health"}</th>
               <th className="text-start p-3">Status</th>
               <th className="p-3" />
             </tr>
@@ -125,6 +185,25 @@ function AdminProviders() {
               const show = reveal[r.code];
               return (
                 <tr key={r.id} className="border-t border-border/30 align-top">
+                  <td className="p-3">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <button
+                        onClick={() => movePriority(r.code, -1)}
+                        className="p-0.5 text-cream/60 hover:text-gold disabled:opacity-30"
+                        aria-label="Move up"
+                      >
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-mono text-xs text-cream/70">{r.priority}</span>
+                      <button
+                        onClick={() => movePriority(r.code, 1)}
+                        className="p-0.5 text-cream/60 hover:text-gold disabled:opacity-30"
+                        aria-label="Move down"
+                      >
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
                   <td className="p-3 font-mono text-gold whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       {r.code}
@@ -203,10 +282,24 @@ function AdminProviders() {
                     )}
                   </td>
                   <td className="p-3">
+                    {r.last_health_status === "ok" ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 text-emerald-300 px-2 py-0.5 text-xs">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {r.last_health_latency_ms ? `${r.last_health_latency_ms}ms` : "ok"}
+                      </span>
+                    ) : r.last_health_status ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-red-500/15 text-red-300 px-2 py-0.5 text-xs" title={r.last_health_status}>
+                        <XCircle className="h-3 w-3" /> {r.last_health_status.slice(0, 14)}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-cream/40">—</span>
+                    )}
+                  </td>
+                  <td className="p-3">
                     <span className={`rounded px-2 py-0.5 text-xs ${r.status === "available" ? "bg-emerald-500/20 text-emerald-300" : r.status === "planned" ? "bg-cream/10 text-cream/60" : "bg-amber-500/20 text-amber-300"}`}>{r.status}</span>
                   </td>
                   <td className="p-3 text-end">
-                    <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} className="rounded bg-card border border-border/40 px-2 py-1 text-cream text-xs">
+                    <select value={r.status} onChange={(e) => setStatus(r.code, e.target.value)} className="rounded bg-card border border-border/40 px-2 py-1 text-cream text-xs">
                       <option value="available">available</option>
                       <option value="planned">planned</option>
                       <option value="disabled">disabled</option>
