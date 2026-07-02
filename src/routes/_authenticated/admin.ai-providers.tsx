@@ -4,15 +4,23 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Cpu, ExternalLink, Check, KeyRound, Gift, Save, Trash2, Eye, EyeOff } from "lucide-react";
-import { getProviderKeyStatus, setProviderKey, deleteProviderKey, type ProviderKeyStatus } from "@/lib/ai-providers.functions";
+import { Cpu, ExternalLink, Check, KeyRound, Gift, Save, Trash2, Eye, EyeOff, Activity, ChevronUp, ChevronDown, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import {
+  getProviderKeyStatus, setProviderKey, deleteProviderKey,
+  updateProviderPriority, updateProviderStatus, runProviderHealthCheck,
+  type ProviderKeyStatus,
+} from "@/lib/ai-providers.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-providers")({
   head: () => ({ meta: [{ title: "مزوّدو AI — BMK" }] }),
   component: AdminProviders,
 });
 
-type Provider = { id: string; code: string; name: string; base_url: string | null; default_model: string | null; status: string };
+type Provider = {
+  id: string; code: string; name: string; base_url: string | null;
+  default_model: string | null; status: string; priority: number;
+  last_health_check: string | null; last_health_status: string | null; last_health_latency_ms: number | null;
+};
 
 function AdminProviders() {
   const { lang } = useLang();
