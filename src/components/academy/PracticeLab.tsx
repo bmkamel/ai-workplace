@@ -30,12 +30,13 @@ export function PracticeLab({
   const L = {
     title: isAr ? "مختبر التطبيق التفاعلي" : "Interactive Practice Lab",
     sub: isAr
-      ? "ثبّت المعلومة عبر أربعة أساليب تعلم نشطة بدل القراءة السلبية."
-      : "Lock the concept in with four active-learning drills instead of passive reading.",
+      ? "ثبّت المعلومة عبر خمسة أساليب تعلم نشطة بدل القراءة السلبية."
+      : "Lock the concept in with five active-learning drills instead of passive reading.",
     flash: isAr ? "بطاقات تذكّر" : "Flashcards",
     quiz: isAr ? "اختبار سريع" : "Quick Quiz",
     match: isAr ? "طابق المعيار" : "Match the Standard",
     journal: isAr ? "تمرين قيود" : "Journal Drill",
+    capstone: isAr ? "دراسة حالة" : "Capstone",
   };
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
@@ -43,6 +44,7 @@ export function PracticeLab({
     { key: "quiz", label: L.quiz, icon: <Brain className="h-4 w-4" /> },
     { key: "match", label: L.match, icon: <Shuffle className="h-4 w-4" /> },
     { key: "journal", label: L.journal, icon: <Calculator className="h-4 w-4" /> },
+    { key: "capstone", label: L.capstone, icon: <Sparkles className="h-4 w-4" /> },
   ];
 
   return (
