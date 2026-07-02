@@ -11,14 +11,56 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Upload, User } from "lucide-react";
+import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
   errorComponent: ({ error }) => <div className="p-6 text-destructive">{error.message}</div>,
-  notFoundComponent: () => <div className="p-6">غير موجود</div>,
+  notFoundComponent: () => <div className="p-6">Not found</div>,
 });
 
+const COPY = {
+  ar: {
+    title: "الملف الشخصي", subtitle: "إدارة صورتك الشخصية وبياناتك",
+    avatar: "الصورة الشخصية",
+    ai: "توليد بالذكاء الاصطناعي", style: "النمط",
+    extra: "وصف إضافي (اختياري)",
+    extraPh: "مثال: شاب عربي بنظارة، خلفية زرقاء...",
+    generate: "توليد صورة جديدة",
+    manual: "رفع صورة يدوياً",
+    sizeHint: "JPG / PNG / WebP — حتى 5 ميغابايت",
+    loading: "جارٍ التحميل...",
+    genOk: "تم توليد الصورة الشخصية بنجاح",
+    genFail: "فشل التوليد",
+    upOk: "تم تحديث الصورة الشخصية",
+    upFail: "فشل الرفع",
+    notImg: "يجب أن يكون الملف صورة",
+    tooBig: "الحد الأقصى 5 ميغابايت",
+    styles: { professional: "احترافي", creative: "إبداعي", friendly: "ودود", executive: "تنفيذي" },
+  },
+  en: {
+    title: "Profile", subtitle: "Manage your avatar and personal details",
+    avatar: "Avatar",
+    ai: "AI-generated portrait", style: "Style",
+    extra: "Extra description (optional)",
+    extraPh: "e.g. Young man with glasses, blue background...",
+    generate: "Generate new portrait",
+    manual: "Upload manually",
+    sizeHint: "JPG / PNG / WebP — up to 5 MB",
+    loading: "Loading...",
+    genOk: "Portrait generated successfully",
+    genFail: "Generation failed",
+    upOk: "Avatar updated",
+    upFail: "Upload failed",
+    notImg: "File must be an image",
+    tooBig: "Maximum size 5 MB",
+    styles: { professional: "Professional", creative: "Creative", friendly: "Friendly", executive: "Executive" },
+  },
+};
+
 function ProfilePage() {
+  const { lang, dir } = useLang();
+  const c = COPY[lang];
   const router = useRouter();
   const genFn = useServerFn(generateAvatar);
   const saveFn = useServerFn(saveUploadedAvatar);
@@ -45,10 +87,10 @@ function ProfilePage() {
     try {
       const r = await genFn({ data: { style, prompt: prompt.trim() || undefined } });
       setProfile((p) => (p ? { ...p, avatar_url: r.avatar_url } : p));
-      toast.success("تم توليد الصورة الشخصية بنجاح");
+      toast.success(c.genOk);
       router.invalidate();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "فشل التوليد");
+      toast.error(e instanceof Error ? e.message : c.genFail);
     } finally {
       setBusy(null);
     }
@@ -56,8 +98,8 @@ function ProfilePage() {
 
   async function handleUpload(file: File) {
     if (!profile) return;
-    if (!file.type.startsWith("image/")) { toast.error("يجب أن يكون الملف صورة"); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error("الحد الأقصى 5 ميغابايت"); return; }
+    if (!file.type.startsWith("image/")) { toast.error(c.notImg); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error(c.tooBig); return; }
     setBusy("upload");
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() || "png";
@@ -66,35 +108,37 @@ function ProfilePage() {
       if (upErr) throw new Error(upErr.message);
       const r = await saveFn({ data: { path } });
       setProfile((p) => (p ? { ...p, avatar_url: r.avatar_url } : p));
-      toast.success("تم تحديث الصورة الشخصية");
+      toast.success(c.upOk);
       router.invalidate();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "فشل الرفع");
+      toast.error(e instanceof Error ? e.message : c.upFail);
     } finally {
       setBusy(null);
       if (fileRef.current) fileRef.current.value = "";
     }
   }
 
-  if (loading) return <div className="p-6 flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" /> جارٍ التحميل...</div>;
+  if (loading) return <div className="p-6 flex items-center gap-2"><Loader2 className="h-5 w-5 animate-spin" /> {c.loading}</div>;
 
   const styles = [
-    { id: "professional", label: "احترافي" },
-    { id: "creative", label: "إبداعي" },
-    { id: "friendly", label: "ودود" },
-    { id: "executive", label: "تنفيذي" },
-  ] as const;
+    { id: "professional" as const, label: c.styles.professional },
+    { id: "creative" as const, label: c.styles.creative },
+    { id: "friendly" as const, label: c.styles.friendly },
+    { id: "executive" as const, label: c.styles.executive },
+  ];
+
+  const mx = lang === "ar" ? "ml-2" : "mr-2";
 
   return (
-    <div className="container max-w-4xl py-8 space-y-6" dir="rtl">
+    <div className="container max-w-4xl py-8 space-y-6" dir={dir}>
       <div>
-        <h1 className="text-3xl font-bold">الملف الشخصي</h1>
-        <p className="text-muted-foreground">إدارة صورتك الشخصية وبياناتك</p>
+        <h1 className="text-3xl font-bold">{c.title}</h1>
+        <p className="text-muted-foreground">{c.subtitle}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>الصورة الشخصية</CardTitle>
+          <CardTitle>{c.avatar}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
@@ -109,9 +153,9 @@ function ProfilePage() {
           </div>
 
           <div className="space-y-3 border-t pt-6">
-            <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> توليد بالذكاء الاصطناعي</div>
+            <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary" /> {c.ai}</div>
             <div>
-              <Label>النمط</Label>
+              <Label>{c.style}</Label>
               <div className="flex gap-2 flex-wrap mt-2">
                 {styles.map((s) => (
                   <Button key={s.id} type="button" size="sm" variant={style === s.id ? "default" : "outline"} onClick={() => setStyle(s.id)}>
@@ -121,17 +165,17 @@ function ProfilePage() {
               </div>
             </div>
             <div>
-              <Label htmlFor="prompt">وصف إضافي (اختياري)</Label>
-              <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="مثال: شاب عربي بنظارة، خلفية زرقاء..." className="mt-2" rows={2} />
+              <Label htmlFor="prompt">{c.extra}</Label>
+              <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={c.extraPh} className="mt-2" rows={2} />
             </div>
             <Button onClick={handleGenerate} disabled={busy !== null}>
-              {busy === "gen" ? <Loader2 className="h-4 w-4 animate-spin ml-2" /> : <Sparkles className="h-4 w-4 ml-2" />}
-              توليد صورة جديدة
+              {busy === "gen" ? <Loader2 className={`h-4 w-4 animate-spin ${mx}`} /> : <Sparkles className={`h-4 w-4 ${mx}`} />}
+              {c.generate}
             </Button>
           </div>
 
           <div className="space-y-3 border-t pt-6">
-            <div className="flex items-center gap-2 font-semibold"><Upload className="h-4 w-4 text-primary" /> رفع صورة يدوياً</div>
+            <div className="flex items-center gap-2 font-semibold"><Upload className="h-4 w-4 text-primary" /> {c.manual}</div>
             <Input
               ref={fileRef}
               type="file"
@@ -142,7 +186,7 @@ function ProfilePage() {
                 if (f) handleUpload(f);
               }}
             />
-            <p className="text-xs text-muted-foreground">JPG / PNG / WebP — حتى 5 ميغابايت</p>
+            <p className="text-xs text-muted-foreground">{c.sizeHint}</p>
           </div>
         </CardContent>
       </Card>

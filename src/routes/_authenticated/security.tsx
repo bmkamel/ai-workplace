@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, ShieldAlert, Trash2 } from "lucide-react";
+import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_authenticated/security")({
   component: SecurityPage,
@@ -13,7 +14,34 @@ export const Route = createFileRoute("/_authenticated/security")({
 
 type Factor = { id: string; friendly_name?: string | null; factor_type: string; status: string };
 
+const COPY = {
+  ar: {
+    title: "الأمان", subtitle: "إدارة المصادقة الثنائية (TOTP) لحسابك.",
+    mfaStatus: "حالة المصادقة الثنائية",
+    someActive: (n: number) => `${n} عامل مفعّل`,
+    none: "لا توجد عوامل مفعّلة",
+    activated: "تم تفعيل المصادقة الثنائية",
+    removed: "تم إلغاء العامل",
+    enroll: "تفعيل تطبيق المصادقة",
+    enrollHint: "استخدم Google Authenticator أو Authy أو 1Password.",
+    start: "بدء التفعيل", manualKey: "المفتاح اليدوي:", verify: "تحقق",
+  },
+  en: {
+    title: "Security", subtitle: "Manage two-factor authentication (TOTP) for your account.",
+    mfaStatus: "MFA Status",
+    someActive: (n: number) => `${n} factor(s) active`,
+    none: "No active factors",
+    activated: "Two-factor authentication enabled",
+    removed: "Factor removed",
+    enroll: "Enroll Authenticator App",
+    enrollHint: "Use Google Authenticator, Authy, or 1Password.",
+    start: "Start enrollment", manualKey: "Manual key:", verify: "Verify",
+  },
+};
+
 function SecurityPage() {
+  const { lang, dir } = useLang();
+  const c = COPY[lang];
   const [factors, setFactors] = useState<Factor[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
@@ -51,7 +79,7 @@ function SecurityPage() {
     const v = await supabase.auth.mfa.verify({ factorId, challengeId: ch.data.id, code });
     setVerifying(false);
     if (v.error) return toast.error(v.error.message);
-    toast.success("تم تفعيل المصادقة الثنائية");
+    toast.success(c.activated);
     setQr(null); setSecret(null); setFactorId(null); setCode("");
     refresh();
   };
@@ -59,27 +87,27 @@ function SecurityPage() {
   const unenroll = async (id: string) => {
     const { error } = await supabase.auth.mfa.unenroll({ factorId: id });
     if (error) return toast.error(error.message);
-    toast.success("تم إلغاء العامل");
+    toast.success(c.removed);
     refresh();
   };
 
   const verified = factors.filter((f) => f.status === "verified");
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-6 p-6">
+    <div className="container mx-auto max-w-3xl space-y-6 p-6" dir={dir}>
       <header>
-        <h1 className="text-3xl font-bold text-cream">Security / الأمان</h1>
-        <p className="mt-1 text-sm text-cream/70">إدارة المصادقة الثنائية (TOTP) لحسابك.</p>
+        <h1 className="text-3xl font-bold text-cream">{c.title}</h1>
+        <p className="mt-1 text-sm text-cream/70">{c.subtitle}</p>
       </header>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {verified.length ? <ShieldCheck className="h-5 w-5 text-emerald-500" /> : <ShieldAlert className="h-5 w-5 text-amber-500" />}
-            MFA Status
+            {c.mfaStatus}
           </CardTitle>
           <CardDescription>
-            {verified.length ? `${verified.length} عامل مفعّل` : "لا توجد عوامل مفعّلة"}
+            {verified.length ? c.someActive(verified.length) : c.none}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -100,20 +128,20 @@ function SecurityPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Enroll TOTP / تفعيل تطبيق المصادقة</CardTitle>
-          <CardDescription>استخدم Google Authenticator أو Authy أو 1Password.</CardDescription>
+          <CardTitle>{c.enroll}</CardTitle>
+          <CardDescription>{c.enrollHint}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {!qr ? (
             <Button onClick={startEnroll} disabled={enrolling}>
-              {enrolling && <Loader2 className="ml-2 h-4 w-4 animate-spin" />} بدء التفعيل
+              {enrolling && <Loader2 className="ml-2 h-4 w-4 animate-spin" />} {c.start}
             </Button>
           ) : (
             <>
               <div className="rounded bg-white p-4" dangerouslySetInnerHTML={{ __html: qr }} />
               {secret && (
                 <div className="text-xs text-cream/70">
-                  Manual key: <code className="rounded bg-muted px-1 py-0.5">{secret}</code>
+                  {c.manualKey} <code className="rounded bg-muted px-1 py-0.5">{secret}</code>
                 </div>
               )}
               <div className="flex gap-2">
@@ -124,7 +152,7 @@ function SecurityPage() {
                   maxLength={6}
                 />
                 <Button onClick={verifyEnroll} disabled={verifying || code.length !== 6}>
-                  {verifying && <Loader2 className="ml-2 h-4 w-4 animate-spin" />} تحقق
+                  {verifying && <Loader2 className="ml-2 h-4 w-4 animate-spin" />} {c.verify}
                 </Button>
               </div>
             </>
