@@ -197,6 +197,232 @@ export const capstones: Capstone[] = [
       },
     ],
   },
+  {
+    id: "ias12-deferred-tax-depreciation",
+    standards: ["IAS 12"],
+    title: {
+      ar: "ضريبة مؤجلة من فروق الإهلاك",
+      en: "Deferred tax from depreciation differences",
+    },
+    narrative: {
+      ar: "أصل بتكلفة 500,000. الإهلاك المحاسبي على 5 سنوات (قسط ثابت)، والضريبي على 4 سنوات. معدل الضريبة 25%. احسب أثر السنة الأولى.",
+      en: "Asset cost 500,000. Accounting depreciation over 5 years (straight-line); tax depreciation over 4 years. Tax rate 25%. Compute the year-1 impact.",
+    },
+    estimatedMinutes: 12,
+    steps: [
+      {
+        id: "temp-diff",
+        kind: "measurement",
+        prompt: { ar: "احسب الفارق المؤقت في نهاية السنة الأولى.", en: "Compute the temporary difference at end of year 1." },
+        expected: { numeric: 25000 },
+        hint: { ar: "125,000 - 100,000", en: "125,000 - 100,000" },
+      },
+      {
+        id: "dtl",
+        kind: "measurement",
+        prompt: { ar: "احسب التزام الضريبة المؤجلة.", en: "Compute the deferred tax liability." },
+        expected: { numeric: 6250 },
+      },
+      {
+        id: "je",
+        kind: "journal",
+        prompt: { ar: "قيد الاعتراف بالالتزام.", en: "Journal to recognise the liability." },
+        expected: {
+          debit: [{ account: "Deferred Tax Expense", amount: 6250 }],
+          credit: [{ account: "Deferred Tax Liability", amount: 6250 }],
+        },
+      },
+    ],
+  },
+  {
+    id: "ias19-defined-benefit",
+    standards: ["IAS 19"],
+    title: { ar: "خطة منافع محددة — سنة كاملة", en: "Defined benefit plan — full year" },
+    narrative: {
+      ar: "التزام المنافع المحددة في بداية السنة 2,000,000، وأصول الخطة 1,500,000. تكلفة الخدمة الحالية 200,000، معدل الخصم 6%. لا توجد فروق اكتوارية.",
+      en: "DBO opens at 2,000,000 with plan assets of 1,500,000. Current service cost 200,000; discount rate 6%; no actuarial gains or losses.",
+    },
+    estimatedMinutes: 15,
+    steps: [
+      {
+        id: "net-interest",
+        kind: "measurement",
+        prompt: { ar: "احسب صافي مصروف الفائدة.", en: "Compute the net interest expense." },
+        expected: { numeric: 30000 },
+        hint: { ar: "6% × 500,000 (صافي الالتزام)", en: "6% × 500,000 (net liability)" },
+      },
+      {
+        id: "pl-charge",
+        kind: "measurement",
+        prompt: { ar: "إجمالي المصروف في قائمة الدخل.", en: "Total P&L charge for the year." },
+        expected: { numeric: 230000 },
+      },
+      {
+        id: "remeasurement-location",
+        kind: "reflection",
+        prompt: { ar: "أين تظهر فروق إعادة القياس؟", en: "Where do remeasurements appear?" },
+        expected: { keywords: ["oci", "other comprehensive income", "not recycled"] },
+      },
+    ],
+  },
+  {
+    id: "ias36-impairment-cgu",
+    standards: ["IAS 36"],
+    title: { ar: "اختبار انخفاض قيمة وحدة توليد نقد", en: "Impairment test for a CGU" },
+    narrative: {
+      ar: "وحدة توليد نقد قيمتها الدفترية 1,200,000، قيمتها العادلة ناقصًا تكاليف البيع 900,000، وقيمتها المستخدمة 1,050,000. تحقق من وجود انخفاض.",
+      en: "CGU carrying amount 1,200,000; fair value less costs of disposal 900,000; value in use 1,050,000. Test for impairment.",
+    },
+    estimatedMinutes: 10,
+    steps: [
+      {
+        id: "recoverable",
+        kind: "measurement",
+        prompt: { ar: "ما القيمة القابلة للاسترداد؟", en: "What is the recoverable amount?" },
+        expected: { numeric: 1050000 },
+      },
+      {
+        id: "loss",
+        kind: "measurement",
+        prompt: { ar: "احسب خسارة الانخفاض.", en: "Compute the impairment loss." },
+        expected: { numeric: 150000 },
+      },
+      {
+        id: "allocation",
+        kind: "reflection",
+        prompt: { ar: "كيف تُوزّع الخسارة داخل الوحدة؟", en: "How is the loss allocated inside the CGU?" },
+        expected: { keywords: ["goodwill first", "then pro rata", "carrying amount"] },
+      },
+    ],
+  },
+  {
+    id: "ifrs3-business-combination",
+    standards: ["IFRS 3"],
+    title: { ar: "اندماج أعمال — قياس الشهرة", en: "Business combination — goodwill measurement" },
+    narrative: {
+      ar: "مقابل التحويل 8,000,000، القيمة العادلة لصافي الأصول القابلة للتحديد 6,500,000، حصة غير مسيطرة (طريقة النسبة) 20%.",
+      en: "Consideration transferred 8,000,000; fair value of identifiable net assets 6,500,000; NCI (proportionate method) 20%.",
+    },
+    estimatedMinutes: 10,
+    steps: [
+      {
+        id: "nci",
+        kind: "measurement",
+        prompt: { ar: "احسب حصة الأقلية بطريقة النسبة.", en: "Compute NCI under the proportionate method." },
+        expected: { numeric: 1300000 },
+      },
+      {
+        id: "goodwill",
+        kind: "measurement",
+        prompt: { ar: "احسب الشهرة.", en: "Compute goodwill." },
+        expected: { numeric: 2800000 },
+        hint: { ar: "8,000,000 + 1,300,000 - 6,500,000", en: "8,000,000 + 1,300,000 - 6,500,000" },
+      },
+      {
+        id: "impairment-policy",
+        kind: "reflection",
+        prompt: { ar: "كيف تُختبر الشهرة لاحقًا؟", en: "How is goodwill tested subsequently?" },
+        expected: { keywords: ["annually", "cgu", "ias 36"] },
+      },
+    ],
+  },
+  {
+    id: "ifrs5-held-for-sale",
+    standards: ["IFRS 5"],
+    title: { ar: "أصول محتفظ بها للبيع", en: "Held-for-sale classification" },
+    narrative: {
+      ar: "أصل قيمته الدفترية 400,000، قيمته العادلة ناقصًا تكاليف البيع 350,000، ويتوقع البيع خلال 6 أشهر.",
+      en: "Asset carried at 400,000; fair value less costs to sell 350,000; expected disposal within 6 months.",
+    },
+    estimatedMinutes: 8,
+    steps: [
+      {
+        id: "measure",
+        kind: "measurement",
+        prompt: { ar: "قياس الأصل عند التصنيف كمحتفظ به للبيع.", en: "Measurement on classification as held-for-sale." },
+        expected: { numeric: 350000 },
+      },
+      {
+        id: "depreciation-stop",
+        kind: "reflection",
+        prompt: { ar: "هل يستمر الإهلاك؟ ولماذا؟", en: "Does depreciation continue? Why?" },
+        expected: { keywords: ["stop", "no longer depreciated", "ifrs 5"] },
+      },
+    ],
+  },
+  {
+    id: "ifrs13-fair-value-hierarchy",
+    standards: ["IFRS 13"],
+    title: { ar: "هرمية القيمة العادلة", en: "Fair value hierarchy" },
+    narrative: {
+      ar: "الشركة تملك: (أ) أسهم متداولة في بورصة نشطة، (ب) سندات شركات بلا سوق نشط تُقيَّم بمنحنى عائد قابل للملاحظة، (ج) استثمار خاص يُقيَّم بنموذج تدفقات مخصومة.",
+      en: "Entity holds: (a) equity in an active market, (b) corporate bonds priced from an observable yield curve, (c) private investment valued by DCF.",
+    },
+    estimatedMinutes: 8,
+    steps: [
+      {
+        id: "classify",
+        kind: "reflection",
+        prompt: { ar: "صنّف كل عنصر في المستوى المناسب من الهرمية.", en: "Classify each item into the correct hierarchy level." },
+        expected: { keywords: ["level 1", "level 2", "level 3"] },
+      },
+      {
+        id: "disclosure",
+        kind: "disclosure",
+        prompt: { ar: "ما الإفصاحات الإضافية المطلوبة للمستوى 3؟", en: "What extra disclosures does Level 3 require?" },
+        expected: { keywords: ["reconciliation", "unobservable inputs", "sensitivity"] },
+      },
+    ],
+  },
+  {
+    id: "ifrs17-insurance-simplified",
+    standards: ["IFRS 17"],
+    title: { ar: "نموذج المخصص للتوزيع في IFRS 17", en: "IFRS 17 premium allocation approach" },
+    narrative: {
+      ar: "شركة تأمين تصدر عقود سنة واحدة بأقساط 12,000,000، مطالبات متوقعة 9,000,000، هامش ربح 1,500,000. الفترة الحالية 3 أشهر منذ البداية.",
+      en: "Insurer issues one-year contracts with premiums 12,000,000, expected claims 9,000,000, and a 1,500,000 profit margin. Current period is 3 months in.",
+    },
+    estimatedMinutes: 10,
+    steps: [
+      {
+        id: "lrc",
+        kind: "measurement",
+        prompt: { ar: "قيمة الالتزام المتبقي عن التغطية بعد 3 أشهر.", en: "Liability for remaining coverage after 3 months." },
+        expected: { numeric: 9000000 },
+        hint: { ar: "12,000,000 × 9/12", en: "12,000,000 × 9/12" },
+      },
+      {
+        id: "revenue",
+        kind: "measurement",
+        prompt: { ar: "إيراد التأمين المعترف به في الربع الأول.", en: "Insurance revenue recognised in Q1." },
+        expected: { numeric: 3000000 },
+      },
+    ],
+  },
+  {
+    id: "ipsas17-ppe-public",
+    standards: ["IPSAS 17"],
+    title: { ar: "أصل بنية تحتية عامة", en: "Public infrastructure asset" },
+    narrative: {
+      ar: "جسر بتكلفة إنشاء 30,000,000، عمر إنتاجي 40 سنة، قيمة متبقية صفر. سياسة الإهلاك: القسط الثابت.",
+      en: "Bridge built for 30,000,000; useful life 40 years; nil residual value. Straight-line depreciation.",
+    },
+    estimatedMinutes: 8,
+    steps: [
+      {
+        id: "annual-dep",
+        kind: "measurement",
+        prompt: { ar: "احسب الإهلاك السنوي.", en: "Compute annual depreciation." },
+        expected: { numeric: 750000 },
+      },
+      {
+        id: "componentization",
+        kind: "reflection",
+        prompt: { ar: "متى يلزم فصل مكونات الأصل؟", en: "When is componentisation required?" },
+        expected: { keywords: ["significant cost", "different useful life", "ipsas 17"] },
+      },
+    ],
+  },
 ];
 
 export function capstonesByStandard(standardCode: string): Capstone[] {

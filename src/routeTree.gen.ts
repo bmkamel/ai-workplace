@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
@@ -183,6 +184,11 @@ const SimulationRoute = SimulationRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsRoute = JobsRouteImport.update({
@@ -1066,6 +1072,7 @@ export interface FileRoutesByFullPath {
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
+  '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/status': typeof StatusRoute
@@ -1225,6 +1232,7 @@ export interface FileRoutesByTo {
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
+  '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/status': typeof StatusRoute
@@ -1387,6 +1395,7 @@ export interface FileRoutesById {
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
   '/jobs': typeof JobsRoute
+  '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
   '/status': typeof StatusRoute
@@ -1550,6 +1559,7 @@ export interface FileRouteTypes {
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
+    | '/pricing'
     | '/reset-password'
     | '/simulation'
     | '/status'
@@ -1709,6 +1719,7 @@ export interface FileRouteTypes {
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
+    | '/pricing'
     | '/reset-password'
     | '/simulation'
     | '/status'
@@ -1870,6 +1881,7 @@ export interface FileRouteTypes {
     | '/for-organizations'
     | '/intellectual-property'
     | '/jobs'
+    | '/pricing'
     | '/reset-password'
     | '/simulation'
     | '/status'
@@ -2033,6 +2045,7 @@ export interface RootRouteChildren {
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
   JobsRoute: typeof JobsRoute
+  PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
   StatusRoute: typeof StatusRoute
@@ -2066,6 +2079,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs': {
@@ -3662,6 +3682,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,
   JobsRoute: JobsRoute,
+  PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
   StatusRoute: StatusRoute,
