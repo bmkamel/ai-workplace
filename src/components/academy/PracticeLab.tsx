@@ -11,10 +11,12 @@ import {
   Trophy,
   ChevronRight,
   ChevronLeft,
+  Sparkles,
 } from "lucide-react";
 import type { StandardItem } from "@/data/academies";
+import { CapstoneRunner } from "@/components/academy/CapstoneRunner";
 
-type Tab = "flash" | "quiz" | "match" | "journal";
+type Tab = "flash" | "quiz" | "match" | "journal" | "capstone";
 
 export function PracticeLab({
   standards,
