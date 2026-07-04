@@ -676,7 +676,7 @@ function StatementDetail({
   stmt: Statement;
   lines: Line[];
   notes: Note[];
-  c: typeof COPY.ar;
+  c: (typeof COPY)[keyof typeof COPY];
   lang: "ar" | "en";
   canManage: boolean;
   whatIf: Record<string, number>;
