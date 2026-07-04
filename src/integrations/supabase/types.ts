@@ -1126,6 +1126,95 @@ export type Database = {
           },
         ]
       }
+      budget_appropriations: {
+        Row: {
+          created_at: string
+          entity_id: string
+          fiscal_year: string
+          gfs_account_code: string
+          id: string
+          original_budget: number
+          revised_budget: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          fiscal_year: string
+          gfs_account_code: string
+          id?: string
+          original_budget?: number
+          revised_budget?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          fiscal_year?: string
+          gfs_account_code?: string
+          id?: string
+          original_budget?: number
+          revised_budget?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_appropriations_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "gov_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budget_appropriations_gfs_account_code_fkey"
+            columns: ["gfs_account_code"]
+            isOneToOne: false
+            referencedRelation: "gfs_coa_accounts"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      budget_execution: {
+        Row: {
+          actual_amount: number
+          appropriation_id: string
+          committed_amount: number
+          created_at: string
+          id: string
+          period: string
+          user_id: string
+          variance_note: string | null
+        }
+        Insert: {
+          actual_amount?: number
+          appropriation_id: string
+          committed_amount?: number
+          created_at?: string
+          id?: string
+          period: string
+          user_id: string
+          variance_note?: string | null
+        }
+        Update: {
+          actual_amount?: number
+          appropriation_id?: string
+          committed_amount?: number
+          created_at?: string
+          id?: string
+          period?: string
+          user_id?: string
+          variance_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_execution_appropriation_id_fkey"
+            columns: ["appropriation_id"]
+            isOneToOne: false
+            referencedRelation: "budget_appropriations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       budgets: {
         Row: {
           account: string
@@ -3753,6 +3842,126 @@ export type Database = {
           },
         ]
       }
+      gfs_coa_accounts: {
+        Row: {
+          classification: string
+          code: string
+          cofog_code: string | null
+          created_at: string
+          economic_code: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          parent_code: string | null
+        }
+        Insert: {
+          classification: string
+          code: string
+          cofog_code?: string | null
+          created_at?: string
+          economic_code?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          parent_code?: string | null
+        }
+        Update: {
+          classification?: string
+          code?: string
+          cofog_code?: string | null
+          created_at?: string
+          economic_code?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          parent_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gfs_coa_accounts_parent_code_fkey"
+            columns: ["parent_code"]
+            isOneToOne: false
+            referencedRelation: "gfs_coa_accounts"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      gov_entities: {
+        Row: {
+          country: string | null
+          created_at: string
+          entity_type: string
+          id: string
+          is_controlling: boolean
+          name_ar: string
+          name_en: string
+          parent_entity_id: string | null
+          user_id: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          entity_type: string
+          id?: string
+          is_controlling?: boolean
+          name_ar: string
+          name_en: string
+          parent_entity_id?: string | null
+          user_id: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          entity_type?: string
+          id?: string
+          is_controlling?: boolean
+          name_ar?: string
+          name_en?: string
+          parent_entity_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_entities_parent_entity_id_fkey"
+            columns: ["parent_entity_id"]
+            isOneToOne: false
+            referencedRelation: "gov_entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gov_entity_members: {
+        Row: {
+          created_at: string
+          entity_id: string
+          id: string
+          role: Database["public"]["Enums"]["gov_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          id?: string
+          role?: Database["public"]["Enums"]["gov_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          id?: string
+          role?: Database["public"]["Enums"]["gov_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_entity_members_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "gov_entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       industries: {
         Row: {
           created_at: string
@@ -4330,6 +4539,94 @@ export type Database = {
         }
         Relationships: []
       }
+      ipsas_disclosure_notes: {
+        Row: {
+          created_at: string
+          id: string
+          note_body_ar: string | null
+          note_body_en: string | null
+          note_title_ar: string | null
+          note_title_en: string | null
+          standard_ref: string
+          statement_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note_body_ar?: string | null
+          note_body_en?: string | null
+          note_title_ar?: string | null
+          note_title_en?: string | null
+          standard_ref: string
+          statement_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note_body_ar?: string | null
+          note_body_en?: string | null
+          note_title_ar?: string | null
+          note_title_en?: string | null
+          standard_ref?: string
+          statement_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ipsas_disclosure_notes_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "ipsas_financial_statements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ipsas_financial_statements: {
+        Row: {
+          basis: string
+          created_at: string
+          entity_id: string
+          fiscal_year: string
+          generated_at: string | null
+          id: string
+          period: string
+          statement_type: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          basis?: string
+          created_at?: string
+          entity_id: string
+          fiscal_year: string
+          generated_at?: string | null
+          id?: string
+          period: string
+          statement_type: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          basis?: string
+          created_at?: string
+          entity_id?: string
+          fiscal_year?: string
+          generated_at?: string | null
+          id?: string
+          period?: string
+          statement_type?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ipsas_financial_statements_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "gov_entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ipsas_reports: {
         Row: {
           basis: string
@@ -4365,6 +4662,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      ipsas_statement_lines: {
+        Row: {
+          amount: number
+          comparative_amount: number | null
+          created_at: string
+          gfs_account_code: string | null
+          id: string
+          line_label_ar: string | null
+          line_label_en: string | null
+          sort_order: number
+          statement_id: string
+        }
+        Insert: {
+          amount?: number
+          comparative_amount?: number | null
+          created_at?: string
+          gfs_account_code?: string | null
+          id?: string
+          line_label_ar?: string | null
+          line_label_en?: string | null
+          sort_order?: number
+          statement_id: string
+        }
+        Update: {
+          amount?: number
+          comparative_amount?: number | null
+          created_at?: string
+          gfs_account_code?: string | null
+          id?: string
+          line_label_ar?: string | null
+          line_label_en?: string | null
+          sort_order?: number
+          statement_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ipsas_statement_lines_gfs_account_code_fkey"
+            columns: ["gfs_account_code"]
+            isOneToOne: false
+            referencedRelation: "gfs_coa_accounts"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ipsas_statement_lines_statement_id_fkey"
+            columns: ["statement_id"]
+            isOneToOne: false
+            referencedRelation: "ipsas_financial_statements"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_applications: {
         Row: {
@@ -7050,6 +7398,12 @@ export type Database = {
     }
     Functions: {
       am_i_admin: { Args: never; Returns: boolean }
+      can_manage_gov_entity: { Args: { _entity_id: string }; Returns: boolean }
+      gov_entity_role: {
+        Args: { _entity_id: string }
+        Returns: Database["public"]["Enums"]["gov_role"]
+      }
+      is_gov_entity_member: { Args: { _entity_id: string }; Returns: boolean }
       kb_match_documents: {
         Args: {
           framework_filter?: string
@@ -7069,6 +7423,7 @@ export type Database = {
     Enums: {
       account_type: "asset" | "liability" | "equity" | "revenue" | "expense"
       app_role: "admin" | "student" | "accountant" | "organization"
+      gov_role: "analyst" | "finance_manager" | "auditor" | "ministry_viewer"
       journal_status: "draft" | "posted"
     }
     CompositeTypes: {
@@ -7199,6 +7554,7 @@ export const Constants = {
     Enums: {
       account_type: ["asset", "liability", "equity", "revenue", "expense"],
       app_role: ["admin", "student", "accountant", "organization"],
+      gov_role: ["analyst", "finance_manager", "auditor", "ministry_viewer"],
       journal_status: ["draft", "posted"],
     },
   },

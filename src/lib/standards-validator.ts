@@ -9,6 +9,12 @@ export type JournalLine = {
   debit?: number;
   credit?: number;
   description?: string;
+  // IPSAS extensions
+  revenue_class?: "exchange" | "non_exchange";
+  transfer_conditions_met?: boolean; // IPSAS 23
+  cofog_code?: string; // IPSAS 18 segment/functional classification
+  program_code?: string; // IPSAS 18 program classification
+  inter_entity?: boolean; // IPSAS 35 intra-group flag
 };
 
 export type JournalEntry = {
@@ -17,7 +23,14 @@ export type JournalEntry = {
   reference?: string;
   lines: JournalLine[];
   framework?: "IFRS" | "IPSAS";
+  // IPSAS budget-context extensions
+  budget_original?: number;
+  budget_revised?: number;
+  budget_actual?: number;
+  variance_note?: string;
+  statement_type?: "consolidated" | string;
 };
+
 
 export type ValidationFinding = {
   severity: "info" | "warning" | "error";
@@ -107,6 +120,84 @@ function checkIPSAS1(entry: JournalEntry): ValidationFinding[] {
   return [];
 }
 
+// ---- IPSAS 23 — Non-exchange revenue recognition ----
+// Do not recognise taxes/grants/fees until transfer conditions are met.
+function checkIPSAS23(entry: JournalEntry): ValidationFinding[] {
+  const out: ValidationFinding[] = [];
+  entry.lines.forEach((l) => {
+    if (l.account_type === "revenue" && num(l.credit) > 0 && l.revenue_class === "non_exchange" && l.transfer_conditions_met === false) {
+      out.push({
+        severity: "error",
+        code: "IPSAS23_UNMET",
+        standard: "IPSAS 23",
+        message_en: "Non-exchange revenue cannot be recognised before transfer conditions are met.",
+        message_ar: "لا يجوز الاعتراف بالإيرادات غير التبادلية قبل استيفاء شروط التحويل.",
+      });
+    }
+    if (l.account_type === "revenue" && num(l.credit) > 0 && !l.revenue_class) {
+      out.push({
+        severity: "warning",
+        code: "IPSAS23_CLASS",
+        standard: "IPSAS 23",
+        message_en: "Revenue line missing exchange/non-exchange classification.",
+        message_ar: "بند الإيراد يفتقد تصنيف تبادلي/غير تبادلي.",
+      });
+    }
+  });
+  return out;
+}
+
+// ---- IPSAS 24 — Budget vs Actual disclosure ----
+function checkIPSAS24(entry: JournalEntry): ValidationFinding[] {
+  const out: ValidationFinding[] = [];
+  const base = num(entry.budget_revised) || num(entry.budget_original);
+  if (base > 0 && typeof entry.budget_actual === "number") {
+    const variance = Math.abs((entry.budget_actual - base) / base);
+    if (variance > 0.1 && !entry.variance_note) {
+      out.push({
+        severity: "warning",
+        code: "IPSAS24_VARIANCE",
+        standard: "IPSAS 24",
+        message_en: `Budget variance exceeds 10% (${(variance * 100).toFixed(1)}%) without an explanatory note.`,
+        message_ar: `انحراف الموازنة يتجاوز 10% (${(variance * 100).toFixed(1)}%) بدون مذكرة تفسيرية.`,
+      });
+    }
+  }
+  return out;
+}
+
+// ---- IPSAS 18 — Segment / functional classification ----
+function checkIPSAS18(entry: JournalEntry): ValidationFinding[] {
+  if (entry.framework !== "IPSAS") return [];
+  const missing = entry.lines.some((l) => (num(l.debit) > 0 || num(l.credit) > 0) && !l.cofog_code && !l.program_code);
+  if (missing) {
+    return [{
+      severity: "warning",
+      code: "IPSAS18_SEGMENT",
+      standard: "IPSAS 18",
+      message_en: "Lines must carry a functional (COFOG) or program classification for segment reporting.",
+      message_ar: "يجب أن تحمل البنود تصنيفاً وظيفياً (COFOG) أو برنامجياً لأغراض التقارير القطاعية.",
+    }];
+  }
+  return [];
+}
+
+// ---- IPSAS 35 — Consolidation: eliminate inter-entity transactions ----
+function checkIPSAS35(entry: JournalEntry): ValidationFinding[] {
+  if (entry.statement_type !== "consolidated") return [];
+  const hasInterEntity = entry.lines.some((l) => l.inter_entity === true);
+  if (hasInterEntity) {
+    return [{
+      severity: "error",
+      code: "IPSAS35_ELIM",
+      standard: "IPSAS 35",
+      message_en: "Consolidated statements must eliminate inter-entity transactions between controlling and controlled entities.",
+      message_ar: "يجب استبعاد المعاملات البينية بين الجهة الأم والتابعة عند إعداد بيانات موحّدة.",
+    }];
+  }
+  return [];
+}
+
 // ---- Entry point ----
 export function validateEntry(entry: JournalEntry): ValidationFinding[] {
   const out: ValidationFinding[] = [];
@@ -115,6 +206,10 @@ export function validateEntry(entry: JournalEntry): ValidationFinding[] {
   out.push(...checkIAS2(entry));
   out.push(...checkIFRS15(entry));
   out.push(...checkIPSAS1(entry));
+  out.push(...checkIPSAS18(entry));
+  out.push(...checkIPSAS23(entry));
+  out.push(...checkIPSAS24(entry));
+  out.push(...checkIPSAS35(entry));
   return out;
 }
 
@@ -125,3 +220,4 @@ export function summarize(findings: ValidationFinding[]) {
     ok: findings.every((f) => f.severity !== "error"),
   };
 }
+

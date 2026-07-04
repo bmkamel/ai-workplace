@@ -69,10 +69,13 @@ import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authen
 import { Route as AuthenticatedKnowledgeRouteImport } from './routes/_authenticated/knowledge'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
+import { Route as AuthenticatedIpsasGovernmentRouteImport } from './routes/_authenticated/ipsas-government'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
+import { Route as AuthenticatedGovEntitiesRouteImport } from './routes/_authenticated/gov-entities'
+import { Route as AuthenticatedGfsCoaBrowserRouteImport } from './routes/_authenticated/gfs-coa-browser'
 import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
@@ -106,6 +109,7 @@ import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_aut
 import { Route as AuthenticatedCaseStudyRouteImport } from './routes/_authenticated/case-study'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
+import { Route as AuthenticatedBudgetExecutionTrackerRouteImport } from './routes/_authenticated/budget-execution-tracker'
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
 import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
@@ -483,6 +487,12 @@ const AuthenticatedIpsasReportsRoute =
     path: '/ipsas-reports',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedIpsasGovernmentRoute =
+  AuthenticatedIpsasGovernmentRouteImport.update({
+    id: '/ipsas-government',
+    path: '/ipsas-government',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInvestmentsRoute =
   AuthenticatedInvestmentsRouteImport.update({
     id: '/investments',
@@ -505,6 +515,18 @@ const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGovEntitiesRoute =
+  AuthenticatedGovEntitiesRouteImport.update({
+    id: '/gov-entities',
+    path: '/gov-entities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGfsCoaBrowserRoute =
+  AuthenticatedGfsCoaBrowserRouteImport.update({
+    id: '/gfs-coa-browser',
+    path: '/gfs-coa-browser',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFutureLeadersRoute =
   AuthenticatedFutureLeadersRouteImport.update({
     id: '/future-leaders',
@@ -685,6 +707,12 @@ const AuthenticatedBudgetsRoute = AuthenticatedBudgetsRouteImport.update({
   path: '/budgets',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBudgetExecutionTrackerRoute =
+  AuthenticatedBudgetExecutionTrackerRouteImport.update({
+    id: '/budget-execution-tracker',
+    path: '/budget-execution-tracker',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
@@ -1084,6 +1112,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/branches': typeof AuthenticatedBranchesRoute
+  '/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1117,10 +1146,13 @@ export interface FileRoutesByFullPath {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
+  '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/ipsas-government': typeof AuthenticatedIpsasGovernmentRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/knowledge': typeof AuthenticatedKnowledgeRoute
@@ -1244,6 +1276,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/branches': typeof AuthenticatedBranchesRoute
+  '/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1276,10 +1309,13 @@ export interface FileRoutesByTo {
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
+  '/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
+  '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
+  '/ipsas-government': typeof AuthenticatedIpsasGovernmentRoute
   '/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/knowledge': typeof AuthenticatedKnowledgeRoute
@@ -1407,6 +1443,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
+  '/_authenticated/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/_authenticated/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1440,10 +1477,13 @@ export interface FileRoutesById {
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/_authenticated/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
+  '/_authenticated/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
+  '/_authenticated/ipsas-government': typeof AuthenticatedIpsasGovernmentRoute
   '/_authenticated/ipsas-reports': typeof AuthenticatedIpsasReportsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRouteWithChildren
   '/_authenticated/knowledge': typeof AuthenticatedKnowledgeRoute
@@ -1571,6 +1611,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bank-reconciliation'
     | '/branches'
+    | '/budget-execution-tracker'
     | '/budgets'
     | '/career-progression'
     | '/case-study'
@@ -1604,10 +1645,13 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/future-leaders'
+    | '/gfs-coa-browser'
+    | '/gov-entities'
     | '/insights'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
+    | '/ipsas-government'
     | '/ipsas-reports'
     | '/journey'
     | '/knowledge'
@@ -1731,6 +1775,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bank-reconciliation'
     | '/branches'
+    | '/budget-execution-tracker'
     | '/budgets'
     | '/career-progression'
     | '/case-study'
@@ -1763,10 +1808,13 @@ export interface FileRouteTypes {
     | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
+    | '/gfs-coa-browser'
+    | '/gov-entities'
     | '/insights'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
+    | '/ipsas-government'
     | '/ipsas-reports'
     | '/journey'
     | '/knowledge'
@@ -1893,6 +1941,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant'
     | '/_authenticated/bank-reconciliation'
     | '/_authenticated/branches'
+    | '/_authenticated/budget-execution-tracker'
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
     | '/_authenticated/case-study'
@@ -1926,10 +1975,13 @@ export interface FileRouteTypes {
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/future-leaders'
+    | '/_authenticated/gfs-coa-browser'
+    | '/_authenticated/gov-entities'
     | '/_authenticated/insights'
     | '/_authenticated/inventory'
     | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
+    | '/_authenticated/ipsas-government'
     | '/_authenticated/ipsas-reports'
     | '/_authenticated/journey'
     | '/_authenticated/knowledge'
@@ -2480,6 +2532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIpsasReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ipsas-government': {
+      id: '/_authenticated/ipsas-government'
+      path: '/ipsas-government'
+      fullPath: '/ipsas-government'
+      preLoaderRoute: typeof AuthenticatedIpsasGovernmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/investments': {
       id: '/_authenticated/investments'
       path: '/investments'
@@ -2506,6 +2565,20 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/insights'
       preLoaderRoute: typeof AuthenticatedInsightsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gov-entities': {
+      id: '/_authenticated/gov-entities'
+      path: '/gov-entities'
+      fullPath: '/gov-entities'
+      preLoaderRoute: typeof AuthenticatedGovEntitiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gfs-coa-browser': {
+      id: '/_authenticated/gfs-coa-browser'
+      path: '/gfs-coa-browser'
+      fullPath: '/gfs-coa-browser'
+      preLoaderRoute: typeof AuthenticatedGfsCoaBrowserRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/future-leaders': {
@@ -2737,6 +2810,13 @@ declare module '@tanstack/react-router' {
       path: '/budgets'
       fullPath: '/budgets'
       preLoaderRoute: typeof AuthenticatedBudgetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/budget-execution-tracker': {
+      id: '/_authenticated/budget-execution-tracker'
+      path: '/budget-execution-tracker'
+      fullPath: '/budget-execution-tracker'
+      preLoaderRoute: typeof AuthenticatedBudgetExecutionTrackerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/branches': {
@@ -3409,6 +3489,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBankReconciliationRoute: typeof AuthenticatedBankReconciliationRoute
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
+  AuthenticatedBudgetExecutionTrackerRoute: typeof AuthenticatedBudgetExecutionTrackerRoute
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
   AuthenticatedCaseStudyRoute: typeof AuthenticatedCaseStudyRoute
@@ -3442,10 +3523,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedFutureLeadersRoute: typeof AuthenticatedFutureLeadersRouteWithChildren
+  AuthenticatedGfsCoaBrowserRoute: typeof AuthenticatedGfsCoaBrowserRoute
+  AuthenticatedGovEntitiesRoute: typeof AuthenticatedGovEntitiesRoute
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
+  AuthenticatedIpsasGovernmentRoute: typeof AuthenticatedIpsasGovernmentRoute
   AuthenticatedIpsasReportsRoute: typeof AuthenticatedIpsasReportsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRouteWithChildren
   AuthenticatedKnowledgeRoute: typeof AuthenticatedKnowledgeRoute
@@ -3521,6 +3605,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBankReconciliationRoute: AuthenticatedBankReconciliationRoute,
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
+  AuthenticatedBudgetExecutionTrackerRoute:
+    AuthenticatedBudgetExecutionTrackerRoute,
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
   AuthenticatedCaseStudyRoute: AuthenticatedCaseStudyRoute,
@@ -3554,10 +3640,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedFutureLeadersRoute: AuthenticatedFutureLeadersRouteWithChildren,
+  AuthenticatedGfsCoaBrowserRoute: AuthenticatedGfsCoaBrowserRoute,
+  AuthenticatedGovEntitiesRoute: AuthenticatedGovEntitiesRoute,
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
+  AuthenticatedIpsasGovernmentRoute: AuthenticatedIpsasGovernmentRoute,
   AuthenticatedIpsasReportsRoute: AuthenticatedIpsasReportsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRouteWithChildren,
   AuthenticatedKnowledgeRoute: AuthenticatedKnowledgeRoute,
