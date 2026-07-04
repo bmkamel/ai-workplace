@@ -108,6 +108,7 @@ import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_aut
 import { Route as AuthenticatedCaseStudyRouteImport } from './routes/_authenticated/case-study'
 import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
 import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
+import { Route as AuthenticatedBudgetExecutionTrackerRouteImport } from './routes/_authenticated/budget-execution-tracker'
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
 import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
@@ -699,6 +700,12 @@ const AuthenticatedBudgetsRoute = AuthenticatedBudgetsRouteImport.update({
   path: '/budgets',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBudgetExecutionTrackerRoute =
+  AuthenticatedBudgetExecutionTrackerRouteImport.update({
+    id: '/budget-execution-tracker',
+    path: '/budget-execution-tracker',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
@@ -1098,6 +1105,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/branches': typeof AuthenticatedBranchesRoute
+  '/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1260,6 +1268,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/branches': typeof AuthenticatedBranchesRoute
+  '/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/budgets': typeof AuthenticatedBudgetsRoute
   '/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1425,6 +1434,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bank-reconciliation': typeof AuthenticatedBankReconciliationRoute
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
+  '/_authenticated/budget-execution-tracker': typeof AuthenticatedBudgetExecutionTrackerRoute
   '/_authenticated/budgets': typeof AuthenticatedBudgetsRoute
   '/_authenticated/career-progression': typeof AuthenticatedCareerProgressionRoute
   '/_authenticated/case-study': typeof AuthenticatedCaseStudyRoute
@@ -1591,6 +1601,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bank-reconciliation'
     | '/branches'
+    | '/budget-execution-tracker'
     | '/budgets'
     | '/career-progression'
     | '/case-study'
@@ -1753,6 +1764,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/bank-reconciliation'
     | '/branches'
+    | '/budget-execution-tracker'
     | '/budgets'
     | '/career-progression'
     | '/case-study'
@@ -1917,6 +1929,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant'
     | '/_authenticated/bank-reconciliation'
     | '/_authenticated/branches'
+    | '/_authenticated/budget-execution-tracker'
     | '/_authenticated/budgets'
     | '/_authenticated/career-progression'
     | '/_authenticated/case-study'
@@ -2779,6 +2792,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBudgetsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/budget-execution-tracker': {
+      id: '/_authenticated/budget-execution-tracker'
+      path: '/budget-execution-tracker'
+      fullPath: '/budget-execution-tracker'
+      preLoaderRoute: typeof AuthenticatedBudgetExecutionTrackerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/branches': {
       id: '/_authenticated/branches'
       path: '/branches'
@@ -3449,6 +3469,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBankReconciliationRoute: typeof AuthenticatedBankReconciliationRoute
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
+  AuthenticatedBudgetExecutionTrackerRoute: typeof AuthenticatedBudgetExecutionTrackerRoute
   AuthenticatedBudgetsRoute: typeof AuthenticatedBudgetsRoute
   AuthenticatedCareerProgressionRoute: typeof AuthenticatedCareerProgressionRoute
   AuthenticatedCaseStudyRoute: typeof AuthenticatedCaseStudyRoute
@@ -3563,6 +3584,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBankReconciliationRoute: AuthenticatedBankReconciliationRoute,
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
+  AuthenticatedBudgetExecutionTrackerRoute:
+    AuthenticatedBudgetExecutionTrackerRoute,
   AuthenticatedBudgetsRoute: AuthenticatedBudgetsRoute,
   AuthenticatedCareerProgressionRoute: AuthenticatedCareerProgressionRoute,
   AuthenticatedCaseStudyRoute: AuthenticatedCaseStudyRoute,
