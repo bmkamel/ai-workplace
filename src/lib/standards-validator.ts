@@ -9,6 +9,12 @@ export type JournalLine = {
   debit?: number;
   credit?: number;
   description?: string;
+  // IPSAS extensions
+  revenue_class?: "exchange" | "non_exchange";
+  transfer_conditions_met?: boolean; // IPSAS 23
+  cofog_code?: string; // IPSAS 18 segment/functional classification
+  program_code?: string; // IPSAS 18 program classification
+  inter_entity?: boolean; // IPSAS 35 intra-group flag
 };
 
 export type JournalEntry = {
@@ -17,7 +23,14 @@ export type JournalEntry = {
   reference?: string;
   lines: JournalLine[];
   framework?: "IFRS" | "IPSAS";
+  // IPSAS budget-context extensions
+  budget_original?: number;
+  budget_revised?: number;
+  budget_actual?: number;
+  variance_note?: string;
+  statement_type?: "consolidated" | string;
 };
+
 
 export type ValidationFinding = {
   severity: "info" | "warning" | "error";
