@@ -73,6 +73,7 @@ import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
+import { Route as AuthenticatedGovEntitiesRouteImport } from './routes/_authenticated/gov-entities'
 import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
 import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
 import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
@@ -505,6 +506,12 @@ const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGovEntitiesRoute =
+  AuthenticatedGovEntitiesRouteImport.update({
+    id: '/gov-entities',
+    path: '/gov-entities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFutureLeadersRoute =
   AuthenticatedFutureLeadersRouteImport.update({
     id: '/future-leaders',
@@ -1117,6 +1124,7 @@ export interface FileRoutesByFullPath {
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
@@ -1276,6 +1284,7 @@ export interface FileRoutesByTo {
   '/fiscal-years': typeof AuthenticatedFiscalYearsRoute
   '/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/fraud-detection': typeof AuthenticatedFraudDetectionRoute
+  '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
@@ -1440,6 +1449,7 @@ export interface FileRoutesById {
   '/_authenticated/fixed-assets': typeof AuthenticatedFixedAssetsRoute
   '/_authenticated/fraud-detection': typeof AuthenticatedFraudDetectionRoute
   '/_authenticated/future-leaders': typeof AuthenticatedFutureLeadersRouteWithChildren
+  '/_authenticated/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
@@ -1604,6 +1614,7 @@ export interface FileRouteTypes {
     | '/fixed-assets'
     | '/fraud-detection'
     | '/future-leaders'
+    | '/gov-entities'
     | '/insights'
     | '/inventory'
     | '/inventory-valuation'
@@ -1763,6 +1774,7 @@ export interface FileRouteTypes {
     | '/fiscal-years'
     | '/fixed-assets'
     | '/fraud-detection'
+    | '/gov-entities'
     | '/insights'
     | '/inventory'
     | '/inventory-valuation'
@@ -1926,6 +1938,7 @@ export interface FileRouteTypes {
     | '/_authenticated/fixed-assets'
     | '/_authenticated/fraud-detection'
     | '/_authenticated/future-leaders'
+    | '/_authenticated/gov-entities'
     | '/_authenticated/insights'
     | '/_authenticated/inventory'
     | '/_authenticated/inventory-valuation'
@@ -2506,6 +2519,13 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/insights'
       preLoaderRoute: typeof AuthenticatedInsightsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gov-entities': {
+      id: '/_authenticated/gov-entities'
+      path: '/gov-entities'
+      fullPath: '/gov-entities'
+      preLoaderRoute: typeof AuthenticatedGovEntitiesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/future-leaders': {
@@ -3442,6 +3462,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFixedAssetsRoute: typeof AuthenticatedFixedAssetsRoute
   AuthenticatedFraudDetectionRoute: typeof AuthenticatedFraudDetectionRoute
   AuthenticatedFutureLeadersRoute: typeof AuthenticatedFutureLeadersRouteWithChildren
+  AuthenticatedGovEntitiesRoute: typeof AuthenticatedGovEntitiesRoute
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
@@ -3554,6 +3575,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFixedAssetsRoute: AuthenticatedFixedAssetsRoute,
   AuthenticatedFraudDetectionRoute: AuthenticatedFraudDetectionRoute,
   AuthenticatedFutureLeadersRoute: AuthenticatedFutureLeadersRouteWithChildren,
+  AuthenticatedGovEntitiesRoute: AuthenticatedGovEntitiesRoute,
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
