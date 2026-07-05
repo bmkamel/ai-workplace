@@ -51,7 +51,7 @@ function VirtualOffersPage() {
   async function load() {
     const { data } = await supabase
       .from("virtual_offers")
-      .select("id,job_title,virtual_salary,currency,start_date,status,contract_text,contract_id,created_at,virtual_companies(name_en,name_ar)")
+      .select("id,job_title,virtual_salary,currency,start_date,status,contract_text,contract_id,created_at,negotiation_outcome,virtual_companies(name_en,name_ar)")
       .order("created_at", { ascending: false });
     setOffers((data ?? []) as unknown as Offer[]);
     setLoading(false);
@@ -97,6 +97,15 @@ function VirtualOffersPage() {
                 <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-gold" /> {t.start}: {o.start_date}</div>
               </div>
               {o.contract_text && <p className="text-xs text-cream/60 leading-relaxed border-t border-border/30 pt-3 mb-3">{o.contract_text}</p>}
+              {o.status === "pending" && !o.negotiation_outcome && <NegotiatePanel offerId={o.id} ar={ar} onDone={load} />}
+              {o.negotiation_outcome && (
+                <div className="mb-3 rounded-md border border-emerald-400/30 bg-emerald-400/5 p-3 text-xs text-cream/85">
+                  <div className="font-semibold text-emerald-300 mb-1 inline-flex items-center gap-1"><Handshake className="h-3.5 w-3.5" /> {ar ? "نتيجة التفاوض" : "Negotiation outcome"} — {o.negotiation_outcome.result}</div>
+                  <p className="whitespace-pre-wrap">{ar ? o.negotiation_outcome.reply_ar : o.negotiation_outcome.reply_en}</p>
+                  <p className="mt-1 opacity-80"><span className="text-emerald-300 font-semibold">{ar ? "شرح: " : "Why: "}</span>{ar ? o.negotiation_outcome.explanation_ar : o.negotiation_outcome.explanation_en}</p>
+                  <p className="mt-1 text-gold">{ar ? "درجة مهارة التفاوض: " : "Negotiation skill score: "}{o.negotiation_outcome.skill_score}/100</p>
+                </div>
+              )}
               {o.status === "pending" && (
                 <div className="flex gap-2">
                   <button onClick={() => handleAccept(o.id)} disabled={busy === o.id} className="inline-flex items-center gap-1 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-50"><CheckCircle2 className="h-3.5 w-3.5" />{busy === o.id ? t.processing : t.accept}</button>
@@ -112,6 +121,35 @@ function VirtualOffersPage() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function NegotiatePanel({ offerId, ar, onDone }: { offerId: string; ar: boolean; onDone: () => void }) {
+  const negotiate = useServerFn(negotiateOffer);
+  const [busy, setBusy] = useState<string | null>(null);
+  const options: { key: "higher_salary" | "flexible_hours" | "training_allowance"; ar: string; en: string }[] = [
+    { key: "higher_salary", ar: "طلب راتب أعلى بنسبة 15%", en: "Ask for a 15% higher salary" },
+    { key: "flexible_hours", ar: "طلب ساعات عمل مرنة", en: "Request flexible hours" },
+    { key: "training_allowance", ar: "طلب بدل تدريب سنوي", en: "Request annual training allowance" },
+  ];
+  async function pick(k: typeof options[number]["key"]) {
+    setBusy(k);
+    try { await negotiate({ data: { offerId, strategy: k, language: ar ? "ar" : "en" } }); onDone(); }
+    catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(null); }
+  }
+  return (
+    <div className="mb-3 rounded-md border border-gold/30 bg-gold/5 p-3">
+      <div className="text-xs text-gold font-semibold inline-flex items-center gap-1 mb-2"><Handshake className="h-3.5 w-3.5" /> {ar ? "تفاوض قبل القبول (اختر واحداً)" : "Negotiate before accepting (pick one)"}</div>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button key={o.key} onClick={() => pick(o.key)} disabled={busy !== null} className="rounded-md border border-border/60 px-3 py-1.5 text-xs text-cream hover:border-gold disabled:opacity-50 inline-flex items-center gap-1">
+            {busy === o.key && <Loader2 className="h-3 w-3 animate-spin" />}
+            {ar ? o.ar : o.en}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
