@@ -384,6 +384,17 @@ function InboxPanel({ emails, onRead, t, ar }: { emails: Email[]; onRead: () => 
 }
 
 function ManagerPanel({ sessionId, messages, onChange, t, ar }: { sessionId: string; messages: MgrMsg[]; onChange: () => void; t: Record<string, string>; ar: boolean }) {
+  return (
+    <div className="space-y-3">
+      <Link to="/manager-call/$sessionId" params={{ sessionId }} className="inline-flex items-center gap-2 rounded-md border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold hover:bg-gold hover:text-navy-deep transition">
+        🎙️ {ar ? "بدء مكالمة صوتية مع المدير" : "Start a voice call with your manager"}
+      </Link>
+      <ManagerChat sessionId={sessionId} messages={messages} onChange={onChange} t={t} ar={ar} />
+    </div>
+  );
+}
+
+function ManagerChat({ sessionId, messages, onChange, t, ar }: { sessionId: string; messages: MgrMsg[]; onChange: () => void; t: Record<string, string>; ar: boolean }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const callSend = useServerFn(sendManagerMessage);
