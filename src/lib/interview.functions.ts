@@ -321,8 +321,46 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       return { done: true as const, evaluation: evalObj };
     }
 
-    // Continue interview
+    // Continue interview — generate reply + inline explanation for the just-submitted answer
     const reply = await callAI(all);
+
+    // Explanation of the user's LAST answer (against the last panel question).
+    // Best-effort — if it fails we still store the reply without an explanation.
+    let expl: { ar: string; en: string } | null = null;
+    try {
+      const priorPanelQ = [...all].reverse().find((m) => m.role === "assistant")?.content ?? "";
+      const explSys = ar
+        ? "أنت مقيّم مقابلات محترف. قيّم إجابة المرشح مقارنةً بالسؤال المطروح وأرجع JSON فقط بالمفاتيح: {\"correct\":true|false|\"partial\",\"explanation_ar\":\"شرح موجز لماذا الإجابة صحيحة/ناقصة وما الذي كان يجب ذكره\",\"explanation_en\":\"same in English\"}"
+        : "You are an expert interview evaluator. Rate the candidate's answer vs the panel's question. Return ONLY JSON: {\"correct\":true|false|\"partial\",\"explanation_ar\":\"short Arabic reason: what was right/missing and what should have been said\",\"explanation_en\":\"same in English\"}";
+      const explUser = `Question: ${priorPanelQ}\n\nAnswer: ${data.content}`;
+      const { content: raw } = await (await import("@/lib/ai-gateway.server")).aiChat({
+        messages: [{ role: "system", content: explSys }, { role: "user", content: explUser }],
+        jsonMode: true,
+      });
+      const parsed = JSON.parse(raw) as { explanation_ar?: string; explanation_en?: string };
+      if (parsed.explanation_ar || parsed.explanation_en) {
+        expl = { ar: parsed.explanation_ar ?? "", en: parsed.explanation_en ?? "" };
+      }
+    } catch { /* ignore */ }
+
+    if (expl) {
+      // Attach explanation to the user's message we just inserted (most recent user row).
+      const { data: lastUser } = await supabase
+        .from("interview_messages")
+        .select("id")
+        .eq("interview_id", interview.id)
+        .eq("role", "user")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lastUser?.id) {
+        await supabase.from("interview_messages").update({
+          explanation_ar: expl.ar || null,
+          explanation_en: expl.en || null,
+        }).eq("id", lastUser.id);
+      }
+    }
+
     await supabase.from("interview_messages").insert({
       interview_id: interview.id,
       user_id: userId,
@@ -330,5 +368,5 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       persona: "panel",
       content: reply,
     });
-    return { done: false as const, reply, turn: userTurns };
+    return { done: false as const, reply, turn: userTurns, explanation: expl };
   });
