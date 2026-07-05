@@ -4178,6 +4178,8 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          explanation_ar: string | null
+          explanation_en: string | null
           id: string
           interview_id: string
           persona: string | null
@@ -4187,6 +4189,8 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          explanation_ar?: string | null
+          explanation_en?: string | null
           id?: string
           interview_id: string
           persona?: string | null
@@ -4196,6 +4200,8 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          explanation_ar?: string | null
+          explanation_en?: string | null
           id?: string
           interview_id?: string
           persona?: string | null
@@ -5806,6 +5812,48 @@ export type Database = {
         }
         Relationships: []
       }
+      points_shop_items: {
+        Row: {
+          active: boolean
+          cost_points: number
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          item_type: string
+          metadata: Json
+          name_ar: string
+          name_en: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          cost_points: number
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          item_type: string
+          metadata?: Json
+          name_ar: string
+          name_en: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          cost_points?: number
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          item_type?: string
+          metadata?: Json
+          name_ar?: string
+          name_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pos_sale_lines: {
         Row: {
           created_at: string
@@ -7045,6 +7093,7 @@ export type Database = {
           interview_id: string | null
           job_level_id: string | null
           job_title: string
+          negotiation_outcome: Json | null
           start_date: string | null
           status: string
           updated_at: string
@@ -7061,6 +7110,7 @@ export type Database = {
           interview_id?: string | null
           job_level_id?: string | null
           job_title: string
+          negotiation_outcome?: Json | null
           start_date?: string | null
           status?: string
           updated_at?: string
@@ -7077,6 +7127,7 @@ export type Database = {
           interview_id?: string | null
           job_level_id?: string | null
           job_title?: string
+          negotiation_outcome?: Json | null
           start_date?: string | null
           status?: string
           updated_at?: string
