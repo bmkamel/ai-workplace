@@ -1,14 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Briefcase, CheckCircle2, Calendar, DollarSign, FileSignature } from "lucide-react";
+import { Briefcase, CheckCircle2, Calendar, DollarSign, FileSignature, Handshake, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useServerFn } from "@tanstack/react-start";
+import { negotiateOffer } from "@/lib/negotiation.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-offers")({
   head: () => ({ meta: [{ title: "عروض العمل الافتراضية — BMK" }] }),
   component: VirtualOffersPage,
 });
+
+type NegotiationOutcome = {
+  strategy: string; result: "accepted" | "counter" | "rejected";
+  new_salary: number | null; perks: string | null;
+  reply_ar: string; reply_en: string;
+  explanation_ar: string; explanation_en: string;
+  skill_score: number;
+} | null;
 
 type Offer = {
   id: string;
@@ -20,6 +30,7 @@ type Offer = {
   contract_text: string | null;
   contract_id: string | null;
   created_at: string;
+  negotiation_outcome: NegotiationOutcome;
   virtual_companies: { name_en: string; name_ar: string } | null;
 };
 
