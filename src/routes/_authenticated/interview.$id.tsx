@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/interview/$id")({
   component: InterviewChatPage,
 });
 
-type Msg = { id: string; role: "system" | "assistant" | "user"; content: string; created_at: string };
+type Msg = { id: string; role: "system" | "assistant" | "user"; content: string; created_at: string; explanation_ar?: string | null; explanation_en?: string | null };
 type Interview = {
   id: string;
   status: string;
@@ -177,7 +177,7 @@ function InterviewChatPage() {
         .maybeSingle(),
       supabase
         .from("interview_messages")
-        .select("id,role,content,created_at")
+        .select("id,role,content,created_at,explanation_ar,explanation_en")
         .eq("interview_id", id)
         .order("created_at", { ascending: true }),
     ]);
@@ -541,28 +541,39 @@ function InterviewChatPage() {
       >
         {messages.map((m) => {
           const persona = m.role === "user" ? null : detectPersona(m.content);
+          const expl = m.role === "user" ? (ar ? m.explanation_ar : m.explanation_en) : null;
           return (
-            <div key={m.id} className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              {persona?.avatar && (
-                <img
-                  src={persona.avatar}
-                  alt={persona.name}
-                  loading="lazy"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 rounded-full object-cover border-2 border-gold/40 shadow-md shrink-0"
-                />
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-                  m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"
-                }`}
-              >
-                <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
-                  {m.role === "user" ? t.you : persona?.name ?? t.panel}
+            <div key={m.id}>
+              <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                {persona?.avatar && (
+                  <img
+                    src={persona.avatar}
+                    alt={persona.name}
+                    loading="lazy"
+                    width={40}
+                    height={40}
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gold/40 shadow-md shrink-0"
+                  />
+                )}
+                <div
+                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                    m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"
+                  }`}
+                >
+                  <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
+                    {m.role === "user" ? t.you : persona?.name ?? t.panel}
+                  </div>
+                  {m.content}
                 </div>
-                {m.content}
               </div>
+              {expl && (
+                <div className={`mt-1 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className="max-w-[80%] rounded-xl border border-emerald-400/30 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-100/90 leading-relaxed">
+                    <span className="font-semibold text-emerald-300">{ar ? "شرح المُقيِّم: " : "Evaluator note: "}</span>
+                    {expl}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
