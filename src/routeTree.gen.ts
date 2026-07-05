@@ -53,6 +53,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
 import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
+import { Route as AuthenticatedPointsShopRouteImport } from './routes/_authenticated/points-shop'
 import { Route as AuthenticatedPerformanceReviewsRouteImport } from './routes/_authenticated/performance-reviews'
 import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -94,6 +95,7 @@ import { Route as AuthenticatedErpNetsuiteRouteImport } from './routes/_authenti
 import { Route as AuthenticatedErpDynamicsRouteImport } from './routes/_authenticated/erp-dynamics'
 import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
 import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
+import { Route as AuthenticatedEmploymentTermsRouteImport } from './routes/_authenticated/employment-terms'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedDocumentRegistryRouteImport } from './routes/_authenticated/document-registry'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -129,6 +131,7 @@ import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_aut
 import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
 import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
 import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
+import { Route as AuthenticatedManagerCallSessionIdRouteImport } from './routes/_authenticated/manager-call.$sessionId'
 import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
 import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
 import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
@@ -399,6 +402,11 @@ const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
   path: '/policies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPointsShopRoute = AuthenticatedPointsShopRouteImport.update({
+  id: '/points-shop',
+  path: '/points-shop',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPerformanceReviewsRoute =
   AuthenticatedPerformanceReviewsRouteImport.update({
     id: '/performance-reviews',
@@ -626,6 +634,12 @@ const AuthenticatedEquityStatementRoute =
     path: '/equity-statement',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEmploymentTermsRoute =
+  AuthenticatedEmploymentTermsRouteImport.update({
+    id: '/employment-terms',
+    path: '/employment-terms',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
@@ -820,6 +834,12 @@ const AuthenticatedMarketplaceNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => AuthenticatedMarketplaceRoute,
+  } as any)
+const AuthenticatedManagerCallSessionIdRoute =
+  AuthenticatedManagerCallSessionIdRouteImport.update({
+    id: '/manager-call/$sessionId',
+    path: '/manager-call/$sessionId',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedJourneyStageRoute =
   AuthenticatedJourneyStageRouteImport.update({
@@ -1128,6 +1148,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/employment-terms': typeof AuthenticatedEmploymentTermsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
@@ -1169,6 +1190,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
+  '/points-shop': typeof AuthenticatedPointsShopRoute
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -1236,6 +1258,7 @@ export interface FileRoutesByFullPath {
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/manager-call/$sessionId': typeof AuthenticatedManagerCallSessionIdRoute
   '/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
@@ -1292,6 +1315,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/employment-terms': typeof AuthenticatedEmploymentTermsRoute
   '/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/erp': typeof AuthenticatedErpRoute
   '/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
@@ -1332,6 +1356,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/payroll': typeof AuthenticatedPayrollRoute
   '/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
+  '/points-shop': typeof AuthenticatedPointsShopRoute
   '/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/pos': typeof AuthenticatedPosRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -1399,6 +1424,7 @@ export interface FileRoutesByTo {
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/manager-call/$sessionId': typeof AuthenticatedManagerCallSessionIdRoute
   '/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
@@ -1459,6 +1485,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/document-registry': typeof AuthenticatedDocumentRegistryRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
+  '/_authenticated/employment-terms': typeof AuthenticatedEmploymentTermsRoute
   '/_authenticated/equity-statement': typeof AuthenticatedEquityStatementRoute
   '/_authenticated/erp': typeof AuthenticatedErpRoute
   '/_authenticated/erp-dynamics': typeof AuthenticatedErpDynamicsRouteWithChildren
@@ -1500,6 +1527,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/payroll': typeof AuthenticatedPayrollRoute
   '/_authenticated/performance-reviews': typeof AuthenticatedPerformanceReviewsRoute
+  '/_authenticated/points-shop': typeof AuthenticatedPointsShopRoute
   '/_authenticated/policies': typeof AuthenticatedPoliciesRouteWithChildren
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
@@ -1567,6 +1595,7 @@ export interface FileRoutesById {
   '/_authenticated/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
   '/_authenticated/interview/$id': typeof AuthenticatedInterviewIdRouteWithChildren
   '/_authenticated/journey/$stage': typeof AuthenticatedJourneyStageRoute
+  '/_authenticated/manager-call/$sessionId': typeof AuthenticatedManagerCallSessionIdRoute
   '/_authenticated/marketplace/new': typeof AuthenticatedMarketplaceNewRoute
   '/_authenticated/policies/$slug': typeof AuthenticatedPoliciesSlugRoute
   '/_authenticated/training-plan/$offerId': typeof AuthenticatedTrainingPlanOfferIdRoute
@@ -1627,6 +1656,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/document-registry'
     | '/documents'
+    | '/employment-terms'
     | '/equity-statement'
     | '/erp'
     | '/erp-dynamics'
@@ -1668,6 +1698,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payroll'
     | '/performance-reviews'
+    | '/points-shop'
     | '/policies'
     | '/pos'
     | '/procurement'
@@ -1735,6 +1766,7 @@ export interface FileRouteTypes {
     | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/manager-call/$sessionId'
     | '/marketplace/new'
     | '/policies/$slug'
     | '/training-plan/$offerId'
@@ -1791,6 +1823,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/document-registry'
     | '/documents'
+    | '/employment-terms'
     | '/equity-statement'
     | '/erp'
     | '/erp-dynamics'
@@ -1831,6 +1864,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/payroll'
     | '/performance-reviews'
+    | '/points-shop'
     | '/policies'
     | '/pos'
     | '/procurement'
@@ -1898,6 +1932,7 @@ export interface FileRouteTypes {
     | '/future-leaders/new'
     | '/interview/$id'
     | '/journey/$stage'
+    | '/manager-call/$sessionId'
     | '/marketplace/new'
     | '/policies/$slug'
     | '/training-plan/$offerId'
@@ -1957,6 +1992,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/document-registry'
     | '/_authenticated/documents'
+    | '/_authenticated/employment-terms'
     | '/_authenticated/equity-statement'
     | '/_authenticated/erp'
     | '/_authenticated/erp-dynamics'
@@ -1998,6 +2034,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/payroll'
     | '/_authenticated/performance-reviews'
+    | '/_authenticated/points-shop'
     | '/_authenticated/policies'
     | '/_authenticated/pos'
     | '/_authenticated/procurement'
@@ -2065,6 +2102,7 @@ export interface FileRouteTypes {
     | '/_authenticated/future-leaders/new'
     | '/_authenticated/interview/$id'
     | '/_authenticated/journey/$stage'
+    | '/_authenticated/manager-call/$sessionId'
     | '/_authenticated/marketplace/new'
     | '/_authenticated/policies/$slug'
     | '/_authenticated/training-plan/$offerId'
@@ -2420,6 +2458,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/points-shop': {
+      id: '/_authenticated/points-shop'
+      path: '/points-shop'
+      fullPath: '/points-shop'
+      preLoaderRoute: typeof AuthenticatedPointsShopRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/performance-reviews': {
       id: '/_authenticated/performance-reviews'
       path: '/performance-reviews'
@@ -2707,6 +2752,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEquityStatementRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/employment-terms': {
+      id: '/_authenticated/employment-terms'
+      path: '/employment-terms'
+      fullPath: '/employment-terms'
+      preLoaderRoute: typeof AuthenticatedEmploymentTermsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/documents': {
       id: '/_authenticated/documents'
       path: '/documents'
@@ -2951,6 +3003,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/marketplace/new'
       preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
       parentRoute: typeof AuthenticatedMarketplaceRoute
+    }
+    '/_authenticated/manager-call/$sessionId': {
+      id: '/_authenticated/manager-call/$sessionId'
+      path: '/manager-call/$sessionId'
+      fullPath: '/manager-call/$sessionId'
+      preLoaderRoute: typeof AuthenticatedManagerCallSessionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/journey/$stage': {
       id: '/_authenticated/journey/$stage'
@@ -3505,6 +3564,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDocumentRegistryRoute: typeof AuthenticatedDocumentRegistryRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
+  AuthenticatedEmploymentTermsRoute: typeof AuthenticatedEmploymentTermsRoute
   AuthenticatedEquityStatementRoute: typeof AuthenticatedEquityStatementRoute
   AuthenticatedErpRoute: typeof AuthenticatedErpRoute
   AuthenticatedErpDynamicsRoute: typeof AuthenticatedErpDynamicsRouteWithChildren
@@ -3546,6 +3606,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPayrollRoute: typeof AuthenticatedPayrollRoute
   AuthenticatedPerformanceReviewsRoute: typeof AuthenticatedPerformanceReviewsRoute
+  AuthenticatedPointsShopRoute: typeof AuthenticatedPointsShopRoute
   AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRouteWithChildren
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
@@ -3590,6 +3651,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedContractIdRoute: typeof AuthenticatedContractIdRoute
   AuthenticatedInterviewIdRoute: typeof AuthenticatedInterviewIdRouteWithChildren
+  AuthenticatedManagerCallSessionIdRoute: typeof AuthenticatedManagerCallSessionIdRoute
   AuthenticatedTrainingPlanOfferIdRoute: typeof AuthenticatedTrainingPlanOfferIdRoute
   AuthenticatedWelcomeSessionIdRoute: typeof AuthenticatedWelcomeSessionIdRoute
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
@@ -3622,6 +3684,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDocumentRegistryRoute: AuthenticatedDocumentRegistryRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
+  AuthenticatedEmploymentTermsRoute: AuthenticatedEmploymentTermsRoute,
   AuthenticatedEquityStatementRoute: AuthenticatedEquityStatementRoute,
   AuthenticatedErpRoute: AuthenticatedErpRoute,
   AuthenticatedErpDynamicsRoute: AuthenticatedErpDynamicsRouteWithChildren,
@@ -3663,6 +3726,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPayrollRoute: AuthenticatedPayrollRoute,
   AuthenticatedPerformanceReviewsRoute: AuthenticatedPerformanceReviewsRoute,
+  AuthenticatedPointsShopRoute: AuthenticatedPointsShopRoute,
   AuthenticatedPoliciesRoute: AuthenticatedPoliciesRouteWithChildren,
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
@@ -3707,6 +3771,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedContractIdRoute: AuthenticatedContractIdRoute,
   AuthenticatedInterviewIdRoute: AuthenticatedInterviewIdRouteWithChildren,
+  AuthenticatedManagerCallSessionIdRoute:
+    AuthenticatedManagerCallSessionIdRoute,
   AuthenticatedTrainingPlanOfferIdRoute: AuthenticatedTrainingPlanOfferIdRoute,
   AuthenticatedWelcomeSessionIdRoute: AuthenticatedWelcomeSessionIdRoute,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
