@@ -70,17 +70,19 @@ Return ONLY JSON:
     }
 
     // Apply new salary if accepted / counter
-    const updates: Record<string, unknown> = {
-      negotiation_outcome: {
-        strategy: data.strategy,
-        ...outcome,
-        at: new Date().toISOString(),
-      },
-    };
+    const negotiation_outcome = {
+      strategy: data.strategy,
+      ...outcome,
+      at: new Date().toISOString(),
+    } as never;
     if (outcome.result !== "rejected" && outcome.new_salary && outcome.new_salary > 0) {
-      updates.virtual_salary = outcome.new_salary;
+      await supabase.from("virtual_offers").update({
+        negotiation_outcome,
+        virtual_salary: outcome.new_salary,
+      }).eq("id", offer.id);
+    } else {
+      await supabase.from("virtual_offers").update({ negotiation_outcome }).eq("id", offer.id);
     }
-    await supabase.from("virtual_offers").update(updates).eq("id", offer.id);
 
     return outcome;
   });
