@@ -4296,6 +4296,7 @@ export type Database = {
           job_level_id: string | null
           language: string
           overall_score: number | null
+          panel_members: Json | null
           started_at: string
           status: string
           strengths: Json | null
@@ -4316,6 +4317,7 @@ export type Database = {
           job_level_id?: string | null
           language?: string
           overall_score?: number | null
+          panel_members?: Json | null
           started_at?: string
           status?: string
           strengths?: Json | null
@@ -4336,6 +4338,7 @@ export type Database = {
           job_level_id?: string | null
           language?: string
           overall_score?: number | null
+          panel_members?: Json | null
           started_at?: string
           status?: string
           strengths?: Json | null
@@ -7450,6 +7453,7 @@ export type Database = {
     Functions: {
       am_i_admin: { Args: never; Returns: boolean }
       can_manage_gov_entity: { Args: { _entity_id: string }; Returns: boolean }
+      fl_accept_invite_by_code: { Args: { _code: string }; Returns: string }
       gov_entity_role: {
         Args: { _entity_id: string }
         Returns: Database["public"]["Enums"]["gov_role"]

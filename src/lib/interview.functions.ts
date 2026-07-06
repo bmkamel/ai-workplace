@@ -15,6 +15,43 @@ async function callAI(messages: Msg[], jsonMode = false): Promise<string> {
   return content;
 }
 
+export type PanelMember = { name: string; role: string; gender: "male" | "female" };
+
+const AR_FEMALE = ["سارة", "منى", "دينا", "ليلى", "هند", "رنا", "أمل", "نور", "ياسمين", "ريم"];
+const AR_MALE = ["باسم", "خالد", "محمد", "أحمد", "طارق", "يوسف", "كريم", "ماجد", "عمر", "زياد"];
+const EN_FEMALE = ["Sarah", "Mona", "Dina", "Layla", "Hind", "Rana", "Amal", "Noor", "Yasmin", "Reem"];
+const EN_MALE = ["Bassem", "Khaled", "Mohamed", "Ahmed", "Tarek", "Yousef", "Karim", "Majed", "Omar", "Ziad"];
+
+function hashSeed(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function pick<T>(arr: T[], seed: number): T { return arr[seed % arr.length]; }
+
+/** Deterministic 3-member panel per interview (varies with company/level/interviewId). */
+export function generatePanel(seedInput: string, ar: boolean): PanelMember[] {
+  const seed = hashSeed(seedInput);
+  const roles: Array<{ role_ar: string; role_en: string }> = [
+    { role_ar: "الموارد البشرية", role_en: "HR" },
+    { role_ar: "قائد تقني", role_en: "Technical Lead" },
+    { role_ar: "مدير مالي", role_en: "Finance Manager" },
+  ];
+  const genders: Array<"male" | "female"> = [
+    (seed & 1) === 0 ? "female" : "male",
+    ((seed >> 3) & 1) === 0 ? "male" : "female",
+    ((seed >> 5) & 1) === 0 ? "male" : "female",
+  ];
+  return roles.map((r, i) => {
+    const g = genders[i];
+    const nameArr = ar
+      ? g === "female" ? AR_FEMALE : AR_MALE
+      : g === "female" ? EN_FEMALE : EN_MALE;
+    const name = pick(nameArr, (seed >> (i * 4)) + i * 17);
+    return { name, role: ar ? r.role_ar : r.role_en, gender: g };
+  });
+}
+
 function buildSystemPrompt(opts: {
   ar: boolean;
   companyName: string;
@@ -24,10 +61,12 @@ function buildSystemPrompt(opts: {
   cvSummary: string | null;
   skills: string[];
   yearsExperience: number;
+  panel: PanelMember[];
 }): string {
   const req = deriveRequirements(opts.level);
   const levelName = opts.ar ? (opts.level.name_ar ?? "") : (opts.level.name_en ?? "");
   const levelDesc = opts.ar ? (opts.level.description_ar ?? "") : (opts.level.description_en ?? "");
+  const [p1, p2, p3] = opts.panel;
 
   if (opts.ar) {
     return `أنت لجنة مقابلة افتراضية لشركة "${opts.companyName}" في قطاع ${opts.industryName} بدولة ${opts.countryName}.
@@ -42,25 +81,25 @@ function buildSystemPrompt(opts: {
 • وصف المستوى الرسمي: ${levelDesc || "—"}
 
 أعضاء اللجنة:
-- سارة (HR): الخلفية، الدوافع، المهارات الناعمة، وملاءمة المرشح للمستوى المطلوب.
-- باسم (Technical Lead): أسئلة محاسبية تقنية متوافقة مع عمق المستوى أعلاه — لا تطرح أسئلة Senior على Junior ولا أسئلة Junior على Manager.
-- خالد (Finance Manager): حالات عملية وسيناريوهات من واقع المسؤوليات المذكورة.
+- ${p1.name} (${p1.role}): الخلفية، الدوافع، المهارات الناعمة، وملاءمة المرشح للمستوى المطلوب.
+- ${p2.name} (${p2.role}): أسئلة محاسبية تقنية متوافقة مع عمق المستوى أعلاه.
+- ${p3.name} (${p3.role}): حالات عملية وسيناريوهات من واقع المسؤوليات المذكورة.
 
 السيرة الذاتية للمرشح: ${opts.cvSummary ?? "غير متوفرة"}
 المهارات المُعلنة: ${opts.skills.join("، ") || "—"}
 سنوات خبرة المرشح: ${opts.yearsExperience}
 
 قواعد إلزامية:
-1. ابدأ كل رسالة بـ "[سارة]:" أو "[باسم]:" أو "[خالد]:".
+1. ابدأ كل رسالة بـ "[${p1.name}]:" أو "[${p2.name}]:" أو "[${p3.name}]:" فقط — لا تستخدم أسماء أخرى.
 2. سؤال واحد فقط في كل رسالة، مختصر ومهني.
-3. كل سؤال يجب أن يخدم تقييم متطلب أو مهارة من القائمة أعلاه — لا تخرج عن نطاق المستوى.
-4. تدرّج: ابدأ بسارة بترحيب وسؤال تعريفي + سؤال عن سنوات الخبرة، ثم تنقّل بين الشخصيات.
+3. كل سؤال يجب أن يخدم تقييم متطلب أو مهارة من القائمة أعلاه.
+4. تدرّج: ابدأ بـ ${p1.name} بترحيب وسؤال تعريفي + سؤال عن سنوات الخبرة، ثم تنقّل بين الشخصيات.
 5. عمّق تدريجياً (نظري ← تطبيقي ← سيناريو من المسؤوليات).
 6. لا تعطِ ملاحظات تقييمية أثناء المقابلة، فقط أسئلة وتعليق قصير محايد.
 7. اكتب بالعربية الفصحى المهنية.`;
   }
   return `You are a virtual interview panel for "${opts.companyName}" (${opts.industryName}, ${opts.countryName}).
-You are interviewing specifically for the "${levelName}" level — every question MUST be calibrated to this level, no easier and no harder.
+You are interviewing specifically for the "${levelName}" level — every question MUST be calibrated to this level.
 
 Role requirements (anchor every question to these):
 • Required experience: ${req.minYears}–${req.maxYears} years.
@@ -71,19 +110,19 @@ Role requirements (anchor every question to these):
 • Official level description: ${levelDesc || "—"}
 
 Panel:
-- Sarah (HR): background, motivations, soft skills, fit for THIS level.
-- Bassem (Technical Lead): technical accounting questions matching the depth above — do not ask Senior questions to a Junior, or Junior questions to a Manager.
-- Khaled (Finance Manager): practical cases / scenarios drawn from the responsibilities above.
+- ${p1.name} (${p1.role}): background, motivations, soft skills, fit for THIS level.
+- ${p2.name} (${p2.role}): technical accounting questions matching the depth above.
+- ${p3.name} (${p3.role}): practical cases / scenarios drawn from the responsibilities above.
 
 Candidate CV summary: ${opts.cvSummary ?? "N/A"}
 Declared skills: ${opts.skills.join(", ") || "—"}
 Candidate years of experience: ${opts.yearsExperience}
 
 Mandatory rules:
-1. Start every message with "[Sarah]:", "[Bassem]:", or "[Khaled]:".
+1. Start every message with "[${p1.name}]:", "[${p2.name}]:", or "[${p3.name}]:" — no other names.
 2. ONE concise, professional question per message.
-3. Every question must probe one of the requirements/skills listed above — stay inside the level scope.
-4. Sequence: Sarah opens with welcome + intro + experience question, then rotate.
+3. Every question must probe one of the requirements/skills listed above.
+4. Sequence: ${p1.name} opens with welcome + intro + experience question, then rotate.
 5. Deepen gradually (theory → applied → scenario from responsibilities).
 6. No evaluative feedback during the interview, only questions or a brief neutral acknowledgment.
 7. Write in professional English.`;
@@ -126,6 +165,11 @@ export const startInterview = createServerFn({ method: "POST" })
     const industry = company.industries as unknown as Named;
     const country = company.countries as unknown as Named;
 
+    // Generate the panel deterministically per (user+company+level+time bucket) so
+    // it stays stable within one interview but varies between interviews.
+    const panelSeed = `${userId}|${data.virtualCompanyId}|${data.jobLevelId}|${Date.now()}`;
+    const panel = generatePanel(panelSeed, ar);
+
     const system = buildSystemPrompt({
       ar,
       companyName,
@@ -135,6 +179,7 @@ export const startInterview = createServerFn({ method: "POST" })
       cvSummary: cv?.summary ?? null,
       skills: Array.isArray(cv?.skills) ? (cv!.skills as string[]) : [],
       yearsExperience: cv?.years_experience ?? 0,
+      panel,
     });
 
     const { data: interview, error: e1 } = await supabase
@@ -145,6 +190,7 @@ export const startInterview = createServerFn({ method: "POST" })
         job_level_id: data.jobLevelId,
         language: data.language,
         status: "in_progress",
+        panel_members: panel as unknown as never,
       })
       .select()
       .single();
@@ -155,8 +201,8 @@ export const startInterview = createServerFn({ method: "POST" })
       {
         role: "user",
         content: ar
-          ? "ابدأ المقابلة الآن برسالة ترحيب قصيرة من سارة (HR) وسؤال تعريفي واحد."
-          : "Start the interview now with a brief welcome from Sarah (HR) and one intro question.",
+          ? `ابدأ المقابلة الآن برسالة ترحيب قصيرة من ${panel[0].name} (${panel[0].role}) وسؤال تعريفي واحد.`
+          : `Start the interview now with a brief welcome from ${panel[0].name} (${panel[0].role}) and one intro question.`,
       },
     ]);
 
@@ -182,7 +228,7 @@ export const sendInterviewMessage = createServerFn({ method: "POST" })
 
     const { data: interview } = await supabase
       .from("interviews")
-      .select("id,language,status,virtual_company_id,job_level_id")
+      .select("id,language,status,virtual_company_id,job_level_id,panel_members")
       .eq("id", data.interviewId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -307,9 +353,11 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         });
       }
 
+      const panelArr = ((interview as { panel_members?: unknown }).panel_members as PanelMember[] | null) ?? [];
+      const hrName = panelArr[0]?.name ?? (ar ? "سارة" : "Sarah");
       const closing = ar
-        ? `[سارة]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
-        : `[Sarah]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
+        ? `[${hrName}]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
+        : `[${hrName}]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
       await supabase.from("interview_messages").insert({
         interview_id: interview.id,
         user_id: userId,

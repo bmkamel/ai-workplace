@@ -24,11 +24,34 @@ import sarahAvatar from "@/assets/avatars/sarah-hr.jpg";
 import mohamedAvatar from "@/assets/avatars/mohamed-cfo.jpg";
 import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
 
-function detectPersona(content: string): { avatar: string | null; name: string } {
-  if (/^\s*\[?\s*(Sarah|سارة)\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
-  if (/^\s*\[?\s*(Bassem|باسم)\b/i.test(content)) return { avatar: mohamedAvatar, name: "Bassem Kamel" };
-  if (/^\s*\[?\s*(Khaled|خالد)\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
-  return { avatar: null, name: "Panel" };
+type PanelMember = { name: string; role: string; gender: "male" | "female" };
+const FEMALE_AVATAR_POOL = [sarahAvatar];
+const MALE_AVATAR_POOL = [mohamedAvatar, khaledAvatar];
+const FEMALE_VOICES = ["coral", "nova", "shimmer", "sage", "fable", "alloy"] as const;
+const MALE_VOICES = ["onyx", "verse", "ash", "ballad", "echo"] as const;
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function detectPersonaDynamic(content: string, panel: PanelMember[]): { member: PanelMember | null } {
+  const match = content.match(/^\s*\[?\s*([^\]:]+?)\s*\]?\s*:/);
+  const name = match?.[1]?.trim();
+  if (!name) return { member: null };
+  const m = panel.find((p) => p.name === name || name.includes(p.name) || p.name.includes(name));
+  return { member: m ?? null };
+}
+function avatarFor(member: PanelMember): string {
+  const seed = hashStr(member.name);
+  const pool = member.gender === "female" ? FEMALE_AVATAR_POOL : MALE_AVATAR_POOL;
+  return pool[seed % pool.length];
+}
+function voiceFor(member: PanelMember): string {
+  const seed = hashStr(member.name);
+  const pool = member.gender === "female" ? FEMALE_VOICES : MALE_VOICES;
+  return pool[seed % pool.length];
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
@@ -53,6 +76,7 @@ type Interview = {
   weaknesses: unknown;
   training_plan: unknown;
   summary: string | null;
+  panel_members?: PanelMember[] | null;
 };
 
 type Mode = "text" | "voice" | "video";
@@ -239,8 +263,9 @@ function InterviewChatPage() {
     };
   }, []);
 
-  // Speak the latest interviewer message aloud using Lovable AI TTS
-  // (real human voice with country-specific dialect).
+  const panel: PanelMember[] = interview?.panel_members ?? [];
+  const [speakingMember, setSpeakingMember] = useState<PanelMember | null>(null);
+
   useEffect(() => {
     if (!ttsOn) return;
     if (mode !== "voice" && mode !== "video") return;
@@ -248,20 +273,13 @@ function InterviewChatPage() {
     if (!last || spokenIdsRef.current.has(last.id)) return;
     spokenIdsRef.current.add(last.id);
 
-    const persona = detectPersona(last.content);
-    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" =
-      persona.name === "Sarah" ? "sarah"
-      : persona.name === "Bassem Kamel" ? "bassem"
-      : persona.name === "Khaled" ? "khaled"
-      : "neutral";
-    const voice =
-      personaKey === "sarah" ? "coral"
-      : personaKey === "bassem" ? "onyx"
-      : personaKey === "khaled" ? "verse"
-      : "alloy";
+    const { member } = detectPersonaDynamic(last.content, panel);
+    const voice = member ? voiceFor(member) : "alloy";
+    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" = "neutral";
+    setSpeakingMember(member);
 
     // Strip the leading "[Name]:" / "[الاسم]:" tag so it isn't read aloud.
-    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF]+\s*\]?\s*:\s*/u, "").trim() || last.content;
+    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF\s]+\s*\]?\s*:\s*/u, "").trim() || last.content;
 
     let cancelled = false;
     (async () => {
@@ -270,7 +288,7 @@ function InterviewChatPage() {
         const { audio, mime } = await tts({
           data: {
             text: spokenText.slice(0, 3500),
-            voice,
+            voice: voice as never,
             language: ar ? "ar" : "en",
             countryCode,
             persona: personaKey,
@@ -282,16 +300,18 @@ function InterviewChatPage() {
         el.muted = false;
         el.src = `data:${mime};base64,${audio}`;
         audioRef.current = el;
-        el.onended = () => setSpeaking(false);
-        el.onerror = () => setSpeaking(false);
+        el.onended = () => { setSpeaking(false); setSpeakingMember(null); };
+        el.onerror = () => { setSpeaking(false); setSpeakingMember(null); };
         try {
           await el.play();
         } catch (err) {
           setSpeaking(false);
+          setSpeakingMember(null);
           console.warn("Audio play blocked", err);
         }
       } catch (e) {
         setSpeaking(false);
+        setSpeakingMember(null);
         console.warn("TTS failed", e);
       }
     })();
@@ -300,6 +320,7 @@ function InterviewChatPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, mode, ttsOn, ar, countryCode, tts]);
 
   function toggleTts() {
@@ -526,9 +547,33 @@ function InterviewChatPage() {
       {isDone && <Evaluation interview={interview} t={t} />}
 
       {!isDone && mode === "video" && (
-        <div className="mb-4 relative rounded-2xl overflow-hidden border border-gold/30 bg-black aspect-video max-h-64">
-          <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
-          <div className="absolute top-2 end-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-cream">
+        <div className="mb-4 relative rounded-2xl overflow-hidden border border-gold/30 bg-gradient-to-br from-navy-deep to-black aspect-video max-h-96 flex items-center justify-center">
+          {/* Interviewer (large) */}
+          {speakingMember ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className={`relative rounded-full ${speaking ? "ring-4 ring-gold animate-pulse" : "ring-2 ring-gold/40"}`}>
+                <img src={avatarFor(speakingMember)} alt={speakingMember.name} className="w-32 h-32 rounded-full object-cover" />
+              </div>
+              <div className="text-center">
+                <div className="text-cream font-display text-lg">{speakingMember.name}</div>
+                <div className="text-cream/60 text-xs">{speakingMember.role}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              {panel.map((p) => (
+                <div key={p.name} className="flex flex-col items-center gap-1 opacity-60">
+                  <img src={avatarFor(p)} alt={p.name} className="w-20 h-20 rounded-full object-cover ring-2 ring-cream/20" />
+                  <div className="text-cream/80 text-xs">{p.name}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Candidate self-view (PiP) */}
+          <div className="absolute bottom-3 end-3 w-32 sm:w-40 aspect-video rounded-lg overflow-hidden border-2 border-gold/60 bg-black shadow-lg">
+            <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
+          </div>
+          <div className="absolute top-2 start-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-cream">
             {camStreamRef.current ? <Video className="h-3 w-3 text-emerald-400" /> : <VideoOff className="h-3 w-3 text-red-400" />}
             {camStreamRef.current ? t.cameraOn : t.cameraOff}
           </div>
@@ -540,14 +585,14 @@ function InterviewChatPage() {
         className="rounded-2xl border border-border/40 bg-card/30 p-4 sm:p-6 h-[55vh] overflow-y-auto space-y-4"
       >
         {messages.map((m) => {
-          const persona = m.role === "user" ? null : detectPersona(m.content);
+          const persona = m.role === "user" ? null : detectPersonaDynamic(m.content, panel).member;
           const expl = m.role === "user" ? (ar ? m.explanation_ar : m.explanation_en) : null;
           return (
             <div key={m.id}>
               <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                {persona?.avatar && (
+                {persona && (
                   <img
-                    src={persona.avatar}
+                    src={avatarFor(persona)}
                     alt={persona.name}
                     loading="lazy"
                     width={40}
