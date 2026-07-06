@@ -353,9 +353,11 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         });
       }
 
+      const panelArr = ((interview as { panel_members?: unknown }).panel_members as PanelMember[] | null) ?? [];
+      const hrName = panelArr[0]?.name ?? (ar ? "سارة" : "Sarah");
       const closing = ar
-        ? `[سارة]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
-        : `[Sarah]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
+        ? `[${hrName}]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
+        : `[${hrName}]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
       await supabase.from("interview_messages").insert({
         interview_id: interview.id,
         user_id: userId,
