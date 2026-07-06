@@ -165,6 +165,11 @@ export const startInterview = createServerFn({ method: "POST" })
     const industry = company.industries as unknown as Named;
     const country = company.countries as unknown as Named;
 
+    // Generate the panel deterministically per (user+company+level+time bucket) so
+    // it stays stable within one interview but varies between interviews.
+    const panelSeed = `${userId}|${data.virtualCompanyId}|${data.jobLevelId}|${Date.now()}`;
+    const panel = generatePanel(panelSeed, ar);
+
     const system = buildSystemPrompt({
       ar,
       companyName,
@@ -174,6 +179,7 @@ export const startInterview = createServerFn({ method: "POST" })
       cvSummary: cv?.summary ?? null,
       skills: Array.isArray(cv?.skills) ? (cv!.skills as string[]) : [],
       yearsExperience: cv?.years_experience ?? 0,
+      panel,
     });
 
     const { data: interview, error: e1 } = await supabase
@@ -184,6 +190,7 @@ export const startInterview = createServerFn({ method: "POST" })
         job_level_id: data.jobLevelId,
         language: data.language,
         status: "in_progress",
+        panel_members: panel as unknown as never,
       })
       .select()
       .single();
@@ -194,8 +201,8 @@ export const startInterview = createServerFn({ method: "POST" })
       {
         role: "user",
         content: ar
-          ? "ابدأ المقابلة الآن برسالة ترحيب قصيرة من سارة (HR) وسؤال تعريفي واحد."
-          : "Start the interview now with a brief welcome from Sarah (HR) and one intro question.",
+          ? `ابدأ المقابلة الآن برسالة ترحيب قصيرة من ${panel[0].name} (${panel[0].role}) وسؤال تعريفي واحد.`
+          : `Start the interview now with a brief welcome from ${panel[0].name} (${panel[0].role}) and one intro question.`,
       },
     ]);
 
