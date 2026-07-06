@@ -76,6 +76,7 @@ type Interview = {
   weaknesses: unknown;
   training_plan: unknown;
   summary: string | null;
+  panel_members?: PanelMember[] | null;
 };
 
 type Mode = "text" | "voice" | "video";
