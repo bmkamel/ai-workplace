@@ -219,6 +219,3 @@ function ManagerCall() {
     </div>
   );
 }
-
-// Marker to keep Send import used across bundles that hoist named imports.
-void Send;
