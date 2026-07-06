@@ -149,32 +149,19 @@ export const flAcceptInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ code: z.string().min(6).max(40) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    // RLS on fl_invites restricts SELECT/UPDATE to company members/owners,
-    // so the invite lookup runs through the service-role client. We still
-    // require an authenticated caller and only act on a single invite row
-    // matched by its unguessable code.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: inv } = await supabaseAdmin
-      .from("fl_invites")
-      .select("id,company_id,role,used_by,expires_at")
-      .eq("code", data.code.toUpperCase())
-      .maybeSingle();
-    if (!inv) throw new Error("Invite not found");
-    if (inv.used_by) throw new Error("Invite already used");
-    if (new Date(inv.expires_at) < new Date()) throw new Error("Invite expired");
-
-    const { error: memberErr } = await supabase
-      .from("fl_members")
-      .upsert({ company_id: inv.company_id, user_id: userId, role: inv.role });
-    if (memberErr) throw new Error(memberErr.message);
-
-    await supabaseAdmin
-      .from("fl_invites")
-      .update({ used_by: userId, used_at: new Date().toISOString() })
-      .eq("id", inv.id);
-
-    return { companyId: inv.company_id };
+    // RLS on fl_invites hides other companies' invites, so we accept the
+    // invite through a SECURITY DEFINER RPC that runs the whole lookup +
+    // membership insert + mark-used atomically as the signed-in user.
+    // This removes the previous dependency on the service-role client
+    // (which is unavailable in the Lovable Cloud runtime).
+    const { supabase } = context;
+    const { data: companyId, error } = await supabase.rpc(
+      "fl_accept_invite_by_code" as never,
+      { _code: data.code.toUpperCase() } as never,
+    );
+    if (error) throw new Error(error.message);
+    if (!companyId) throw new Error("Invite not found");
+    return { companyId: companyId as unknown as string };
   });
 
 export const flRemoveMember = createServerFn({ method: "POST" })
