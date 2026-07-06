@@ -547,9 +547,33 @@ function InterviewChatPage() {
       {isDone && <Evaluation interview={interview} t={t} />}
 
       {!isDone && mode === "video" && (
-        <div className="mb-4 relative rounded-2xl overflow-hidden border border-gold/30 bg-black aspect-video max-h-64">
-          <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
-          <div className="absolute top-2 end-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-cream">
+        <div className="mb-4 relative rounded-2xl overflow-hidden border border-gold/30 bg-gradient-to-br from-navy-deep to-black aspect-video max-h-96 flex items-center justify-center">
+          {/* Interviewer (large) */}
+          {speakingMember ? (
+            <div className="flex flex-col items-center gap-3">
+              <div className={`relative rounded-full ${speaking ? "ring-4 ring-gold animate-pulse" : "ring-2 ring-gold/40"}`}>
+                <img src={avatarFor(speakingMember)} alt={speakingMember.name} className="w-32 h-32 rounded-full object-cover" />
+              </div>
+              <div className="text-center">
+                <div className="text-cream font-display text-lg">{speakingMember.name}</div>
+                <div className="text-cream/60 text-xs">{speakingMember.role}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              {panel.map((p) => (
+                <div key={p.name} className="flex flex-col items-center gap-1 opacity-60">
+                  <img src={avatarFor(p)} alt={p.name} className="w-20 h-20 rounded-full object-cover ring-2 ring-cream/20" />
+                  <div className="text-cream/80 text-xs">{p.name}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Candidate self-view (PiP) */}
+          <div className="absolute bottom-3 end-3 w-32 sm:w-40 aspect-video rounded-lg overflow-hidden border-2 border-gold/60 bg-black shadow-lg">
+            <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
+          </div>
+          <div className="absolute top-2 start-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] text-cream">
             {camStreamRef.current ? <Video className="h-3 w-3 text-emerald-400" /> : <VideoOff className="h-3 w-3 text-red-400" />}
             {camStreamRef.current ? t.cameraOn : t.cameraOff}
           </div>
@@ -561,14 +585,14 @@ function InterviewChatPage() {
         className="rounded-2xl border border-border/40 bg-card/30 p-4 sm:p-6 h-[55vh] overflow-y-auto space-y-4"
       >
         {messages.map((m) => {
-          const persona = m.role === "user" ? null : detectPersona(m.content);
+          const persona = m.role === "user" ? null : detectPersonaDynamic(m.content, panel).member;
           const expl = m.role === "user" ? (ar ? m.explanation_ar : m.explanation_en) : null;
           return (
             <div key={m.id}>
               <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                {persona?.avatar && (
+                {persona && (
                   <img
-                    src={persona.avatar}
+                    src={avatarFor(persona)}
                     alt={persona.name}
                     loading="lazy"
                     width={40}
