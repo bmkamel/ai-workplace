@@ -263,8 +263,9 @@ function InterviewChatPage() {
     };
   }, []);
 
-  // Speak the latest interviewer message aloud using Lovable AI TTS
-  // (real human voice with country-specific dialect).
+  const panel: PanelMember[] = interview?.panel_members ?? [];
+  const [speakingMember, setSpeakingMember] = useState<PanelMember | null>(null);
+
   useEffect(() => {
     if (!ttsOn) return;
     if (mode !== "voice" && mode !== "video") return;
@@ -272,20 +273,13 @@ function InterviewChatPage() {
     if (!last || spokenIdsRef.current.has(last.id)) return;
     spokenIdsRef.current.add(last.id);
 
-    const persona = detectPersona(last.content);
-    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" =
-      persona.name === "Sarah" ? "sarah"
-      : persona.name === "Bassem Kamel" ? "bassem"
-      : persona.name === "Khaled" ? "khaled"
-      : "neutral";
-    const voice =
-      personaKey === "sarah" ? "coral"
-      : personaKey === "bassem" ? "onyx"
-      : personaKey === "khaled" ? "verse"
-      : "alloy";
+    const { member } = detectPersonaDynamic(last.content, panel);
+    const voice = member ? voiceFor(member) : "alloy";
+    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" = "neutral";
+    setSpeakingMember(member);
 
     // Strip the leading "[Name]:" / "[الاسم]:" tag so it isn't read aloud.
-    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF]+\s*\]?\s*:\s*/u, "").trim() || last.content;
+    const spokenText = last.content.replace(/^\s*\[?\s*[A-Za-z\u0600-\u06FF\s]+\s*\]?\s*:\s*/u, "").trim() || last.content;
 
     let cancelled = false;
     (async () => {
@@ -294,7 +288,7 @@ function InterviewChatPage() {
         const { audio, mime } = await tts({
           data: {
             text: spokenText.slice(0, 3500),
-            voice,
+            voice: voice as never,
             language: ar ? "ar" : "en",
             countryCode,
             persona: personaKey,
@@ -306,16 +300,18 @@ function InterviewChatPage() {
         el.muted = false;
         el.src = `data:${mime};base64,${audio}`;
         audioRef.current = el;
-        el.onended = () => setSpeaking(false);
-        el.onerror = () => setSpeaking(false);
+        el.onended = () => { setSpeaking(false); setSpeakingMember(null); };
+        el.onerror = () => { setSpeaking(false); setSpeakingMember(null); };
         try {
           await el.play();
         } catch (err) {
           setSpeaking(false);
+          setSpeakingMember(null);
           console.warn("Audio play blocked", err);
         }
       } catch (e) {
         setSpeaking(false);
+        setSpeakingMember(null);
         console.warn("TTS failed", e);
       }
     })();
@@ -324,6 +320,7 @@ function InterviewChatPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, mode, ttsOn, ar, countryCode, tts]);
 
   function toggleTts() {
