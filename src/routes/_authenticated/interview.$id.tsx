@@ -24,11 +24,34 @@ import sarahAvatar from "@/assets/avatars/sarah-hr.jpg";
 import mohamedAvatar from "@/assets/avatars/mohamed-cfo.jpg";
 import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
 
-function detectPersona(content: string): { avatar: string | null; name: string } {
-  if (/^\s*\[?\s*(Sarah|سارة)\b/i.test(content)) return { avatar: sarahAvatar, name: "Sarah" };
-  if (/^\s*\[?\s*(Bassem|باسم)\b/i.test(content)) return { avatar: mohamedAvatar, name: "Bassem Kamel" };
-  if (/^\s*\[?\s*(Khaled|خالد)\b/i.test(content)) return { avatar: khaledAvatar, name: "Khaled" };
-  return { avatar: null, name: "Panel" };
+type PanelMember = { name: string; role: string; gender: "male" | "female" };
+const FEMALE_AVATAR_POOL = [sarahAvatar];
+const MALE_AVATAR_POOL = [mohamedAvatar, khaledAvatar];
+const FEMALE_VOICES = ["coral", "nova", "shimmer", "sage", "fable", "alloy"] as const;
+const MALE_VOICES = ["onyx", "verse", "ash", "ballad", "echo"] as const;
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function detectPersonaDynamic(content: string, panel: PanelMember[]): { member: PanelMember | null } {
+  const match = content.match(/^\s*\[?\s*([^\]:]+?)\s*\]?\s*:/);
+  const name = match?.[1]?.trim();
+  if (!name) return { member: null };
+  const m = panel.find((p) => p.name === name || name.includes(p.name) || p.name.includes(name));
+  return { member: m ?? null };
+}
+function avatarFor(member: PanelMember): string {
+  const seed = hashStr(member.name);
+  const pool = member.gender === "female" ? FEMALE_AVATAR_POOL : MALE_AVATAR_POOL;
+  return pool[seed % pool.length];
+}
+function voiceFor(member: PanelMember): string {
+  const seed = hashStr(member.name);
+  const pool = member.gender === "female" ? FEMALE_VOICES : MALE_VOICES;
+  return pool[seed % pool.length];
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
