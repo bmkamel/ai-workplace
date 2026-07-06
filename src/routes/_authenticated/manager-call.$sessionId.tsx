@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Mic, MicOff, Loader2, Radio, ArrowLeft, ArrowRight, Volume2, VolumeX, Send } from "lucide-react";
+import { Mic, MicOff, Loader2, Radio, ArrowLeft, ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sendManagerMessage } from "@/lib/workspace.functions";
