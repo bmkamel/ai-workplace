@@ -228,7 +228,7 @@ export const sendInterviewMessage = createServerFn({ method: "POST" })
 
     const { data: interview } = await supabase
       .from("interviews")
-      .select("id,language,status,virtual_company_id,job_level_id")
+      .select("id,language,status,virtual_company_id,job_level_id,panel_members")
       .eq("id", data.interviewId)
       .eq("user_id", userId)
       .maybeSingle();
