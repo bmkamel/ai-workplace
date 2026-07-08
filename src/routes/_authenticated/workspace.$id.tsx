@@ -323,8 +323,8 @@ function iconFor(id: WinId) {
     case "profile": return <Briefcase className="h-4 w-4" />;
   }
 }
-function iconSmall(id: WinId, size = 4) {
-  const cls = `h-${size} w-${size}`;
+function iconSmall(id: WinId, big = false) {
+  const cls = big ? "h-5 w-5" : "h-4 w-4";
   switch (id) {
     case "inbox":   return <Inbox className={cls} />;
     case "tasks":   return <ListTodo className={cls} />;
