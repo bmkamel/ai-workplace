@@ -138,7 +138,13 @@ function SecurityPage() {
             </Button>
           ) : (
             <>
-              <div className="rounded bg-white p-4" dangerouslySetInnerHTML={{ __html: qr }} />
+              <div className="rounded bg-white p-4 inline-block">
+                <img
+                  src={`data:image/svg+xml;utf8,${encodeURIComponent(qr)}`}
+                  alt="TOTP QR code"
+                  className="h-48 w-48"
+                />
+              </div>
               {secret && (
                 <div className="text-xs text-cream/70">
                   {c.manualKey} <code className="rounded bg-muted px-1 py-0.5">{secret}</code>
