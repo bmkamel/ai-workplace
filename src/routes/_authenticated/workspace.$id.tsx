@@ -295,7 +295,7 @@ function WorkspacePage() {
           <div className="grid grid-cols-3 gap-1 mt-2">
             {iconDefs.map((ic) => (
               <button key={ic.id} onClick={() => openWin(ic.id)} className={`flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-cream/10 text-cream ${ic.accent}`}>
-                {iconSmall(ic.id, 5)}
+                {iconSmall(ic.id, true)}
                 <span className="text-[11px] text-cream">{ic.label}</span>
               </button>
             ))}
