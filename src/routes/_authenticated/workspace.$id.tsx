@@ -1,10 +1,15 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import windowsBg from "@/assets/windows-bg.jpg.asset.json";
+import folderInbox from "@/assets/folder-inbox.png.asset.json";
+import folderTasks from "@/assets/folder-tasks.png.asset.json";
+import folderManager from "@/assets/folder-manager.png.asset.json";
+import folderApps from "@/assets/folder-apps.png.asset.json";
+import folderProfile from "@/assets/folder-profile.png.asset.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, Mail, CheckCircle2, Clock,
-  AppWindow, Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
+  Loader2, Send, Plus, Mail, CheckCircle2, Clock,
+  Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
   FileSpreadsheet, ShieldAlert, FileSignature, Workflow, BookOpen, Calculator, Landmark, GraduationCap, Bot,
   Banknote, FileCheck2, PieChart, Sparkles, X, Minus, Square, LogOut, ArrowLeftRight, Wifi, Volume2, BatteryFull,
 } from "lucide-react";
@@ -164,11 +169,11 @@ function WorkspacePage() {
   const pendingTasks = tasks.filter((x) => x.status !== "reviewed").length;
 
   const iconDefs: Array<{ id: WinId; label: string; icon: React.ReactNode; badge?: number; accent: string }> = [
-    { id: "inbox",   label: t.inbox,   icon: <Inbox className="h-8 w-8" />,          badge: unread,        accent: "text-sky-300" },
-    { id: "tasks",   label: t.tasks,   icon: <ListTodo className="h-8 w-8" />,       badge: pendingTasks,  accent: "text-amber-300" },
-    { id: "manager", label: t.manager, icon: <MessageSquare className="h-8 w-8" />,                         accent: "text-emerald-300" },
-    { id: "apps",    label: t.apps,    icon: <AppWindow className="h-8 w-8" />,                             accent: "text-gold" },
-    { id: "profile", label: t.profile, icon: <Briefcase className="h-8 w-8" />,                             accent: "text-fuchsia-300" },
+    { id: "inbox",   label: t.inbox,   icon: <img src={folderInbox.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: unread,        accent: "text-sky-300" },
+    { id: "tasks",   label: t.tasks,   icon: <img src={folderTasks.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: pendingTasks,  accent: "text-amber-300" },
+    { id: "manager", label: t.manager, icon: <img src={folderManager.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-emerald-300" },
+    { id: "apps",    label: t.apps,    icon: <img src={folderApps.url}    alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-gold" },
+    { id: "profile", label: t.profile, icon: <img src={folderProfile.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-fuchsia-300" },
   ];
 
   const openList: WinState[] = Object.values(wins).filter(Boolean) as WinState[];
@@ -193,7 +198,7 @@ function WorkspacePage() {
               onClick={(e) => { e.stopPropagation(); }}
               className="group flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-cream/10 focus:bg-cream/15 focus:outline-none transition"
             >
-              <div className={`relative h-14 w-14 grid place-items-center rounded-xl bg-navy-deep/70 border border-gold/30 shadow-lg ${ic.accent}`}>
+              <div className="relative h-14 w-14">
                 {ic.icon}
                 {!!ic.badge && (
                   <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center bg-gold text-navy-deep">{ic.badge}</span>
@@ -317,22 +322,23 @@ function WorkspacePage() {
 }
 
 function iconFor(id: WinId) {
+  const cls = "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Inbox className="h-4 w-4" />;
-    case "tasks":   return <ListTodo className="h-4 w-4" />;
-    case "manager": return <MessageSquare className="h-4 w-4" />;
-    case "apps":    return <AppWindow className="h-4 w-4" />;
-    case "profile": return <Briefcase className="h-4 w-4" />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function iconSmall(id: WinId, big = false) {
-  const cls = big ? "h-5 w-5" : "h-4 w-4";
+  const cls = big ? "h-5 w-5 object-contain" : "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Inbox className={cls} />;
-    case "tasks":   return <ListTodo className={cls} />;
-    case "manager": return <MessageSquare className={cls} />;
-    case "apps":    return <AppWindow className={cls} />;
-    case "profile": return <Briefcase className={cls} />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function titleFor(id: WinId, t: Record<string, string>) {
