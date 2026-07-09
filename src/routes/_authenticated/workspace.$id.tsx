@@ -322,22 +322,23 @@ function WorkspacePage() {
 }
 
 function iconFor(id: WinId) {
+  const cls = "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Inbox className="h-4 w-4" />;
-    case "tasks":   return <ListTodo className="h-4 w-4" />;
-    case "manager": return <MessageSquare className="h-4 w-4" />;
-    case "apps":    return <AppWindow className="h-4 w-4" />;
-    case "profile": return <Briefcase className="h-4 w-4" />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function iconSmall(id: WinId, big = false) {
-  const cls = big ? "h-5 w-5" : "h-4 w-4";
+  const cls = big ? "h-5 w-5 object-contain" : "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Inbox className={cls} />;
-    case "tasks":   return <ListTodo className={cls} />;
-    case "manager": return <MessageSquare className={cls} />;
-    case "apps":    return <AppWindow className={cls} />;
-    case "profile": return <Briefcase className={cls} />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function titleFor(id: WinId, t: Record<string, string>) {
