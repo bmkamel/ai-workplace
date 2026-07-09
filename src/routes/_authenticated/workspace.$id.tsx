@@ -177,8 +177,9 @@ function WorkspacePage() {
     <div
       className="fixed inset-0 overflow-hidden select-none"
       style={{
-        backgroundImage:
-          "radial-gradient(1200px 700px at 20% 15%, rgba(212,175,55,0.18), transparent 60%), radial-gradient(900px 600px at 85% 80%, rgba(30,64,175,0.35), transparent 65%), linear-gradient(135deg, hsl(220 60% 8%), hsl(220 40% 14%) 45%, hsl(215 30% 18%))",
+        backgroundImage: `url(${windowsBg.url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
       onClick={() => setStartOpen(false)}
     >
