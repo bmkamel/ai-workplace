@@ -198,7 +198,7 @@ function WorkspacePage() {
               onClick={(e) => { e.stopPropagation(); }}
               className="group flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-cream/10 focus:bg-cream/15 focus:outline-none transition"
             >
-              <div className={`relative h-14 w-14 grid place-items-center rounded-xl bg-navy-deep/70 border border-gold/30 shadow-lg ${ic.accent}`}>
+              <div className="relative h-14 w-14">
                 {ic.icon}
                 {!!ic.badge && (
                   <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center bg-gold text-navy-deep">{ic.badge}</span>
