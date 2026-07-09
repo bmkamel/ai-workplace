@@ -169,11 +169,11 @@ function WorkspacePage() {
   const pendingTasks = tasks.filter((x) => x.status !== "reviewed").length;
 
   const iconDefs: Array<{ id: WinId; label: string; icon: React.ReactNode; badge?: number; accent: string }> = [
-    { id: "inbox",   label: t.inbox,   icon: <Inbox className="h-8 w-8" />,          badge: unread,        accent: "text-sky-300" },
-    { id: "tasks",   label: t.tasks,   icon: <ListTodo className="h-8 w-8" />,       badge: pendingTasks,  accent: "text-amber-300" },
-    { id: "manager", label: t.manager, icon: <MessageSquare className="h-8 w-8" />,                         accent: "text-emerald-300" },
-    { id: "apps",    label: t.apps,    icon: <AppWindow className="h-8 w-8" />,                             accent: "text-gold" },
-    { id: "profile", label: t.profile, icon: <Briefcase className="h-8 w-8" />,                             accent: "text-fuchsia-300" },
+    { id: "inbox",   label: t.inbox,   icon: <img src={folderInbox.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: unread,        accent: "text-sky-300" },
+    { id: "tasks",   label: t.tasks,   icon: <img src={folderTasks.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: pendingTasks,  accent: "text-amber-300" },
+    { id: "manager", label: t.manager, icon: <img src={folderManager.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-emerald-300" },
+    { id: "apps",    label: t.apps,    icon: <img src={folderApps.url}    alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-gold" },
+    { id: "profile", label: t.profile, icon: <img src={folderProfile.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-fuchsia-300" },
   ];
 
   const openList: WinState[] = Object.values(wins).filter(Boolean) as WinState[];
