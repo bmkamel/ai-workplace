@@ -1,10 +1,15 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import windowsBg from "@/assets/windows-bg.jpg.asset.json";
+import folderInbox from "@/assets/folder-inbox.png.asset.json";
+import folderTasks from "@/assets/folder-tasks.png.asset.json";
+import folderManager from "@/assets/folder-manager.png.asset.json";
+import folderApps from "@/assets/folder-apps.png.asset.json";
+import folderProfile from "@/assets/folder-profile.png.asset.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Inbox, ListTodo, MessageSquare, Loader2, Send, Plus, Mail, CheckCircle2, Clock,
-  AppWindow, Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
+  Loader2, Send, Plus, Mail, CheckCircle2, Clock,
+  Database, Receipt, Wallet, Briefcase, Package, Boxes, Building2, ShoppingCart, Users2, BarChart3,
   FileSpreadsheet, ShieldAlert, FileSignature, Workflow, BookOpen, Calculator, Landmark, GraduationCap, Bot,
   Banknote, FileCheck2, PieChart, Sparkles, X, Minus, Square, LogOut, ArrowLeftRight, Wifi, Volume2, BatteryFull,
 } from "lucide-react";
