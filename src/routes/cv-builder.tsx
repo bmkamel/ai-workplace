@@ -36,6 +36,7 @@ import {
 export const Route = createFileRoute("/cv-builder")({
   validateSearch: (s: Record<string, unknown>) => ({
     draft: typeof s.draft === "string" ? s.draft : undefined,
+    welcome: s.welcome === "1" || s.welcome === 1 ? "1" : undefined,
   }),
   head: () => ({
     meta: [
