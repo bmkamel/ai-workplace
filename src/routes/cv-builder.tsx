@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, FileText, Plus, Trash2, Eye, Palette, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
+import { Download, FileText, Plus, Trash2, Eye, Palette, FilePlus2, Cloud, CloudOff, Sparkles, Loader2, Wand2, Languages, Target, BarChart3, CheckCircle2, PartyPopper, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
 import { useServerFn } from "@tanstack/react-start";
 import { cvAiAssist } from "@/lib/cv-ai.functions";
 import { PageHeader, Section } from "@/components/site/Section";
@@ -36,6 +38,7 @@ import {
 export const Route = createFileRoute("/cv-builder")({
   validateSearch: (s: Record<string, unknown>) => ({
     draft: typeof s.draft === "string" ? s.draft : undefined,
+    welcome: s.welcome === "1" || s.welcome === 1 ? "1" : undefined,
   }),
   head: () => ({
     meta: [
@@ -84,6 +87,15 @@ const TEMPLATES = [
 type TemplateId = (typeof TEMPLATES)[number]["id"];
 
 const uid = () => Math.random().toString(36).slice(2, 9);
+
+function safeJsonParse(text: string): unknown {
+  try {
+    const match = text.match(/\{[\s\S]*\}/);
+    return JSON.parse(match ? match[0] : text);
+  } catch {
+    return null;
+  }
+}
 
 const INITIAL: CVData = {
   fullName: "",
@@ -178,6 +190,39 @@ const STRINGS = {
     sectionEducation: "المؤهلات العلمية",
     sectionSkills: "المهارات",
     sectionLangs: "اللغات",
+    aiStudio: "استوديو الذكاء الاصطناعي",
+    aiStudioHint: "أدوات ذكية لتحسين سيرتك — مبنية على الذكاء الاصطناعي المدمج في المنصة.",
+    aiSuggestSkills: "اقترح مهارات",
+    skillsSuggested: "تم اقتراح المهارات",
+    aiTranslate: "ترجم إلى الإنجليزية",
+    translateDone: "تمت الترجمة",
+    aiAtsScore: "تقييم ATS",
+    aiJobMatch: "طابق مع وصف وظيفي",
+    aiGenericErr: "تعذّر تنفيذ الطلب",
+    jobDescRequired: "الصق وصف الوظيفة أولاً",
+    atsDialogTitle: "تقييم مطابقة ATS",
+    atsDialogDesc: "تحليل ذكي لسيرتك مقارنة بمعايير أنظمة تتبع المتقدمين.",
+    atsAnalyzing: "جاري التحليل...",
+    atsScoreLabel: "الدرجة",
+    atsStrengths: "نقاط القوة",
+    atsGaps: "فجوات",
+    atsMissingKw: "كلمات مفتاحية مفقودة",
+    atsRecs: "توصيات للتحسين",
+    jobDialogTitle: "مطابقة الوصف الوظيفي",
+    jobDialogDesc: "الصق وصف الوظيفة وسيقارنها الذكاء الاصطناعي بسيرتك.",
+    jobDescPh: "الصق وصف الوظيفة هنا...",
+    jobRun: "حلّل المطابقة",
+    jobMatchScore: "نسبة المطابقة",
+    jobMatched: "الكلمات المتطابقة",
+    jobMissing: "الكلمات الناقصة",
+    jobTailored: "ملخص مقترح مخصص للوظيفة",
+    jobBullets: "نقاط مقترحة لإضافتها",
+    applySummary: "استخدم الملخص",
+    close: "إغلاق",
+    welcomeTitle: "مرحباً بك في BMK 🎉",
+    welcomeBody: "خطوتك الأولى: أنشئ سيرتك الذاتية الاحترافية بمساعدة الذكاء الاصطناعي. كل تعديل يُحفظ تلقائياً في حسابك.",
+    welcomeCta: "لنبدأ",
+    proBadge: "مدعوم بالذكاء الاصطناعي",
   },
   en: {
     pageTitle: "Free CV Builder",
@@ -255,13 +300,47 @@ const STRINGS = {
     sectionEducation: "Education",
     sectionSkills: "Skills",
     sectionLangs: "Languages",
+    aiStudio: "AI Studio",
+    aiStudioHint: "Smart tools to level-up your CV — powered by the platform's built-in AI.",
+    aiSuggestSkills: "Suggest skills",
+    skillsSuggested: "Skills suggested",
+    aiTranslate: "Translate to Arabic",
+    translateDone: "Translation done",
+    aiAtsScore: "ATS score",
+    aiJobMatch: "Match to job description",
+    aiGenericErr: "Could not run the request",
+    jobDescRequired: "Paste a job description first",
+    atsDialogTitle: "ATS match analysis",
+    atsDialogDesc: "AI review of your CV against Applicant Tracking System criteria.",
+    atsAnalyzing: "Analyzing...",
+    atsScoreLabel: "Score",
+    atsStrengths: "Strengths",
+    atsGaps: "Gaps",
+    atsMissingKw: "Missing keywords",
+    atsRecs: "Recommendations",
+    jobDialogTitle: "Job description match",
+    jobDialogDesc: "Paste a job description and AI will compare it against your CV.",
+    jobDescPh: "Paste the job description here...",
+    jobRun: "Analyze match",
+    jobMatchScore: "Match score",
+    jobMatched: "Matched keywords",
+    jobMissing: "Missing keywords",
+    jobTailored: "Tailored summary suggestion",
+    jobBullets: "Suggested bullets to add",
+    applySummary: "Use this summary",
+    close: "Close",
+    welcomeTitle: "Welcome to BMK 🎉",
+    welcomeBody: "First step: build your professional CV with AI assistance. Every edit auto-saves to your account.",
+    welcomeCta: "Let's start",
+    proBadge: "AI-powered",
   },
 } as const;
 
 function CVBuilderPage() {
   const { lang, dir } = useLang();
   const s = STRINGS[lang];
-  const { draft: draftParam } = Route.useSearch();
+  const { draft: draftParam, welcome: welcomeParam } = Route.useSearch();
+  const [welcomeOpen, setWelcomeOpen] = useState(welcomeParam === "1");
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
@@ -404,21 +483,41 @@ function CVBuilderPage() {
 
   // AI assist
   const aiAssist = useServerFn(cvAiAssist);
-  const [aiBusy, setAiBusy] = useState<string | null>(null); // "summary" | exp.id
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+
+  // Compose a plain-text version of the CV for AI analysis.
+  function composeCvText(): string {
+    const parts: string[] = [];
+    if (data.fullName) parts.push(data.fullName);
+    if (data.jobTitle) parts.push(data.jobTitle);
+    const contact = [data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ");
+    if (contact) parts.push(contact);
+    if (data.summary) parts.push(`\n${s.sectionSummary}\n${data.summary}`);
+    const exps = data.experience.filter((e) => e.title || e.company || e.desc);
+    if (exps.length) {
+      parts.push(`\n${s.sectionExperience}`);
+      for (const e of exps) {
+        parts.push(`- ${e.title}${e.company ? ` — ${e.company}` : ""}${e.period ? ` (${e.period})` : ""}\n${e.desc}`);
+      }
+    }
+    const edu = data.education.filter((e) => e.degree || e.school);
+    if (edu.length) {
+      parts.push(`\n${s.sectionEducation}`);
+      for (const e of edu) parts.push(`- ${e.degree}${e.school ? ` — ${e.school}` : ""}${e.period ? ` (${e.period})` : ""}`);
+    }
+    if (data.skills) parts.push(`\n${s.sectionSkills}\n${data.skills}`);
+    if (data.languages) parts.push(`\n${s.sectionLangs}\n${data.languages}`);
+    return parts.join("\n");
+  }
 
   async function assistSummary() {
-    if (!userId) {
-      toast.error(s.loginForAI);
-      return;
-    }
+    if (!userId) { toast.error(s.loginForAI); return; }
     setAiBusy("summary");
     try {
       const res = await aiAssist({
         data: {
-          kind: "summary",
-          template,
-          jobTitle: data.jobTitle,
-          context: data.summary,
+          kind: "summary", template, lang,
+          jobTitle: data.jobTitle, context: data.summary,
           meta: { fullName: data.fullName, skills: data.skills },
         },
       });
@@ -426,24 +525,17 @@ function CVBuilderPage() {
       toast.success(s.summaryDone);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.summaryErr);
-    } finally {
-      setAiBusy(null);
-    }
+    } finally { setAiBusy(null); }
   }
 
   async function assistExperience(exp: Experience) {
-    if (!userId) {
-      toast.error(s.loginForAI);
-      return;
-    }
+    if (!userId) { toast.error(s.loginForAI); return; }
     setAiBusy(exp.id);
     try {
       const res = await aiAssist({
         data: {
-          kind: "experience",
-          template,
-          jobTitle: data.jobTitle,
-          context: exp.desc,
+          kind: "experience", template, lang,
+          jobTitle: data.jobTitle, context: exp.desc,
           meta: { title: exp.title, company: exp.company, period: exp.period },
         },
       });
@@ -451,10 +543,98 @@ function CVBuilderPage() {
       toast.success(s.expDone);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.expErr);
-    } finally {
-      setAiBusy(null);
-    }
+    } finally { setAiBusy(null); }
   }
+
+  async function suggestSkills() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    setAiBusy("skills");
+    try {
+      const res = await aiAssist({
+        data: { kind: "skills", template, lang, jobTitle: data.jobTitle, context: data.skills, meta: {} },
+      });
+      update("skills", res.text);
+      toast.success(s.skillsSuggested);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
+  async function translateCv() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    const target: "ar" | "en" = lang === "ar" ? "en" : "ar";
+    setAiBusy("translate");
+    try {
+      const tasks: Promise<void>[] = [];
+      if (data.summary.trim()) {
+        tasks.push(
+          aiAssist({
+            data: { kind: "translate", template, lang, context: data.summary, meta: { targetLang: target } },
+          }).then((r) => update("summary", r.text)),
+        );
+      }
+      for (const e of data.experience) {
+        if (!e.desc.trim()) continue;
+        tasks.push(
+          aiAssist({
+            data: { kind: "translate", template, lang, context: e.desc, meta: { targetLang: target } },
+          }).then((r) => setExp(e.id, { desc: r.text })),
+        );
+      }
+      await Promise.all(tasks);
+      toast.success(s.translateDone);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
+  const [atsOpen, setAtsOpen] = useState(false);
+  const [atsResult, setAtsResult] = useState<null | {
+    score: number; strengths: string[]; gaps: string[]; keywords_missing: string[]; recommendations: string[];
+  }>(null);
+
+  async function runAtsScore() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    setAtsOpen(true);
+    setAtsResult(null);
+    setAiBusy("ats");
+    try {
+      const res = await aiAssist({
+        data: { kind: "ats_score", template, lang, jobTitle: data.jobTitle, context: composeCvText(), meta: {} },
+      });
+      const parsed = safeJsonParse(res.text);
+      setAtsResult(parsed as typeof atsResult);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      setAtsOpen(false);
+    } finally { setAiBusy(null); }
+  }
+
+  const [jobOpen, setJobOpen] = useState(false);
+  const [jobDesc, setJobDesc] = useState("");
+  const [jobResult, setJobResult] = useState<null | {
+    match_score: number; matched_keywords: string[]; missing_keywords: string[]; tailored_summary: string; suggested_bullets: string[];
+  }>(null);
+
+  async function runJobMatch() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    if (!jobDesc.trim()) { toast.error(s.jobDescRequired); return; }
+    setAiBusy("job");
+    setJobResult(null);
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "job_match", template, lang, jobTitle: data.jobTitle,
+          context: composeCvText(), meta: { jobDescription: jobDesc.slice(0, 6000) },
+        },
+      });
+      const parsed = safeJsonParse(res.text);
+      setJobResult(parsed as typeof jobResult);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
 
 
   const addExp = () =>
@@ -1060,6 +1240,134 @@ function CVBuilderPage() {
                 />
               </div>
             </Card>
+
+            {welcomeOpen && (
+              <Card className="p-4 border-primary/40 bg-gradient-to-br from-primary/5 to-transparent flex items-start gap-3">
+                <PartyPopper className="h-6 w-6 text-primary shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <div className="font-semibold">{s.welcomeTitle}</div>
+                  <p className="text-sm text-muted-foreground mt-1">{s.welcomeBody}</p>
+                </div>
+                <Button size="sm" variant="ghost" onClick={() => setWelcomeOpen(false)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </Card>
+            )}
+
+            <Card className="p-5 space-y-3 border-primary/30">
+              <div className="flex items-center gap-2">
+                <Wand2 className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">{s.aiStudio}</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary ms-auto">{s.proBadge}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{s.aiStudioHint}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="sm" onClick={suggestSkills} disabled={!userId || aiBusy !== null}>
+                  {aiBusy === "skills" ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Sparkles className="h-4 w-4 me-1" />}
+                  {s.aiSuggestSkills}
+                </Button>
+                <Button variant="outline" size="sm" onClick={translateCv} disabled={!userId || aiBusy !== null}>
+                  {aiBusy === "translate" ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Languages className="h-4 w-4 me-1" />}
+                  {s.aiTranslate}
+                </Button>
+                <Button variant="outline" size="sm" onClick={runAtsScore} disabled={!userId || aiBusy !== null}>
+                  <BarChart3 className="h-4 w-4 me-1" />
+                  {s.aiAtsScore}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setJobOpen(true)} disabled={!userId}>
+                  <Target className="h-4 w-4 me-1" />
+                  {s.aiJobMatch}
+                </Button>
+              </div>
+            </Card>
+
+            <Dialog open={atsOpen} onOpenChange={setAtsOpen}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>{s.atsDialogTitle}</DialogTitle>
+                  <DialogDescription>{s.atsDialogDesc}</DialogDescription>
+                </DialogHeader>
+                {!atsResult ? (
+                  <div className="py-8 text-center text-sm text-muted-foreground">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" /> {s.atsAnalyzing}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1 text-sm">
+                        <span>{s.atsScoreLabel}</span>
+                        <span className="font-bold text-primary">{atsResult.score}/100</span>
+                      </div>
+                      <Progress value={atsResult.score} />
+                    </div>
+                    {atsResult.strengths?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsStrengths}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                    {atsResult.gaps?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsGaps}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.gaps.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                    {atsResult.keywords_missing?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsMissingKw}</div>
+                        <div className="flex flex-wrap gap-1">{atsResult.keywords_missing.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-muted">{k}</span>)}</div></div>
+                    )}
+                    {atsResult.recommendations?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsRecs}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.recommendations.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={jobOpen} onOpenChange={setJobOpen}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>{s.jobDialogTitle}</DialogTitle>
+                  <DialogDescription>{s.jobDialogDesc}</DialogDescription>
+                </DialogHeader>
+                <Textarea rows={6} value={jobDesc} onChange={(e) => setJobDesc(e.target.value)} placeholder={s.jobDescPh} />
+                <Button onClick={runJobMatch} disabled={aiBusy === "job"} className="w-full">
+                  {aiBusy === "job" ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Target className="h-4 w-4 me-2" />}
+                  {s.jobRun}
+                </Button>
+                {jobResult && (
+                  <div className="space-y-3 mt-2">
+                    <div>
+                      <div className="flex items-center justify-between mb-1 text-sm">
+                        <span>{s.jobMatchScore}</span>
+                        <span className="font-bold text-primary">{jobResult.match_score}/100</span>
+                      </div>
+                      <Progress value={jobResult.match_score} />
+                    </div>
+                    {jobResult.matched_keywords?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1 flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-600" />{s.jobMatched}</div>
+                        <div className="flex flex-wrap gap-1">{jobResult.matched_keywords.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700">{k}</span>)}</div></div>
+                    )}
+                    {jobResult.missing_keywords?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobMissing}</div>
+                        <div className="flex flex-wrap gap-1">{jobResult.missing_keywords.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-muted">{k}</span>)}</div></div>
+                    )}
+                    {jobResult.tailored_summary && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobTailored}</div>
+                        <p className="text-xs bg-muted/50 p-2 rounded">{jobResult.tailored_summary}</p>
+                        <Button size="sm" variant="ghost" className="mt-1 h-7 text-xs"
+                          onClick={() => { update("summary", jobResult.tailored_summary); setJobOpen(false); toast.success(s.summaryDone); }}>
+                          {s.applySummary}
+                        </Button></div>
+                    )}
+                    {jobResult.suggested_bullets?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobBullets}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{jobResult.suggested_bullets.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
 
             <div className="flex flex-wrap gap-3 sticky bottom-4">
               <Button onClick={exportPDF} disabled={busy !== null} className="flex-1 min-w-[140px]">
