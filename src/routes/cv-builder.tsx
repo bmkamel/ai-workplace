@@ -407,21 +407,41 @@ function CVBuilderPage() {
 
   // AI assist
   const aiAssist = useServerFn(cvAiAssist);
-  const [aiBusy, setAiBusy] = useState<string | null>(null); // "summary" | exp.id
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+
+  // Compose a plain-text version of the CV for AI analysis.
+  function composeCvText(): string {
+    const parts: string[] = [];
+    if (data.fullName) parts.push(data.fullName);
+    if (data.jobTitle) parts.push(data.jobTitle);
+    const contact = [data.email, data.phone, data.location, data.linkedin].filter(Boolean).join(" • ");
+    if (contact) parts.push(contact);
+    if (data.summary) parts.push(`\n${s.sectionSummary}\n${data.summary}`);
+    const exps = data.experience.filter((e) => e.title || e.company || e.desc);
+    if (exps.length) {
+      parts.push(`\n${s.sectionExperience}`);
+      for (const e of exps) {
+        parts.push(`- ${e.title}${e.company ? ` — ${e.company}` : ""}${e.period ? ` (${e.period})` : ""}\n${e.desc}`);
+      }
+    }
+    const edu = data.education.filter((e) => e.degree || e.school);
+    if (edu.length) {
+      parts.push(`\n${s.sectionEducation}`);
+      for (const e of edu) parts.push(`- ${e.degree}${e.school ? ` — ${e.school}` : ""}${e.period ? ` (${e.period})` : ""}`);
+    }
+    if (data.skills) parts.push(`\n${s.sectionSkills}\n${data.skills}`);
+    if (data.languages) parts.push(`\n${s.sectionLangs}\n${data.languages}`);
+    return parts.join("\n");
+  }
 
   async function assistSummary() {
-    if (!userId) {
-      toast.error(s.loginForAI);
-      return;
-    }
+    if (!userId) { toast.error(s.loginForAI); return; }
     setAiBusy("summary");
     try {
       const res = await aiAssist({
         data: {
-          kind: "summary",
-          template,
-          jobTitle: data.jobTitle,
-          context: data.summary,
+          kind: "summary", template, lang,
+          jobTitle: data.jobTitle, context: data.summary,
           meta: { fullName: data.fullName, skills: data.skills },
         },
       });
@@ -429,24 +449,17 @@ function CVBuilderPage() {
       toast.success(s.summaryDone);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.summaryErr);
-    } finally {
-      setAiBusy(null);
-    }
+    } finally { setAiBusy(null); }
   }
 
   async function assistExperience(exp: Experience) {
-    if (!userId) {
-      toast.error(s.loginForAI);
-      return;
-    }
+    if (!userId) { toast.error(s.loginForAI); return; }
     setAiBusy(exp.id);
     try {
       const res = await aiAssist({
         data: {
-          kind: "experience",
-          template,
-          jobTitle: data.jobTitle,
-          context: exp.desc,
+          kind: "experience", template, lang,
+          jobTitle: data.jobTitle, context: exp.desc,
           meta: { title: exp.title, company: exp.company, period: exp.period },
         },
       });
@@ -454,10 +467,98 @@ function CVBuilderPage() {
       toast.success(s.expDone);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.expErr);
-    } finally {
-      setAiBusy(null);
-    }
+    } finally { setAiBusy(null); }
   }
+
+  async function suggestSkills() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    setAiBusy("skills");
+    try {
+      const res = await aiAssist({
+        data: { kind: "skills", template, lang, jobTitle: data.jobTitle, context: data.skills, meta: {} },
+      });
+      update("skills", res.text);
+      toast.success(s.skillsSuggested);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
+  async function translateCv() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    const target: "ar" | "en" = lang === "ar" ? "en" : "ar";
+    setAiBusy("translate");
+    try {
+      const tasks: Promise<void>[] = [];
+      if (data.summary.trim()) {
+        tasks.push(
+          aiAssist({
+            data: { kind: "translate", template, lang, context: data.summary, meta: { targetLang: target } },
+          }).then((r) => update("summary", r.text)),
+        );
+      }
+      for (const e of data.experience) {
+        if (!e.desc.trim()) continue;
+        tasks.push(
+          aiAssist({
+            data: { kind: "translate", template, lang, context: e.desc, meta: { targetLang: target } },
+          }).then((r) => setExp(e.id, { desc: r.text })),
+        );
+      }
+      await Promise.all(tasks);
+      toast.success(s.translateDone);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
+  const [atsOpen, setAtsOpen] = useState(false);
+  const [atsResult, setAtsResult] = useState<null | {
+    score: number; strengths: string[]; gaps: string[]; keywords_missing: string[]; recommendations: string[];
+  }>(null);
+
+  async function runAtsScore() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    setAtsOpen(true);
+    setAtsResult(null);
+    setAiBusy("ats");
+    try {
+      const res = await aiAssist({
+        data: { kind: "ats_score", template, lang, jobTitle: data.jobTitle, context: composeCvText(), meta: {} },
+      });
+      const parsed = safeJsonParse(res.text);
+      setAtsResult(parsed as typeof atsResult);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      setAtsOpen(false);
+    } finally { setAiBusy(null); }
+  }
+
+  const [jobOpen, setJobOpen] = useState(false);
+  const [jobDesc, setJobDesc] = useState("");
+  const [jobResult, setJobResult] = useState<null | {
+    match_score: number; matched_keywords: string[]; missing_keywords: string[]; tailored_summary: string; suggested_bullets: string[];
+  }>(null);
+
+  async function runJobMatch() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    if (!jobDesc.trim()) { toast.error(s.jobDescRequired); return; }
+    setAiBusy("job");
+    setJobResult(null);
+    try {
+      const res = await aiAssist({
+        data: {
+          kind: "job_match", template, lang, jobTitle: data.jobTitle,
+          context: composeCvText(), meta: { jobDescription: jobDesc.slice(0, 6000) },
+        },
+      });
+      const parsed = safeJsonParse(res.text);
+      setJobResult(parsed as typeof jobResult);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+    } finally { setAiBusy(null); }
+  }
+
 
 
   const addExp = () =>
