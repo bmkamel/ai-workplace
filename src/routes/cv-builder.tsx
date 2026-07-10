@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, FileText, Plus, Trash2, Eye, Palette, FilePlus2, Cloud, CloudOff, Sparkles, Loader2 } from "lucide-react";
+import { Download, FileText, Plus, Trash2, Eye, Palette, FilePlus2, Cloud, CloudOff, Sparkles, Loader2, Wand2, Languages, Target, BarChart3, CheckCircle2, PartyPopper, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
 import { useServerFn } from "@tanstack/react-start";
 import { cvAiAssist } from "@/lib/cv-ai.functions";
 import { PageHeader, Section } from "@/components/site/Section";
