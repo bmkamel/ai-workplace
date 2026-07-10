@@ -339,7 +339,8 @@ const STRINGS = {
 function CVBuilderPage() {
   const { lang, dir } = useLang();
   const s = STRINGS[lang];
-  const { draft: draftParam } = Route.useSearch();
+  const { draft: draftParam, welcome: welcomeParam } = Route.useSearch();
+  const [welcomeOpen, setWelcomeOpen] = useState(welcomeParam === "1");
   const [data, setData] = useState<CVData>(INITIAL);
   const [template, setTemplate] = useState<TemplateId>("classic");
   const previewRef = useRef<HTMLDivElement>(null);
