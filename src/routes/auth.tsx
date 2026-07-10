@@ -120,10 +120,15 @@ function AuthPage() {
         toast.success(t.signUpOk);
         try { localStorage.setItem("bmk_track", track); } catch {}
         // Auto-confirm may or may not be enabled — if a session exists, route by track.
+        // Pro track: send new users straight to the CV Builder with a welcome banner.
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
-          navigate({ to: track === "teens" ? "/future-leaders" : "/dashboard", replace: true });
+          if (track === "teens") {
+            navigate({ to: "/future-leaders", replace: true });
+          } else {
+            navigate({ to: "/cv-builder", search: { welcome: "1" }, replace: true });
+          }
         }
       } else {
 
