@@ -1241,6 +1241,134 @@ function CVBuilderPage() {
               </div>
             </Card>
 
+            {welcomeOpen && (
+              <Card className="p-4 border-primary/40 bg-gradient-to-br from-primary/5 to-transparent flex items-start gap-3">
+                <PartyPopper className="h-6 w-6 text-primary shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <div className="font-semibold">{s.welcomeTitle}</div>
+                  <p className="text-sm text-muted-foreground mt-1">{s.welcomeBody}</p>
+                </div>
+                <Button size="sm" variant="ghost" onClick={() => setWelcomeOpen(false)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </Card>
+            )}
+
+            <Card className="p-5 space-y-3 border-primary/30">
+              <div className="flex items-center gap-2">
+                <Wand2 className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">{s.aiStudio}</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary ms-auto">{s.proBadge}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">{s.aiStudioHint}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="sm" onClick={suggestSkills} disabled={!userId || aiBusy !== null}>
+                  {aiBusy === "skills" ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Sparkles className="h-4 w-4 me-1" />}
+                  {s.aiSuggestSkills}
+                </Button>
+                <Button variant="outline" size="sm" onClick={translateCv} disabled={!userId || aiBusy !== null}>
+                  {aiBusy === "translate" ? <Loader2 className="h-4 w-4 me-1 animate-spin" /> : <Languages className="h-4 w-4 me-1" />}
+                  {s.aiTranslate}
+                </Button>
+                <Button variant="outline" size="sm" onClick={runAtsScore} disabled={!userId || aiBusy !== null}>
+                  <BarChart3 className="h-4 w-4 me-1" />
+                  {s.aiAtsScore}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setJobOpen(true)} disabled={!userId}>
+                  <Target className="h-4 w-4 me-1" />
+                  {s.aiJobMatch}
+                </Button>
+              </div>
+            </Card>
+
+            <Dialog open={atsOpen} onOpenChange={setAtsOpen}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>{s.atsDialogTitle}</DialogTitle>
+                  <DialogDescription>{s.atsDialogDesc}</DialogDescription>
+                </DialogHeader>
+                {!atsResult ? (
+                  <div className="py-8 text-center text-sm text-muted-foreground">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" /> {s.atsAnalyzing}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1 text-sm">
+                        <span>{s.atsScoreLabel}</span>
+                        <span className="font-bold text-primary">{atsResult.score}/100</span>
+                      </div>
+                      <Progress value={atsResult.score} />
+                    </div>
+                    {atsResult.strengths?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsStrengths}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                    {atsResult.gaps?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsGaps}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.gaps.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                    {atsResult.keywords_missing?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsMissingKw}</div>
+                        <div className="flex flex-wrap gap-1">{atsResult.keywords_missing.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-muted">{k}</span>)}</div></div>
+                    )}
+                    {atsResult.recommendations?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.atsRecs}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{atsResult.recommendations.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={jobOpen} onOpenChange={setJobOpen}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>{s.jobDialogTitle}</DialogTitle>
+                  <DialogDescription>{s.jobDialogDesc}</DialogDescription>
+                </DialogHeader>
+                <Textarea rows={6} value={jobDesc} onChange={(e) => setJobDesc(e.target.value)} placeholder={s.jobDescPh} />
+                <Button onClick={runJobMatch} disabled={aiBusy === "job"} className="w-full">
+                  {aiBusy === "job" ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Target className="h-4 w-4 me-2" />}
+                  {s.jobRun}
+                </Button>
+                {jobResult && (
+                  <div className="space-y-3 mt-2">
+                    <div>
+                      <div className="flex items-center justify-between mb-1 text-sm">
+                        <span>{s.jobMatchScore}</span>
+                        <span className="font-bold text-primary">{jobResult.match_score}/100</span>
+                      </div>
+                      <Progress value={jobResult.match_score} />
+                    </div>
+                    {jobResult.matched_keywords?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1 flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-600" />{s.jobMatched}</div>
+                        <div className="flex flex-wrap gap-1">{jobResult.matched_keywords.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700">{k}</span>)}</div></div>
+                    )}
+                    {jobResult.missing_keywords?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobMissing}</div>
+                        <div className="flex flex-wrap gap-1">{jobResult.missing_keywords.map((k, i) =>
+                          <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-muted">{k}</span>)}</div></div>
+                    )}
+                    {jobResult.tailored_summary && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobTailored}</div>
+                        <p className="text-xs bg-muted/50 p-2 rounded">{jobResult.tailored_summary}</p>
+                        <Button size="sm" variant="ghost" className="mt-1 h-7 text-xs"
+                          onClick={() => { update("summary", jobResult.tailored_summary); setJobOpen(false); toast.success(s.summaryDone); }}>
+                          {s.applySummary}
+                        </Button></div>
+                    )}
+                    {jobResult.suggested_bullets?.length > 0 && (
+                      <div><div className="text-xs font-semibold mb-1">{s.jobBullets}</div>
+                        <ul className="text-xs list-disc ps-4 space-y-0.5">{jobResult.suggested_bullets.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+
             <div className="flex flex-wrap gap-3 sticky bottom-4">
               <Button onClick={exportPDF} disabled={busy !== null} className="flex-1 min-w-[140px]">
                 <Download className="h-4 w-4 me-2" />
