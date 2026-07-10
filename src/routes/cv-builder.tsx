@@ -88,6 +88,15 @@ type TemplateId = (typeof TEMPLATES)[number]["id"];
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
+function safeJsonParse(text: string): unknown {
+  try {
+    const match = text.match(/\{[\s\S]*\}/);
+    return JSON.parse(match ? match[0] : text);
+  } catch {
+    return null;
+  }
+}
+
 const INITIAL: CVData = {
   fullName: "",
   jobTitle: "",
