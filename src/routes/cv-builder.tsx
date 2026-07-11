@@ -602,13 +602,20 @@ function CVBuilderPage() {
       const res = await aiAssist({
         data: { kind: "ats_score", template, lang, jobTitle: data.jobTitle, context: composeCvText(), meta: {} },
       });
-      const parsed = safeJsonParse(res.text);
-      setAtsResult(parsed as typeof atsResult);
+      const parsed = safeJsonParse(res.text) as typeof atsResult;
+      if (!parsed || typeof parsed.score !== "number") {
+        toast.error(s.aiGenericErr);
+        setAtsOpen(false);
+        setAtsResult(null);
+      } else {
+        setAtsResult(parsed);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.aiGenericErr);
       setAtsOpen(false);
     } finally { setAiBusy(null); }
   }
+
 
   const [jobOpen, setJobOpen] = useState(false);
   const [jobDesc, setJobDesc] = useState("");
