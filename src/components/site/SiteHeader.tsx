@@ -28,9 +28,12 @@ export function SiteHeader() {
     { to: "/assessment", label: t.nav.assessment },
     { to: "/jobs", label: t.nav.jobs },
     { to: "/for-organizations", label: t.nav.organizations },
-    { to: "/pricing", label: "الأسعار" },
-    { to: "/cv-builder", label: "صانع السيرة" },
+    { to: "/pricing", label: lang === "ar" ? "الأسعار" : "Pricing" },
+    ...(user
+      ? [{ to: "/cv-builder", label: lang === "ar" ? "صانع السيرة" : "CV Builder" } as const]
+      : []),
   ] as const;
+
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/40 bg-navy-deep/80 backdrop-blur-xl">
