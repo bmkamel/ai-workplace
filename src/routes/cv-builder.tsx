@@ -635,12 +635,18 @@ function CVBuilderPage() {
           context: composeCvText(), meta: { jobDescription: jobDesc.slice(0, 6000) },
         },
       });
-      const parsed = safeJsonParse(res.text);
-      setJobResult(parsed as typeof jobResult);
+      const parsed = safeJsonParse(res.text) as typeof jobResult;
+      if (!parsed || typeof parsed.match_score !== "number") {
+        toast.error(s.aiGenericErr);
+        setJobResult(null);
+      } else {
+        setJobResult(parsed);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : s.aiGenericErr);
     } finally { setAiBusy(null); }
   }
+
 
 
 
