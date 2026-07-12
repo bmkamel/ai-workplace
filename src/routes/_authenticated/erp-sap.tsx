@@ -1,20 +1,38 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
-import { FileText, ShoppingCart, PackageCheck, Receipt, Users, Building2, Database } from "lucide-react";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { SapShellBar, SapTile } from "@/components/sap/SapUi";
 
 export const Route = createFileRoute("/_authenticated/erp-sap")({
-  head: () => ({ meta: [{ title: "SAP-Style ERP — BMK" }] }),
+  head: () => ({ meta: [{ title: "SAP S/4HANA Fiori — BMK" }] }),
   component: ErpSapLayout,
 });
 
-const MODULES = [
-  { code: "XK01", path: "/erp-sap/vendors", icon: Building2, en: "Vendor Master", ar: "بيانات الموردين" },
-  { code: "XD01", path: "/erp-sap/customers", icon: Users, en: "Customer Master", ar: "بيانات العملاء" },
-  { code: "ME21N", path: "/erp-sap/me21n", icon: ShoppingCart, en: "Create Purchase Order", ar: "إنشاء أمر شراء" },
-  { code: "MIGO", path: "/erp-sap/migo", icon: PackageCheck, en: "Goods Receipt", ar: "استلام البضاعة" },
-  { code: "FB60", path: "/erp-sap/fb60", icon: Receipt, en: "Enter Vendor Invoice", ar: "فاتورة مورد" },
-  { code: "FB70", path: "/erp-sap/fb70", icon: FileText, en: "Enter Customer Invoice", ar: "فاتورة عميل" },
-] as const;
+type Tile = { code: string; path: string; icon: React.ComponentType<{ className?: string }>; en: string; ar: string; kpi?: string; accent?: string };
+
+const GROUPS: Array<{ en: string; ar: string; tiles: Tile[] }> = [
+  {
+    en: "Master Data", ar: "البيانات الرئيسية",
+    tiles: [
+      { code: "XK01", path: "/erp-sap/vendors", icon: Building2, en: "Vendor Master", ar: "بيانات الموردين", accent: "#0a6ed1" },
+      { code: "XD01", path: "/erp-sap/customers", icon: Users, en: "Customer Master", ar: "بيانات العملاء", accent: "#0a6ed1" },
+    ],
+  },
+  {
+    en: "Procurement (MM)", ar: "المشتريات (MM)",
+    tiles: [
+      { code: "ME21N", path: "/erp-sap/me21n", icon: ShoppingCart, en: "Create Purchase Order", ar: "إنشاء أمر شراء", accent: "#0a6ed1" },
+      { code: "MIGO", path: "/erp-sap/migo", icon: PackageCheck, en: "Goods Receipt", ar: "استلام البضاعة", accent: "#0a6ed1" },
+    ],
+  },
+  {
+    en: "Finance (FI)", ar: "الحسابات المالية (FI)",
+    tiles: [
+      { code: "FB60", path: "/erp-sap/fb60", icon: Receipt, en: "Enter Vendor Invoice", ar: "فاتورة مورد", accent: "#e9730c" },
+      { code: "FB70", path: "/erp-sap/fb70", icon: FileText, en: "Enter Customer Invoice", ar: "فاتورة عميل", accent: "#e9730c" },
+    ],
+  },
+];
 
 function ErpSapLayout() {
   const { lang } = useLang();
@@ -22,46 +40,45 @@ function ErpSapLayout() {
   const loc = useLocation();
   const isHub = loc.pathname === "/erp-sap" || loc.pathname === "/erp-sap/";
   return (
-    <div className="min-h-screen bg-navy-deep">
-      <div className="border-b border-gold/20 bg-navy-deep/90 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
-          <Link to="/erp-sap" className="font-display text-gold text-lg mr-4 flex items-center gap-2">
-            <Database className="h-5 w-5" /> SAP ERP {ar ? "(تجريبي)" : "(Sandbox)"}
-          </Link>
-          {MODULES.map((m) => (
-            <Link
-              key={m.code}
-              to={m.path}
-              className="px-3 py-1.5 text-xs font-mono rounded border border-gold/30 text-cream/80 hover:bg-gold/10 hover:text-gold"
-            >
-              {m.code}
-            </Link>
-          ))}
-        </div>
-      </div>
-      {isHub ? <HubGrid ar={ar} /> : <Outlet />}
+    <div className="sap-theme min-h-screen" style={{ background: "#f7f7f7", color: "#32363a", fontFamily: '"72", Arial, sans-serif' }}>
+      <SapShellBar title={ar ? "SAP S/4HANA — بيئة التدريب" : "SAP S/4HANA — Training Client 100"} ar={ar} />
+      {isHub ? <Launchpad ar={ar} /> : <Outlet />}
     </div>
   );
 }
 
-function HubGrid({ ar }: { ar: boolean }) {
+function Launchpad({ ar }: { ar: boolean }) {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
-      <div className="mb-8">
-        <h1 className="font-display text-3xl text-cream">{ar ? "محاكي SAP S/4HANA" : "SAP S/4HANA Simulator"}</h1>
-        <p className="text-cream/70 mt-2 max-w-2xl">{ar ? "شاشات إدخال البيانات الحقيقية مع توليد القيود تلقائياً في الخلفية (FI/MM/SD)." : "Real operational data-entry screens. Journal entries are generated automatically (FI/MM/SD)."}</p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div className="mb-6">
+        <div className="text-[11px] text-[#6a6d70] uppercase tracking-wide">{ar ? "الصفحة الرئيسية" : "Home"}</div>
+        <h1 className="text-[24px] font-light text-[#32363a] mt-1">{ar ? "لوحة تشغيل Fiori" : "Fiori Launchpad"}</h1>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {MODULES.map((m) => (
-          <Link key={m.code} to={m.path} className="group rounded-xl border border-gold/30 bg-card/40 p-6 hover:border-gold transition">
-            <div className="flex items-center justify-between mb-3">
-              <m.icon className="h-7 w-7 text-gold" />
-              <span className="font-mono text-xs text-gold/80 bg-gold/10 px-2 py-1 rounded">{m.code}</span>
+      <div className="space-y-8">
+        {GROUPS.map((g) => (
+          <section key={g.en}>
+            <h2 className="text-[13px] font-semibold text-[#6a6d70] uppercase tracking-wide mb-3 border-b border-[#e5e5e5] pb-2">
+              {ar ? g.ar : g.en}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+              {g.tiles.map((t) => (
+                <SapTile
+                  key={t.code}
+                  to={t.path}
+                  code={t.code}
+                  title={ar ? t.ar : t.en}
+                  icon={t.icon}
+                  accent={t.accent}
+                />
+              ))}
             </div>
-            <h3 className="font-display text-cream text-lg">{ar ? m.ar : m.en}</h3>
-          </Link>
+          </section>
         ))}
       </div>
+      <footer className="mt-10 pt-4 border-t border-[#e5e5e5] text-[11px] text-[#6a6d70] flex justify-between">
+        <span>SAP S/4HANA 2023 · Client 100 · {ar ? "بيئة تدريبية" : "Training"}</span>
+        <span>© BMK Academy</span>
+      </footer>
     </div>
   );
 }

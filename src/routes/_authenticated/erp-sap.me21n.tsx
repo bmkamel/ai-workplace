@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { createPurchaseOrder } from "@/lib/erp-sap.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Save } from "lucide-react";
+import { SapObjectHeader, SapPanel, SapField, sapInput, sapSelect, SapBtn, SapStatusStrip } from "@/components/sap/SapUi";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/me21n")({
   component: Me21nPage,
@@ -58,61 +59,112 @@ function Me21nPage() {
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
-  if (vendors.length === 0) return <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-    <p className="text-cream/70 mb-4">{ar ? "أنشئ مورداً واحداً على الأقل في XK01 قبل إنشاء أمر شراء." : "Create at least one vendor in XK01 before creating a PO."}</p>
-    <Link to="/erp-sap/vendors" className="rounded bg-gold px-5 py-2 text-navy-deep font-semibold">{ar ? "إلى XK01" : "Open XK01"}</Link>
-  </div>;
+  if (vendors.length === 0) return (
+    <>
+      <SapObjectHeader tcode="ME21N" title={ar ? "إنشاء أمر شراء" : "Create Purchase Order"} backTo="/erp-sap" ar={ar} />
+      <div className="max-w-3xl mx-auto px-4 py-8">
+        <SapStatusStrip tone="warning">
+          {ar ? "أنشئ مورداً واحداً على الأقل في XK01 قبل إنشاء أمر شراء." : "Create at least one vendor in XK01 before creating a PO."}
+          <Link to="/erp-sap/vendors" className="ms-2 text-[#0a6ed1] underline">XK01</Link>
+        </SapStatusStrip>
+      </div>
+    </>
+  );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl text-cream mb-1">ME21N — {ar ? "إنشاء أمر شراء" : "Create Purchase Order"}</h1>
-      <p className="text-cream/60 text-sm mb-6">{ar ? "أمر شراء عادي (NB). يولّد التزاماً محاسبياً عند استلام البضاعة." : "Standard PO (NB). Generates accounting commitment on goods receipt."}</p>
+    <>
+      <SapObjectHeader
+        tcode="ME21N"
+        title={ar ? "إنشاء أمر شراء" : "Create Purchase Order"}
+        subtitle={ar ? "أمر شراء عادي (NB) — يولّد التزاماً محاسبياً عند استلام البضاعة" : "Standard PO (NB) — generates accounting commitment upon goods receipt"}
+        backTo="/erp-sap"
+        ar={ar}
+        actions={
+          <>
+            <SapBtn onClick={() => { setLines([{ material: "", quantity: "1", unit_price: "0", tax_rate: "0", gl_account_id: "" }]); setNotes(""); setVendor(""); }}>{ar ? "إلغاء" : "Cancel"}</SapBtn>
+            <SapBtn variant="emphasized" disabled={busy} onClick={submit}><Save className="h-4 w-4" />{busy ? "…" : (ar ? "حفظ" : "Save")}</SapBtn>
+          </>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+        <SapPanel title={ar ? "بيانات الرأس" : "Header Data"}>
+          <div className="grid md:grid-cols-2 gap-x-8">
+            <SapField label={ar ? "المورد" : "Vendor"} required>
+              <select className={sapSelect} value={vendor_id} onChange={(e) => setVendor(e.target.value)}>
+                <option value="">—</option>
+                {vendors.map((v) => <option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}
+              </select>
+            </SapField>
+            <SapField label={ar ? "تاريخ الأمر" : "Document Date"} required>
+              <input type="date" className={sapInput} value={po_date} onChange={(e) => setDate(e.target.value)} />
+            </SapField>
+            <SapField label={ar ? "العملة" : "Currency"}>
+              <select className={sapSelect} value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                {["USD", "EUR", "AED", "SAR", "EGP", "GBP"].map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </SapField>
+            <SapField label={ar ? "ملاحظات" : "Header Note"}>
+              <input className={sapInput} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </SapField>
+          </div>
+        </SapPanel>
 
-      <div className="rounded-xl border border-gold/30 bg-card/40 p-5 grid sm:grid-cols-3 gap-3 mb-4">
-        <label className="text-sm"><span className="text-cream/70 block mb-1">{ar ? "المورد" : "Vendor"}</span>
-          <select value={vendor_id} onChange={(e) => setVendor(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream">
-            <option value="">—</option>{vendors.map((v) => <option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}
-          </select></label>
-        <label className="text-sm"><span className="text-cream/70 block mb-1">{ar ? "تاريخ" : "PO Date"}</span>
-          <input type="date" value={po_date} onChange={(e) => setDate(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream" /></label>
-        <label className="text-sm"><span className="text-cream/70 block mb-1">{ar ? "العملة" : "Currency"}</span>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream">
-            {["USD", "EUR", "AED", "SAR", "EGP", "GBP"].map((c) => <option key={c}>{c}</option>)}
-          </select></label>
-      </div>
+        <SapPanel title={ar ? "أصناف الأمر" : "Item Overview"}>
+          <div className="overflow-x-auto -mx-4">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="bg-[#f5f6f7] text-[#6a6d70]">
+                  <th className="px-2 py-2 text-start w-10 font-semibold">#</th>
+                  <th className="px-2 py-2 text-start font-semibold">{ar ? "الصنف" : "Material"}</th>
+                  <th className="px-2 py-2 text-end font-semibold">{ar ? "كمية" : "Qty"}</th>
+                  <th className="px-2 py-2 text-end font-semibold">{ar ? "سعر الوحدة" : "Net Price"}</th>
+                  <th className="px-2 py-2 text-end font-semibold">{ar ? "ض %" : "Tax %"}</th>
+                  <th className="px-2 py-2 text-start font-semibold">{ar ? "حساب G/L" : "G/L Acct"}</th>
+                  <th className="px-2 py-2 text-end font-semibold">{ar ? "الصافي" : "Net Value"}</th>
+                  <th className="w-8"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((l, i) => (
+                  <tr key={i} className="border-t border-[#e5e5e5]">
+                    <td className="px-2 py-1 text-[#6a6d70] font-mono">{String((i + 1) * 10).padStart(4, "0")}</td>
+                    <td className="px-2 py-1"><input className={sapInput} value={l.material} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, material: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input type="number" className={`${sapInput} text-end w-20`} value={l.quantity} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, quantity: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input type="number" step="0.01" className={`${sapInput} text-end w-24`} value={l.unit_price} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, unit_price: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input type="number" step="0.1" className={`${sapInput} text-end w-16`} value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><select className={sapSelect} value={l.gl_account_id} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, gl_account_id: e.target.value } : x))}><option value="">—</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code}</option>)}</select></td>
+                    <td className="px-2 py-1 text-end tabular-nums font-semibold text-[#32363a]">{((parseFloat(l.quantity) || 0) * (parseFloat(l.unit_price) || 0)).toFixed(2)}</td>
+                    <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-[#89919a] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-[#354a5f] bg-[#f5f6f7]">
+                  <td colSpan={6} className="px-2 py-2 text-end text-[#32363a] font-semibold">{ar ? "الإجمالي الصافي" : "Total Net Value"}</td>
+                  <td className="px-2 py-2 text-end font-semibold text-[#0a6ed1] tabular-nums">{total.toFixed(2)} {currency}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div className="pt-3 border-t border-[#e5e5e5]">
+            <SapBtn onClick={() => setLines((ls) => [...ls, { material: "", quantity: "1", unit_price: "0", tax_rate: "0", gl_account_id: "" }])}>
+              <Plus className="h-4 w-4" />{ar ? "إضافة بند" : "Add Item"}
+            </SapBtn>
+          </div>
+        </SapPanel>
 
-      <div className="rounded-xl border border-border/40 overflow-x-auto mb-3">
-        <table className="w-full text-sm">
-          <thead className="bg-card/40 text-cream/70"><tr><th className="px-2 py-2 text-start">{ar ? "الصنف" : "Material"}</th><th className="px-2 py-2 text-end">{ar ? "كمية" : "Qty"}</th><th className="px-2 py-2 text-end">{ar ? "سعر" : "Price"}</th><th className="px-2 py-2 text-end">{ar ? "ضريبة %" : "Tax %"}</th><th className="px-2 py-2 text-start">{ar ? "حساب" : "G/L"}</th><th className="px-2 py-2 text-end">{ar ? "صافي" : "Net"}</th><th></th></tr></thead>
-          <tbody>{lines.map((l, i) => (
-            <tr key={i} className="border-t border-border/30">
-              <td className="px-2 py-1"><input value={l.material} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, material: e.target.value } : x))} className="w-full rounded bg-card/30 border border-border/40 px-2 py-1.5 text-cream" /></td>
-              <td className="px-2 py-1"><input type="number" min="0" value={l.quantity} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, quantity: e.target.value } : x))} className="w-20 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2 py-1"><input type="number" min="0" step="0.01" value={l.unit_price} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, unit_price: e.target.value } : x))} className="w-24 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2 py-1"><input type="number" min="0" step="0.1" value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} className="w-16 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2 py-1"><select value={l.gl_account_id} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, gl_account_id: e.target.value } : x))} className="rounded bg-card/30 border border-border/40 px-2 py-1.5 text-cream"><option value="">—</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code}</option>)}</select></td>
-              <td className="px-2 py-1 text-end text-gold font-semibold">{((parseFloat(l.quantity) || 0) * (parseFloat(l.unit_price) || 0)).toFixed(2)}</td>
-              <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-cream/40 hover:text-red-400"><Trash2 className="h-4 w-4" /></button></td>
-            </tr>
-          ))}</tbody>
-          <tfoot><tr className="border-t border-gold/30 bg-card/30 font-semibold"><td colSpan={5} className="px-2 py-2 text-cream/70">{ar ? "الإجمالي" : "Total Net"}</td><td className="px-2 py-2 text-end text-gold">{total.toFixed(2)} {currency}</td><td></td></tr></tfoot>
-        </table>
+        <SapPanel title={ar ? "آخر أوامر الشراء" : "Recent Purchase Orders"}>
+          <div className="overflow-x-auto -mx-4 -my-4">
+            <table className="w-full text-[13px]">
+              <thead><tr className="bg-[#f5f6f7] text-[#6a6d70]"><th className="px-3 py-2 text-start font-semibold">PO#</th><th className="px-3 py-2 text-start font-semibold">{ar ? "التاريخ" : "Date"}</th><th className="px-3 py-2 text-end font-semibold">{ar ? "الإجمالي" : "Total"}</th></tr></thead>
+              <tbody>{recent.length === 0 ? <tr><td colSpan={3} className="px-3 py-6 text-center text-[#6a6d70]">{ar ? "لا توجد بيانات" : "No data"}</td></tr> : recent.map((r) => (
+                <tr key={r.id} className="border-t border-[#e5e5e5] hover:bg-[#f5faff]"><td className="px-3 py-2 font-mono text-[#0a6ed1]">{r.po_number}</td><td className="px-3 py-2">{r.po_date}</td><td className="px-3 py-2 text-end tabular-nums">{Number(r.total_amount).toFixed(2)}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </SapPanel>
       </div>
-
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={() => setLines((ls) => [...ls, { material: "", quantity: "1", unit_price: "0", tax_rate: "0", gl_account_id: "" }])} className="inline-flex items-center gap-1 rounded border border-border/40 px-3 py-1.5 text-sm text-cream/80 hover:border-gold"><Plus className="h-4 w-4" />{ar ? "بند" : "Item"}</button>
-        <button disabled={busy} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "حفظ وترحيل" : "Save & Post")}</button>
-      </div>
-
-      <h2 className="font-display text-lg text-cream mb-2">{ar ? "آخر أوامر الشراء" : "Recent POs"}</h2>
-      <div className="rounded-xl border border-border/40 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-card/40 text-cream/70"><tr><th className="px-3 py-2 text-start">PO#</th><th className="px-3 py-2 text-start">{ar ? "التاريخ" : "Date"}</th><th className="px-3 py-2 text-end">{ar ? "الإجمالي" : "Total"}</th></tr></thead>
-          <tbody>{recent.length === 0 ? <tr><td colSpan={3} className="px-3 py-4 text-center text-cream/50">—</td></tr> : recent.map((r) => (
-            <tr key={r.id} className="border-t border-border/30"><td className="px-3 py-2 font-mono text-gold">{r.po_number}</td><td className="px-3 py-2 text-cream/80">{r.po_date}</td><td className="px-3 py-2 text-end text-cream">{Number(r.total_amount).toFixed(2)}</td></tr>
-          ))}</tbody>
-        </table>
-      </div>
-    </div>
+    </>
   );
 }
