@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { postVendorInvoice } from "@/lib/erp-sap.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
-import { Plus, Trash2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, ShieldCheck, AlertTriangle, Save } from "lucide-react";
 import { validateEntry, summarize } from "@/lib/standards-validator";
+import { SapObjectHeader, SapPanel, SapField, sapInput, sapSelect, SapBtn, SapStatusStrip } from "@/components/sap/SapUi";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/fb60")({
   component: Fb60Page,
@@ -75,84 +76,117 @@ function Fb60Page() {
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
-  if (vendors.length === 0 || accounts.length === 0) return <div className="max-w-3xl mx-auto px-4 py-12 text-center text-cream/70">
-    <p className="mb-4">{ar ? "تحتاج إلى مورد + شجرة حسابات. أنشئ المورد في XK01 وشجرة الحسابات من ERP." : "You need a vendor + chart of accounts. Create a vendor in XK01 and seed COA in /erp."}</p>
-    <div className="flex gap-2 justify-center">
-      <Link to="/erp-sap/vendors" className="rounded bg-gold px-4 py-2 text-navy-deep font-semibold">XK01</Link>
-      <Link to="/erp" className="rounded border border-gold/40 text-gold px-4 py-2">Chart of Accounts</Link>
-    </div>
-  </div>;
+  if (vendors.length === 0 || accounts.length === 0) return (
+    <>
+      <SapObjectHeader tcode="FB60" title={ar ? "إدخال فاتورة مورد" : "Enter Vendor Invoice"} backTo="/erp-sap" ar={ar} />
+      <div className="max-w-3xl mx-auto px-4 py-6">
+        <SapStatusStrip tone="warning">
+          {ar ? "تحتاج مورد + شجرة حسابات." : "You need a vendor + chart of accounts."}
+          <Link to="/erp-sap/vendors" className="ms-2 text-[#0a6ed1] underline">XK01</Link>
+          <Link to="/erp" className="ms-2 text-[#0a6ed1] underline">COA</Link>
+        </SapStatusStrip>
+      </div>
+    </>
+  );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl text-cream mb-1">FB60 — {ar ? "إدخال فاتورة مورد" : "Enter Vendor Invoice"}</h1>
-      <p className="text-cream/60 text-sm mb-6">{ar ? "ينشئ تلقائياً: مدين المصروف/الأصل، مدين ضريبة المدخلات، دائن الدائنون." : "Auto-posts: Dr Expense/Asset, Dr Input VAT, Cr Accounts Payable."}</p>
-
-      <div className="rounded-xl border border-gold/30 bg-card/40 p-5 grid sm:grid-cols-4 gap-3 mb-4">
-        <label className="text-sm sm:col-span-2"><span className="text-cream/70 block mb-1">{ar ? "المورد" : "Vendor"}</span>
-          <select value={vendor_id} onChange={(e) => setVendor(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream">
-            <option value="">—</option>{vendors.map((v) => <option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}
-          </select></label>
-        <label className="text-sm"><span className="text-cream/70 block mb-1">{ar ? "تاريخ الفاتورة" : "Invoice Date"}</span>
-          <input type="date" value={invoice_date} onChange={(e) => setInvDate(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream" /></label>
-        <label className="text-sm"><span className="text-cream/70 block mb-1">{ar ? "تاريخ ترحيل" : "Posting Date"}</span>
-          <input type="date" value={posting_date} onChange={(e) => setPostDate(e.target.value)} className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream" /></label>
-        <label className="text-sm sm:col-span-4"><span className="text-cream/70 block mb-1">{ar ? "المرجع" : "Reference"}</span>
-          <input value={reference} onChange={(e) => setRef(e.target.value)} placeholder="INV-2026-001" className="w-full rounded bg-card/40 border border-border/40 px-3 py-2 text-cream" /></label>
-      </div>
-
-      <div className="rounded-xl border border-border/40 overflow-x-auto mb-3">
-        <table className="w-full text-sm">
-          <thead className="bg-card/40 text-cream/70"><tr><th className="px-2 py-2 text-start">{ar ? "حساب G/L" : "G/L Account"}</th><th className="px-2 py-2 text-start">{ar ? "بيان" : "Description"}</th><th className="px-2 py-2 text-end">{ar ? "المبلغ" : "Amount"}</th><th className="px-2 py-2 text-end">{ar ? "ضريبة %" : "Tax %"}</th><th className="px-2 py-2 text-start">{ar ? "مركز تكلفة" : "Cost Center"}</th><th></th></tr></thead>
-          <tbody>{lines.map((l, i) => (
-            <tr key={i} className="border-t border-border/30">
-              <td className="px-2 py-1"><select value={l.gl_account_id} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, gl_account_id: e.target.value } : x))} className="w-full rounded bg-card/30 border border-border/40 px-2 py-1.5 text-cream"><option value="">—</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {ar ? a.name_ar : a.name_en}</option>)}</select></td>
-              <td className="px-2 py-1"><input value={l.description} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} className="w-full rounded bg-card/30 border border-border/40 px-2 py-1.5 text-cream" /></td>
-              <td className="px-2 py-1"><input type="number" min="0" step="0.01" value={l.amount} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} className="w-28 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2 py-1"><input type="number" min="0" step="0.1" value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} className="w-16 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2 py-1"><input value={l.cost_center} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, cost_center: e.target.value } : x))} className="w-24 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-cream" /></td>
-              <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-cream/40 hover:text-red-400"><Trash2 className="h-4 w-4" /></button></td>
-            </tr>
-          ))}</tbody>
-          <tfoot>
-            <tr className="border-t border-border/30 bg-card/20"><td colSpan={2} className="px-2 py-2 text-end text-cream/60">{ar ? "صافي" : "Net"}</td><td className="px-2 py-2 text-end text-cream">{totals.net.toFixed(2)}</td><td colSpan={3}></td></tr>
-            <tr className="bg-card/20"><td colSpan={2} className="px-2 py-2 text-end text-cream/60">{ar ? "ضريبة" : "Tax"}</td><td className="px-2 py-2 text-end text-cream">{totals.tax.toFixed(2)}</td><td colSpan={3}></td></tr>
-            <tr className="border-t border-gold/30 bg-card/30 font-semibold"><td colSpan={2} className="px-2 py-2 text-end text-cream/80">{ar ? "إجمالي" : "Gross"}</td><td className="px-2 py-2 text-end text-gold">{totals.gross.toFixed(2)}</td><td colSpan={3}></td></tr>
-          </tfoot>
-        </table>
-      </div>
-
-      {validation.findings.length > 0 && (
-        <div className={`rounded-xl border p-4 mb-4 ${validation.summary.ok ? "border-green-600/40 bg-green-900/10" : "border-red-600/40 bg-red-900/10"}`}>
-          <div className="flex items-center gap-2 mb-2 text-sm font-medium">
-            {validation.summary.ok ? <ShieldCheck className="h-4 w-4 text-green-400" /> : <AlertTriangle className="h-4 w-4 text-red-400" />}
-            <span className="text-cream">{ar ? "محرك التحقق من المعايير (IFRS/IPSAS)" : "Standards Validation Engine (IFRS/IPSAS)"}</span>
-            <span className="text-cream/50">· {validation.summary.errors} {ar ? "خطأ" : "errors"} · {validation.summary.warnings} {ar ? "تحذير" : "warnings"}</span>
+    <>
+      <SapObjectHeader
+        tcode="FB60"
+        title={ar ? "إدخال فاتورة مورد" : "Enter Vendor Invoice"}
+        subtitle={ar ? "ينشئ تلقائياً: مدين مصروف/أصل، مدين ض. المدخلات، دائن الدائنون" : "Auto-posts: Dr Expense/Asset, Dr Input VAT, Cr Accounts Payable"}
+        backTo="/erp-sap"
+        ar={ar}
+        actions={
+          <SapBtn variant="emphasized" disabled={busy || totals.gross <= 0 || !validation.summary.ok} onClick={submit}>
+            <Save className="h-4 w-4" />{busy ? "…" : (ar ? "ترحيل المستند" : "Post")}
+          </SapBtn>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+        <SapPanel title={ar ? "بيانات الأساس" : "Basic Data"}>
+          <div className="grid md:grid-cols-2 gap-x-8">
+            <SapField label={ar ? "المورد" : "Vendor"} required>
+              <select className={sapSelect} value={vendor_id} onChange={(e) => setVendor(e.target.value)}>
+                <option value="">—</option>{vendors.map((v) => <option key={v.id} value={v.id}>{v.code} · {v.name}</option>)}
+              </select>
+            </SapField>
+            <SapField label={ar ? "المرجع" : "Reference"}>
+              <input className={sapInput} value={reference} onChange={(e) => setRef(e.target.value)} placeholder="INV-2026-001" />
+            </SapField>
+            <SapField label={ar ? "تاريخ الفاتورة" : "Invoice Date"} required>
+              <input type="date" className={sapInput} value={invoice_date} onChange={(e) => setInvDate(e.target.value)} />
+            </SapField>
+            <SapField label={ar ? "تاريخ الترحيل" : "Posting Date"} required>
+              <input type="date" className={sapInput} value={posting_date} onChange={(e) => setPostDate(e.target.value)} />
+            </SapField>
           </div>
-          <ul className="space-y-1 text-xs">
-            {validation.findings.map((f, i) => (
-              <li key={i} className={f.severity === "error" ? "text-red-300" : f.severity === "warning" ? "text-yellow-300" : "text-cream/70"}>
-                <span className="font-mono">[{f.standard}]</span> {ar ? f.message_ar : f.message_en}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        </SapPanel>
 
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={() => setLines((ls) => [...ls, { gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }])} className="inline-flex items-center gap-1 rounded border border-border/40 px-3 py-1.5 text-sm text-cream/80 hover:border-gold"><Plus className="h-4 w-4" />{ar ? "بند" : "Line"}</button>
-        <button disabled={busy || totals.gross <= 0 || !validation.summary.ok} onClick={submit} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل المستند" : "Post Document")}</button>
-      </div>
+        <SapPanel title={ar ? "بنود القيد" : "Line Items"}>
+          <div className="overflow-x-auto -mx-4">
+            <table className="w-full text-[13px]">
+              <thead><tr className="bg-[#f5f6f7] text-[#6a6d70]">
+                <th className="px-2 py-2 text-start w-10 font-semibold">#</th>
+                <th className="px-2 py-2 text-start font-semibold">{ar ? "حساب G/L" : "G/L Account"}</th>
+                <th className="px-2 py-2 text-start font-semibold">{ar ? "بيان" : "Text"}</th>
+                <th className="px-2 py-2 text-end font-semibold">{ar ? "المبلغ" : "Amount"}</th>
+                <th className="px-2 py-2 text-end font-semibold">{ar ? "ض %" : "Tax %"}</th>
+                <th className="px-2 py-2 text-start font-semibold">{ar ? "مركز تكلفة" : "Cost Ctr"}</th>
+                <th className="w-8"></th>
+              </tr></thead>
+              <tbody>
+                {lines.map((l, i) => (
+                  <tr key={i} className="border-t border-[#e5e5e5]">
+                    <td className="px-2 py-1 text-[#6a6d70] font-mono">{String(i + 1).padStart(3, "0")}</td>
+                    <td className="px-2 py-1"><select className={sapSelect} value={l.gl_account_id} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, gl_account_id: e.target.value } : x))}><option value="">—</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {ar ? a.name_ar : a.name_en}</option>)}</select></td>
+                    <td className="px-2 py-1"><input className={sapInput} value={l.description} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input type="number" step="0.01" className={`${sapInput} text-end w-28`} value={l.amount} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input type="number" step="0.1" className={`${sapInput} text-end w-16`} value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1"><input className={`${sapInput} w-24`} value={l.cost_center} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, cost_center: e.target.value } : x))} /></td>
+                    <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-[#89919a] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-[#e5e5e5] bg-[#f5f6f7]"><td colSpan={3} className="px-2 py-1.5 text-end text-[#6a6d70]">{ar ? "صافي" : "Net"}</td><td className="px-2 py-1.5 text-end tabular-nums">{totals.net.toFixed(2)}</td><td colSpan={3}></td></tr>
+                <tr className="bg-[#f5f6f7]"><td colSpan={3} className="px-2 py-1.5 text-end text-[#6a6d70]">{ar ? "ضريبة" : "Tax"}</td><td className="px-2 py-1.5 text-end tabular-nums">{totals.tax.toFixed(2)}</td><td colSpan={3}></td></tr>
+                <tr className="border-t-2 border-[#354a5f] bg-[#f5f6f7]"><td colSpan={3} className="px-2 py-2 text-end font-semibold">{ar ? "الإجمالي" : "Gross"}</td><td className="px-2 py-2 text-end font-semibold text-[#0a6ed1] tabular-nums">{totals.gross.toFixed(2)}</td><td colSpan={3}></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <div className="pt-3 border-t border-[#e5e5e5]">
+            <SapBtn onClick={() => setLines((ls) => [...ls, { gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }])}>
+              <Plus className="h-4 w-4" />{ar ? "إضافة بند" : "Add Line"}
+            </SapBtn>
+          </div>
+        </SapPanel>
 
-      <h2 className="font-display text-lg text-cream mb-2">{ar ? "آخر الفواتير" : "Recent Documents"}</h2>
-      <div className="rounded-xl border border-border/40 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-card/40 text-cream/70"><tr><th className="px-3 py-2 text-start">Doc#</th><th className="px-3 py-2 text-start">{ar ? "التاريخ" : "Date"}</th><th className="px-3 py-2 text-end">{ar ? "الإجمالي" : "Gross"}</th></tr></thead>
-          <tbody>{recent.length === 0 ? <tr><td colSpan={3} className="px-3 py-4 text-center text-cream/50">—</td></tr> : recent.map((r) => (
-            <tr key={r.id} className="border-t border-border/30"><td className="px-3 py-2 font-mono text-gold">{r.doc_number}</td><td className="px-3 py-2 text-cream/80">{r.invoice_date}</td><td className="px-3 py-2 text-end text-cream">{Number(r.gross_amount).toFixed(2)}</td></tr>
-          ))}</tbody>
-        </table>
+        {validation.findings.length > 0 && (
+          <SapStatusStrip tone={validation.summary.ok ? "success" : "error"}>
+            <div className="flex items-center gap-2 mb-1 font-semibold">
+              {validation.summary.ok ? <ShieldCheck className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+              {ar ? "محرك التحقق (IFRS/IPSAS)" : "Standards Validation (IFRS/IPSAS)"} · {validation.summary.errors} {ar ? "خطأ" : "errors"} · {validation.summary.warnings} {ar ? "تحذير" : "warnings"}
+            </div>
+            <ul className="space-y-0.5 text-[12px]">
+              {validation.findings.map((f, i) => (
+                <li key={i}><span className="font-mono">[{f.standard}]</span> {ar ? f.message_ar : f.message_en}</li>
+              ))}
+            </ul>
+          </SapStatusStrip>
+        )}
+
+        <SapPanel title={ar ? "آخر المستندات" : "Recent Documents"}>
+          <div className="overflow-x-auto -mx-4 -my-4">
+            <table className="w-full text-[13px]">
+              <thead><tr className="bg-[#f5f6f7] text-[#6a6d70]"><th className="px-3 py-2 text-start font-semibold">Doc#</th><th className="px-3 py-2 text-start font-semibold">{ar ? "التاريخ" : "Date"}</th><th className="px-3 py-2 text-end font-semibold">{ar ? "الإجمالي" : "Gross"}</th></tr></thead>
+              <tbody>{recent.length === 0 ? <tr><td colSpan={3} className="px-3 py-6 text-center text-[#6a6d70]">{ar ? "لا توجد بيانات" : "No data"}</td></tr> : recent.map((r) => (
+                <tr key={r.id} className="border-t border-[#e5e5e5] hover:bg-[#f5faff]"><td className="px-3 py-2 font-mono text-[#0a6ed1]">{r.doc_number}</td><td className="px-3 py-2">{r.invoice_date}</td><td className="px-3 py-2 text-end tabular-nums">{Number(r.gross_amount).toFixed(2)}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </SapPanel>
       </div>
-    </div>
+    </>
   );
 }
