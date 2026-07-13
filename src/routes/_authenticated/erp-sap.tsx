@@ -1,7 +1,11 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2 } from "lucide-react";
+import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
-import { SapShellBar, SapTile } from "@/components/sap/SapUi";
+import { SapShellBar, SapTile, SapBtn } from "@/components/sap/SapUi";
+import { seedSapDemoData } from "@/lib/erp-sap.functions";
 
 export const Route = createFileRoute("/_authenticated/erp-sap")({
   head: () => ({ meta: [{ title: "SAP S/4HANA Fiori — BMK" }] }),
