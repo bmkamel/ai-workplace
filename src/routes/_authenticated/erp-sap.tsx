@@ -1,7 +1,11 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2 } from "lucide-react";
+import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
-import { SapShellBar, SapTile } from "@/components/sap/SapUi";
+import { SapShellBar, SapTile, SapBtn } from "@/components/sap/SapUi";
+import { seedSapDemoData } from "@/lib/erp-sap.functions";
 
 export const Route = createFileRoute("/_authenticated/erp-sap")({
   head: () => ({ meta: [{ title: "SAP S/4HANA Fiori — BMK" }] }),
@@ -48,11 +52,28 @@ function ErpSapLayout() {
 }
 
 function Launchpad({ ar }: { ar: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const seed = useServerFn(seedSapDemoData);
+  async function loadDemo() {
+    setBusy(true);
+    try {
+      const r = await seed({});
+      toast.success(ar
+        ? `تم تحميل ${r.vendors} مورد و ${r.customers} عميل تجريبي`
+        : `Loaded ${r.vendors} vendors & ${r.customers} customers`);
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+  }
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-      <div className="mb-6">
-        <div className="text-[11px] text-[#6a6d70] uppercase tracking-wide">{ar ? "الصفحة الرئيسية" : "Home"}</div>
-        <h1 className="text-[24px] font-light text-[#32363a] mt-1">{ar ? "لوحة تشغيل Fiori" : "Fiori Launchpad"}</h1>
+      <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-[11px] text-[#6a6d70] uppercase tracking-wide">{ar ? "الصفحة الرئيسية" : "Home"}</div>
+          <h1 className="text-[24px] font-light text-[#32363a] mt-1">{ar ? "لوحة تشغيل Fiori" : "Fiori Launchpad"}</h1>
+        </div>
+        <SapBtn variant="emphasized" disabled={busy} onClick={loadDemo}>
+          <Sparkles className="h-4 w-4" />
+          {busy ? (ar ? "…جارٍ التحميل" : "Loading…") : (ar ? "تحميل بيانات تجريبية" : "Load Demo Data")}
+        </SapBtn>
       </div>
       <div className="space-y-8">
         {GROUPS.map((g) => (

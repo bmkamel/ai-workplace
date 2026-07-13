@@ -7,6 +7,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Plus, Trash2, Save } from "lucide-react";
 import { SapObjectHeader, SapPanel, SapField, sapInput, sapSelect, SapBtn, SapStatusStrip } from "@/components/sap/SapUi";
+import { SAP_MATERIALS } from "@/data/sap-materials";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/me21n")({
   component: Me21nPage,
@@ -110,6 +111,11 @@ function Me21nPage() {
         </SapPanel>
 
         <SapPanel title={ar ? "أصناف الأمر" : "Item Overview"}>
+          <datalist id="sap-materials-list">
+            {SAP_MATERIALS.map((m) => (
+              <option key={m.code} value={`${m.code} — ${ar ? m.ar : m.en}`} />
+            ))}
+          </datalist>
           <div className="overflow-x-auto -mx-4">
             <table className="w-full text-[13px]">
               <thead>
@@ -128,7 +134,26 @@ function Me21nPage() {
                 {lines.map((l, i) => (
                   <tr key={i} className="border-t border-[#e5e5e5]">
                     <td className="px-2 py-1 text-[#6a6d70] font-mono">{String((i + 1) * 10).padStart(4, "0")}</td>
-                    <td className="px-2 py-1"><input className={sapInput} value={l.material} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, material: e.target.value } : x))} /></td>
+                    <td className="px-2 py-1">
+                      <input
+                        list="sap-materials-list"
+                        className={sapInput}
+                        value={l.material}
+                        placeholder={ar ? "ابحث أو اختر صنفاً…" : "Search or pick material…"}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          const match = SAP_MATERIALS.find((m) => v.startsWith(m.code) || v === (ar ? m.ar : m.en));
+                          setLines((ls) => ls.map((x, j) => {
+                            if (j !== i) return x;
+                            if (match) {
+                              const gl = accounts.find((a) => a.code === match.gl_code);
+                              return { ...x, material: `${match.code} — ${ar ? match.ar : match.en}`, unit_price: String(match.unit_price), tax_rate: String(match.tax_rate), gl_account_id: gl?.id ?? x.gl_account_id };
+                            }
+                            return { ...x, material: v };
+                          }));
+                        }}
+                      />
+                    </td>
                     <td className="px-2 py-1"><input type="number" className={`${sapInput} text-end w-20`} value={l.quantity} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, quantity: e.target.value } : x))} /></td>
                     <td className="px-2 py-1"><input type="number" step="0.01" className={`${sapInput} text-end w-24`} value={l.unit_price} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, unit_price: e.target.value } : x))} /></td>
                     <td className="px-2 py-1"><input type="number" step="0.1" className={`${sapInput} text-end w-16`} value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} /></td>

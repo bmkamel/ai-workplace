@@ -212,3 +212,37 @@ export const postGoodsReceipt = createServerFn({ method: "POST" })
     await (await import("@/lib/points.server")).awardPoints(userId, 15, `Posted MIGO ${gr_number}`);
     return { gr_number };
   });
+
+// Seed realistic demo master data (vendors + customers) for current user — idempotent
+export const seedSapDemoData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const vendors = [
+      { code: "V100001", name: "Siemens AG",              tax_id: "DE129273398",  country: "DE", payment_terms: "NET30" },
+      { code: "V100002", name: "Al-Futtaim Trading LLC",  tax_id: "100234567800003", country: "AE", payment_terms: "NET45" },
+      { code: "V100003", name: "Almarai Company",         tax_id: "300012345600003", country: "SA", payment_terms: "NET60" },
+      { code: "V100004", name: "Dell Technologies",       tax_id: "US742210593",  country: "US", payment_terms: "NET30" },
+      { code: "V100005", name: "Schneider Electric SE",   tax_id: "FR31542048574", country: "FR", payment_terms: "NET45" },
+      { code: "V100006", name: "Orascom Construction",    tax_id: "EG204321987",  country: "EG", payment_terms: "NET30" },
+      { code: "V100007", name: "Emirates Steel Arkan",    tax_id: "100112223300003", country: "AE", payment_terms: "NET60" },
+      { code: "V100008", name: "SABIC",                   tax_id: "300088776600003", country: "SA", payment_terms: "NET45" },
+    ];
+    const customers = [
+      { code: "C200001", name: "Emaar Properties PJSC",   tax_id: "100987654300003", country: "AE", credit_limit: 500000 },
+      { code: "C200002", name: "Aramco Trading",          tax_id: "300055443300003", country: "SA", credit_limit: 1000000 },
+      { code: "C200003", name: "Talabat MENA",            tax_id: "100554433200003", country: "AE", credit_limit: 250000 },
+      { code: "C200004", name: "Vodafone Egypt",          tax_id: "EG100223344",     country: "EG", credit_limit: 300000 },
+      { code: "C200005", name: "Carrefour Hypermarkets",  tax_id: "100776655400003", country: "AE", credit_limit: 400000 },
+      { code: "C200006", name: "STC Group",               tax_id: "300099887700003", country: "SA", credit_limit: 800000 },
+      { code: "C200007", name: "Majid Al Futtaim Retail", tax_id: "100443322100003", country: "AE", credit_limit: 600000 },
+      { code: "C200008", name: "Orange Business Services", tax_id: "EG204778899",   country: "EG", credit_limit: 200000 },
+    ];
+    const vIn = vendors.map((v) => ({ ...v, user_id: userId }));
+    const cIn = customers.map((c) => ({ ...c, user_id: userId }));
+    const { error: e1 } = await supabase.from("erp_vendors").upsert(vIn, { onConflict: "user_id,code", ignoreDuplicates: true });
+    if (e1) throw new Error(e1.message);
+    const { error: e2 } = await supabase.from("erp_customers").upsert(cIn, { onConflict: "user_id,code", ignoreDuplicates: true });
+    if (e2) throw new Error(e2.message);
+    return { vendors: vendors.length, customers: customers.length };
+  });
