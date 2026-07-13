@@ -111,6 +111,11 @@ function Me21nPage() {
         </SapPanel>
 
         <SapPanel title={ar ? "أصناف الأمر" : "Item Overview"}>
+          <datalist id="sap-materials-list">
+            {SAP_MATERIALS.map((m) => (
+              <option key={m.code} value={`${m.code} — ${ar ? m.ar : m.en}`} />
+            ))}
+          </datalist>
           <div className="overflow-x-auto -mx-4">
             <table className="w-full text-[13px]">
               <thead>
