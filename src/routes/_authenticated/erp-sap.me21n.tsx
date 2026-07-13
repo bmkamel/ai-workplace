@@ -7,6 +7,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Plus, Trash2, Save } from "lucide-react";
 import { SapObjectHeader, SapPanel, SapField, sapInput, sapSelect, SapBtn, SapStatusStrip } from "@/components/sap/SapUi";
+import { SAP_MATERIALS } from "@/data/sap-materials";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/me21n")({
   component: Me21nPage,
