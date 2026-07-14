@@ -1,35 +1,45 @@
-import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
-import { FileText, Database, Receipt } from "lucide-react";
+import { WdTopBar, WdWorklet, WdSection } from "@/components/workday/WorkdayUi";
+import { Receipt, Wallet, Users, BarChart3, ClipboardList, Building2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/erp-workday")({
-  head: () => ({ meta: [{ title: "Workday Financials — BMK" }] }),
+  head: () => ({ meta: [{ title: "Workday Simulator — BMK" }] }),
   component: WdHub,
 });
 
 function WdHub() {
   const { lang } = useLang(); const ar = lang === "ar";
   const path = useRouterState({ select: (s) => s.location.pathname });
-  if (!(path === "/erp-workday" || path === "/erp-workday/")) return <Outlet />;
-  const tiles = [
-    { to: "/erp-workday/invoice", icon: Receipt, en: "Supplier Invoice", ar: "فاتورة مورد" },
-    { to: "/erp", icon: Database, en: "Chart of Accounts", ar: "شجرة الحسابات" },
-    { to: "/financial-reports", icon: FileText, en: "Financial Reports", ar: "التقارير المالية" },
-  ] as const;
+  const isHub = path === "/erp-workday" || path === "/erp-workday/";
+  if (!isHub) return (
+    <div className="min-h-screen bg-[#f8f8f8]">
+      <WdTopBar ar={ar} />
+      <Outlet />
+    </div>
+  );
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <span className="text-[10px] font-mono text-cream/40">WORKDAY FINANCIAL MANAGEMENT — SIMULATION</span>
-        <h1 className="font-display text-2xl text-cream">{ar ? "محاكي Workday" : "Workday Simulator"}</h1>
-        <p className="text-cream/60 text-sm mt-1">{ar ? "تجربة Workday Financials — كل فاتورة ترحّل قيداً تلقائياً." : "Workday Financials experience — every invoice auto-posts a journal entry."}</p>
-      </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {tiles.map((t) => (
-          <Link key={t.to} to={t.to} className="rounded-xl border border-orange-500/30 bg-card/40 p-4 hover:border-orange-400 transition">
-            <t.icon className="h-5 w-5 text-orange-400 mb-2" />
-            <h3 className="font-display text-cream">{ar ? t.ar : t.en}</h3>
-          </Link>
-        ))}
+    <div className="min-h-screen bg-[#f8f8f8]" style={{ fontFamily: '"Workday Sans", "Helvetica Neue", Arial' }}>
+      <WdTopBar ar={ar} />
+      <div className="max-w-6xl mx-auto px-5 py-6">
+        <div className="mb-6">
+          <h1 className="text-[24px] font-semibold text-[#1c1c1c]">{ar ? "مرحباً" : "Welcome"}</h1>
+          <p className="text-[13px] text-[#666] mt-1">Simulated Environment — BMK Training</p>
+        </div>
+        <WdSection title={ar ? "المالية" : "Financials"}>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <WdWorklet to="/erp-workday/invoice" title={ar ? "فواتير الموردين" : "Supplier Invoices"} icon={Receipt} sub="10 pending" />
+            <WdWorklet to="/erp-sap/customers" title={ar ? "الذمم المدينة" : "Receivables"} icon={Wallet} sub="8 open" color="#4A90E2" />
+            <WdWorklet to="/erp" title={ar ? "الأستاذ العام" : "General Ledger"} icon={BarChart3} color="#7ED321" />
+            <WdWorklet to="/financial-reports" title={ar ? "التقارير" : "Reports"} icon={ClipboardList} color="#8E44AD" />
+          </div>
+        </WdSection>
+        <WdSection title={ar ? "الموارد البشرية" : "Human Capital"}>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <WdWorklet to="/hr" title={ar ? "الموظفون" : "My Team"} icon={Users} color="#4A90E2" />
+            <WdWorklet to="/hr" title={ar ? "الشركة" : "Organization"} icon={Building2} color="#F5A623" />
+          </div>
+        </WdSection>
       </div>
     </div>
   );
