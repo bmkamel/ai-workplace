@@ -5404,6 +5404,13 @@ export type Database = {
             referencedRelation: "certificates"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "nft_certificates_certificate_id_fkey"
+            columns: ["certificate_id"]
+            isOneToOne: false
+            referencedRelation: "certificates_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notifications: {
@@ -7448,7 +7455,36 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      certificates_public: {
+        Row: {
+          id: string | null
+          issued_at: string | null
+          kind: string | null
+          recipient_name: string | null
+          reference_no: string | null
+          title_ar: string | null
+          title_en: string | null
+        }
+        Insert: {
+          id?: string | null
+          issued_at?: string | null
+          kind?: string | null
+          recipient_name?: string | null
+          reference_no?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+        }
+        Update: {
+          id?: string | null
+          issued_at?: string | null
+          kind?: string | null
+          recipient_name?: string | null
+          reference_no?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       am_i_admin: { Args: never; Returns: boolean }
