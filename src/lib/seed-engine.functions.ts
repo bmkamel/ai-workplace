@@ -467,7 +467,7 @@ const SCHOOL: SectorPack = {
     { sku: "SCH-UNI-007", name: "PE Kit Set Size 14", category: "Uniforms", unit_cost: 65, quantity: 380, reorder_level: 80 },
     { sku: "SCH-STAT-008", name: "A4 Notebook 96 pages — Bulk 50pcs", category: "Stationery", unit_cost: 42, quantity: 180, reorder_level: 40 },
     { sku: "SCH-STAT-009", name: "Faber-Castell Colouring Pencils 24-set", category: "Stationery", unit_cost: 22, quantity: 240, reorder_level: 60 },
-    { sku: "SCH-LAB-010", name: "Chemistry Lab Kit — Grade 9 Standard", category: "Lab Equipment", cost: 480, quantity: 42, reorder_level: 10, unit_cost: 480 },
+    { sku: "SCH-LAB-010", name: "Chemistry Lab Kit — Grade 9 Standard", category: "Lab Equipment", unit_cost: 480, quantity: 42, reorder_level: 10 },
     { sku: "SCH-LAB-011", name: "Microscope Educational 400x", category: "Lab Equipment", unit_cost: 385, quantity: 28, reorder_level: 8 },
     { sku: "SCH-ART-012", name: "Art Supplies Kit Grade 3", category: "Art", unit_cost: 68, quantity: 145, reorder_level: 30 },
     { sku: "SCH-SPORT-013", name: "Football Size 5 Molten", category: "Sports", unit_cost: 85, quantity: 62, reorder_level: 20 },
