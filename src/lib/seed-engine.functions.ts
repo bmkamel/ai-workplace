@@ -781,7 +781,7 @@ export const seedAllSectors = createServerFn({ method: "POST" })
       ["school", SCHOOL, "SCH"],
       ["retail", RETAIL, "RTL"],
     ];
-    const out: Record<string, unknown> = {};
+    const out: Record<string, { vendors: number; customers: number; inventory: number; fixed_assets: number; treasury_accounts: number; treasury_txns: number; ap_invoices: number; ar_invoices: number }> = {};
     for (const [k, p, pref] of packs) {
       out[k] = await seedSector(context, p, pref);
     }
