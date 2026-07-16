@@ -53,10 +53,7 @@ export const requireEntitlement = createServerFn({ method: "POST" })
   .inputValidator((d: { resourceCode: string }) => d)
   .handler(async ({ data, context }) => {
     // Admins bypass
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
+    const { data: isAdmin } = await context.supabase.rpc("am_i_admin");
     if (isAdmin) return { allowed: true, reason: "admin" };
 
     const { data: ent } = await context.supabase
