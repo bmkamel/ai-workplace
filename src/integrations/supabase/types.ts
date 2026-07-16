@@ -929,6 +929,54 @@ export type Database = {
           },
         ]
       }
+      billing_invoices: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          issued_at: string | null
+          number: string
+          paid_at: string | null
+          pdf_url: string | null
+          status: string
+          subtotal_cents: number
+          tax_cents: number
+          total_cents: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          number: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          status?: string
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          number?: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          status?: string
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bmk_modules: {
         Row: {
           category: string
@@ -2327,6 +2375,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      entitlements: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          granted_at: string
+          id: string
+          resource_code: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          id?: string
+          resource_code: string
+          source?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          granted_at?: string
+          id?: string
+          resource_code?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       equity_movements: {
         Row: {
@@ -5640,6 +5718,45 @@ export type Database = {
           },
         ]
       }
+      payment_transactions: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          gateway: string
+          gateway_txn_id: string | null
+          id: string
+          metadata: Json
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          gateway: string
+          gateway_txn_id?: string | null
+          id?: string
+          metadata?: Json
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          gateway?: string
+          gateway_txn_id?: string | null
+          id?: string
+          metadata?: Json
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payroll_items: {
         Row: {
           allowances: number
@@ -6525,6 +6642,57 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          code: string
+          created_at: string
+          currency: string
+          description_ar: string | null
+          description_en: string | null
+          features: Json
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          price_month_cents: number
+          price_year_cents: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          currency?: string
+          description_ar?: string | null
+          description_en?: string | null
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          price_month_cents?: number
+          price_year_cents?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          currency?: string
+          description_ar?: string | null
+          description_en?: string | null
+          features?: Json
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          price_month_cents?: number
+          price_year_cents?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tax_returns: {
         Row: {
           created_at: string
@@ -7002,6 +7170,59 @@ export type Database = {
             columns: ["scenario_id"]
             isOneToOne: false
             referencedRelation: "simulation_scenarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          gateway: string | null
+          gateway_customer_id: string | null
+          gateway_subscription_id: string | null
+          id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          gateway?: string | null
+          gateway_customer_id?: string | null
+          gateway_subscription_id?: string | null
+          id?: string
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          gateway?: string | null
+          gateway_customer_id?: string | null
+          gateway_subscription_id?: string | null
+          id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
             referencedColumns: ["id"]
           },
         ]
