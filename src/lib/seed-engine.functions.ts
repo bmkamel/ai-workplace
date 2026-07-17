@@ -629,16 +629,21 @@ async function seedFixedAssets(ctx: Ctx, pack: SectorPack) {
 
 async function seedTreasury(ctx: Ctx, pack: SectorPack) {
   const { supabase, userId } = ctx;
-  // Only insert if none exist yet for this user (no natural unique constraint on name)
-  const { count } = await supabase.from("treasury_accounts").select("*", { count: "exact", head: true }).eq("user_id", userId);
-  if ((count ?? 0) > 0) return { treasury_accounts: 0, treasury_txns: 0 };
-  const accounts = pack.treasury.map((x) => ({
-    ...x, user_id: userId, balance: x.opening_balance,
-  }));
+  // Per-sector idempotency: skip account names this user already has.
+  const names = pack.treasury.map((x) => x.name);
+  const { data: existing } = await supabase
+    .from("treasury_accounts")
+    .select("name")
+    .eq("user_id", userId)
+    .in("name", names);
+  const have = new Set((existing ?? []).map((r) => r.name));
+  const toInsert = pack.treasury.filter((x) => !have.has(x.name));
+  if (toInsert.length === 0) return { treasury_accounts: 0, treasury_txns: 0 };
+  const accounts = toInsert.map((x) => ({ ...x, user_id: userId, balance: x.opening_balance }));
   const { data: inserted, error } = await supabase.from("treasury_accounts").insert(accounts).select("id,opening_balance");
   if (error || !inserted) throw new Error(`treasury_accounts: ${error?.message}`);
 
-  // Generate 5 realistic transactions per account over past 90 days
+  // Generate 5 realistic transactions per newly-inserted account over past 90 days
   const now = new Date();
   const txns: Array<{ user_id: string; account_id: string; amount: number; direction: string; description: string; tx_date: string }> = [];
   for (const acc of inserted) {
