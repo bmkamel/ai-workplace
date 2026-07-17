@@ -24,7 +24,7 @@ function NsHub() {
         <div className="lg:col-span-2 space-y-3">
           <NsPortlet title={ar ? "التذكيرات" : "Reminders"}>
             <ul className="space-y-1 text-[#0e5aa8]">
-              <li><Link to="/erp-netsuite/invoice">▶ {ar ? "10 فواتير موردين بانتظار الترحيل" : "10 vendor bills awaiting posting"}</Link></li>
+              <li><Link to="/erp-netsuite/bill">▶ {ar ? "10 فواتير موردين بانتظار الترحيل" : "10 vendor bills awaiting posting"}</Link></li>
               <li><Link to="/erp-sap/customers">▶ {ar ? "8 فواتير عملاء مفتوحة" : "8 open customer invoices"}</Link></li>
               <li><Link to="/erp">▶ {ar ? "3 قيود يومية غير معتمدة" : "3 unapproved journal entries"}</Link></li>
             </ul>
