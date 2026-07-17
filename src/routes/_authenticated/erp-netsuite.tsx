@@ -40,7 +40,7 @@ function NsHub() {
         <div className="space-y-3">
           <NsPortlet title={ar ? "روابط سريعة" : "Quick Links"}>
             <ul className="space-y-1 text-[#0e5aa8]">
-              <li><Link to="/erp-netsuite/invoice">• {ar ? "إدخال فاتورة" : "Enter Bill"}</Link></li>
+              <li><Link to="/erp-netsuite/bill">• {ar ? "إدخال فاتورة" : "Enter Bill"}</Link></li>
               <li><Link to="/erp">• {ar ? "إنشاء قيد يومية" : "Make Journal Entry"}</Link></li>
               <li><Link to="/financial-reports">• {ar ? "تقارير مالية" : "Financial Reports"}</Link></li>
               <li><Link to="/erp-sap/vendors">• {ar ? "قائمة الموردين" : "Vendor List"}</Link></li>
