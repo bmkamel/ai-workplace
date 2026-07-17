@@ -46,15 +46,20 @@ export const startCheckout = createServerFn({ method: "POST" })
         "free_plan",
       );
       // Record the free-tier subscription so downstream reads see an active plan.
-      await supabaseAdmin.from("user_subscriptions").upsert(
-        {
+      const { data: existingSub } = await supabaseAdmin
+        .from("user_subscriptions")
+        .select("id")
+        .eq("user_id", context.userId)
+        .eq("plan_id", plan.id)
+        .maybeSingle();
+      if (!existingSub) {
+        await supabaseAdmin.from("user_subscriptions").insert({
           user_id: context.userId,
           plan_id: plan.id,
           status: "active",
           gateway: "free",
-        },
-        { onConflict: "user_id,plan_id" },
-      );
+        });
+      }
       return { url: `${data.origin}/dashboard?activated=free`, gateway: "free" as const };
     }
     const { createCheckoutSession } = await import("./payment-gateway.server");
