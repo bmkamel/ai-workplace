@@ -36,8 +36,8 @@ function WdHub() {
         </WdSection>
         <WdSection title={ar ? "الموارد البشرية" : "Human Capital"}>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <WdWorklet to="/hr" title={ar ? "الموظفون" : "My Team"} icon={Users} color="#4A90E2" />
-            <WdWorklet to="/hr" title={ar ? "الشركة" : "Organization"} icon={Building2} color="#F5A623" />
+            <WdWorklet to="/workforce" title={ar ? "الموظفون" : "My Team"} icon={Users} color="#4A90E2" />
+            <WdWorklet to="/branches" title={ar ? "الشركة" : "Organization"} icon={Building2} color="#F5A623" />
           </div>
         </WdSection>
       </div>
