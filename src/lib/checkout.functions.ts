@@ -1,6 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+/** Grant every feature listed on a plan as an entitlement row. */
+async function grantPlanEntitlements(
+  supabaseAdmin: { from: (t: string) => { upsert: (rows: unknown, opts?: unknown) => Promise<{ error: unknown }> } },
+  userId: string,
+  features: string[],
+  source: string,
+) {
+  if (!features?.length) return;
+  const rows = features.map((code) => ({
+    user_id: userId,
+    resource_code: code,
+    source,
+  }));
+  await supabaseAdmin.from("entitlements").upsert(rows, { onConflict: "user_id,resource_code" });
+}
+
 /** Start a checkout session for a plan. */
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -8,18 +24,42 @@ export const startCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: plan, error } = await context.supabase
       .from("subscription_plans")
-      .select("code, price_month_cents, price_year_cents, currency")
+      .select("id, code, price_month_cents, price_year_cents, currency, features")
       .eq("code", data.planCode)
       .single();
     if (error || !plan) throw new Error("Plan not found");
+
+    // Enterprise = talk to sales, never charge on the checkout page.
+    if (plan.code === "enterprise") {
+      return { url: `${data.origin}/contact?plan=enterprise`, gateway: "contact" as const };
+    }
+
     const amount = data.billing === "year" ? plan.price_year_cents : plan.price_month_cents;
     if (amount <= 0) {
-      // Free plan — grant entitlements directly
+      // Free plan — grant every advertised feature as an entitlement.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("entitlements").upsert(
-        { user_id: context.userId, resource_code: "stage_1_training", source: "free_plan" },
-        { onConflict: "user_id,resource_code" },
+      const features = Array.isArray(plan.features) ? (plan.features as string[]) : [];
+      await grantPlanEntitlements(
+        supabaseAdmin as unknown as Parameters<typeof grantPlanEntitlements>[0],
+        context.userId,
+        features.length ? features : ["stage_1_training"],
+        "free_plan",
       );
+      // Record the free-tier subscription so downstream reads see an active plan.
+      const { data: existingSub } = await supabaseAdmin
+        .from("user_subscriptions")
+        .select("id")
+        .eq("user_id", context.userId)
+        .eq("plan_id", plan.id)
+        .maybeSingle();
+      if (!existingSub) {
+        await supabaseAdmin.from("user_subscriptions").insert({
+          user_id: context.userId,
+          plan_id: plan.id,
+          status: "active",
+          gateway: "free",
+        });
+      }
       return { url: `${data.origin}/dashboard?activated=free`, gateway: "free" as const };
     }
     const { createCheckoutSession } = await import("./payment-gateway.server");
