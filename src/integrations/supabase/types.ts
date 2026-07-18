@@ -7731,6 +7731,7 @@ export type Database = {
           title: string
         }[]
       }
+      purchase_shop_item_atomic: { Args: { _item_id: string }; Returns: Json }
     }
     Enums: {
       account_type: "asset" | "liability" | "equity" | "revenue" | "expense"

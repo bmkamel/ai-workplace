@@ -318,16 +318,33 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         })
         .eq("id", interview.id);
 
-      // Points
-      const earn =
-        evalObj.decision === "accepted" ? POINTS_INTERVIEW_ACCEPTED : POINTS_INTERVIEW_COMPLETE;
-      const { awardPoints } = await import("@/lib/points.server");
-      await awardPoints(
-        userId,
-        earn,
-        ar ? "إكمال المقابلة الافتراضية" : "Completed virtual interview",
-        { interview_id: interview.id, decision: evalObj.decision },
-      );
+      // Anti-farming: cap XP per 24h and gate rewards on actual outcome.
+      let earn = 0;
+      if (evalObj.decision === "accepted" && evalObj.overall_score >= 70) {
+        earn = POINTS_INTERVIEW_ACCEPTED;
+      } else if (evalObj.decision !== "rejected" && evalObj.overall_score >= 50) {
+        earn = POINTS_INTERVIEW_COMPLETE;
+      }
+      // Only one XP-earning interview per rolling 24h per user.
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { data: recent } = await supabase
+        .from("points_ledger")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("reason", "interview_completed")
+        .gte("created_at", since)
+        .limit(1);
+      if ((recent ?? []).length > 0) earn = 0;
+
+      if (earn > 0) {
+        const { awardPoints } = await import("@/lib/points.server");
+        await awardPoints(
+          userId,
+          earn,
+          "interview_completed",
+          { interview_id: interview.id, decision: evalObj.decision, score: evalObj.overall_score },
+        );
+      }
 
       // Virtual offer for accepted / needs_training
       if (evalObj.decision === "accepted" || evalObj.decision === "needs_training") {

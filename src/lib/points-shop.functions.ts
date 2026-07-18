@@ -29,31 +29,13 @@ export const purchaseShopItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ itemId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: item } = await supabase
-      .from("points_shop_items")
-      .select("id,name_ar,name_en,cost_points,item_type,active")
-      .eq("id", data.itemId)
-      .maybeSingle();
-    if (!item || !item.active) throw new Error("Item unavailable");
-
-    const { data: ledger } = await supabase.from("points_ledger").select("delta").eq("user_id", userId);
-    const balance = (ledger ?? []).reduce((s: number, r: { delta: number }) => s + (r.delta ?? 0), 0);
-    if (balance < item.cost_points) throw new Error("Insufficient points");
-
-    const { awardPoints } = await import("@/lib/points.server");
-    await awardPoints(userId, -item.cost_points, "shop_purchase", {
-      item_id: item.id,
-      item_type: item.item_type,
-      name: item.name_en,
+    // Atomic: SECURITY DEFINER RPC locks the ledger, checks balance, and inserts
+    // the debit in a single transaction — prevents concurrent double-spend.
+    const { data: result, error } = await context.supabase.rpc("purchase_shop_item_atomic", {
+      _item_id: data.itemId,
     });
-
-    // Paid leave day → grant a marker so today (or the next absence check) is exempt
-    if (item.item_type === "paid_leave_day") {
-      await awardPoints(userId, 0, "paid_leave_granted", { item_id: item.id, granted_at: new Date().toISOString() });
-    }
-
-    return { ok: true, newBalance: balance - item.cost_points };
+    if (error) throw new Error(error.message);
+    return result as { ok: boolean; newBalance: number };
   });
 
 /**
