@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.purchase_shop_item_atomic(uuid) FROM anon;
