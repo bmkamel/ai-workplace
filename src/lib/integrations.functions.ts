@@ -147,16 +147,13 @@ export const listElevenLabsVoices = createServerFn({ method: "GET" })
     return json.voices?.map((v) => ({ voice_id: v.voice_id, name: v.name, category: v.category })) ?? [];
   });
 
-// --- USER: Mint NFT certificate (records request; sends to Pinata + Polygon when configured) ---
+// --- USER: Mint NFT certificate (must reference a certificate owned by the caller) ---
 export const mintCertificateNFT = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
-        certificate_id: z.string().uuid().optional(),
-        title: z.string().min(1).max(200),
-        recipient_name: z.string().min(1).max(200),
-        issued_at: z.string().optional(),
+        certificate_id: z.string().uuid(),
         image_url: z.string().url().optional(),
       })
       .parse(d),
@@ -165,16 +162,38 @@ export const mintCertificateNFT = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getIntegrationKey } = await import("@/lib/integration-keys.server");
 
+    // Verify the caller actually owns the referenced certificate. This is the
+    // only source of truth for `title` / `recipient_name` / `issued_at` — client
+    // cannot forge them.
+    const { data: cert, error: certErr } = await context.supabase
+      .from("certificates")
+      .select("id,user_id,title_en,recipient_name,issued_at,reference_no")
+      .eq("id", data.certificate_id)
+      .maybeSingle();
+    if (certErr) throw new Error(certErr.message);
+    if (!cert || cert.user_id !== context.userId) {
+      throw new Error("Certificate not found or not owned by caller");
+    }
+
+    // Prevent duplicate mints for the same certificate.
+    const { data: existingMint } = await supabaseAdmin
+      .from("nft_certificates")
+      .select("id")
+      .eq("certificate_id", cert.id)
+      .maybeSingle();
+    if (existingMint) throw new Error("NFT already minted for this certificate");
+
     const pinata = await getIntegrationKey("ipfs_pinata");
     const polygon = await getIntegrationKey("polygon");
 
     const metadata = {
-      name: data.title,
-      description: `BMK verified professional simulation certificate for ${data.recipient_name}`,
+      name: cert.title_en,
+      description: `BMK verified professional simulation certificate for ${cert.recipient_name}`,
       image: data.image_url ?? null,
       attributes: [
-        { trait_type: "Recipient", value: data.recipient_name },
-        { trait_type: "Issued", value: data.issued_at ?? new Date().toISOString() },
+        { trait_type: "Recipient", value: cert.recipient_name },
+        { trait_type: "Reference", value: cert.reference_no },
+        { trait_type: "Issued", value: cert.issued_at ?? new Date().toISOString() },
         { trait_type: "Issuer", value: "BMK Enterprise Career Simulation Platform" },
       ],
     };
@@ -184,7 +203,7 @@ export const mintCertificateNFT = createServerFn({ method: "POST" })
       .from("nft_certificates")
       .insert({
         user_id: context.userId,
-        certificate_id: data.certificate_id ?? null,
+        certificate_id: cert.id,
         chain: (polygon?.config as any)?.chain ?? "polygon-amoy",
         metadata,
         status: "pending",
