@@ -68,16 +68,54 @@ export const listCorporateEvents = createServerFn({ method: "POST" })
     return data ?? [];
   });
 
+const ResolveInput = z.object({
+  id: z.string().uuid(),
+  submission: z.string().min(40).max(4000),
+});
+
+// Per-day cap on XP earned from corporate events (anti-farming).
+const DAILY_CORP_EVENT_XP_CAP = 200;
+
 export const resolveCorporateEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => ResolveInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: ev } = await supabase.from("corporate_events").select("xp_reward,status").eq("id", data.id).maybeSingle();
-    if (!ev || ev.status !== "open") throw new Error("Event not actionable");
+    const { data: ev } = await supabase
+      .from("corporate_events")
+      .select("id,xp_reward,status,user_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!ev || ev.user_id !== userId) throw new Error("Event not found");
+    if (ev.status !== "open") throw new Error("Event not actionable");
+
+    // Cap daily XP from corporate events and require a real submission.
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: todayLedger } = await supabase
+      .from("points_ledger")
+      .select("delta,reason")
+      .eq("user_id", userId)
+      .gte("created_at", today)
+      .like("reason", "corporate_event%");
+    const earnedToday = (todayLedger ?? []).reduce(
+      (s: number, r: { delta: number }) => s + Math.max(0, r.delta ?? 0),
+      0,
+    );
+    const remaining = Math.max(0, DAILY_CORP_EVENT_XP_CAP - earnedToday);
+    const award = Math.min(ev.xp_reward ?? 0, remaining);
+
     await supabase.from("corporate_events").update({
-      status: "resolved", resolved_at: new Date().toISOString(),
+      status: "resolved",
+      resolved_at: new Date().toISOString(),
     }).eq("id", data.id);
-    await (await import("@/lib/points.server")).awardPoints(userId, ev.xp_reward, `Corporate event resolved`);
-    return { ok: true };
+
+    if (award > 0) {
+      await (await import("@/lib/points.server")).awardPoints(
+        userId,
+        award,
+        "corporate_event_resolved",
+        { event_id: data.id, capped: award < (ev.xp_reward ?? 0), submission_length: data.submission.length },
+      );
+    }
+    return { ok: true, awarded: award, cappedDaily: award < (ev.xp_reward ?? 0) };
   });

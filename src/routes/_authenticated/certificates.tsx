@@ -68,9 +68,9 @@ function CertsPage() {
   }
   useEffect(() => { refresh(); }, []);
 
-  async function requestAcademy(slug: string, title_en: string, title_ar: string) {
+  async function requestAcademy(slug: string) {
     try {
-      await issue({ data: { kind: "academy", title_en, title_ar, metadata: { academy_slug: slug } } });
+      await issue({ data: { kind: "academy", academy_slug: slug } });
       toast.success(ar ? "تم إصدار الشهادة" : "Certificate issued");
       refresh();
     } catch (e) { toast.error(String(e)); }
@@ -78,7 +78,7 @@ function CertsPage() {
 
   async function requestWorkspace() {
     try {
-      await issue({ data: { kind: "workspace", title_en: `Virtual Workplace Experience — ${workspaceCompleted} tasks`, title_ar: `خبرة المكتب الافتراضي — ${workspaceCompleted} مهام`, metadata: { tasks: workspaceCompleted } } });
+      await issue({ data: { kind: "workspace" } });
       toast.success(ar ? "تم إصدار الشهادة" : "Certificate issued");
       refresh();
     } catch (e) { toast.error(String(e)); }
@@ -97,7 +97,7 @@ function CertsPage() {
           <h2 className="font-display text-lg text-cream mb-3 inline-flex items-center gap-2"><Plus className="h-4 w-4 text-gold" /> {t.request}</h2>
           <div className="grid gap-2">
             {eligibleAcademies.map((e) => (
-              <button key={e.slug} onClick={() => requestAcademy(e.slug, e.title_en, e.title_ar)} className="flex items-center justify-between gap-3 rounded-md border border-border/40 bg-card/40 px-4 py-2.5 text-start hover:border-gold">
+              <button key={e.slug} onClick={() => requestAcademy(e.slug)} className="flex items-center justify-between gap-3 rounded-md border border-border/40 bg-card/40 px-4 py-2.5 text-start hover:border-gold">
                 <span className="text-sm text-cream">{ar ? e.title_ar : e.title_en}</span>
                 <span className="text-xs text-gold">{ar ? "إصدار" : "Issue"} →</span>
               </button>
