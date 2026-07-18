@@ -41,8 +41,24 @@ function EventsPage() {
     catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
   async function done(id: string) {
-    try { await resolve({ data: { id } }); toast.success(ar ? "أُنجز — كسبت نقاط" : "Resolved — XP awarded"); await refresh(); }
-    catch (e) { toast.error((e as Error).message); }
+    const submission = window.prompt(
+      ar
+        ? "صف بإيجاز الإجراء الذي اتخذته لحل هذا الحدث (40 حرفاً على الأقل)"
+        : "Briefly describe the action you took to resolve this event (at least 40 chars)",
+    );
+    if (!submission || submission.trim().length < 40) {
+      toast.error(ar ? "يجب كتابة 40 حرفاً على الأقل" : "At least 40 characters required");
+      return;
+    }
+    try {
+      const r = (await resolve({ data: { id, submission: submission.trim() } })) as { awarded: number; cappedDaily: boolean };
+      toast.success(
+        r.cappedDaily
+          ? (ar ? `أُنجز — الحد اليومي تم بلوغه (+${r.awarded})` : `Resolved — daily cap reached (+${r.awarded})`)
+          : (ar ? `أُنجز — كسبت ${r.awarded} نقاط` : `Resolved — earned ${r.awarded} XP`),
+      );
+      await refresh();
+    } catch (e) { toast.error((e as Error).message); }
   }
 
   return (

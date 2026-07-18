@@ -53,9 +53,6 @@ function NftCerts() {
       const res = (await callMint({
         data: {
           certificate_id: c.id,
-          title: ar ? c.title_ar : c.title_en,
-          recipient_name: c.recipient_name,
-          issued_at: c.issued_at ?? undefined,
         },
       })) as { status: string; metadata_uri: string | null; note: string };
       toast.success(res.note);
