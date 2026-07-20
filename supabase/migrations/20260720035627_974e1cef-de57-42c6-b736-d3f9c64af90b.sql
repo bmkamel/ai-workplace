@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "anon verify by reference" ON public.certificates; REVOKE SELECT ON public.certificates FROM anon;
