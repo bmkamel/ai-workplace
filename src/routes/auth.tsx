@@ -9,6 +9,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
+  redirect: z.string().startsWith("/").max(200).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -93,12 +94,14 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // If already signed in, bounce to dashboard.
+  const redirectTo = search.redirect;
+
+  // If already signed in, bounce to redirect target or dashboard.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session) navigate({ to: redirectTo ?? "/dashboard", replace: true });
     });
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   async function handleEmail(e: React.FormEvent) {
     e.preventDefault();
@@ -119,12 +122,12 @@ function AuthPage() {
         if (error) throw error;
         toast.success(t.signUpOk);
         try { localStorage.setItem("bmk_track", track); } catch {}
-        // Auto-confirm may or may not be enabled — if a session exists, route by track.
-        // Pro track: send new users straight to the CV Builder with a welcome banner.
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
-          if (track === "teens") {
+          if (redirectTo) {
+            navigate({ to: redirectTo, replace: true });
+          } else if (track === "teens") {
             navigate({ to: "/future-leaders", replace: true });
           } else {
             navigate({ to: "/cv-builder", search: { welcome: "1" }, replace: true });
@@ -139,7 +142,7 @@ function AuthPage() {
         if (error) throw error;
         toast.success(t.signInOk);
         router.invalidate();
-        navigate({ to: "/dashboard", replace: true });
+        navigate({ to: redirectTo ?? "/dashboard", replace: true });
       }
     } catch (err) {
       const msg = err instanceof z.ZodError ? err.issues[0].message : (err as Error).message;
