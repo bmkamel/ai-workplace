@@ -19,20 +19,27 @@ export function SiteHeader() {
     navigate({ to: "/", replace: true });
   }
 
-  const links = [
+  // Primary links shown on desktop nav — kept focused to avoid confusion with real product features.
+  const primaryLinks = [
     { to: "/", label: t.nav.home },
-    { to: "/about", label: t.nav.about },
     { to: "/career-paths", label: t.nav.paths },
-    { to: "/academies", label: t.nav.academies },
     { to: "/simulation", label: t.nav.simulation },
-    { to: "/assessment", label: t.nav.assessment },
-    { to: "/jobs", label: t.nav.jobs },
-    { to: "/for-organizations", label: t.nav.organizations },
+    { to: "/academies", label: t.nav.academies },
     { to: "/pricing", label: lang === "ar" ? "الأسعار" : "Pricing" },
     ...(user
       ? [{ to: "/cv-builder", label: lang === "ar" ? "صانع السيرة" : "CV Builder" } as const]
       : []),
   ] as const;
+
+  // Secondary links surface on mobile menu and as a "More" dropdown context.
+  const secondaryLinks = [
+    { to: "/about", label: t.nav.about },
+    { to: "/assessment", label: t.nav.assessment },
+    { to: "/jobs", label: t.nav.jobs },
+    { to: "/for-organizations", label: t.nav.organizations },
+  ] as const;
+
+  const links = [...primaryLinks, ...secondaryLinks] as const;
 
 
   return (
