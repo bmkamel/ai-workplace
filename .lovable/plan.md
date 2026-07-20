@@ -1,111 +1,104 @@
+## نظرة عامة
 
-# خطة تنفيذ BMK Master Prompt (الأجزاء A → E)
+هذه الخطة تجمع الدفعات الحرجة الأربعة من تقرير الفحص، مرتبة حسب الأثر/الجهد. كل دفعة قابلة للتنفيذ باستقلال، لكن الترتيب مصمم بحيث تبني كل دفعة على سابقتها. لا توجد تغييرات على منطق المحاسبة أو ERP — العمل كله على طبقة تجربة المستخدم والتوجيه وتوحيد البيانات.
 
-الطلب ضخم جداً (170 سطر مواصفات، 5 أجزاء رئيسية، ~40 ملف جديد/معدل، 5 جداول قاعدة بيانات جديدة، 8 محاكيات ERP، 7 قطاعات seed، بوابتَي دفع، إطار اختبارات، طبقة تفاعل كاملة). لا يمكن شحنه كله في رد واحد بأمان — سأنفّذه على 5 مراحل، مرحلة لكل جزء، مع نقطة توقّف للمراجعة بعد كل مرحلة.
+**الرؤية الموجَّهة:** المستخدم يختار وظيفة → يقيّمه AI → خطة تدريب → يوم عمل افتراضي كامل → شهادة تؤهل للعمل.
 
-## المرحلة 1 — Part A: دقة بصرية لمحاكيات ERP
+---
 
-**التوسعات على SAP الحالي:**
-- `SapShellBar` جديد بشريط بحث + جرس إشعارات مع badge + قائمة مستخدم + breadcrumb
-- Launchpad بمجموعات (Finance / Procurement / Sales / Inventory / HR) مع KPI حية من `erp_*`
-- شاشات T-code إضافية: `FB50` (قيد يومية GL)، `F-28` (تحصيل)، `FBL1N`/`FBL5N` (بنود مورد/عميل)، `MIRO` (تحقق فاتورة)، `MM03`، `XD03`/`XK03`، `S_ALR_87012277` (ميزان المراجعة)
-- شريط حالة سفلي: "Document 190000123 posted in company code 1000"
+## الدفعة 1 — إصلاح نقاط الدخول والرسائل المُضلِّلة
 
-**نظام تصميم لكل ERP** (`src/components/{oracle,qbo,odoo,d365,netsuite,sage,workday}/*Ui.tsx`):
-- Oracle Redwood: أبيض + أحمر `#C74634`، درج تنقل يسار، Infolets
-- QBO: sidebar أخضر `#2CA01C`، زر `+New` دائري
-- Odoo: شريط بنفسجي `#714B67`، شبكة تطبيقات، Kanban
-- D365: Fluent UI أزرق، command bar
-- NetSuite: portlets، تبويبات classic
-- Sage: أخضر SMB
-- Workday: برتقالي، worklets cards
+**المشكلة:** صفحتا `jobs.tsx` و`assessment.tsx` نصيتان بلا أي إجراء فعلي، رغم أن أسماءهما تطابق ميزات حقيقية (`/virtual-jobs`, `/interview`). قائمة `SiteHeader` تعرض 9 روابط تسويقية قبل تسجيل الدخول، بعضها يضلل المستخدم الجديد.
 
-**شاشات جديدة لكل ERP:** Payables/Receivables workbench، Journal entry، Bank matching، إلخ.
+**التنفيذ:**
+1. **`src/routes/jobs.tsx`**: تحويلها لصفحة "استعراض" حقيقية:
+   - قسم Hero يشرح مفهوم الوظائف الافتراضية.
+   - CTA رئيسي "ابدأ الآن" → `/auth?redirect=/virtual-jobs` (للمُسجَّل يذهب مباشرة، للزائر يمر بالتسجيل).
+   - عرض 3-4 بطاقات وظائف عينة (Junior Accountant, AP Clerk...) بشكل قراءة فقط مع شارة "معاينة".
+2. **`src/routes/assessment.tsx`**: نفس النمط:
+   - شرح مفهوم "التقييم بالذكاء الاصطناعي" في خطوتين (تحليل CV → مقابلة).
+   - CTA "قيّم مهاراتي" → `/auth?redirect=/onboarding`.
+   - إظهار عينة تقرير تقييم (screenshot أو mock).
+3. **`src/components/site/SiteHeader.tsx`**:
+   - تجميع الروابط في مجموعتين: "المنتج" (Career Paths, Simulation, Assessment, Jobs) و"الموارد" (Academies, Pricing).
+   - تبسيط القائمة على الموبايل.
+4. **`src/routes/auth.tsx`**: دعم `redirect` query param لإعادة توجيه المستخدم بعد التسجيل للصفحة المطلوبة.
 
-**System switcher** في الـ workspace لعرض نفس الشركة الافتراضية بأي من الـ 8 واجهات.
+**الملفات المتأثرة:** 4 ملفات فقط.
 
-**قيود:** شعار الفندور لا يُدرَج (بدل ذلك: "Simulated Environment — BMK Training"). RTL كامل. ثنائي لغة.
+---
 
-## المرحلة 2 — Part B: محرك Seed للقطاعات السبعة
+## الدفعة 2 — توحيد الرحلة
 
-**Migration جديد** لأي أعمدة/فهارس مطلوبة على `virtual_companies` (لتتبّع seed_status لكل قطاع).
+**المشكلة:** `journey.tsx` و`quick-start.tsx` واجهتان مختلفتان لنفس الست خطوات، دون رابط تنقّل بينهما، والصفحة الرئيسية `index.tsx` ترسم نسخة ثالثة.
 
-**سبع دوال server في `src/lib/seed-engine.functions.ts`:**
-- `seedManufacturingCompany` (توسيع الموجود)
-- `seedRealEstateCompany`
-- `seedContractingCompany`
-- `seedTradingCompany`
-- `seedRestaurantCompany`
-- `seedSchoolCompany`
-- `seedRetailCompany`
+**التنفيذ:**
+1. **حذف `src/routes/quick-start.tsx`** (بعد نقل أي محتوى فريد إلى journey).
+2. **`src/routes/journey.tsx`**: إعادة تصميمها لتكون **الشاشة الوحيدة** لتتبع الرحلة:
+   - في الأعلى: شريط تقدم يعرض الخطوات الست (Onboarding → Assessment → Job → Interview → Training → Workspace → Certificate).
+   - كل خطوة تظهر حالتها من `journey-progress.functions.ts` (مكتملة/جارية/مقفلة).
+   - زر رئيسي واحد "الخطوة التالية" يقود مباشرة للـ route الحقيقي.
+   - لأول زيارة: يظهر tour تفاعلي مختصر (استبدال دور quick-start).
+3. **`src/routes/index.tsx`**: تعديل الرسم البياني للرحلة ليصبح روابط فعلية إلى `/journey` بدل زخرفة بصرية.
+4. **`src/routes/_authenticated/dashboard.tsx`**: إضافة CTA بارز "أكمل رحلتك" → `/journey` كنقطة دخول موحّدة.
+5. **`src/lib/journey-progress.functions.ts`**: التأكد من أنها المصدر الوحيد للحقيقة — إضافة أي حقول ناقصة عن حالة كل خطوة إن لزم.
 
-كل دالة idempotent، تُنشئ لكل شركة:
-- 15 مورد + 15 عميل + 18 صنف مخزون + 15 أصل ثابت (مع جداول إهلاك مُرحّلة)
-- 4 حسابات بنكية + 20 حركة بنكية (60-90 يوم، بعضها reconciled)
-- 10 فواتير AP + 10 فواتير AR بحالات مختلفة (paid/open/overdue)
-- أرصدة افتتاحية GL متوازنة تربط لميزان مراجعة واقعي
+**الملفات المتأثرة:** 4-5 ملفات + حذف 1.
 
-**بيانات MENA أصلية** — لا "Vendor 1" ولا أرقام مدوّرة.
+---
 
-**Hook التشغيل التلقائي** في `workspace-daily.server.ts` أول جلسة workspace للشركة.
+## الدفعة 3 — دمج يوم العمل الافتراضي
 
-**شاشة إدارة** في `admin.companies.tsx` لإعادة seed / reset / regenerate لكل شركة.
+**المشكلة:** `office.tsx` و`workspace.$id.tsx` نظاما "يوم عمل" منفصلان ببيانات مختلفة (جدول/اجتماعات مقابل بريد/مهام) بلا تكامل.
 
-## المرحلة 3 — Part C: محرك الاشتراكات والدفع
+**التنفيذ:**
+1. **`src/routes/_authenticated/workspace.$id.tsx`**: إضافة 3 "تطبيقات" جديدة إلى شريط سطح المكتب:
+   - **📅 Calendar** — تعرض `daily_schedules` + `office_calendar_events` (من `office.functions.ts`).
+   - **👥 Meetings** — تعرض `weekly_meetings` مع زر "ابدأ الاجتماع" (يستخدم `runWeeklyMeeting`).
+   - **📊 Performance** — تعرض `performance_reviews` مع زر "طلب تقييم" (يستخدم `evaluatePerformance`).
+2. **`src/routes/_authenticated/office.tsx`**:
+   - تحويلها إلى redirect ذكي: إذا لدى المستخدم `workspace_session` نشطة → `/workspace/{id}?tab=calendar`.
+   - إذا لا يوجد workspace نشط → صفحة شرح مختصرة مع زر "ابدأ يوم عمل".
+3. **`src/components/workspace/WorkspaceDesktop.tsx`** (أو المكافئ): إضافة أيقونات التطبيقات الثلاثة الجديدة إلى الشريط السفلي/سطح المكتب.
+4. **لا حاجة لتغيير قاعدة البيانات** — الجداول موجودة، فقط تغيير طبقة UI.
 
-**Migration:** جداول جديدة كلها بـ RLS + GRANTs:
-- `subscription_plans` (id, code, name_ar, name_en, price_month, price_year, features jsonb, active)
-- `user_subscriptions` (user_id, plan_id, status, current_period_end, gateway_customer_id)
-- `entitlements` (user_id, resource_code, granted_at, expires_at, source)
-- `payment_transactions` (user_id, gateway, gateway_txn_id, amount, currency, status)
-- `invoices_billing` (user_id, number, pdf_url, total, issued_at)
+**الملفات المتأثرة:** 2-3 ملفات UI + مكونات فرعية للنوافذ الجديدة.
 
-**طبقة تجريد `src/lib/payment-gateway.server.ts`** بنفس نمط `ai-gateway.server.ts`:
-- Stripe (بطاقات عالمية) — يستدعي `stripe--enable_stripe`
-- Paymob (MENA) — أسرار عبر `secrets--add_secret`
-- API موحّد: `createCheckoutSession`, `handleWebhook`, `refund`
+---
 
-**حارس `requireEntitlement(userId, resourceCode)`** يُستخدم في server functions لأي محتوى مدفوع (بدءاً من Stage 2 تدريب).
+## الدفعة 4 — سد فجوة الأكاديمية/خطة التدريب + شرح استباقي للشهادة
 
-**Admin Control Center** — CRUD للخطط والأسعار والكوبونات وتحليلات الإيرادات.
+**المشكلة أ:** خطة التدريب المقترحة بالـ AI في `training-plan.$offerId.tsx` لا تُنشئ تلقائياً تسجيلاً في `academy_progress`، رغم أن الشهادة تعتمد على اجتياز دروس الأكاديمية.
 
-**UI:**
-- تحويل `pricing.tsx` من marketing static إلى صفحة حقيقية تقرأ الخطط من DB وتفتح checkout
-- مودال Upgrade (تصميم navy/gold) عند الوصول للـ paywall
-- صفحة "فواتيري" مع تحميل PDF
+**المشكلة ب:** `certificates.tsx` تُظهر الأهلية فقط بعد تحققها — لا تشجع الاستمرار.
 
-## المرحلة 4 — Part D: مجموعة اختبارات صحة محاسبية
+**التنفيذ:**
+1. **`src/lib/training-plan.functions.ts`** (أو مكافئ): تعديل `acceptOfferWithTrainingPath`:
+   - عند القبول، إنشاء صفوف في `academy_progress` (بحالة `enrolled`) للدروس المقترحة من خطة الـ AI.
+   - ربط `training_industry_links` تلقائياً بالوظيفة المقبولة.
+2. **`src/routes/_authenticated/certificates.tsx`**:
+   - إضافة قسم "شهادات قريبة" في الأعلى.
+   - لكل شهادة غير مكتملة: شريط تقدم يعرض "أنجزت X من Y مطلوب" (دروس/مهام/مقابلات).
+   - CTA مباشر إلى الخطوة الناقصة (مثلاً "أكمل درس IFRS 15" → `/academy/ifrs-15/lesson/3`).
+3. **`src/lib/certificates.functions.ts`**: إضافة `listUpcomingCertificates` تُرجع الشهادات التي لم يكتمل شرطها بعد + النسبة المئوية للتقدم + الخطوة التالية المقترحة.
 
-**تثبيت Vitest** + سكريبت `test:unit`.
+**الملفات المتأثرة:** 3 ملفات.
 
-**اختبارات:**
-1. **Double-entry**: لكل دالة posting في `erp-{sap,multi,extra}.functions.ts` — mocks لـ Supabase — تحقّق `SUM(debit) === SUM(credit)`
-2. **الإهلاك**: straight-line + declining balance مقابل نتائج مرجعية
-3. **الضريبة**: VAT + WHT حسب الدولة
-4. **تجميع IFRS/IPSAS**: BS متوازن، IS يترحّل لـ Retained Earnings
-5. **`standards-validator.ts`**: 20 قاعدة IFRS الأشيع
+---
 
-**دمج CI** في `.github/workflows/e2e.yml` — الفشل يمنع الـ merge.
+## التفاصيل التقنية
 
-## المرحلة 5 — Part E: طبقة التفاعل والمتعة
+- **لا تغييرات على schema قاعدة البيانات** إلا في الدفعة 4 (احتمال إضافة عمود `status` إلى `academy_progress` إن لم يكن موجوداً — يتم التحقق قبل الكتابة).
+- **لا تغييرات على منطق المحاسبة/ERP/AI Gateway** — العمل كله على طبقة توجيه/UI/تنسيق البيانات.
+- **الترجمة (AR/EN)**: كل نص جديد يمر عبر `useLang()` hook — لا نصوص مكتوبة بشكل ثابت.
+- **الاختبارات**: بعد كل دفعة، تشغيل `vitest` للتأكد من عدم كسر اختبارات المحاسبة الحالية.
 
-- `<CelebrationOverlay>` مشترك (confetti + chime قابل للإطفاء) على الإنجازات/الترقيات/الشهادات
-- إعادة تصميم `achievements.tsx` بشارات bronze/silver/gold/platinum + progress bar + زر مشاركة LinkedIn
-- طبقة أصوات UI مع mute preference بالبروفايل
-- إعادة بناء `journey.tsx` كخريطة مسار متصلة (locked/unlocked nodes)
-- Leaderboard أسبوعي per-virtual-company على الـ dashboard
-- توسيع Avatar Builder (`profile.tsx` + `avatar.functions.ts`) بأزياء وخلفيات + شارات مرئية
+## ترتيب التنفيذ الموصى به
 
-## بروتوكول التنفيذ
+الدفعات 1 → 2 → 3 → 4 بالترتيب. يمكن تنفيذها في جلسات منفصلة (بعد كل دفعة أختبر مع المستخدم قبل الانتقال للتالية) أو دفعة واحدة كبيرة. **أنصح بجلسات منفصلة** لأن الدفعة 3 (دمج يوم العمل) هي الأكبر تقنياً وتحتاج مراجعة بصرية.
 
-- كل مرحلة = رد واحد ← اختبار build ← موافقتك ← المرحلة التالية
-- لا placeholders، RLS كامل، ثنائي لغة، منطق المال في server فقط، migration لكل جدول
-- تعديلات الأمن المكتشفة (سياسة `certificates` للـ anon) تُعالج خلال المرحلة 1 كجانب
+## المخاطر المعروفة
 
-## تفاصيل تقنية
-
-- **بوابات الدفع:** ستُطلب أسرار Stripe عبر أداة enable_stripe؛ Paymob يحتاج `PAYMOB_API_KEY` — سأطلبه عند الوصول للمرحلة 3
-- **PDF فواتير:** استخدام skill إن وُجد، بديلاً `@react-pdf/renderer` مع تحقّق توافق Worker
-- **Migration فردي لكل مرحلة** (وليس migration ضخم واحد) لسهولة التراجع
-
-هل أبدأ المرحلة 1 (Part A — واجهات ERP) الآن؟
+- **الدفعة 2 (حذف quick-start)**: قد تكون هناك روابط داخلية إلى `/quick-start` — سأبحث عنها وأحدّثها.
+- **الدفعة 3**: تعديل `workspace.$id.tsx` (ملف كبير) يحتاج حذر لعدم كسر تدفق سطح المكتب الحالي.
+- **الدفعة 4**: التأكد أن `academy_progress` يقبل الإدراج التلقائي دون كسر RLS.
