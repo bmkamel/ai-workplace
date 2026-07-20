@@ -9,6 +9,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
+  redirect: z.string().startsWith("/").max(200).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
