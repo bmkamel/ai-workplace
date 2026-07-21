@@ -19,14 +19,16 @@ function CertsPage() {
   const ar = lang === "ar";
   const navigate = useNavigate();
   const issue = useServerFn(issueCertificate);
+  const fetchUpcoming = useServerFn(listUpcomingCertificates);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [eligibleAcademies, setEligibleAcademies] = useState<{ slug: string; title_en: string; title_ar: string }[]>([]);
   const [workspaceCompleted, setWorkspaceCompleted] = useState<number>(0);
+  const [upcoming, setUpcoming] = useState<UpcomingCertificate[]>([]);
   const [loading, setLoading] = useState(true);
 
   const t = ar
-    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات معتمدة بأرقام تحقق فريدة قابلة للتحقق علناً.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", ifrsReq: "إتمام أكاديمية IFRS", ipsasReq: "إتمام أكاديمية IPSAS", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
-    : { back: "← Back", title: "Experience Certificates", subtitle: "Verifiable certificates with unique reference numbers, publicly verifiable.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", ifrsReq: "Complete IFRS Academy", ipsasReq: "Complete IPSAS Academy", workReq: (n: number) => `Complete ${n} workspace tasks` };
+    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات معتمدة بأرقام تحقق فريدة قابلة للتحقق علناً.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", upcomingTitle: "شهادات قريبة", upcomingSub: "أكمل الخطوة المقترحة لتصبح مؤهلاً للإصدار.", progressLbl: (a: number, b: number) => `أنجزت ${a} من ${b}`, nextStep: "الخطوة التالية", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
+    : { back: "← Back", title: "Experience Certificates", subtitle: "Verifiable certificates with unique reference numbers, publicly verifiable.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", upcomingTitle: "Upcoming certificates", upcomingSub: "Complete the suggested next step to become eligible.", progressLbl: (a: number, b: number) => `Completed ${a} of ${b}`, nextStep: "Next step", workReq: (n: number) => `Complete ${n} workspace tasks` };
 
   async function refresh() {
     const { data: u } = await supabase.auth.getUser();
