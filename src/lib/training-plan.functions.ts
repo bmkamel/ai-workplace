@@ -198,5 +198,29 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
     if (contractErr || !contract) throw new Error(contractErr?.message ?? "Failed to create contract");
 
     await supabase.from("virtual_offers").update({ status: "accepted", contract_id: contract.id }).eq("id", offer.id);
+
+    // Auto-enroll: create academy_progress rows for each academy in the training path.
+    // Idempotent: uses on-conflict do-nothing via upsert with ignoreDuplicates.
+    const academySlugs = Array.from(
+      new Set(data.trainingPath.filter((i) => i.type === "academy").map((i) => i.key)),
+    );
+    if (academySlugs.length > 0) {
+      const { data: lessons } = await supabase
+        .from("academy_lessons")
+        .select("id")
+        .in("academy_slug", academySlugs);
+      const rows = (lessons ?? []).map((l: { id: string }) => ({
+        user_id: userId,
+        lesson_id: l.id,
+        score: 0,
+        total: 0,
+      }));
+      if (rows.length > 0) {
+        await supabase
+          .from("academy_progress")
+          .upsert(rows, { onConflict: "user_id,lesson_id", ignoreDuplicates: true });
+      }
+    }
+
     return { contractId: contract.id, reused: false };
   });
