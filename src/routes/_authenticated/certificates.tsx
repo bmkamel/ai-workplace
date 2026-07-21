@@ -120,6 +120,35 @@ function CertsPage() {
         </div>
       )}
 
+      {upcoming.length > 0 && (
+        <div className="mb-8">
+          <h2 className="font-display text-lg text-cream mb-1 inline-flex items-center gap-2"><Target className="h-4 w-4 text-gold" /> {t.upcomingTitle}</h2>
+          <p className="text-cream/60 text-xs mb-3">{t.upcomingSub}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {upcoming.map((u, i) => (
+              <div key={`${u.kind}-${u.slug ?? i}`} className="rounded-xl border border-cream/10 bg-navy/40 p-4">
+                <div className="flex items-center gap-2 text-cream mb-1">
+                  <Award className="h-4 w-4 text-gold" />
+                  <span className="text-sm font-medium">{ar ? u.title_ar : u.title_en}</span>
+                </div>
+                <div className="text-xs text-cream/60 mb-2">{t.progressLbl(u.completed, u.required)}</div>
+                <div className="h-1.5 bg-cream/10 rounded-full overflow-hidden mb-3">
+                  <div className="h-full bg-gradient-to-r from-gold to-amber-300 transition-all" style={{ width: `${u.percent}%` }} />
+                </div>
+                <Link
+                  to={u.nextStep.href as never}
+                  className="inline-flex items-center gap-1 text-xs text-gold hover:underline"
+                >
+                  {t.nextStep}: {ar ? u.nextStep.label_ar : u.nextStep.label_en} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+
+
       {certs.length === 0 ? (
         <p className="text-cream/60 text-sm">{t.none}</p>
       ) : (
