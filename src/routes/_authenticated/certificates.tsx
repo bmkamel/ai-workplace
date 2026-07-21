@@ -66,6 +66,12 @@ function CertsPage() {
     // filter ones already issued
     const issuedTitles = new Set((c ?? []).map((x: Cert) => x.title_en));
     setEligibleAcademies(eligible.filter((e) => !issuedTitles.has(e.title_en)));
+    try {
+      const up = await fetchUpcoming();
+      setUpcoming(up ?? []);
+    } catch {
+      setUpcoming([]);
+    }
     setLoading(false);
   }
   useEffect(() => { refresh(); }, []);
