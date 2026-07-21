@@ -2,6 +2,135 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+export type UpcomingCertificate = {
+  kind: "academy" | "workspace" | "interview";
+  slug?: string;
+  title_en: string;
+  title_ar: string;
+  completed: number;
+  required: number;
+  percent: number;
+  nextStep: { label_en: string; label_ar: string; href: string };
+};
+
+export const listUpcomingCertificates = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<UpcomingCertificate[]> => {
+    const { supabase, userId } = context;
+    const [
+      { data: lessons },
+      { data: progress },
+      { data: issued },
+      { data: tasks },
+      { data: acceptedInterview },
+    ] = await Promise.all([
+      supabase.from("academy_lessons").select("id, academy_slug"),
+      supabase.from("academy_progress").select("lesson_id, score, total").eq("user_id", userId),
+      supabase.from("certificates").select("kind, metadata").eq("user_id", userId),
+      supabase
+        .from("work_tasks")
+        .select("id, workspace_sessions!inner(user_id)")
+        .eq("workspace_sessions.user_id", userId)
+        .eq("status", "approved" as never),
+      supabase
+        .from("interviews")
+        .select("id, decision, status")
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .eq("decision", "accepted")
+        .limit(1),
+    ]);
+
+    const upcoming: UpcomingCertificate[] = [];
+    const issuedAcademySlugs = new Set(
+      (issued ?? [])
+        .filter((c: any) => c.kind === "academy")
+        .map((c: any) => (c.metadata as any)?.academy_slug)
+        .filter(Boolean) as string[],
+    );
+    const workspaceIssued = (issued ?? []).some((c: any) => c.kind === "workspace");
+    const interviewIssued = (issued ?? []).some((c: any) => c.kind === "interview");
+
+    const byAcademy = new Map<string, { total: number; passed: number; nextLesson?: string }>();
+    (lessons ?? []).forEach((l: any) => {
+      const cur = byAcademy.get(l.academy_slug) ?? { total: 0, passed: 0 };
+      cur.total++;
+      byAcademy.set(l.academy_slug, cur);
+    });
+    const progByLesson = new Map<string, { score: number; total: number }>();
+    (progress ?? []).forEach((p: any) => progByLesson.set(p.lesson_id, p));
+    (lessons ?? []).forEach((l: any) => {
+      const p = progByLesson.get(l.id);
+      const cur = byAcademy.get(l.academy_slug)!;
+      if (p && p.total > 0 && p.score / p.total >= 0.7) cur.passed++;
+      else if (!cur.nextLesson) cur.nextLesson = l.id;
+    });
+
+    byAcademy.forEach((v, slug) => {
+      if (issuedAcademySlugs.has(slug)) return;
+      if (v.total === 0) return;
+      // Only surface academies the user has at least enrolled in
+      const enrolledInThis = (progress ?? []).some((p: any) => {
+        const lesson = (lessons ?? []).find((l: any) => l.id === p.lesson_id);
+        return lesson?.academy_slug === slug;
+      });
+      if (!enrolledInThis && v.passed === 0) return;
+      const percent = Math.round((v.passed / v.total) * 100);
+      upcoming.push({
+        kind: "academy",
+        slug,
+        title_en: slug === "ifrs" ? "IFRS Academy Certificate" : slug === "ipsas" ? "IPSAS Academy Certificate" : `${slug.toUpperCase()} Academy Certificate`,
+        title_ar: slug === "ifrs" ? "شهادة أكاديمية IFRS" : slug === "ipsas" ? "شهادة أكاديمية IPSAS" : `شهادة أكاديمية ${slug}`,
+        completed: v.passed,
+        required: v.total,
+        percent,
+        nextStep: {
+          label_en: `Continue ${slug.toUpperCase()} Academy`,
+          label_ar: `تابع أكاديمية ${slug.toUpperCase()}`,
+          href: `/academies/${slug}`,
+        },
+      });
+    });
+
+    if (!workspaceIssued) {
+      const approved = (tasks ?? []).length;
+      const need = 3;
+      upcoming.push({
+        kind: "workspace",
+        title_en: "Virtual Workplace Experience Certificate",
+        title_ar: "شهادة خبرة المكتب الافتراضي",
+        completed: Math.min(approved, need),
+        required: need,
+        percent: Math.min(100, Math.round((approved / need) * 100)),
+        nextStep: {
+          label_en: approved === 0 ? "Start a workday" : "Complete more tasks",
+          label_ar: approved === 0 ? "ابدأ يوم عمل" : "أكمل مهام إضافية",
+          href: "/workspace",
+        },
+      });
+    }
+
+    if (!interviewIssued && !(acceptedInterview ?? []).length) {
+      upcoming.push({
+        kind: "interview",
+        title_en: "Interview Excellence Certificate",
+        title_ar: "شهادة تميّز في المقابلات",
+        completed: 0,
+        required: 1,
+        percent: 0,
+        nextStep: {
+          label_en: "Take an AI interview",
+          label_ar: "أجرِ مقابلة بالذكاء الاصطناعي",
+          href: "/virtual-jobs",
+        },
+      });
+    }
+
+    return upcoming.sort((a, b) => b.percent - a.percent);
+  });
+
+
+
 const IssueInput = z.object({
   kind: z.enum(["workspace", "academy", "interview"]),
   academy_slug: z.string().min(1).max(64).optional(),

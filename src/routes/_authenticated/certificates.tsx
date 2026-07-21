@@ -1,10 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Award, Download, ShieldCheck, Plus } from "lucide-react";
+import { Award, Download, ShieldCheck, Plus, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
-import { issueCertificate } from "@/lib/certificates.functions";
+import { issueCertificate, listUpcomingCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/certificates")({
@@ -19,14 +19,16 @@ function CertsPage() {
   const ar = lang === "ar";
   const navigate = useNavigate();
   const issue = useServerFn(issueCertificate);
+  const fetchUpcoming = useServerFn(listUpcomingCertificates);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [eligibleAcademies, setEligibleAcademies] = useState<{ slug: string; title_en: string; title_ar: string }[]>([]);
   const [workspaceCompleted, setWorkspaceCompleted] = useState<number>(0);
+  const [upcoming, setUpcoming] = useState<UpcomingCertificate[]>([]);
   const [loading, setLoading] = useState(true);
 
   const t = ar
-    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات معتمدة بأرقام تحقق فريدة قابلة للتحقق علناً.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", ifrsReq: "إتمام أكاديمية IFRS", ipsasReq: "إتمام أكاديمية IPSAS", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
-    : { back: "← Back", title: "Experience Certificates", subtitle: "Verifiable certificates with unique reference numbers, publicly verifiable.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", ifrsReq: "Complete IFRS Academy", ipsasReq: "Complete IPSAS Academy", workReq: (n: number) => `Complete ${n} workspace tasks` };
+    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات معتمدة بأرقام تحقق فريدة قابلة للتحقق علناً.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", upcomingTitle: "شهادات قريبة", upcomingSub: "أكمل الخطوة المقترحة لتصبح مؤهلاً للإصدار.", progressLbl: (a: number, b: number) => `أنجزت ${a} من ${b}`, nextStep: "الخطوة التالية", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
+    : { back: "← Back", title: "Experience Certificates", subtitle: "Verifiable certificates with unique reference numbers, publicly verifiable.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", upcomingTitle: "Upcoming certificates", upcomingSub: "Complete the suggested next step to become eligible.", progressLbl: (a: number, b: number) => `Completed ${a} of ${b}`, nextStep: "Next step", workReq: (n: number) => `Complete ${n} workspace tasks` };
 
   async function refresh() {
     const { data: u } = await supabase.auth.getUser();
@@ -64,6 +66,12 @@ function CertsPage() {
     // filter ones already issued
     const issuedTitles = new Set((c ?? []).map((x: Cert) => x.title_en));
     setEligibleAcademies(eligible.filter((e) => !issuedTitles.has(e.title_en)));
+    try {
+      const up = await fetchUpcoming();
+      setUpcoming(up ?? []);
+    } catch {
+      setUpcoming([]);
+    }
     setLoading(false);
   }
   useEffect(() => { refresh(); }, []);
@@ -111,6 +119,35 @@ function CertsPage() {
           </div>
         </div>
       )}
+
+      {upcoming.length > 0 && (
+        <div className="mb-8">
+          <h2 className="font-display text-lg text-cream mb-1 inline-flex items-center gap-2"><Target className="h-4 w-4 text-gold" /> {t.upcomingTitle}</h2>
+          <p className="text-cream/60 text-xs mb-3">{t.upcomingSub}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {upcoming.map((u, i) => (
+              <div key={`${u.kind}-${u.slug ?? i}`} className="rounded-xl border border-cream/10 bg-navy/40 p-4">
+                <div className="flex items-center gap-2 text-cream mb-1">
+                  <Award className="h-4 w-4 text-gold" />
+                  <span className="text-sm font-medium">{ar ? u.title_ar : u.title_en}</span>
+                </div>
+                <div className="text-xs text-cream/60 mb-2">{t.progressLbl(u.completed, u.required)}</div>
+                <div className="h-1.5 bg-cream/10 rounded-full overflow-hidden mb-3">
+                  <div className="h-full bg-gradient-to-r from-gold to-amber-300 transition-all" style={{ width: `${u.percent}%` }} />
+                </div>
+                <Link
+                  to={u.nextStep.href as never}
+                  className="inline-flex items-center gap-1 text-xs text-gold hover:underline"
+                >
+                  {t.nextStep}: {ar ? u.nextStep.label_ar : u.nextStep.label_en} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+
 
       {certs.length === 0 ? (
         <p className="text-cream/60 text-sm">{t.none}</p>
