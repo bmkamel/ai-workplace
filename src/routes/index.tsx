@@ -264,10 +264,11 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
           <h1 className="mt-8 text-balance text-5xl font-extrabold leading-[1.05] tracking-tight text-cream sm:text-6xl md:text-7xl lg:text-[5.5rem]">
             {t.heroTitle1}
             <br />
-            <span className="bg-gradient-to-l from-gold via-gold-soft to-gold bg-clip-text text-transparent">
+            <span className="text-shimmer-gold">
               {t.heroTitle2}
             </span>
           </h1>
+
 
           <p className="mx-auto mt-8 max-w-2xl text-pretty text-lg leading-8 text-cream/70 md:text-xl">
             {t.heroDesc}
