@@ -309,13 +309,27 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
               initial={{ y: 0 }}
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 4 + i * 0.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
-              className="rounded-2xl border border-gold/20 bg-navy/50 p-4 backdrop-blur-xl"
+              className="group relative overflow-hidden rounded-2xl border border-gold/20 bg-navy/50 p-4 backdrop-blur-xl transition hover:border-gold/60"
             >
-              <div className="flex items-center justify-between text-cream/60">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-0 transition group-hover:opacity-100"
+                style={{
+                  background:
+                    "radial-gradient(200px 120px at 50% 0%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%)",
+                }}
+              />
+              <div className="relative flex items-center justify-between text-cream/60">
                 <span className="text-xs">{c.l}</span>
                 <span className="rounded-lg bg-gold/10 p-1.5 text-gold">{KPI_ICONS[i]}</span>
               </div>
-              <div className="mt-2 text-2xl font-bold text-cream">{c.v}</div>
+              <div className="relative mt-2 text-2xl font-bold text-cream">
+                <AnimatedKpi value={c.v} />
+              </div>
+              <div className="relative mt-2 flex items-center gap-1.5 text-[10px] text-gold/80">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold shadow-[0_0_8px_var(--gold)]" />
+                LIVE
+              </div>
             </motion.div>
           ))}
         </motion.div>
@@ -324,13 +338,65 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
   );
 }
 
+/* ────────────────────── ANIMATED KPI ────────────────────── */
+
+function AnimatedKpi({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const match = value.match(/^([^\d-]*)(-?[\d.]+)(.*)$/);
+  const [display, setDisplay] = useState(match ? `${match[1]}0${match[3]}` : value);
+
+  useEffect(() => {
+    if (!inView || !match) return;
+    const prefix = match[1];
+    const target = parseFloat(match[2]);
+    const suffix = match[3];
+    const decimals = (match[2].split(".")[1] || "").length;
+    const controls = animate(0, target, {
+      duration: 1.4,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(`${prefix}${v.toFixed(decimals)}${suffix}`),
+    });
+    return () => controls.stop();
+  }, [inView, match]);
+
+  return <span ref={ref}>{match ? display : value}</span>;
+}
+
 /* ────────────────────── JOURNEY ────────────────────── */
 
 function JourneyRoadmap({ t }: { t: T }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
   return (
     <Section eyebrow={t.journeyEyebrow} title={t.journeyTitle}>
-      <div className="relative mx-auto mt-12 max-w-6xl">
-        <div className="absolute inset-x-0 top-[54px] hidden h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent md:block" />
+      <div ref={ref} className="relative mx-auto mt-12 max-w-6xl">
+        {/* Animated connecting path (desktop) */}
+        <svg
+          aria-hidden
+          viewBox="0 0 1000 120"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 top-[38px] hidden h-[60px] w-full md:block"
+        >
+          <defs>
+            <linearGradient id="bmk-journey-grad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stopColor="var(--gold)" stopOpacity="0" />
+              <stop offset="15%" stopColor="var(--gold)" stopOpacity="0.9" />
+              <stop offset="85%" stopColor="var(--gold)" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 20 30 Q 250 -20 500 30 T 980 30"
+            fill="none"
+            stroke="url(#bmk-journey-grad)"
+            strokeWidth="2"
+            strokeDasharray="1600"
+            strokeDashoffset={inView ? 0 : 1600}
+            style={{ transition: "stroke-dashoffset 2.4s cubic-bezier(0.22, 1, 0.36, 1)" }}
+          />
+        </svg>
+
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-11">
           {t.journey.map((step, i) => (
             <motion.div
@@ -338,11 +404,17 @@ function JourneyRoadmap({ t }: { t: T }) {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.4, delay: i * 0.04 }}
+              transition={{ duration: 0.4, delay: i * 0.06 }}
               className="group relative flex flex-col items-center text-center"
             >
-              <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/40 bg-navy/70 text-gold shadow-[0_0_30px_-8px_color-mix(in_oklab,var(--gold)_40%,transparent)] transition group-hover:scale-110 group-hover:border-gold">
-                {JOURNEY_ICONS[i]}
+              <div className="relative">
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-2xl bg-gold/25 blur-xl opacity-0 transition group-hover:opacity-100"
+                />
+                <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/40 bg-navy/70 text-gold shadow-[0_0_30px_-8px_color-mix(in_oklab,var(--gold)_40%,transparent)] transition group-hover:scale-110 group-hover:border-gold group-hover:text-navy-deep group-hover:bg-gold">
+                  {JOURNEY_ICONS[i]}
+                </div>
               </div>
               <div className="mt-2 text-[11px] font-semibold text-cream/80 md:text-xs">{step}</div>
             </motion.div>
@@ -356,26 +428,55 @@ function JourneyRoadmap({ t }: { t: T }) {
 /* ────────────────────── ENTERPRISE SOFTWARE ────────────────────── */
 
 function EnterpriseSoftware({ t }: { t: T }) {
+  const row = [...SOFTWARE, ...SOFTWARE]; // doubled for seamless loop
   return (
     <Section eyebrow={t.softwareEyebrow} title={t.softwareTitle} muted>
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-        {SOFTWARE.map((s, i) => (
-          <motion.div
-            key={s}
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.35, delay: i * 0.03 }}
-            className="flex items-center justify-between rounded-2xl border border-gold/25 bg-navy/50 px-4 py-4 backdrop-blur transition hover:border-gold"
-          >
-            <span className="text-sm font-bold text-cream md:text-base">{s}</span>
-            <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_12px_var(--gold)]" />
-          </motion.div>
-        ))}
+      <div
+        className="relative mt-10 overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+          WebkitMaskImage:
+            "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+        }}
+      >
+        <div className="marquee-track flex w-max gap-4">
+          {row.map((s, i) => (
+            <div
+              key={`${s}-${i}`}
+              className="flex min-w-[220px] items-center justify-between gap-6 rounded-2xl border border-gold/25 bg-navy/50 px-5 py-4 backdrop-blur transition hover:-translate-y-0.5 hover:border-gold"
+            >
+              <span className="text-sm font-bold text-cream md:text-base">{s}</span>
+              <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_12px_var(--gold)]" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div
+        className="relative mt-4 overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+          WebkitMaskImage:
+            "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
+        }}
+      >
+        <div className="marquee-track-rtl flex w-max gap-4">
+          {row.map((s, i) => (
+            <div
+              key={`${s}-r-${i}`}
+              className="flex min-w-[220px] items-center justify-between gap-6 rounded-2xl border border-gold/15 bg-navy/40 px-5 py-4 backdrop-blur"
+            >
+              <span className="text-sm font-semibold text-cream/85">{s}</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-gold/70" />
+            </div>
+          ))}
+        </div>
       </div>
     </Section>
   );
 }
+
 
 /* ────────────────────── FINAL CTA ────────────────────── */
 
