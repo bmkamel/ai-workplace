@@ -158,6 +158,68 @@
   backdrop-filter: blur(8px);
 }
 
+/* ── Cinematic homepage animations ── */
+@keyframes bmk-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes bmk-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes bmk-marquee-rtl {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+@keyframes bmk-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes bmk-sheen {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@utility text-shimmer-gold {
+  background: linear-gradient(
+    90deg,
+    var(--gold) 0%,
+    var(--gold-soft) 25%,
+    #fff5d1 50%,
+    var(--gold-soft) 75%,
+    var(--gold) 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: bmk-shimmer 6s linear infinite;
+}
+
+@utility marquee-track {
+  animation: bmk-marquee 32s linear infinite;
+}
+@utility marquee-track-rtl {
+  animation: bmk-marquee-rtl 32s linear infinite;
+}
+
+@utility btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+@utility btn-sheen-layer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 80%
+  );
+  pointer-events: none;
+  animation: bmk-sheen 3.2s ease-in-out infinite;
+}
+
+
 @utility hero-gradient {
   background:
     radial-gradient(ellipse at top, oklch(0.30 0.08 250 / 60%), transparent 70%),
