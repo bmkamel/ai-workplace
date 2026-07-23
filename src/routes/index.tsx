@@ -277,11 +277,15 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
               to="/auth"
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] transition hover:-translate-y-0.5 hover:bg-gold-soft sm:w-auto"
+              className="btn-sheen group inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] transition hover:-translate-y-0.5 hover:bg-gold-soft sm:w-auto"
             >
-              {t.ctaStart}
-              <Arrow className="h-5 w-5" />
+              <span className="btn-sheen-layer" aria-hidden />
+              <span className="relative z-10 inline-flex items-center gap-3">
+                {t.ctaStart}
+                <Arrow className="h-5 w-5" />
+              </span>
             </Link>
+
             <button
               type="button"
               onClick={onPlayVideo}
