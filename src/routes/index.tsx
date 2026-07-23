@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { motion, useInView, useScroll, useTransform, animate } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+
 import {
   ArrowLeft,
   ArrowRight,
