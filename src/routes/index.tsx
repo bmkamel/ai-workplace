@@ -214,7 +214,9 @@ function HomePage() {
       <AmbientBackground />
       <Hero t={t} Arrow={Arrow} onPlayVideo={() => setVideoOpen(true)} />
       <JourneyRoadmap t={t} />
+      <VirtualDay t={t} Arrow={Arrow} />
       <EnterpriseSoftware t={t} />
+
       <FinalCta t={t} Arrow={Arrow} />
       {videoOpen && <VideoModal src={demoVideo.url} title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
     </div>
