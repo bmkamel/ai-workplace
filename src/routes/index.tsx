@@ -188,6 +188,17 @@ const KPI_ICONS = [
   <BadgeCheck className="h-4 w-4" />,
 ];
 
+const DAY_ICONS = [
+  <Coffee className="h-5 w-5" />,
+  <Mail className="h-5 w-5" />,
+  <Briefcase className="h-5 w-5" />,
+  <BookOpen className="h-5 w-5" />,
+  <Users className="h-5 w-5" />,
+  <BarChart3 className="h-5 w-5" />,
+  <Award className="h-5 w-5" />,
+];
+
+
 type T = typeof COPY["ar"];
 
 /* ────────────────────── PAGE ────────────────────── */
