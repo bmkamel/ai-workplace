@@ -22,7 +22,16 @@ import {
   FolderKanban,
   TrendingUp,
   BadgeCheck,
+  Coffee,
+  Mail,
+  Video,
+  ListChecks,
+  BookOpen,
+  BarChart3,
+  MessageCircle,
+  CheckCircle2,
 } from "lucide-react";
+
 
 import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 import demoVideo from "@/assets/bmk-demo.mp4.asset.json";
@@ -80,6 +89,19 @@ const COPY = {
     ],
     softwareEyebrow: "أنظمة المؤسسات",
     softwareTitle: "تدرّب على البرامج التي تعمل بها الشركات فعلياً",
+    dayEyebrow: "يوم افتراضي داخل الشركة",
+    dayTitle: "عِش يوم عمل كامل قبل التسجيل",
+    dayHint: "اضغط على أي مرحلة لاكتشاف ما ستفعله",
+    dayCtaLabel: "جرّب اليوم كاملاً",
+    day: [
+      { time: "08:30", title: "بداية اليوم", desc: "سجّل الحضور، راجع أهداف اليوم وأولويات مديرك المباشر داخل لوحة الموظف.", tag: "Check-in" },
+      { time: "09:00", title: "البريد والاجتماعات", desc: "افتح صندوق الوارد، ردّ على العملاء، وشارك في اجتماع الفريق الصباحي بالذكاء الاصطناعي.", tag: "Inbox" },
+      { time: "10:30", title: "مهام على ERP فعلي", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
+      { time: "12:00", title: "ورشة تدريب قصيرة", desc: "حضور ورشة IFRS أو ضريبة القيمة المضافة مع اختبار عملي فوري.", tag: "Workshop" },
+      { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل حقيقي.", tag: "Project" },
+      { time: "16:00", title: "تقييم الأداء", desc: "يقيّم مديرك الافتراضي أداءك اليومي ويمنحك ملاحظات ونقاط خبرة (XP).", tag: "Review" },
+      { time: "17:00", title: "شهادة وتقدّم", desc: "بعد استيفاء المعايير احصل على شهادة رقمية موثّقة قابلة للتحقق.", tag: "Certificate" },
+    ],
     ctaTitle1: "مسيرتك المهنية لا تبدأ",
     ctaTitle2: "بعد التخرج.",
     ctaTitle3: "تبدأ هنا.",
@@ -119,6 +141,19 @@ const COPY = {
     ],
     softwareEyebrow: "Enterprise systems",
     softwareTitle: "Train on the software real companies actually use",
+    dayEyebrow: "A virtual day inside the company",
+    dayTitle: "Experience a full workday before you sign up",
+    dayHint: "Click any stage to see what you'll do",
+    dayCtaLabel: "Try the full day",
+    day: [
+      { time: "08:30", title: "Start of day", desc: "Clock in, review daily goals and your manager's priorities on the employee dashboard.", tag: "Check-in" },
+      { time: "09:00", title: "Email & standup", desc: "Open your inbox, reply to clients, and join the AI-moderated morning team meeting.", tag: "Inbox" },
+      { time: "10:30", title: "Real ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
+      { time: "12:00", title: "Micro workshop", desc: "Attend an IFRS or VAT workshop with an instant practical quiz.", tag: "Workshop" },
+      { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a client financial analysis.", tag: "Project" },
+      { time: "16:00", title: "Performance review", desc: "Your virtual manager evaluates your day and awards feedback and XP points.", tag: "Review" },
+      { time: "17:00", title: "Certificate & progress", desc: "Meet the criteria and earn a verifiable digital certificate.", tag: "Certificate" },
+    ],
     ctaTitle1: "Your career doesn't start",
     ctaTitle2: "after graduation.",
     ctaTitle3: "It starts here.",
@@ -128,6 +163,7 @@ const COPY = {
     close: "Close",
   },
 };
+
 
 const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "Power BI", "QuickBooks", "Odoo", "ERPNext", "NetSuite"];
 
@@ -152,6 +188,17 @@ const KPI_ICONS = [
   <BadgeCheck className="h-4 w-4" />,
 ];
 
+const DAY_ICONS = [
+  <Coffee className="h-5 w-5" />,
+  <Mail className="h-5 w-5" />,
+  <Briefcase className="h-5 w-5" />,
+  <BookOpen className="h-5 w-5" />,
+  <Users className="h-5 w-5" />,
+  <BarChart3 className="h-5 w-5" />,
+  <Award className="h-5 w-5" />,
+];
+
+
 type T = typeof COPY["ar"];
 
 /* ────────────────────── PAGE ────────────────────── */
@@ -167,7 +214,9 @@ function HomePage() {
       <AmbientBackground />
       <Hero t={t} Arrow={Arrow} onPlayVideo={() => setVideoOpen(true)} />
       <JourneyRoadmap t={t} />
+      <VirtualDay t={t} Arrow={Arrow} />
       <EnterpriseSoftware t={t} />
+
       <FinalCta t={t} Arrow={Arrow} />
       {videoOpen && <VideoModal src={demoVideo.url} title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
     </div>
@@ -478,7 +527,141 @@ function EnterpriseSoftware({ t }: { t: T }) {
 }
 
 
+/* ────────────────────── VIRTUAL DAY ────────────────────── */
+
+function VirtualDay({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
+  const [active, setActive] = useState(0);
+  const step = t.day[active];
+
+  return (
+    <Section eyebrow={t.dayEyebrow} title={t.dayTitle}>
+      <p className="mt-2 text-sm text-cream/60">{t.dayHint}</p>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        {/* Timeline */}
+        <ol className="relative">
+          <span
+            aria-hidden
+            className="absolute inset-y-2 start-6 w-px bg-gradient-to-b from-gold/60 via-gold/25 to-transparent"
+          />
+          {t.day.map((s, i) => {
+            const isActive = i === active;
+            return (
+              <li key={s.time} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-pressed={isActive}
+                  className={`group flex w-full items-start gap-4 rounded-2xl px-3 py-3 text-start transition ${
+                    isActive
+                      ? "bg-gold/10 ring-1 ring-gold/40"
+                      : "hover:bg-navy-light/30"
+                  }`}
+                >
+                  <span
+                    className={`relative z-10 grid h-12 w-12 flex-none place-items-center rounded-2xl border transition ${
+                      isActive
+                        ? "border-gold bg-gold text-navy-deep shadow-[0_0_30px_-6px_var(--gold)]"
+                        : "border-gold/40 bg-navy/70 text-gold group-hover:border-gold"
+                    }`}
+                  >
+                    {DAY_ICONS[i]}
+                  </span>
+                  <span className="flex-1">
+                    <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold/90">
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      {s.time}
+                      <span className="ms-2 rounded-full border border-gold/30 bg-navy/60 px-2 py-0.5 text-[10px] font-semibold text-cream/80">
+                        {s.tag}
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-base font-bold text-cream md:text-lg">
+                      {s.title}
+                    </span>
+                  </span>
+                  {isActive && (
+                    <CheckCircle2 className="mt-1 h-5 w-5 flex-none text-gold" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Detail card */}
+        <motion.div
+          key={active}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-3xl border border-gold/25 bg-navy/60 p-6 backdrop-blur-xl md:p-8"
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(400px 220px at 80% -10%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%)",
+            }}
+          />
+          <div className="relative">
+            <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-gold">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold">
+                {DAY_ICONS[active]}
+              </span>
+              <span>{step.time} — {step.tag}</span>
+            </div>
+            <h3 className="mt-4 text-3xl font-extrabold leading-tight text-cream md:text-4xl">
+              {step.title}
+            </h3>
+            <p className="mt-4 text-base leading-7 text-cream/75 md:text-lg">
+              {step.desc}
+            </p>
+
+            {/* progress dots */}
+            <div className="mt-8 flex items-center gap-1.5">
+              {t.day.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-label={`Step ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === active ? "w-8 bg-gold" : "w-3 bg-cream/25 hover:bg-cream/50"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to="/auth"
+                className="btn-sheen group inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-navy-deep transition hover:-translate-y-0.5 hover:bg-gold-soft"
+              >
+                <span className="btn-sheen-layer" aria-hidden />
+                <span className="relative z-10 inline-flex items-center gap-2">
+                  {t.dayCtaLabel}
+                  <Arrow className="h-4 w-4" />
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setActive((active + 1) % t.day.length)}
+                className="inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-navy/40 px-5 py-2.5 text-sm font-semibold text-cream hover:border-gold hover:bg-navy-light/30"
+              >
+                <ListChecks className="h-4 w-4 text-gold" />
+                {active + 1} / {t.day.length}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </Section>
+  );
+}
+
 /* ────────────────────── FINAL CTA ────────────────────── */
+
 
 function FinalCta({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
   return (
