@@ -22,7 +22,16 @@ import {
   FolderKanban,
   TrendingUp,
   BadgeCheck,
+  Coffee,
+  Mail,
+  Video,
+  ListChecks,
+  BookOpen,
+  BarChart3,
+  MessageCircle,
+  CheckCircle2,
 } from "lucide-react";
+
 
 import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 import demoVideo from "@/assets/bmk-demo.mp4.asset.json";
