@@ -102,12 +102,15 @@ const COPY = {
       { time: "16:00", title: "تقييم الأداء", desc: "يقيّم مديرك الافتراضي أداءك اليومي ويمنحك ملاحظات ونقاط خبرة (XP).", tag: "Review" },
       { time: "17:00", title: "شهادة وتقدّم", desc: "بعد استيفاء المعايير احصل على شهادة رقمية موثّقة قابلة للتحقق.", tag: "Certificate" },
     ],
+    ctaTitle1: "مسيرتك المهنية لا تبدأ",
+    ctaTitle2: "بعد التخرج.",
+    ctaTitle3: "تبدأ هنا.",
+    ctaFree: "ابدأ مجاناً اليوم",
+    ctaStory: "تعرّف على القصة →",
+    videoTitle: "عرض تعريفي عن BMK",
     close: "إغلاق",
   },
   en: {
-    badge: "AI-Powered Enterprise Career Simulation",
-    heroTitle1: "Live your career",
-
     badge: "AI-Powered Enterprise Career Simulation",
     heroTitle1: "Live your career",
     heroTitle2: "before your first job",
@@ -138,6 +141,19 @@ const COPY = {
     ],
     softwareEyebrow: "Enterprise systems",
     softwareTitle: "Train on the software real companies actually use",
+    dayEyebrow: "A virtual day inside the company",
+    dayTitle: "Experience a full workday before you sign up",
+    dayHint: "Click any stage to see what you'll do",
+    dayCtaLabel: "Try the full day",
+    day: [
+      { time: "08:30", title: "Start of day", desc: "Clock in, review daily goals and your manager's priorities on the employee dashboard.", tag: "Check-in" },
+      { time: "09:00", title: "Email & standup", desc: "Open your inbox, reply to clients, and join the AI-moderated morning team meeting.", tag: "Inbox" },
+      { time: "10:30", title: "Real ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
+      { time: "12:00", title: "Micro workshop", desc: "Attend an IFRS or VAT workshop with an instant practical quiz.", tag: "Workshop" },
+      { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a client financial analysis.", tag: "Project" },
+      { time: "16:00", title: "Performance review", desc: "Your virtual manager evaluates your day and awards feedback and XP points.", tag: "Review" },
+      { time: "17:00", title: "Certificate & progress", desc: "Meet the criteria and earn a verifiable digital certificate.", tag: "Certificate" },
+    ],
     ctaTitle1: "Your career doesn't start",
     ctaTitle2: "after graduation.",
     ctaTitle3: "It starts here.",
@@ -147,6 +163,7 @@ const COPY = {
     close: "Close",
   },
 };
+
 
 const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "Power BI", "QuickBooks", "Odoo", "ERPNext", "NetSuite"];
 
