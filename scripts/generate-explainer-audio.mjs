@@ -36,23 +36,35 @@ const VOICES = {
 
 async function tts(text, lang) {
   const cfg = VOICES[lang];
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "openai/gpt-4o-mini-tts",
-      input: text,
-      voice: cfg.voice,
-      instructions: cfg.instructions,
-      response_format: "mp3",
-    }),
-  });
-  if (!res.ok) throw new Error(`TTS ${lang} failed: ${res.status} ${await res.text().catch(() => "")}`);
-  return Buffer.from(await res.arrayBuffer());
+  let lastErr;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai/gpt-4o-mini-tts",
+          input: text,
+          voice: cfg.voice,
+          instructions: cfg.instructions,
+          response_format: "mp3",
+        }),
+      });
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      if (res.status === 429 || res.status >= 500) {
+        lastErr = new Error(`TTS ${lang} ${res.status}`);
+        await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+        continue;
+      }
+      throw new Error(`TTS ${lang} ${res.status}: ${await res.text().catch(() => "")}`);
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
 }
+
 
 function probeSeconds(file) {
   const r = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file], { encoding: "utf8" });
