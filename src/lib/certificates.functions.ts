@@ -247,3 +247,104 @@ export const issueCertificate = createServerFn({ method: "POST" })
 
     return cert;
   });
+
+// Auto-issue any certificate the user is currently eligible for.
+export const autoIssueEligibleCertificates = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const issued: string[] = [];
+    const attempts: Array<{ kind: "academy" | "workspace" | "interview"; academy_slug?: string }> = [];
+
+    const [{ data: lessons }, { data: progress }, { data: existing }] = await Promise.all([
+      supabase.from("academy_lessons").select("id, academy_slug"),
+      supabase.from("academy_progress").select("lesson_id, score, total").eq("user_id", userId),
+      supabase.from("certificates").select("kind, metadata").eq("user_id", userId),
+    ]);
+
+    const issuedAcademySlugs = new Set(
+      (existing ?? [])
+        .filter((c: any) => c.kind === "academy")
+        .map((c: any) => (c.metadata as any)?.academy_slug)
+        .filter(Boolean) as string[],
+    );
+    const workspaceIssued = (existing ?? []).some((c: any) => c.kind === "workspace");
+    const interviewIssued = (existing ?? []).some((c: any) => c.kind === "interview");
+
+    const byAcademy = new Map<string, { total: number; passed: number }>();
+    (lessons ?? []).forEach((l: any) => {
+      const cur = byAcademy.get(l.academy_slug) ?? { total: 0, passed: 0 };
+      cur.total++;
+      byAcademy.set(l.academy_slug, cur);
+    });
+    const progByLesson = new Map<string, { score: number; total: number }>();
+    (progress ?? []).forEach((p: any) => progByLesson.set(p.lesson_id, p));
+    (lessons ?? []).forEach((l: any) => {
+      const p = progByLesson.get(l.id);
+      if (p && p.total > 0 && p.score / p.total >= ACADEMY_PASS_THRESHOLD) {
+        byAcademy.get(l.academy_slug)!.passed++;
+      }
+    });
+    byAcademy.forEach((v, slug) => {
+      if (v.total > 0 && v.passed === v.total && !issuedAcademySlugs.has(slug)) {
+        attempts.push({ kind: "academy", academy_slug: slug });
+      }
+    });
+
+    if (!workspaceIssued) {
+      const { count } = await supabase
+        .from("work_tasks")
+        .select("id, workspace_sessions!inner(user_id)", { count: "exact", head: true })
+        .eq("workspace_sessions.user_id", userId)
+        .eq("status", "approved" as never);
+      if ((count ?? 0) >= WORKSPACE_MIN_APPROVED_TASKS) attempts.push({ kind: "workspace" });
+    }
+
+    if (!interviewIssued) {
+      const { data: iv } = await supabase
+        .from("interviews")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .eq("decision", "accepted")
+        .limit(1)
+        .maybeSingle();
+      if (iv) attempts.push({ kind: "interview" });
+    }
+
+    for (const a of attempts) {
+      try {
+        await issueCertificate({ data: a as any });
+        issued.push(a.kind + (a.academy_slug ? `:${a.academy_slug}` : ""));
+      } catch {
+        // already issued / not fully eligible — ignore
+      }
+    }
+
+    return { issued };
+  });
+
+// Public certificate verification — safe columns only, callable by anonymous visitors.
+export const verifyCertificateByRef = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => z.object({ ref: z.string().min(3).max(64) }).parse(input))
+  .handler(async ({ data }) => {
+    const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
+    const client = createClient<Database>(process.env.SUPABASE_URL!, key, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => {
+          const h = new Headers(init?.headers);
+          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+          h.set("apikey", key);
+          return fetch(input, { ...init, headers: h });
+        },
+      },
+    });
+    const { data: cert } = await client
+      .from("certificates")
+      .select("id, reference_no, kind, title_en, title_ar, recipient_name, issued_at")
+      .eq("reference_no", data.ref)
+      .maybeSingle();
+    return cert;
+  });
+
