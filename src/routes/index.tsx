@@ -218,7 +218,7 @@ function HomePage() {
       <EnterpriseSoftware t={t} />
 
       <FinalCta t={t} Arrow={Arrow} />
-      {videoOpen && <VideoModal src={demoVideo.url} title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
+      {videoOpen && <ExplainerModal title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
     </div>
   );
 }
