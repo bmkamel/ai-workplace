@@ -4,7 +4,7 @@ import { Award, Download, ShieldCheck, Plus, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
-import { issueCertificate, listUpcomingCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
+import { issueCertificate, listUpcomingCertificates, autoIssueEligibleCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/certificates")({
