@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldCheck, ShieldAlert, Printer } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { verifyCertificateByRef } from "@/lib/certificates.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import bmkLogo from "@/assets/bmk-logo.png";
 
@@ -16,16 +17,17 @@ function VerifyPage() {
   const { ref } = Route.useParams();
   const { lang } = useLang();
   const ar = lang === "ar";
+  const verify = useServerFn(verifyCertificateByRef);
   const [cert, setCert] = useState<Cert | null | undefined>(undefined);
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("certificates")
-        .select("id, reference_no, kind, title_en, title_ar, recipient_name, issued_at")
-        .eq("reference_no", ref)
-        .maybeSingle();
-      setCert((data as Cert | null) ?? null);
+      try {
+        const data = await verify({ data: { ref } });
+        setCert((data as Cert | null) ?? null);
+      } catch {
+        setCert(null);
+      }
       if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("print") === "1") {
         setTimeout(() => window.print(), 600);
       }
