@@ -328,23 +328,13 @@ export const autoIssueEligibleCertificates = createServerFn({ method: "POST" })
 export const verifyCertificateByRef = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ ref: z.string().min(3).max(64) }).parse(input))
   .handler(async ({ data }) => {
-    const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-    const client = createClient<Database>(process.env.SUPABASE_URL!, key, {
-      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
-    const { data: cert } = await client
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cert } = await supabaseAdmin
       .from("certificates")
       .select("id, reference_no, kind, title_en, title_ar, recipient_name, issued_at")
       .eq("reference_no", data.ref)
       .maybeSingle();
     return cert;
   });
+
 
