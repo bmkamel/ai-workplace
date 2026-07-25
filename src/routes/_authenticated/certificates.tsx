@@ -4,7 +4,7 @@ import { Award, Download, ShieldCheck, Plus, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
-import { issueCertificate, listUpcomingCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
+import { issueCertificate, listUpcomingCertificates, autoIssueEligibleCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/certificates")({
@@ -20,6 +20,7 @@ function CertsPage() {
   const navigate = useNavigate();
   const issue = useServerFn(issueCertificate);
   const fetchUpcoming = useServerFn(listUpcomingCertificates);
+  const autoIssue = useServerFn(autoIssueEligibleCertificates);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [eligibleAcademies, setEligibleAcademies] = useState<{ slug: string; title_en: string; title_ar: string }[]>([]);
   const [workspaceCompleted, setWorkspaceCompleted] = useState<number>(0);
@@ -74,7 +75,12 @@ function CertsPage() {
     }
     setLoading(false);
   }
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    (async () => {
+      try { await autoIssue(); } catch { /* ignore */ }
+      await refresh();
+    })();
+  }, []);
 
   async function requestAcademy(slug: string) {
     try {
