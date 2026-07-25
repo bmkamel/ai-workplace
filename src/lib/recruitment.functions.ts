@@ -83,9 +83,21 @@ export const issueOffer = createServerFn({ method: "POST" })
     start_date: z.string(),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
+    // Only admins / recruiters may issue job offers — never the applicant themselves.
+    const { data: roles, error: rerr } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    if (rerr) throw new Error(rerr.message);
+    const allowed = (roles ?? []).some((r: { role: string }) =>
+      ["admin", "organization", "accountant"].includes(r.role),
+    );
+    if (!allowed) throw new Error("Forbidden: only recruiters or admins may issue offers");
+
     const { data: app } = await supabase.from("job_applications").select("id, user_id").eq("id", data.application_id).maybeSingle();
     if (!app) throw new Error("Application not found");
+    if (app.user_id === userId) throw new Error("Recruiters cannot issue offers to themselves");
     const ref = `OFFER-${Math.floor(100000 + Math.random() * 900000)}`;
     const { data: offer, error } = await supabase.from("offer_letters").insert({
       application_id: data.application_id, user_id: app.user_id,
@@ -94,6 +106,7 @@ export const issueOffer = createServerFn({ method: "POST" })
     }).select().single();
     if (error) throw error;
     await supabase.from("job_applications").update({ status: "offer_extended" }).eq("id", data.application_id);
+
     await supabase.from("notifications").insert({
       user_id: app.user_id, kind: "offer",
       title_en: "Job offer received", title_ar: "تلقيت عرض عمل",
