@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
+import { useServerFn } from "@tanstack/react-start";
+import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
@@ -77,6 +79,9 @@ function Dashboard() {
         sim: "Simulations",
         admin: "Manage users",
       };
+
+  const autoIssueCerts = useServerFn(autoIssueEligibleCertificates);
+  useEffect(() => { autoIssueCerts().catch(() => {}); }, [autoIssueCerts]);
 
   useEffect(() => {
     (async () => {
