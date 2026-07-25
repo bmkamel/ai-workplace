@@ -182,12 +182,6 @@ const JOURNEY_ICONS = [
   <Award className="h-5 w-5" />,
 ];
 
-const KPI_ICONS = [
-  <LineChart className="h-4 w-4" />,
-  <Briefcase className="h-4 w-4" />,
-  <Users className="h-4 w-4" />,
-  <BadgeCheck className="h-4 w-4" />,
-];
 
 const DAY_ICONS = [
   <Coffee className="h-5 w-5" />,
