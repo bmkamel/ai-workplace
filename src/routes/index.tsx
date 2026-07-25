@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useInView, useScroll, useTransform, animate } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -10,7 +10,6 @@ import {
   Sparkles,
   Brain,
   Briefcase,
-  LineChart,
   Users,
   Award,
   UserCheck,
@@ -21,7 +20,6 @@ import {
   CalendarClock,
   FolderKanban,
   TrendingUp,
-  BadgeCheck,
   Coffee,
   Mail,
   Video,
@@ -30,6 +28,7 @@ import {
   BarChart3,
   MessageCircle,
   CheckCircle2,
+
 } from "lucide-react";
 
 
@@ -68,12 +67,6 @@ const COPY = {
       "انضم إلى شركات افتراضية تعمل بالذكاء الاصطناعي — مهام حقيقية، أنظمة ERP فعلية، وإرشاد مهني قبل دخول سوق العمل.",
     ctaStart: "ابدأ مسيرتك المهنية",
     ctaDemo: "شاهد الفيديو",
-    kpis: [
-      { l: "التدفق النقدي", v: "+18.4%" },
-      { l: "المهام النشطة", v: "24" },
-      { l: "الفريق", v: "12 موظف" },
-      { l: "التقييم", v: "A+" },
-    ],
     journeyEyebrow: "رحلة مهنية تفاعلية",
     journeyTitle: "من السيرة الذاتية إلى الشهادة الرقمية",
     journey: [
@@ -120,12 +113,6 @@ const COPY = {
       "Join AI-powered virtual companies — real tasks, real ERP systems, and career mentorship before entering the job market.",
     ctaStart: "Start your career",
     ctaDemo: "Watch the video",
-    kpis: [
-      { l: "Cash Flow", v: "+18.4%" },
-      { l: "Active Tasks", v: "24" },
-      { l: "Team", v: "12 members" },
-      { l: "Rating", v: "A+" },
-    ],
     journeyEyebrow: "Interactive career journey",
     journeyTitle: "From résumé to digital certificate",
     journey: [
@@ -183,12 +170,6 @@ const JOURNEY_ICONS = [
   <Award className="h-5 w-5" />,
 ];
 
-const KPI_ICONS = [
-  <LineChart className="h-4 w-4" />,
-  <Briefcase className="h-4 w-4" />,
-  <Users className="h-4 w-4" />,
-  <BadgeCheck className="h-4 w-4" />,
-];
 
 const DAY_ICONS = [
   <Coffee className="h-5 w-5" />,
@@ -349,70 +330,9 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.4 }}
-          className="relative mx-auto mt-16 grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-4"
-        >
-          {t.kpis.map((c, i) => (
-            <motion.div
-              key={c.l}
-              initial={{ y: 0 }}
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4 + i * 0.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
-              className="group relative overflow-hidden rounded-2xl border border-gold/20 bg-navy/50 p-4 backdrop-blur-xl transition hover:border-gold/60"
-            >
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-0 transition group-hover:opacity-100"
-                style={{
-                  background:
-                    "radial-gradient(200px 120px at 50% 0%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%)",
-                }}
-              />
-              <div className="relative flex items-center justify-between text-cream/60">
-                <span className="text-xs">{c.l}</span>
-                <span className="rounded-lg bg-gold/10 p-1.5 text-gold">{KPI_ICONS[i]}</span>
-              </div>
-              <div className="relative mt-2 text-2xl font-bold text-cream">
-                <AnimatedKpi value={c.v} />
-              </div>
-              <div className="relative mt-2 flex items-center gap-1.5 text-[10px] text-gold/80">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold shadow-[0_0_8px_var(--gold)]" />
-                LIVE
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
       </div>
     </section>
   );
-}
-
-/* ────────────────────── ANIMATED KPI ────────────────────── */
-
-function AnimatedKpi({ value }: { value: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const match = value.match(/^([^\d-]*)(-?[\d.]+)(.*)$/);
-  const [display, setDisplay] = useState(match ? `${match[1]}0${match[3]}` : value);
-
-  useEffect(() => {
-    if (!inView || !match) return;
-    const prefix = match[1];
-    const target = parseFloat(match[2]);
-    const suffix = match[3];
-    const decimals = (match[2].split(".")[1] || "").length;
-    const controls = animate(0, target, {
-      duration: 1.4,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => setDisplay(`${prefix}${v.toFixed(decimals)}${suffix}`),
-    });
-    return () => controls.stop();
-  }, [inView, match]);
-
-  return <span ref={ref}>{match ? display : value}</span>;
 }
 
 /* ────────────────────── JOURNEY ────────────────────── */
