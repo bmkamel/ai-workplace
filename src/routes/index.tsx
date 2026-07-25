@@ -113,12 +113,6 @@ const COPY = {
       "Join AI-powered virtual companies — real tasks, real ERP systems, and career mentorship before entering the job market.",
     ctaStart: "Start your career",
     ctaDemo: "Watch the video",
-    kpis: [
-      { l: "Cash Flow", v: "+18.4%" },
-      { l: "Active Tasks", v: "24" },
-      { l: "Team", v: "12 members" },
-      { l: "Rating", v: "A+" },
-    ],
     journeyEyebrow: "Interactive career journey",
     journeyTitle: "From résumé to digital certificate",
     journey: [
