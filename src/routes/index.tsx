@@ -34,8 +34,8 @@ import {
 
 
 import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
-import demoVideo from "@/assets/bmk-demo.mp4.asset.json";
 import { useLang } from "@/i18n/LanguageProvider";
+import { PlatformExplainer } from "@/components/explainer/PlatformExplainer";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
