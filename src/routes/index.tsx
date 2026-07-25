@@ -10,7 +10,6 @@ import {
   Sparkles,
   Brain,
   Briefcase,
-  LineChart,
   Users,
   Award,
   UserCheck,
@@ -21,7 +20,6 @@ import {
   CalendarClock,
   FolderKanban,
   TrendingUp,
-  BadgeCheck,
   Coffee,
   Mail,
   Video,
@@ -30,6 +28,7 @@ import {
   BarChart3,
   MessageCircle,
   CheckCircle2,
+
 } from "lucide-react";
 
 
