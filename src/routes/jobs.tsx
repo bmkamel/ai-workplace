@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
-import { Briefcase, Building2, Users, ArrowLeft, ArrowRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs")({
   head: () => ({
@@ -24,54 +26,41 @@ export const Route = createFileRoute("/jobs")({
   component: JobsPage,
 });
 
-type SampleJob = {
-  title: { ar: string; en: string };
-  company: string;
-  seniority: { ar: string; en: string };
-  tags: { ar: string[]; en: string[] };
+type Vacancy = {
+  id: string;
+  title_en: string;
+  title_ar: string;
+  description: string | null;
+  requirements: string[] | null;
+  virtual_companies: { name_en: string; name_ar: string } | null;
 };
-
-const SAMPLE_JOBS: SampleJob[] = [
-  {
-    title: { ar: "محاسب مبتدئ (AP)", en: "Junior Accountant (AP)" },
-    company: "Almarai Virtual Co.",
-    seniority: { ar: "خبرة 0-2 سنة", en: "0-2 yrs experience" },
-    tags: {
-      ar: ["فواتير موردين", "SAP FI", "تسويات"],
-      en: ["Vendor invoices", "SAP FI", "Reconciliation"],
-    },
-  },
-  {
-    title: { ar: "محاسب ذمم مدينة", en: "Accounts Receivable Clerk" },
-    company: "Emaar Virtual Group",
-    seniority: { ar: "خبرة 1-3 سنوات", en: "1-3 yrs experience" },
-    tags: {
-      ar: ["تحصيل", "أعمار الديون", "Oracle Fusion"],
-      en: ["Collections", "Aging", "Oracle Fusion"],
-    },
-  },
-  {
-    title: { ar: "محلل مالي", en: "Financial Analyst" },
-    company: "Aramco Virtual Finance",
-    seniority: { ar: "خبرة 2-4 سنوات", en: "2-4 yrs experience" },
-    tags: {
-      ar: ["نمذجة مالية", "IFRS", "Power BI"],
-      en: ["Financial modeling", "IFRS", "Power BI"],
-    },
-  },
-];
 
 function JobsPage() {
   const { t, lang } = useLang();
   const { user } = useAuth();
   const isAr = lang === "ar";
   const Arrow = isAr ? ArrowLeft : ArrowRight;
+  const [vacancies, setVacancies] = useState<Vacancy[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("job_vacancies")
+        .select("id, title_en, title_ar, description, requirements, virtual_companies(name_en, name_ar)")
+        .eq("status", "open")
+        .order("posted_at", { ascending: false })
+        .limit(12);
+      setVacancies((data ?? []) as unknown as Vacancy[]);
+      setLoading(false);
+    })();
+  }, []);
 
   return (
     <>
       <PageHeader title={t.jobs.title} subtitle={t.jobs.subtitle} />
       <Section>
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-5xl">
           <div className="card-elevated p-8 md:p-10 mb-8">
             <h3 className="font-display text-xl font-semibold text-gold mb-4">
               {t.jobs.employerSees}
@@ -83,8 +72,8 @@ function JobsPage() {
             </p>
             <div className="flex justify-center">
               <Link
-                to={user ? "/virtual-jobs" : "/auth"}
-                search={user ? undefined : { redirect: "/virtual-jobs" }}
+                to={user ? "/vacancies" : "/auth"}
+                search={user ? undefined : { redirect: "/vacancies" }}
                 className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
               >
                 <Briefcase className="h-4 w-4" />
@@ -98,40 +87,60 @@ function JobsPage() {
             <Users className="h-4 w-4 text-gold" />
             <span>
               {isAr
-                ? "نماذج من وظائف افتراضية متاحة الآن (معاينة)"
-                : "Sample virtual jobs available now (preview)"}
+                ? `الشواغر المتاحة الآن (${vacancies.length})`
+                : `Open vacancies right now (${vacancies.length})`}
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {SAMPLE_JOBS.map((job) => (
-              <div key={job.company} className="card-elevated p-5 flex flex-col">
-                <div className="flex items-center gap-2 text-xs text-gold/90 mb-2">
-                  <Building2 className="h-3.5 w-3.5" />
-                  <span>{job.company}</span>
-                </div>
-                <h4 className="font-display text-base font-semibold text-cream mb-1">
-                  {isAr ? job.title.ar : job.title.en}
-                </h4>
-                <p className="text-xs text-cream/60 mb-3">
-                  {isAr ? job.seniority.ar : job.seniority.en}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {(isAr ? job.tags.ar : job.tags.en).map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-gold/30 bg-gold/5 px-2 py-0.5 text-[10px] text-gold"
-                    >
-                      {tag}
+          {loading ? (
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-gold" />
+            </div>
+          ) : vacancies.length === 0 ? (
+            <p className="text-cream/60 text-sm text-center py-6">
+              {isAr ? "لا توجد شواغر مفتوحة حالياً" : "No open vacancies right now"}
+            </p>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {vacancies.map((v) => {
+                const company = isAr ? v.virtual_companies?.name_ar : v.virtual_companies?.name_en;
+                return (
+                  <Link
+                    key={v.id}
+                    to={user ? "/vacancies" : "/auth"}
+                    search={user ? undefined : { redirect: "/vacancies" }}
+                    className="card-elevated p-5 flex flex-col group hover:border-gold/40 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 text-xs text-gold/90 mb-2">
+                      <Building2 className="h-3.5 w-3.5" />
+                      <span>{company}</span>
+                    </div>
+                    <h4 className="font-display text-base font-semibold text-cream mb-2 group-hover:text-gold transition-colors">
+                      {isAr ? v.title_ar : v.title_en}
+                    </h4>
+                    {v.description && (
+                      <p className="text-xs text-cream/60 mb-3 line-clamp-2">{v.description}</p>
+                    )}
+                    {v.requirements && v.requirements.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        {v.requirements.slice(0, 3).map((r) => (
+                          <span
+                            key={r}
+                            className="rounded-full border border-gold/30 bg-gold/5 px-2 py-0.5 text-[10px] text-gold"
+                          >
+                            {r}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <span className="mt-auto inline-flex w-fit items-center gap-1 text-[11px] text-gold">
+                      {isAr ? "قدّم الآن" : "Apply now"} <Arrow className="h-3 w-3" />
                     </span>
-                  ))}
-                </div>
-                <span className="mt-auto inline-flex w-fit items-center rounded-full bg-cream/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-cream/60">
-                  {isAr ? "معاينة" : "Preview"}
-                </span>
-              </div>
-            ))}
-          </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       </Section>
     </>
