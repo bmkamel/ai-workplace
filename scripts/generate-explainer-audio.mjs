@@ -16,18 +16,18 @@ mkdirSync(tmpDir, { recursive: true });
 const apiKey = process.env.LOVABLE_API_KEY;
 if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
-// Dynamic import the TS chapters via a small transpiled JS shim.
+// Load chapters by stripping TS types.
 const chaptersModulePath = resolve(root, "src/data/explainer-script.ts");
-const src = readFileSync(chaptersModulePath, "utf8");
-// Extract CHAPTERS array by eval-ing after stripping TS type annotations.
-const jsSrc =
-  src
-    .replace(/export type[\s\S]*?;\n/g, "")
-    .replace(/:\s*Chapter\[\]/g, "")
-    .replace(/export const/g, "const") + "\nexport { CHAPTERS };";
+let src2 = readFileSync(chaptersModulePath, "utf8");
+src2 = src2
+  .replace(/export type[\s\S]*?^\};\s*/m, "")
+  .replace(/export type[\s\S]*?;\s*\n/g, "")
+  .replace(/:\s*Chapter\[\]/g, "")
+  .replace(/export const/g, "const");
 const shimPath = resolve(tmpDir, "chapters.mjs");
-writeFileSync(shimPath, jsSrc);
-const { CHAPTERS } = await import(pathToFileURL(shimPath).href);
+writeFileSync(shimPath, src2 + "\nexport { CHAPTERS };\n");
+const { CHAPTERS } = await import(pathToFileURL(shimPath).href + `?t=${Date.now()}`);
+
 
 const VOICES = {
   ar: { voice: "alloy", instructions: "Speak in clear Modern Standard Arabic, professional male narrator tone, moderate pace, warm and confident." },
