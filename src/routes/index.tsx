@@ -34,8 +34,8 @@ import {
 
 
 import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
-import demoVideo from "@/assets/bmk-demo.mp4.asset.json";
 import { useLang } from "@/i18n/LanguageProvider";
+import { PlatformExplainer } from "@/components/explainer/PlatformExplainer";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -218,7 +218,7 @@ function HomePage() {
       <EnterpriseSoftware t={t} />
 
       <FinalCta t={t} Arrow={Arrow} />
-      {videoOpen && <VideoModal src={demoVideo.url} title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
+      {videoOpen && <ExplainerModal title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
     </div>
   );
 }
@@ -709,7 +709,7 @@ function FinalCta({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
 
 /* ────────────────────── VIDEO MODAL ────────────────────── */
 
-function VideoModal({ src, title, closeLabel, onClose }: { src: string; title: string; closeLabel: string; onClose: () => void }) {
+function ExplainerModal({ title, closeLabel, onClose }: { title: string; closeLabel: string; onClose: () => void }) {
   return (
     <div
       role="dialog"
@@ -719,28 +719,23 @@ function VideoModal({ src, title, closeLabel, onClose }: { src: string; title: s
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl overflow-hidden rounded-2xl border border-gold/40 bg-navy shadow-2xl"
+        className="relative w-full max-w-5xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="absolute end-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full border border-gold/40 bg-navy-deep/70 text-gold hover:bg-gold hover:text-navy-deep"
+          className="absolute end-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full border border-gold/40 bg-navy-deep/70 text-gold hover:bg-gold hover:text-navy-deep"
         >
           <X className="h-5 w-5" />
         </button>
-        <video
-          src={src}
-          className="aspect-video w-full bg-black"
-          controls
-          autoPlay
-          playsInline
-        />
+        <PlatformExplainer />
       </div>
     </div>
   );
 }
+
 
 /* ────────────────────── SECTION SHELL ────────────────────── */
 

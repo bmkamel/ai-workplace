@@ -1,0 +1,112 @@
+{
+  "ar": {
+    "chapters": [
+      {
+        "id": "intro",
+        "startAt": 0,
+        "duration": 23.856
+      },
+      {
+        "id": "problem",
+        "startAt": 24.456000000000003,
+        "duration": 24.648
+      },
+      {
+        "id": "job-selection",
+        "startAt": 49.70400000000001,
+        "duration": 22.968
+      },
+      {
+        "id": "ai-assessment",
+        "startAt": 73.272,
+        "duration": 25.608
+      },
+      {
+        "id": "training-plan",
+        "startAt": 99.48,
+        "duration": 28.368
+      },
+      {
+        "id": "erp-simulators",
+        "startAt": 128.448,
+        "duration": 26.352
+      },
+      {
+        "id": "virtual-day",
+        "startAt": 155.4,
+        "duration": 25.92
+      },
+      {
+        "id": "workshops",
+        "startAt": 181.92000000000002,
+        "duration": 25.512
+      },
+      {
+        "id": "certification",
+        "startAt": 208.032,
+        "duration": 24.816
+      },
+      {
+        "id": "cta",
+        "startAt": 233.448,
+        "duration": 21.216
+      }
+    ],
+    "total": 254.664
+  },
+  "en": {
+    "chapters": [
+      {
+        "id": "intro",
+        "startAt": 0,
+        "duration": 18
+      },
+      {
+        "id": "problem",
+        "startAt": 18.6,
+        "duration": 18.456
+      },
+      {
+        "id": "job-selection",
+        "startAt": 37.656000000000006,
+        "duration": 18.264
+      },
+      {
+        "id": "ai-assessment",
+        "startAt": 56.52000000000001,
+        "duration": 21.648
+      },
+      {
+        "id": "training-plan",
+        "startAt": 78.76800000000001,
+        "duration": 19.2
+      },
+      {
+        "id": "erp-simulators",
+        "startAt": 98.56800000000001,
+        "duration": 18.96
+      },
+      {
+        "id": "virtual-day",
+        "startAt": 118.12800000000001,
+        "duration": 20.112
+      },
+      {
+        "id": "workshops",
+        "startAt": 138.84,
+        "duration": 19.2
+      },
+      {
+        "id": "certification",
+        "startAt": 158.64000000000001,
+        "duration": 20.208
+      },
+      {
+        "id": "cta",
+        "startAt": 179.448,
+        "duration": 15
+      }
+    ],
+    "total": 194.448
+  }
+}
