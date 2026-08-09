@@ -7,7 +7,7 @@ import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { ExternalJobsFeed } from "@/components/jobs/ExternalJobsFeed";
 import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
-export const Route = createFileRoute("/jobs")({
+export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
       { title: "سوق الوظائف الافتراضية — BMK" },
@@ -111,8 +111,8 @@ function JobsPage() {
                 return (
                   <Link
                     key={v.id}
-                    to={user ? "/vacancies" : "/auth"}
-                    search={user ? undefined : { redirect: "/vacancies" }}
+                    to="/jobs/$jobId"
+                    params={{ jobId: v.id }}
                     className="card-elevated p-5 flex flex-col group hover:border-gold/40 transition-colors"
                   >
                     <div className="flex items-center gap-2 text-xs text-gold/90 mb-2">
@@ -138,7 +138,7 @@ function JobsPage() {
                       </div>
                     )}
                     <span className="mt-auto inline-flex w-fit items-center gap-1 text-[11px] text-gold">
-                      {isAr ? "قدّم الآن" : "Apply now"} <Arrow className="h-3 w-3" />
+                      {isAr ? "عرض التفاصيل" : "View details"} <Arrow className="h-3 w-3" />
                     </span>
                   </Link>
                 );

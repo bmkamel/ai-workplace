@@ -13,7 +13,6 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
@@ -27,9 +26,11 @@ import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
@@ -199,11 +200,6 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JobsRoute = JobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
   id: '/intellectual-property',
   path: '/intellectual-property',
@@ -268,6 +264,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CareerPathsIndexRoute = CareerPathsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -281,6 +282,11 @@ const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsJobIdRoute = JobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CvBuilderManageRoute = CvBuilderManageRouteImport.update({
@@ -1126,7 +1132,6 @@ export interface FileRoutesByFullPath {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
-  '/jobs': typeof JobsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -1220,9 +1225,11 @@ export interface FileRoutesByFullPath {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
+  '/jobs/': typeof JobsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -1294,7 +1301,6 @@ export interface FileRoutesByTo {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
-  '/jobs': typeof JobsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -1387,9 +1393,11 @@ export interface FileRoutesByTo {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
+  '/jobs': typeof JobsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -1465,7 +1473,6 @@ export interface FileRoutesById {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
-  '/jobs': typeof JobsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -1559,9 +1566,11 @@ export interface FileRoutesById {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
+  '/jobs/': typeof JobsIndexRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/_authenticated/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
@@ -1637,7 +1646,6 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
-    | '/jobs'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -1731,9 +1739,11 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
+    | '/jobs/'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-gateway-logs'
@@ -1805,7 +1815,6 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
-    | '/jobs'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -1898,9 +1907,11 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
+    | '/jobs'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-gateway-logs'
@@ -1975,7 +1986,6 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
-    | '/jobs'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -2069,9 +2079,11 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
+    | '/jobs/'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
     | '/_authenticated/admin/ai-gateway-logs'
@@ -2147,12 +2159,13 @@ export interface RootRouteChildren {
   DiagnosticsRoute: typeof DiagnosticsRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
-  JobsRoute: typeof JobsRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
   StatusRoute: typeof StatusRoute
+  JobsJobIdRoute: typeof JobsJobIdRoute
   VerifyRefRoute: typeof VerifyRefRoute
+  JobsIndexRoute: typeof JobsIndexRoute
   ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
@@ -2190,13 +2203,6 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jobs': {
-      id: '/jobs'
-      path: '/jobs'
-      fullPath: '/jobs'
-      preLoaderRoute: typeof JobsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/intellectual-property': {
@@ -2290,6 +2296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/career-paths/': {
       id: '/career-paths/'
       path: '/'
@@ -2309,6 +2322,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$ref'
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/$jobId': {
+      id: '/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId'
+      preLoaderRoute: typeof JobsJobIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cv-builder/manage': {
@@ -3857,12 +3877,13 @@ const rootRouteChildren: RootRouteChildren = {
   DiagnosticsRoute: DiagnosticsRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,
-  JobsRoute: JobsRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
   StatusRoute: StatusRoute,
+  JobsJobIdRoute: JobsJobIdRoute,
   VerifyRefRoute: VerifyRefRoute,
+  JobsIndexRoute: JobsIndexRoute,
   ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
