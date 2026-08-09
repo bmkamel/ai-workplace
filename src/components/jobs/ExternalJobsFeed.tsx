@@ -140,9 +140,24 @@ export function ExternalJobsFeed() {
                   </span>
                 )}
               </div>
-              <span className="mt-auto inline-flex w-fit items-center gap-1 text-[11px] text-gold">
-                {ar ? `التفاصيل · ${j.source}` : `Details · ${j.source}`} <ExternalLink className="h-3 w-3" />
-              </span>
+              <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+                <span className="inline-flex items-center gap-1 text-[11px] text-cream/60">
+                  {ar ? `التفاصيل · ${j.source}` : `Details · ${j.source}`}
+                </span>
+                {j.applyUrl && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      window.open(j.applyUrl, "_blank", "noopener,noreferrer");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md bg-gold px-3 py-1.5 text-[11px] font-semibold text-navy-deep hover:bg-gold-soft"
+                  >
+                    {ar ? "قدّم الآن" : "Apply now"} <ExternalLink className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
             </Link>
           ))}
         </div>

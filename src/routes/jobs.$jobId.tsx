@@ -178,15 +178,20 @@ function JobDetailsPage() {
             )}
 
             <div className="mt-8 flex flex-wrap gap-3">
-              {job.kind === "external" && job.applyUrl ? (
+              {job.kind === "external" ? (
                 <a
-                  href={job.applyUrl}
+                  href={
+                    job.applyUrl ??
+                    `https://www.google.com/search?q=${encodeURIComponent(
+                      `${job.titleEn} ${job.company} apply`,
+                    )}&ibp=htl;jobs`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  {ar ? "التقديم على الوظيفة" : "Apply for this job"}
+                  {ar ? `قدّم الآن عبر ${job.source}` : `Apply now via ${job.source}`}
                 </a>
               ) : (
                 <Link
