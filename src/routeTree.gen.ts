@@ -30,6 +30,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
 import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
@@ -281,6 +282,11 @@ const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsJobIdRoute = JobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CvBuilderManageRoute = CvBuilderManageRouteImport.update({
@@ -1219,6 +1225,7 @@ export interface FileRoutesByFullPath {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1386,6 +1393,7 @@ export interface FileRoutesByTo {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
@@ -1558,6 +1566,7 @@ export interface FileRoutesById {
   '/academies/$slug': typeof AcademiesSlugRoute
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1730,6 +1739,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -1897,6 +1907,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
@@ -2068,6 +2079,7 @@ export interface FileRouteTypes {
     | '/academies/$slug'
     | '/career-paths/$slug'
     | '/cv-builder/manage'
+    | '/jobs/$jobId'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -2151,6 +2163,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
   StatusRoute: typeof StatusRoute
+  JobsJobIdRoute: typeof JobsJobIdRoute
   VerifyRefRoute: typeof VerifyRefRoute
   JobsIndexRoute: typeof JobsIndexRoute
   ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
@@ -2309,6 +2322,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$ref'
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/$jobId': {
+      id: '/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId'
+      preLoaderRoute: typeof JobsJobIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cv-builder/manage': {
@@ -3861,6 +3881,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
   StatusRoute: StatusRoute,
+  JobsJobIdRoute: JobsJobIdRoute,
   VerifyRefRoute: VerifyRefRoute,
   JobsIndexRoute: JobsIndexRoute,
   ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,

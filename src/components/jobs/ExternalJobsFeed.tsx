@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { searchExternalJobs, type ExternalJob } from "@/lib/external-jobs.functions";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -112,11 +113,10 @@ export function ExternalJobsFeed() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {jobs.map((j) => (
-            <a
+            <Link
               key={j.id}
-              href={j.applyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              to="/jobs/$jobId"
+              params={{ jobId: j.id }}
               className="card-elevated p-5 flex flex-col group hover:border-gold/40 transition-colors"
             >
               <div className="flex items-center gap-2 mb-2">
