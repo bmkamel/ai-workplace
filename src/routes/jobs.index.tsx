@@ -7,7 +7,7 @@ import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { ExternalJobsFeed } from "@/components/jobs/ExternalJobsFeed";
 import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
-export const Route = createFileRoute("/jobs")({
+export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
       { title: "سوق الوظائف الافتراضية — BMK" },
