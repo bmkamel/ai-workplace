@@ -4,6 +4,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
 import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
+import { ExternalJobsFeed } from "@/components/jobs/ExternalJobsFeed";
 import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs")({
@@ -144,6 +145,11 @@ function JobsPage() {
               })}
             </div>
           )}
+        </div>
+      </Section>
+      <Section>
+        <div className="mx-auto max-w-5xl">
+          <ExternalJobsFeed />
         </div>
       </Section>
     </>
