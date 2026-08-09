@@ -141,9 +141,9 @@ export function ExternalJobsFeed() {
                 )}
               </div>
               <span className="mt-auto inline-flex w-fit items-center gap-1 text-[11px] text-gold">
-                {ar ? `تقديم عبر ${j.source}` : `Apply via ${j.source}`} <ExternalLink className="h-3 w-3" />
+                {ar ? `التفاصيل · ${j.source}` : `Details · ${j.source}`} <ExternalLink className="h-3 w-3" />
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       )}
