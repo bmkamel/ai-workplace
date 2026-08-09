@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs")({
