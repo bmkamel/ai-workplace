@@ -147,6 +147,11 @@ function JobsPage() {
           )}
         </div>
       </Section>
+      <Section>
+        <div className="mx-auto max-w-5xl">
+          <ExternalJobsFeed />
+        </div>
+      </Section>
     </>
   );
 }
