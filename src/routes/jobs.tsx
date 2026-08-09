@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs")({
@@ -26,14 +26,7 @@ export const Route = createFileRoute("/jobs")({
   component: JobsPage,
 });
 
-type Vacancy = {
-  id: string;
-  title_en: string;
-  title_ar: string;
-  description: string | null;
-  requirements: string[] | null;
-  virtual_companies: { name_en: string; name_ar: string } | null;
-};
+type Vacancy = CachedVacancy;
 
 function JobsPage() {
   const { t, lang } = useLang();
@@ -44,16 +37,26 @@ function JobsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("job_vacancies")
-        .select("id, title_en, title_ar, description, requirements, virtual_companies(name_en, name_ar)")
-        .eq("status", "open")
-        .order("posted_at", { ascending: false })
-        .limit(12);
-      setVacancies((data ?? []) as unknown as Vacancy[]);
+    let alive = true;
+    const { cached, fresh, refresh } = getCachedVacancies();
+    if (cached) {
+      setVacancies(cached);
       setLoading(false);
-    })();
+    }
+    if (!fresh) {
+      refresh()
+        .then((rows) => {
+          if (!alive) return;
+          setVacancies(rows);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (alive) setLoading(false);
+        });
+    }
+    return () => {
+      alive = false;
+    };
   }, []);
 
   return (
