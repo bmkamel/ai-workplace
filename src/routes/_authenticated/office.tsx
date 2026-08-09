@@ -24,6 +24,7 @@ function OfficeLanding() {
         .from("workspace_sessions")
         .select("id")
         .eq("user_id", u.user.id)
+        .eq("status", "active")
         .order("started_at", { ascending: false })
         .limit(1)
         .maybeSingle();
