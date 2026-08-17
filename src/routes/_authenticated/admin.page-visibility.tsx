@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useIsAdmin } from "@/hooks/use-page-visibility";
+import { useIsRealAdmin, usePreviewAsUser } from "@/hooks/use-page-visibility";
 import {
   listPageVisibility,
   updatePageVisibility,
@@ -36,6 +36,8 @@ const COPY = {
     saved: "تم الحفظ",
     added: (n: number) => (n ? `تمت إضافة ${n} صفحة جديدة` : "لا توجد صفحات جديدة"),
     counts: (v: number, t: number) => `${v} ظاهرة من ${t}`,
+    previewMode: "معاينة كمستخدم عادي",
+    previewHint: "شاهد المنصة كما يراها المستخدم العادي دون تغيير أي إعداد.",
     categories: { public: "صفحات عامة", app: "صفحات المستخدم", erp: "أنظمة ERP" } as Record<string, string>,
   },
   en: {
@@ -52,6 +54,8 @@ const COPY = {
     saved: "Saved",
     added: (n: number) => (n ? `${n} new page(s) added` : "No new pages"),
     counts: (v: number, t: number) => `${v} of ${t} visible`,
+    previewMode: "Preview as user",
+    previewHint: "See the platform exactly as a normal user, without changing any setting.",
     categories: { public: "Public pages", app: "User pages", erp: "ERP systems" } as Record<string, string>,
   },
 };
@@ -59,7 +63,8 @@ const COPY = {
 function PageVisibilityAdmin() {
   const { lang, dir } = useLang();
   const c = COPY[lang];
-  const isAdmin = useIsAdmin();
+  const isAdmin = useIsRealAdmin();
+  const { previewAsUser, setPreviewAsUser } = usePreviewAsUser();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -162,7 +167,10 @@ function PageVisibilityAdmin() {
           <h1 className="text-3xl font-bold text-cream">{c.title}</h1>
           <p className="mt-1 text-sm text-cream/70">{c.subtitle}</p>
         </div>
-        <span className="text-xs text-cream/60">{c.counts(visibleCount, rows.length)}</span>
+        <div className="text-end">
+          <span className="text-xs text-cream/60">{c.counts(visibleCount, rows.length)}</span>
+          <p className="mt-1 max-w-xs text-[11px] text-cream/50">{c.previewHint}</p>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -181,6 +189,11 @@ function PageVisibilityAdmin() {
         <Button variant="outline" size="sm" onClick={() => bulk(false)} disabled={busy}>
           <EyeOff className="h-4 w-4" /> {c.hideAll}
         </Button>
+        <label className="ms-auto flex items-center gap-2 rounded-md border border-gold/40 px-3 py-1.5 text-xs text-cream/90">
+          <Eye className="h-3.5 w-3.5 text-gold" />
+          {c.previewMode}
+          <Switch checked={previewAsUser} onCheckedChange={setPreviewAsUser} />
+        </label>
         {(busy || isLoading) && <Loader2 className="h-4 w-4 animate-spin text-cream/70" />}
       </div>
 
