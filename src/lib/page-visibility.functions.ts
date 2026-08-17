@@ -49,9 +49,15 @@ export const updatePageVisibility = createServerFn({ method: "POST" })
     const { data: isAdmin } = await context.supabase.rpc("am_i_admin");
     if (!isAdmin) throw new Error("Forbidden");
 
-    const patch: Record<string, unknown> = { updated_at: new Date().toISOString(), updated_by: context.userId };
+    const patch: {
+      updated_at: string;
+      updated_by: string;
+      is_visible?: boolean;
+      maintenance_mode?: boolean;
+    } = { updated_at: new Date().toISOString(), updated_by: context.userId };
     if (typeof data.isVisible === "boolean") patch.is_visible = data.isVisible;
     if (typeof data.maintenanceMode === "boolean") patch.maintenance_mode = data.maintenanceMode;
+
 
     const { error } = await context.supabase.from("page_visibility").update(patch).eq("path", data.path);
     if (error) throw error;
