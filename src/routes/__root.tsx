@@ -87,29 +87,47 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BMK | AI-Powered Enterprise Career Simulation Platform" },
+      { title: "BMK | AI Career Simulation for Accountants & Finance" },
       {
         name: "description",
         content:
-          "BMK منصة عربية للمحاكاة المهنية والتدريب العملي للمحاسبين والماليين. من التعلم إلى الخبرة المهنية.",
+          "Build real-world experience before your first job. Work inside AI-powered virtual companies and master ERP, accounting, IFRS, IPSAS and finance skills.",
       },
       { name: "author", content: "BMK" },
       { property: "og:site_name", content: "BMK" },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "BMK | AI-Powered Enterprise Career Simulation Platform" },
-      {
-        property: "og:description",
-        content:
-          "تدرّب داخل شركات افتراضية وأنظمة محاسبية تفاعلية واكتسب خبرة مهنية حقيقية.",
-      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0c2340" },
-      { name: "twitter:title", content: "BMK | AI-Powered Enterprise Career Simulation Platform" },
-      { name: "twitter:description", content: "Build real-world experience before your first job. BMK lets you work inside AI-powered virtual companies, master ERP, accounting, finance, and business skills." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834" },
-      { name: "description", content: "Build real-world experience before your first job. BMK lets you work inside AI-powered virtual companies, master ERP, accounting, finance, and business skills." },
-      { property: "og:description", content: "Build real-world experience before your first job. BMK lets you work inside AI-powered virtual companies, master ERP, accounting, finance, and business skills." },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "BMK",
+          alternateName: "BMK Career Simulation",
+          url: "https://careersimulation.org",
+          inLanguage: ["ar", "en"],
+          description:
+            "AI-powered career simulation platform for accounting and finance professionals.",
+          publisher: {
+            "@type": "Organization",
+            name: "BMK",
+            url: "https://careersimulation.org",
+          },
+        }),
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

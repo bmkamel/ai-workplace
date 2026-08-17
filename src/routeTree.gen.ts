@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
@@ -184,6 +185,11 @@ import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SimulationRoute = SimulationRouteImport.update({
@@ -1142,6 +1148,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
@@ -1312,6 +1319,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
@@ -1485,6 +1493,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
@@ -1659,6 +1668,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/simulation'
+    | '/sitemap.xml'
     | '/status'
     | '/achievements'
     | '/aging-reports'
@@ -1829,6 +1839,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/simulation'
+    | '/sitemap.xml'
     | '/status'
     | '/achievements'
     | '/aging-reports'
@@ -2001,6 +2012,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/simulation'
+    | '/sitemap.xml'
     | '/status'
     | '/_authenticated/achievements'
     | '/_authenticated/aging-reports'
@@ -2175,6 +2187,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
   VerifyRefRoute: typeof VerifyRefRoute
@@ -2195,6 +2208,13 @@ declare module '@tanstack/react-router' {
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/simulation': {
@@ -3902,6 +3922,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   JobsJobIdRoute: JobsJobIdRoute,
   VerifyRefRoute: VerifyRefRoute,
