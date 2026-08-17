@@ -116,7 +116,15 @@ function PageVisibilityAdmin() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["page-visibility"] });
 
-  async function toggle(row: PageVisibilityRow, patch: { isVisible?: boolean; maintenanceMode?: boolean }) {
+  type Patch = {
+    isVisible?: boolean;
+    maintenanceMode?: boolean;
+    messageAr?: string | null;
+    messageEn?: string | null;
+    availableAt?: string | null;
+  };
+
+  async function toggle(row: PageVisibilityRow, patch: Patch) {
     try {
       await updatePageVisibility({ data: { path: row.path, ...patch } });
       toast.success(c.saved);
