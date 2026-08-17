@@ -37,6 +37,11 @@ const COPY = {
     added: (n: number) => (n ? `تمت إضافة ${n} صفحة جديدة` : "لا توجد صفحات جديدة"),
     counts: (v: number, t: number) => `${v} ظاهرة من ${t}`,
     previewMode: "معاينة كمستخدم عادي",
+    msgTitle: "رسالة مخصصة لصفحة الصيانة",
+    msgAr: "الرسالة بالعربية",
+    msgEn: "الرسالة بالإنجليزية",
+    backAt: "موعد العودة المتوقع (اختياري)",
+    save: "حفظ الرسالة",
     previewHint: "شاهد المنصة كما يراها المستخدم العادي دون تغيير أي إعداد.",
     categories: { public: "صفحات عامة", app: "صفحات المستخدم", erp: "أنظمة ERP" } as Record<string, string>,
   },
@@ -55,6 +60,11 @@ const COPY = {
     added: (n: number) => (n ? `${n} new page(s) added` : "No new pages"),
     counts: (v: number, t: number) => `${v} of ${t} visible`,
     previewMode: "Preview as user",
+    msgTitle: "Custom maintenance message",
+    msgAr: "Arabic message",
+    msgEn: "English message",
+    backAt: "Expected back at (optional)",
+    save: "Save message",
     previewHint: "See the platform exactly as a normal user, without changing any setting.",
     categories: { public: "Public pages", app: "User pages", erp: "ERP systems" } as Record<string, string>,
   },
@@ -106,7 +116,15 @@ function PageVisibilityAdmin() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["page-visibility"] });
 
-  async function toggle(row: PageVisibilityRow, patch: { isVisible?: boolean; maintenanceMode?: boolean }) {
+  type Patch = {
+    isVisible?: boolean;
+    maintenanceMode?: boolean;
+    messageAr?: string | null;
+    messageEn?: string | null;
+    availableAt?: string | null;
+  };
+
+  async function toggle(row: PageVisibilityRow, patch: Patch) {
     try {
       await updatePageVisibility({ data: { path: row.path, ...patch } });
       toast.success(c.saved);
@@ -205,35 +223,99 @@ function PageVisibilityAdmin() {
           </CardHeader>
           <CardContent className="divide-y divide-border/60">
             {list.map((row) => (
-              <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <div className="truncate font-medium text-cream">
-                    {lang === "ar" ? row.label_ar : row.label_en}
+              <div key={row.id} className="space-y-3 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-cream">
+                      {lang === "ar" ? row.label_ar : row.label_en}
+                    </div>
+                    <div className="truncate text-xs text-cream/60">{row.path}</div>
                   </div>
-                  <div className="truncate text-xs text-cream/60">{row.path}</div>
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 text-xs text-cream/80">
+                      <Wrench className="h-3.5 w-3.5" />
+                      {c.maintenance}
+                      <Switch
+                        checked={row.maintenance_mode}
+                        onCheckedChange={(v) => toggle(row, { maintenanceMode: v })}
+                      />
+                    </label>
+                    <label className="flex items-center gap-2 text-xs text-cream/80">
+                      {row.is_visible ? c.visible : c.hidden}
+                      <Switch
+                        checked={row.is_visible}
+                        onCheckedChange={(v) => toggle(row, { isVisible: v })}
+                      />
+                    </label>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <label className="flex items-center gap-2 text-xs text-cream/80">
-                    <Wrench className="h-3.5 w-3.5" />
-                    {c.maintenance}
-                    <Switch
-                      checked={row.maintenance_mode}
-                      onCheckedChange={(v) => toggle(row, { maintenanceMode: v })}
-                    />
-                  </label>
-                  <label className="flex items-center gap-2 text-xs text-cream/80">
-                    {row.is_visible ? c.visible : c.hidden}
-                    <Switch
-                      checked={row.is_visible}
-                      onCheckedChange={(v) => toggle(row, { isVisible: v })}
-                    />
-                  </label>
-                </div>
+                {(!row.is_visible || row.maintenance_mode) && (
+                  <MessageEditor row={row} copy={c} onSave={toggle} />
+                )}
               </div>
             ))}
+
           </CardContent>
         </Card>
       ))}
+    </div>
+  );
+}
+
+type Copy = (typeof COPY)["en"];
+
+/** Per-page maintenance copy shown to users on the blocked screen. */
+function MessageEditor({
+  row,
+  copy,
+  onSave,
+}: {
+  row: PageVisibilityRow;
+  copy: Copy;
+  onSave: (
+    row: PageVisibilityRow,
+    patch: { messageAr?: string | null; messageEn?: string | null; availableAt?: string | null },
+  ) => Promise<void>;
+}) {
+  const [ar, setAr] = useState(row.message_ar ?? "");
+  const [en, setEn] = useState(row.message_en ?? "");
+  const [at, setAt] = useState(row.available_at ? row.available_at.slice(0, 16) : "");
+  const [saving, setSaving] = useState(false);
+
+  const dirty =
+    ar !== (row.message_ar ?? "") ||
+    en !== (row.message_en ?? "") ||
+    at !== (row.available_at ? row.available_at.slice(0, 16) : "");
+
+  async function save() {
+    setSaving(true);
+    await onSave(row, {
+      messageAr: ar.trim() || null,
+      messageEn: en.trim() || null,
+      availableAt: at ? new Date(at).toISOString() : null,
+    });
+    setSaving(false);
+  }
+
+  return (
+    <div className="rounded-lg border border-border/50 bg-background/30 p-3">
+      <p className="mb-2 text-xs font-medium text-cream/70">{copy.msgTitle}</p>
+      <div className="grid gap-2 md:grid-cols-2">
+        <Input value={ar} onChange={(e) => setAr(e.target.value)} placeholder={copy.msgAr} dir="rtl" />
+        <Input value={en} onChange={(e) => setEn(e.target.value)} placeholder={copy.msgEn} dir="ltr" />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <label className="text-xs text-cream/60">{copy.backAt}</label>
+        <Input
+          type="datetime-local"
+          value={at}
+          onChange={(e) => setAt(e.target.value)}
+          className="w-auto"
+        />
+        <Button size="sm" onClick={save} disabled={!dirty || saving}>
+          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {copy.save}
+        </Button>
+      </div>
     </div>
   );
 }
