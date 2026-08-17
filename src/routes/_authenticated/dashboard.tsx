@@ -5,7 +5,7 @@ import {
   Search, Star, StarOff, Building2, FileText, Wallet, ShoppingCart, Package, Boxes, Banknote,
   Receipt, BarChart3, LineChart, PieChart, BookOpen, GraduationCap, Brain, ShieldAlert,
   ClipboardList, Bell, Workflow, Factory, Store, Archive, FileSearch, Library, Leaf, HandCoins,
-  TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail,
+  TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail, Eye,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
