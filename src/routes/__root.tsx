@@ -109,26 +109,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834",
       },
     ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "BMK",
-          alternateName: "BMK Career Simulation",
-          url: "https://careersimulation.org",
-          inLanguage: ["ar", "en"],
-          description:
-            "AI-powered career simulation platform for accounting and finance professionals.",
-          publisher: {
-            "@type": "Organization",
-            name: "BMK",
-            url: "https://careersimulation.org",
-          },
-        }),
-      },
-    ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
@@ -149,6 +129,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           description:
             "Arabic platform for professional simulation and practical training for accountants and finance professionals.",
           slogan: "From Learning to Professional Experience",
+          url: "https://careersimulation.org",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "BMK",
+          alternateName: "BMK Career Simulation",
+          url: "https://careersimulation.org",
+          inLanguage: ["ar", "en"],
+          description:
+            "AI-powered career simulation platform for accounting and finance professionals.",
+          publisher: { "@type": "Organization", name: "BMK", url: "https://careersimulation.org" },
         }),
       },
     ],
