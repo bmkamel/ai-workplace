@@ -158,6 +158,7 @@ import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_
 import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
+import { Route as AuthenticatedAdminPageVisibilityRouteImport } from './routes/_authenticated/admin.page-visibility'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
@@ -993,6 +994,12 @@ const AuthenticatedAdminPermissionsRoute =
     path: '/admin/permissions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminPageVisibilityRoute =
+  AuthenticatedAdminPageVisibilityRouteImport.update({
+    id: '/admin/page-visibility',
+    path: '/admin/page-visibility',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminModulesRoute =
   AuthenticatedAdminModulesRouteImport.update({
     id: '/admin/modules',
@@ -1246,6 +1253,7 @@ export interface FileRoutesByFullPath {
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1414,6 +1422,7 @@ export interface FileRoutesByTo {
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1587,6 +1596,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
+  '/_authenticated/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1760,6 +1770,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/job-grades'
     | '/admin/modules'
+    | '/admin/page-visibility'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -1928,6 +1939,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/job-grades'
     | '/admin/modules'
+    | '/admin/page-visibility'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -2100,6 +2112,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/integrations'
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
+    | '/_authenticated/admin/page-visibility'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/seed-sectors'
@@ -3220,6 +3233,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/page-visibility': {
+      id: '/_authenticated/admin/page-visibility'
+      path: '/admin/page-visibility'
+      fullPath: '/admin/page-visibility'
+      preLoaderRoute: typeof AuthenticatedAdminPageVisibilityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/modules': {
       id: '/_authenticated/admin/modules'
       path: '/admin/modules'
@@ -3683,6 +3703,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
+  AuthenticatedAdminPageVisibilityRoute: typeof AuthenticatedAdminPageVisibilityRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminSeedSectorsRoute: typeof AuthenticatedAdminSeedSectorsRoute
@@ -3803,6 +3824,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
+  AuthenticatedAdminPageVisibilityRoute: AuthenticatedAdminPageVisibilityRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminSeedSectorsRoute: AuthenticatedAdminSeedSectorsRoute,
