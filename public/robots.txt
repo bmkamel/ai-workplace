@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /api/
+
+Sitemap: https://careersimulation.org/sitemap.xml
