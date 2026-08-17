@@ -205,32 +205,38 @@ function PageVisibilityAdmin() {
           </CardHeader>
           <CardContent className="divide-y divide-border/60">
             {list.map((row) => (
-              <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <div className="truncate font-medium text-cream">
-                    {lang === "ar" ? row.label_ar : row.label_en}
+              <div key={row.id} className="space-y-3 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-cream">
+                      {lang === "ar" ? row.label_ar : row.label_en}
+                    </div>
+                    <div className="truncate text-xs text-cream/60">{row.path}</div>
                   </div>
-                  <div className="truncate text-xs text-cream/60">{row.path}</div>
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 text-xs text-cream/80">
+                      <Wrench className="h-3.5 w-3.5" />
+                      {c.maintenance}
+                      <Switch
+                        checked={row.maintenance_mode}
+                        onCheckedChange={(v) => toggle(row, { maintenanceMode: v })}
+                      />
+                    </label>
+                    <label className="flex items-center gap-2 text-xs text-cream/80">
+                      {row.is_visible ? c.visible : c.hidden}
+                      <Switch
+                        checked={row.is_visible}
+                        onCheckedChange={(v) => toggle(row, { isVisible: v })}
+                      />
+                    </label>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <label className="flex items-center gap-2 text-xs text-cream/80">
-                    <Wrench className="h-3.5 w-3.5" />
-                    {c.maintenance}
-                    <Switch
-                      checked={row.maintenance_mode}
-                      onCheckedChange={(v) => toggle(row, { maintenanceMode: v })}
-                    />
-                  </label>
-                  <label className="flex items-center gap-2 text-xs text-cream/80">
-                    {row.is_visible ? c.visible : c.hidden}
-                    <Switch
-                      checked={row.is_visible}
-                      onCheckedChange={(v) => toggle(row, { isVisible: v })}
-                    />
-                  </label>
-                </div>
+                {(!row.is_visible || row.maintenance_mode) && (
+                  <MessageEditor row={row} copy={c} onSave={toggle} />
+                )}
               </div>
             ))}
+
           </CardContent>
         </Card>
       ))}
