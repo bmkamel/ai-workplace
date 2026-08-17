@@ -35,11 +35,16 @@ import {
   BorderStyle,
 } from "docx";
 
+type CvBuilderSearch = { draft?: string; welcome?: "1" };
+
 export const Route = createFileRoute("/cv-builder")({
-  validateSearch: (s: Record<string, unknown>) => ({
-    draft: typeof s.draft === "string" ? s.draft : undefined,
-    welcome: s.welcome === "1" || s.welcome === 1 ? "1" : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): CvBuilderSearch => {
+    const out: CvBuilderSearch = {};
+    if (typeof s.draft === "string") out.draft = s.draft;
+    if (s.welcome === "1" || s.welcome === 1) out.welcome = "1";
+    return out;
+  },
+
   head: () => ({
     meta: [
       { title: "Free CV Builder — صانع السيرة الذاتية — BMK" },
