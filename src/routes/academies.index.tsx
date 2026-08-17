@@ -20,9 +20,43 @@ export const Route = createFileRoute("/academies/")({
         property: "og:description",
         content: "IFRS و IPSAS بشرح مبسّط وتطبيقي داخل بيئة المحاكاة.",
       },
-      { property: "og:url", content: "/academies" },
+      { property: "og:url", content: "https://careersimulation.org/academies" },
     ],
-    links: [{ rel: "canonical", href: "/academies" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/academies" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "أكاديميتا IFRS و IPSAS — BMK",
+          url: "https://careersimulation.org/academies",
+          inLanguage: ["ar", "en"],
+          description:
+            "شرح تفاعلي وتطبيقي لمعايير IFRS و IPSAS مع أمثلة واقعية واختبارات.",
+          hasPart: [
+            {
+              "@type": "Course",
+              name: "IFRS Academy — أكاديمية المعايير الدولية لإعداد التقارير المالية",
+              description:
+                "Interactive IFRS training with worked examples, quizzes and practice labs inside a simulated company.",
+              url: "https://careersimulation.org/academies/ifrs",
+              inLanguage: ["ar", "en"],
+              provider: { "@type": "Organization", name: "BMK", url: "https://careersimulation.org" },
+            },
+            {
+              "@type": "Course",
+              name: "IPSAS Academy — أكاديمية معايير المحاسبة الحكومية",
+              description:
+                "IPSAS and public sector accounting training with government financial statement practice.",
+              url: "https://careersimulation.org/academies/ipsas",
+              inLanguage: ["ar", "en"],
+              provider: { "@type": "Organization", name: "BMK", url: "https://careersimulation.org" },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: AcademiesPage,
 });

@@ -1,0 +1,23 @@
+# BMK — Career Simulation Platform
+
+> BMK turns accounting and finance graduates into job-ready professionals through AI-powered virtual companies, ERP simulators (SAP, Oracle, Dynamics, NetSuite, Odoo), IFRS/IPSAS academies, and verifiable certificates. Content is fully bilingual (Arabic and English).
+
+## Pages
+
+- [Home](/): Overview of the journey from job choice to AI assessment, training plan, virtual workday, and certification.
+- [Academies](/academies): IFRS and IPSAS training tracks with interactive lessons, quizzes, and practice labs.
+- [Career Paths](/career-paths): Role-based roadmaps for accountants, auditors, treasury, payroll, and finance analysts.
+- [Simulation](/simulation): How the virtual company and daily work simulation environment works.
+- [Jobs](/jobs): Live vacancies aggregated from major job sources plus platform-internal roles.
+- [Assessment](/assessment): AI skills assessment that produces a personalized training plan.
+- [CV Builder](/cv-builder): AI-assisted resume builder with ATS scoring.
+- [Chart of Accounts Templates](/coa-templates): Industry-specific chart of accounts templates.
+- [Pricing](/pricing): Subscription plans and what each unlocks.
+- [For Organizations](/for-organizations): Team training and enterprise onboarding programs.
+- [About](/about): Mission, vision, and the team behind BMK.
+- [Contact](/contact): How to reach the BMK team.
+
+## Optional
+
+- [Intellectual Property](/intellectual-property): Ownership and usage terms for BMK content.
+- [Status](/status): Platform availability status.
