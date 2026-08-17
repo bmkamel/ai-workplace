@@ -74,3 +74,13 @@ export function useIsRealAdmin() {
   });
   return Boolean(data);
 }
+
+/**
+ * Admin flag used by gates/nav: turns false while an admin previews the site
+ * as a normal user, so hidden pages behave exactly as users experience them.
+ */
+export function useIsAdmin() {
+  const real = useIsRealAdmin();
+  const { previewAsUser } = usePreviewAsUser();
+  return real && !previewAsUser;
+}
