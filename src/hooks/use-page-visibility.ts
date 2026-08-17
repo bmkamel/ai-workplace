@@ -62,8 +62,8 @@ export function usePageVisibility() {
   return { rows, byPath, stateFor, isHidden, loading: isLoading };
 }
 
-/** Whether the signed-in user is a platform admin (admins bypass every gate). */
-export function useIsAdmin() {
+/** True admin flag, ignoring the preview toggle. */
+export function useIsRealAdmin() {
   const { data } = useQuery({
     queryKey: ["am-i-admin"],
     queryFn: async () => {
