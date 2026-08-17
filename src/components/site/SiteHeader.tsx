@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import bmkLogo from "@/assets/bmk-logo.png";
 import { NotificationsBell } from "@/components/site/NotificationsBell";
 import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
+import { usePageVisibility, useIsAdmin } from "@/hooks/use-page-visibility";
+
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
@@ -39,7 +41,15 @@ export function SiteHeader() {
     { to: "/for-organizations", label: t.nav.organizations },
   ] as const;
 
-  const links = [...primaryLinks, ...secondaryLinks] as const;
+  // Hide links to pages an admin turned off (admins keep seeing everything).
+  const { isHidden } = usePageVisibility();
+  const isAdmin = useIsAdmin();
+  const visible = <T extends { to: string }>(items: readonly T[]) =>
+    isAdmin ? [...items] : items.filter((l) => !isHidden(l.to));
+
+  const navLinks = visible(primaryLinks);
+  const links = visible([...primaryLinks, ...secondaryLinks]);
+
 
 
   return (
@@ -59,7 +69,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1 text-sm">
-          {primaryLinks.map((l) => (
+          {navLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}

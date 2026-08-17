@@ -1,0 +1,47 @@
+import { useQuery } from "@tanstack/react-query";
+import { listPageVisibility, type PageVisibilityRow } from "@/lib/page-visibility.functions";
+import { supabase } from "@/integrations/supabase/client";
+
+export type PageState = { hidden: boolean; maintenance: boolean };
+
+/** Public visibility settings for every registered page (cached 5 minutes). */
+export function usePageVisibility() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["page-visibility"],
+    queryFn: () => listPageVisibility(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const rows: PageVisibilityRow[] = data ?? [];
+  const byPath = new Map(rows.map((r) => [r.path, r]));
+
+  /** Longest matching registered prefix wins, so /erp-sap/fb60 inherits /erp-sap. */
+  function stateFor(pathname: string): PageState {
+    let best: PageVisibilityRow | undefined;
+    for (const r of rows) {
+      if (pathname === r.path || pathname.startsWith(r.path + "/")) {
+        if (!best || r.path.length > best.path.length) best = r;
+      }
+    }
+    return { hidden: best ? !best.is_visible : false, maintenance: best?.maintenance_mode ?? false };
+  }
+
+  function isHidden(pathname: string) {
+    return stateFor(pathname).hidden;
+  }
+
+  return { rows, byPath, stateFor, isHidden, loading: isLoading };
+}
+
+/** Whether the signed-in user is a platform admin (admins bypass every gate). */
+export function useIsAdmin() {
+  const { data } = useQuery({
+    queryKey: ["am-i-admin"],
+    queryFn: async () => {
+      const { data: isAdmin } = await supabase.rpc("am_i_admin");
+      return Boolean(isAdmin);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+  return Boolean(data);
+}

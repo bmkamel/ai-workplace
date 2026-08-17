@@ -5718,6 +5718,42 @@ export type Database = {
           },
         ]
       }
+      page_visibility: {
+        Row: {
+          category: string
+          id: string
+          is_visible: boolean
+          label_ar: string
+          label_en: string
+          maintenance_mode: boolean
+          path: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category?: string
+          id?: string
+          is_visible?: boolean
+          label_ar: string
+          label_en: string
+          maintenance_mode?: boolean
+          path: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string
+          id?: string
+          is_visible?: boolean
+          label_ar?: string
+          label_en?: string
+          maintenance_mode?: boolean
+          path?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       payment_transactions: {
         Row: {
           amount_cents: number

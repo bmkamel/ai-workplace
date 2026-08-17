@@ -20,6 +20,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
+import { PageGate } from "@/components/site/PageGate";
+
 
 function NotFoundComponent() {
   return (
@@ -178,8 +180,11 @@ function RootComponent() {
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <main className="flex-1">
-              <Outlet />
+              <PageGate>
+                <Outlet />
+              </PageGate>
             </main>
+
             <SiteFooter />
           </div>
           <Toaster />
