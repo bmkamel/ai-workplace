@@ -5720,34 +5720,43 @@ export type Database = {
       }
       page_visibility: {
         Row: {
+          available_at: string | null
           category: string
           id: string
           is_visible: boolean
           label_ar: string
           label_en: string
           maintenance_mode: boolean
+          message_ar: string | null
+          message_en: string | null
           path: string
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          available_at?: string | null
           category?: string
           id?: string
           is_visible?: boolean
           label_ar: string
           label_en: string
           maintenance_mode?: boolean
+          message_ar?: string | null
+          message_en?: string | null
           path: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          available_at?: string | null
           category?: string
           id?: string
           is_visible?: boolean
           label_ar?: string
           label_en?: string
           maintenance_mode?: boolean
+          message_ar?: string | null
+          message_en?: string | null
           path?: string
           updated_at?: string
           updated_by?: string | null
