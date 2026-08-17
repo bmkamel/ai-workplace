@@ -321,6 +321,7 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/modules", ar: "سجل الوحدات", en: "Modules", Icon: Database },
     { to: "/admin/audit-logs", ar: "سجل التدقيق", en: "Audit Logs", Icon: FileSearch },
     { to: "/admin/page-visibility", ar: "إدارة ظهور الصفحات", en: "Page Visibility", Icon: Eye, highlight: true },
+    { to: "/admin/content-control", ar: "مركز التحكم بالمحتوى", en: "Content Control", Icon: Database, highlight: true },
   ],
 };
 
