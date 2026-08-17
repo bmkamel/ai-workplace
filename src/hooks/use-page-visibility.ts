@@ -31,7 +31,14 @@ export function usePreviewAsUser() {
 }
 
 
-export type PageState = { hidden: boolean; maintenance: boolean };
+export type PageState = {
+  hidden: boolean;
+  maintenance: boolean;
+  messageAr: string | null;
+  messageEn: string | null;
+  availableAt: string | null;
+  label: { ar: string; en: string } | null;
+};
 
 /** Public visibility settings for every registered page (cached 5 minutes). */
 export function usePageVisibility() {
@@ -52,7 +59,14 @@ export function usePageVisibility() {
         if (!best || r.path.length > best.path.length) best = r;
       }
     }
-    return { hidden: best ? !best.is_visible : false, maintenance: best?.maintenance_mode ?? false };
+    return {
+      hidden: best ? !best.is_visible : false,
+      maintenance: best?.maintenance_mode ?? false,
+      messageAr: best?.message_ar ?? null,
+      messageEn: best?.message_en ?? null,
+      availableAt: best?.available_at ?? null,
+      label: best ? { ar: best.label_ar, en: best.label_en } : null,
+    };
   }
 
   function isHidden(pathname: string) {

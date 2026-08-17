@@ -9,6 +9,9 @@ export type PageVisibilityRow = {
   category: string;
   is_visible: boolean;
   maintenance_mode: boolean;
+  message_ar: string | null;
+  message_en: string | null;
+  available_at: string | null;
   updated_at: string;
 };
 
@@ -34,7 +37,7 @@ export const listPageVisibility = createServerFn({ method: "GET" }).handler(asyn
   const supabase = await publicClient();
   const { data, error } = await supabase
     .from("page_visibility")
-    .select("id, path, label_ar, label_en, category, is_visible, maintenance_mode, updated_at")
+    .select("id, path, label_ar, label_en, category, is_visible, maintenance_mode, message_ar, message_en, available_at, updated_at")
     .order("category", { ascending: true })
     .order("path", { ascending: true });
   if (error) throw error;
@@ -44,7 +47,16 @@ export const listPageVisibility = createServerFn({ method: "GET" }).handler(asyn
 /** Admin only: toggle a page on/off or into maintenance mode. */
 export const updatePageVisibility = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { path: string; isVisible?: boolean; maintenanceMode?: boolean }) => d)
+  .inputValidator(
+    (d: {
+      path: string;
+      isVisible?: boolean;
+      maintenanceMode?: boolean;
+      messageAr?: string | null;
+      messageEn?: string | null;
+      availableAt?: string | null;
+    }) => d,
+  )
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("am_i_admin");
     if (!isAdmin) throw new Error("Forbidden");
@@ -54,9 +66,15 @@ export const updatePageVisibility = createServerFn({ method: "POST" })
       updated_by: string;
       is_visible?: boolean;
       maintenance_mode?: boolean;
+      message_ar?: string | null;
+      message_en?: string | null;
+      available_at?: string | null;
     } = { updated_at: new Date().toISOString(), updated_by: context.userId };
     if (typeof data.isVisible === "boolean") patch.is_visible = data.isVisible;
     if (typeof data.maintenanceMode === "boolean") patch.maintenance_mode = data.maintenanceMode;
+    if (data.messageAr !== undefined) patch.message_ar = data.messageAr || null;
+    if (data.messageEn !== undefined) patch.message_en = data.messageEn || null;
+    if (data.availableAt !== undefined) patch.available_at = data.availableAt || null;
 
 
     const { error } = await context.supabase.from("page_visibility").update(patch).eq("path", data.path);
