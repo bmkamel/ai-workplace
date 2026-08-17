@@ -165,6 +165,7 @@ import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
 import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
+import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
@@ -178,6 +179,7 @@ import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
+import { Route as ApiPublicCronWeeklyReviewRouteImport } from './routes/api/public/cron/weekly-review'
 import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
 import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
@@ -1036,6 +1038,12 @@ const AuthenticatedAdminDepartmentsRoute =
     path: '/admin/departments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminContentControlRoute =
+  AuthenticatedAdminContentControlRouteImport.update({
+    id: '/admin/content-control',
+    path: '/admin/content-control',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminContentRoute =
   AuthenticatedAdminContentRouteImport.update({
     id: '/admin/content',
@@ -1111,6 +1119,12 @@ const ApiPublicHooksDailyTasksRoute =
   ApiPublicHooksDailyTasksRouteImport.update({
     id: '/api/public/hooks/daily-tasks',
     path: '/api/public/hooks/daily-tasks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCronWeeklyReviewRoute =
+  ApiPublicCronWeeklyReviewRouteImport.update({
+    id: '/api/public/cron/weekly-review',
+    path: '/api/public/cron/weekly-review',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicCronPerformanceReviewsRoute =
@@ -1255,6 +1269,7 @@ export interface FileRoutesByFullPath {
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1302,6 +1317,7 @@ export interface FileRoutesByFullPath {
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
+  '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -1425,6 +1441,7 @@ export interface FileRoutesByTo {
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1472,6 +1489,7 @@ export interface FileRoutesByTo {
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
+  '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -1600,6 +1618,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
   '/_authenticated/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1647,6 +1666,7 @@ export interface FileRoutesById {
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
   '/api/public/cron/daily-case-study': typeof ApiPublicCronDailyCaseStudyRoute
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
+  '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -1775,6 +1795,7 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/content'
+    | '/admin/content-control'
     | '/admin/departments'
     | '/admin/industry-coa'
     | '/admin/integrations'
@@ -1822,6 +1843,7 @@ export interface FileRouteTypes {
     | '/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
     | '/api/public/cron/performance-reviews'
+    | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
@@ -1945,6 +1967,7 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/competencies'
     | '/admin/content'
+    | '/admin/content-control'
     | '/admin/departments'
     | '/admin/industry-coa'
     | '/admin/integrations'
@@ -1992,6 +2015,7 @@ export interface FileRouteTypes {
     | '/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
     | '/api/public/cron/performance-reviews'
+    | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
     | '/api/public/webhooks/stripe'
   id:
@@ -2119,6 +2143,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/competencies'
     | '/_authenticated/admin/content'
+    | '/_authenticated/admin/content-control'
     | '/_authenticated/admin/departments'
     | '/_authenticated/admin/industry-coa'
     | '/_authenticated/admin/integrations'
@@ -2166,6 +2191,7 @@ export interface FileRouteTypes {
     | '/_authenticated/interview/$id/scorecard'
     | '/api/public/cron/daily-case-study'
     | '/api/public/cron/performance-reviews'
+    | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
@@ -2197,6 +2223,7 @@ export interface RootRouteChildren {
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
   ApiPublicCronDailyCaseStudyRoute: typeof ApiPublicCronDailyCaseStudyRoute
   ApiPublicCronPerformanceReviewsRoute: typeof ApiPublicCronPerformanceReviewsRoute
+  ApiPublicCronWeeklyReviewRoute: typeof ApiPublicCronWeeklyReviewRoute
   ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
@@ -3295,6 +3322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDepartmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/content-control': {
+      id: '/_authenticated/admin/content-control'
+      path: '/admin/content-control'
+      fullPath: '/admin/content-control'
+      preLoaderRoute: typeof AuthenticatedAdminContentControlRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/content': {
       id: '/_authenticated/admin/content'
       path: '/admin/content'
@@ -3384,6 +3418,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/daily-tasks'
       fullPath: '/api/public/hooks/daily-tasks'
       preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/weekly-review': {
+      id: '/api/public/cron/weekly-review'
+      path: '/api/public/cron/weekly-review'
+      fullPath: '/api/public/cron/weekly-review'
+      preLoaderRoute: typeof ApiPublicCronWeeklyReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/performance-reviews': {
@@ -3718,6 +3759,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminContentControlRoute: typeof AuthenticatedAdminContentControlRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
   AuthenticatedAdminIndustryCoaRoute: typeof AuthenticatedAdminIndustryCoaRoute
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
@@ -3839,6 +3881,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminContentControlRoute: AuthenticatedAdminContentControlRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
   AuthenticatedAdminIndustryCoaRoute: AuthenticatedAdminIndustryCoaRoute,
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
@@ -3932,6 +3975,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
   ApiPublicCronDailyCaseStudyRoute: ApiPublicCronDailyCaseStudyRoute,
   ApiPublicCronPerformanceReviewsRoute: ApiPublicCronPerformanceReviewsRoute,
+  ApiPublicCronWeeklyReviewRoute: ApiPublicCronWeeklyReviewRoute,
   ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }

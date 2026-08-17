@@ -829,6 +829,90 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_runs: {
+        Row: {
+          error: string | null
+          finished_at: string | null
+          id: string
+          items_processed: number
+          job_key: string
+          report: Json
+          started_at: string
+          status: string
+        }
+        Insert: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          items_processed?: number
+          job_key: string
+          report?: Json
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          items_processed?: number
+          job_key?: string
+          report?: Json
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      automation_settings: {
+        Row: {
+          auto_publish_standards: boolean
+          auto_translation: boolean
+          id: number
+          is_paused: boolean
+          last_run_at: string | null
+          lease_until: string | null
+          low_risk_auto_updates: boolean
+          notifications: boolean
+          pause_reason: string | null
+          seo_improvements: boolean
+          standards_monitoring: boolean
+          updated_at: string
+          weekly_content_review: boolean
+          weekly_report: boolean
+        }
+        Insert: {
+          auto_publish_standards?: boolean
+          auto_translation?: boolean
+          id?: number
+          is_paused?: boolean
+          last_run_at?: string | null
+          lease_until?: string | null
+          low_risk_auto_updates?: boolean
+          notifications?: boolean
+          pause_reason?: string | null
+          seo_improvements?: boolean
+          standards_monitoring?: boolean
+          updated_at?: string
+          weekly_content_review?: boolean
+          weekly_report?: boolean
+        }
+        Update: {
+          auto_publish_standards?: boolean
+          auto_translation?: boolean
+          id?: number
+          is_paused?: boolean
+          last_run_at?: string | null
+          lease_until?: string | null
+          low_risk_auto_updates?: boolean
+          notifications?: boolean
+          pause_reason?: string | null
+          seo_improvements?: boolean
+          standards_monitoring?: boolean
+          updated_at?: string
+          weekly_content_review?: boolean
+          weekly_report?: boolean
+        }
+        Relationships: []
+      }
       bank_statement_lines: {
         Row: {
           created_at: string
@@ -1631,6 +1715,196 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      content_activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          content_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          new_status: string | null
+          old_status: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          content_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          content_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_activity_log_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_items: {
+        Row: {
+          ar_enabled: boolean
+          body_ar: string | null
+          body_en: string | null
+          content_type: string
+          created_at: string
+          created_by: string | null
+          display_order: number
+          en_enabled: boolean
+          freshness_score: number
+          id: string
+          is_featured: boolean
+          is_visible: boolean
+          last_reviewed_at: string | null
+          og_image_url: string | null
+          publish_at: string | null
+          route_path: string | null
+          search_index: boolean
+          seo_description_ar: string | null
+          seo_description_en: string | null
+          seo_title_ar: string | null
+          seo_title_en: string | null
+          show_in_nav: boolean
+          show_on_homepage: boolean
+          slug: string
+          source_url: string | null
+          standard_code: string | null
+          status: string
+          summary_ar: string | null
+          summary_en: string | null
+          title_ar: string
+          title_en: string
+          unpublish_at: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          ar_enabled?: boolean
+          body_ar?: string | null
+          body_en?: string | null
+          content_type: string
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          en_enabled?: boolean
+          freshness_score?: number
+          id?: string
+          is_featured?: boolean
+          is_visible?: boolean
+          last_reviewed_at?: string | null
+          og_image_url?: string | null
+          publish_at?: string | null
+          route_path?: string | null
+          search_index?: boolean
+          seo_description_ar?: string | null
+          seo_description_en?: string | null
+          seo_title_ar?: string | null
+          seo_title_en?: string | null
+          show_in_nav?: boolean
+          show_on_homepage?: boolean
+          slug: string
+          source_url?: string | null
+          standard_code?: string | null
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          title_ar?: string
+          title_en?: string
+          unpublish_at?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          ar_enabled?: boolean
+          body_ar?: string | null
+          body_en?: string | null
+          content_type?: string
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          en_enabled?: boolean
+          freshness_score?: number
+          id?: string
+          is_featured?: boolean
+          is_visible?: boolean
+          last_reviewed_at?: string | null
+          og_image_url?: string | null
+          publish_at?: string | null
+          route_path?: string | null
+          search_index?: boolean
+          seo_description_ar?: string | null
+          seo_description_en?: string | null
+          seo_title_ar?: string | null
+          seo_title_en?: string | null
+          show_in_nav?: boolean
+          show_on_homepage?: boolean
+          slug?: string
+          source_url?: string | null
+          standard_code?: string | null
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          title_ar?: string
+          title_en?: string
+          unpublish_at?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      content_versions: {
+        Row: {
+          content_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          snapshot: Json
+          version: number
+        }
+        Insert: {
+          content_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          content_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_versions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contract_obligations: {
         Row: {
@@ -6507,6 +6781,81 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_findings: {
+        Row: {
+          detected_at: string
+          id: string
+          issue_key: string
+          message_ar: string
+          message_en: string
+          page_path: string
+          severity: string
+          status: string
+        }
+        Insert: {
+          detected_at?: string
+          id?: string
+          issue_key: string
+          message_ar?: string
+          message_en?: string
+          page_path: string
+          severity?: string
+          status?: string
+        }
+        Update: {
+          detected_at?: string
+          id?: string
+          issue_key?: string
+          message_ar?: string
+          message_en?: string
+          page_path?: string
+          severity?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      seo_keywords: {
+        Row: {
+          created_at: string
+          difficulty: number | null
+          id: string
+          intent: string
+          keyword: string
+          language: string
+          notes: string | null
+          priority: string
+          status: string
+          target_page: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          intent?: string
+          keyword: string
+          language?: string
+          notes?: string | null
+          priority?: string
+          status?: string
+          target_page?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          intent?: string
+          keyword?: string
+          language?: string
+          notes?: string | null
+          priority?: string
+          status?: string
+          target_page?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       simulation_scenarios: {
         Row: {
           category: string
@@ -6686,6 +7035,155 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      standards_registry: {
+        Row: {
+          created_at: string
+          current_version: string
+          effective_date: string | null
+          framework: string
+          id: string
+          last_checked_at: string | null
+          name_ar: string
+          name_en: string
+          official_source_url: string | null
+          published_date: string | null
+          standard_code: string
+          status: string
+          summary_ar: string | null
+          summary_en: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_version?: string
+          effective_date?: string | null
+          framework: string
+          id?: string
+          last_checked_at?: string | null
+          name_ar?: string
+          name_en?: string
+          official_source_url?: string | null
+          published_date?: string | null
+          standard_code: string
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_version?: string
+          effective_date?: string | null
+          framework?: string
+          id?: string
+          last_checked_at?: string | null
+          name_ar?: string
+          name_en?: string
+          official_source_url?: string | null
+          published_date?: string | null
+          standard_code?: string
+          status?: string
+          summary_ar?: string | null
+          summary_en?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      standards_sources: {
+        Row: {
+          country: string | null
+          created_at: string
+          framework: string | null
+          id: string
+          is_active: boolean
+          language: string
+          last_checked_at: string | null
+          last_success_at: string | null
+          organization: string
+          priority: number
+          source_type: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          framework?: string | null
+          id?: string
+          is_active?: boolean
+          language?: string
+          last_checked_at?: string | null
+          last_success_at?: string | null
+          organization: string
+          priority?: number
+          source_type?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          framework?: string | null
+          id?: string
+          is_active?: boolean
+          language?: string
+          last_checked_at?: string | null
+          last_success_at?: string | null
+          organization?: string
+          priority?: number
+          source_type?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      standards_versions: {
+        Row: {
+          archived_at: string | null
+          change_summary_ar: string | null
+          change_summary_en: string | null
+          created_at: string
+          effective_date: string | null
+          id: string
+          is_current: boolean
+          source_url: string | null
+          standard_id: string
+          version: string
+        }
+        Insert: {
+          archived_at?: string | null
+          change_summary_ar?: string | null
+          change_summary_en?: string | null
+          created_at?: string
+          effective_date?: string | null
+          id?: string
+          is_current?: boolean
+          source_url?: string | null
+          standard_id: string
+          version: string
+        }
+        Update: {
+          archived_at?: string | null
+          change_summary_ar?: string | null
+          change_summary_en?: string | null
+          created_at?: string
+          effective_date?: string | null
+          id?: string
+          is_current?: boolean
+          source_url?: string | null
+          standard_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "standards_versions_standard_id_fkey"
+            columns: ["standard_id"]
+            isOneToOne: false
+            referencedRelation: "standards_registry"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscription_plans: {
         Row: {
@@ -6913,6 +7411,68 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "treasury_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      update_queue: {
+        Row: {
+          ai_draft: string | null
+          confidence: number | null
+          content_id: string | null
+          created_at: string
+          id: string
+          priority: string
+          reason_ar: string
+          reason_en: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          risk_level: string
+          source_url: string | null
+          standard_code: string | null
+          status: string
+          target_ref: string | null
+        }
+        Insert: {
+          ai_draft?: string | null
+          confidence?: number | null
+          content_id?: string | null
+          created_at?: string
+          id?: string
+          priority?: string
+          reason_ar?: string
+          reason_en?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: string
+          source_url?: string | null
+          standard_code?: string | null
+          status?: string
+          target_ref?: string | null
+        }
+        Update: {
+          ai_draft?: string | null
+          confidence?: number | null
+          content_id?: string | null
+          created_at?: string
+          id?: string
+          priority?: string
+          reason_ar?: string
+          reason_en?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          risk_level?: string
+          source_url?: string | null
+          standard_code?: string | null
+          status?: string
+          target_ref?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "update_queue_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
             referencedColumns: ["id"]
           },
         ]
