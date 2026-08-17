@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import bmkLogo from "@/assets/bmk-logo.png";
 import { NotificationsBell } from "@/components/site/NotificationsBell";
 import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
+import { usePageVisibility, useIsAdmin } from "@/hooks/use-page-visibility";
+
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
