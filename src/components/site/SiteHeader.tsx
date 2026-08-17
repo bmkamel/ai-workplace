@@ -69,7 +69,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1 text-sm">
-          {primaryLinks.map((l) => (
+          {navLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
