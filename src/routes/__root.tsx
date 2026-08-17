@@ -20,6 +20,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
+import { PageGate } from "@/components/site/PageGate";
+
 
 function NotFoundComponent() {
   return (
