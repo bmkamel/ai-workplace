@@ -69,6 +69,17 @@ function PageVisibilityAdmin() {
     queryFn: () => listPageVisibility(),
   });
 
+  // Register any page added to the code registry since the last visit.
+  useEffect(() => {
+    if (!isAdmin) return;
+    syncPageVisibility({})
+      .then((r) => {
+        if (r.added) qc.invalidateQueries({ queryKey: ["page-visibility"] });
+      })
+      .catch(() => {});
+  }, [isAdmin, qc]);
+
+
   const rows: PageVisibilityRow[] = useMemo(() => data ?? [], [data]);
 
   const filtered = useMemo(() => {
