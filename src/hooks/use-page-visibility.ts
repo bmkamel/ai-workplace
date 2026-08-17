@@ -1,6 +1,35 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { listPageVisibility, type PageVisibilityRow } from "@/lib/page-visibility.functions";
 import { supabase } from "@/integrations/supabase/client";
+
+const PREVIEW_KEY = "bmk:preview-as-user";
+const PREVIEW_EVENT = "bmk:preview-as-user-changed";
+
+/** Admin-only "view as normal user" toggle (session scoped, no data is changed). */
+export function usePreviewAsUser() {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const read = () => setEnabled(sessionStorage.getItem(PREVIEW_KEY) === "1");
+    read();
+    window.addEventListener(PREVIEW_EVENT, read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener(PREVIEW_EVENT, read);
+      window.removeEventListener("storage", read);
+    };
+  }, []);
+
+  const setPreview = (on: boolean) => {
+    if (on) sessionStorage.setItem(PREVIEW_KEY, "1");
+    else sessionStorage.removeItem(PREVIEW_KEY);
+    window.dispatchEvent(new Event(PREVIEW_EVENT));
+  };
+
+  return { previewAsUser: enabled, setPreviewAsUser: setPreview };
+}
+
 
 export type PageState = { hidden: boolean; maintenance: boolean };
 
