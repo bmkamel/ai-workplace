@@ -39,7 +39,15 @@ export function SiteHeader() {
     { to: "/for-organizations", label: t.nav.organizations },
   ] as const;
 
-  const links = [...primaryLinks, ...secondaryLinks] as const;
+  // Hide links to pages an admin turned off (admins keep seeing everything).
+  const { isHidden } = usePageVisibility();
+  const isAdmin = useIsAdmin();
+  const visible = <T extends { to: string }>(items: readonly T[]) =>
+    isAdmin ? [...items] : items.filter((l) => !isHidden(l.to));
+
+  const navLinks = visible(primaryLinks);
+  const links = visible([...primaryLinks, ...secondaryLinks]);
+
 
 
   return (
