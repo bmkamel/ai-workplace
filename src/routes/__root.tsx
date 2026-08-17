@@ -21,6 +21,7 @@ import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
+import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
 
 
 function NotFoundComponent() {
@@ -188,6 +189,7 @@ function RootComponent() {
             <SiteFooter />
           </div>
           <Toaster />
+          <PreviewModeBanner />
           <DiagOverlay />
           <SelectionReader />
         </ThemeProvider>
