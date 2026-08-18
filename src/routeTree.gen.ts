@@ -156,6 +156,7 @@ import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
 import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_authenticated/admin.standard-videos'
+import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticated/admin.seo'
 import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
@@ -164,6 +165,7 @@ import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
 import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
+import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
 import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
@@ -175,6 +177,7 @@ import { Route as AuthenticatedAdminApprovalMatrixRouteImport } from './routes/_
 import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
 import { Route as AuthenticatedAdminAiProvidersRouteImport } from './routes/_authenticated/admin.ai-providers'
 import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
+import { Route as AuthenticatedAdminAiContentRouteImport } from './routes/_authenticated/admin.ai-content'
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
@@ -984,6 +987,11 @@ const AuthenticatedAdminStandardVideosRoute =
     path: '/admin/standard-videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminSeoRoute = AuthenticatedAdminSeoRouteImport.update({
+  id: '/admin/seo',
+  path: '/admin/seo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminSeedSectorsRoute =
   AuthenticatedAdminSeedSectorsRouteImport.update({
     id: '/admin/seed-sectors',
@@ -1030,6 +1038,12 @@ const AuthenticatedAdminIndustryCoaRoute =
   AuthenticatedAdminIndustryCoaRouteImport.update({
     id: '/admin/industry-coa',
     path: '/admin/industry-coa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminGrowthRoute =
+  AuthenticatedAdminGrowthRouteImport.update({
+    id: '/admin/growth',
+    path: '/admin/growth',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminDepartmentsRoute =
@@ -1096,6 +1110,12 @@ const AuthenticatedAdminAiGatewayLogsRoute =
   AuthenticatedAdminAiGatewayLogsRouteImport.update({
     id: '/admin/ai-gateway-logs',
     path: '/admin/ai-gateway-logs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAiContentRoute =
+  AuthenticatedAdminAiContentRouteImport.update({
+    id: '/admin/ai-content',
+    path: '/admin/ai-content',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminAiAgentsRoute =
@@ -1260,6 +1280,7 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof JobsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
@@ -1271,6 +1292,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
@@ -1279,6 +1301,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1432,6 +1455,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof JobsIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
   '/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
@@ -1443,6 +1467,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
@@ -1451,6 +1476,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1609,6 +1635,7 @@ export interface FileRoutesById {
   '/jobs/': typeof JobsIndexRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
+  '/_authenticated/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
   '/_authenticated/admin/ai-gateway-logs': typeof AuthenticatedAdminAiGatewayLogsRoute
   '/_authenticated/admin/ai-providers': typeof AuthenticatedAdminAiProvidersRoute
   '/_authenticated/admin/ai-skills': typeof AuthenticatedAdminAiSkillsRoute
@@ -1620,6 +1647,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/_authenticated/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/_authenticated/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
@@ -1628,6 +1656,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/_authenticated/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/_authenticated/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/_authenticated/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1786,6 +1815,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/academy/$slug'
     | '/admin/ai-agents'
+    | '/admin/ai-content'
     | '/admin/ai-gateway-logs'
     | '/admin/ai-providers'
     | '/admin/ai-skills'
@@ -1797,6 +1827,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
+    | '/admin/growth'
     | '/admin/industry-coa'
     | '/admin/integrations'
     | '/admin/job-grades'
@@ -1805,6 +1836,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
+    | '/admin/seo'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -1958,6 +1990,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/academy/$slug'
     | '/admin/ai-agents'
+    | '/admin/ai-content'
     | '/admin/ai-gateway-logs'
     | '/admin/ai-providers'
     | '/admin/ai-skills'
@@ -1969,6 +2002,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
+    | '/admin/growth'
     | '/admin/industry-coa'
     | '/admin/integrations'
     | '/admin/job-grades'
@@ -1977,6 +2011,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
+    | '/admin/seo'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -2134,6 +2169,7 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
+    | '/_authenticated/admin/ai-content'
     | '/_authenticated/admin/ai-gateway-logs'
     | '/_authenticated/admin/ai-providers'
     | '/_authenticated/admin/ai-skills'
@@ -2145,6 +2181,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/content-control'
     | '/_authenticated/admin/departments'
+    | '/_authenticated/admin/growth'
     | '/_authenticated/admin/industry-coa'
     | '/_authenticated/admin/integrations'
     | '/_authenticated/admin/job-grades'
@@ -2153,6 +2190,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/seed-sectors'
+    | '/_authenticated/admin/seo'
     | '/_authenticated/admin/standard-videos'
     | '/_authenticated/admin/standards'
     | '/_authenticated/admin/users'
@@ -3259,6 +3297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStandardVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/seo': {
+      id: '/_authenticated/admin/seo'
+      path: '/admin/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AuthenticatedAdminSeoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/seed-sectors': {
       id: '/_authenticated/admin/seed-sectors'
       path: '/admin/seed-sectors'
@@ -3313,6 +3358,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/industry-coa'
       fullPath: '/admin/industry-coa'
       preLoaderRoute: typeof AuthenticatedAdminIndustryCoaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/growth': {
+      id: '/_authenticated/admin/growth'
+      path: '/admin/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AuthenticatedAdminGrowthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/departments': {
@@ -3390,6 +3442,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/ai-gateway-logs'
       fullPath: '/admin/ai-gateway-logs'
       preLoaderRoute: typeof AuthenticatedAdminAiGatewayLogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/ai-content': {
+      id: '/_authenticated/admin/ai-content'
+      path: '/admin/ai-content'
+      fullPath: '/admin/ai-content'
+      preLoaderRoute: typeof AuthenticatedAdminAiContentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/ai-agents': {
@@ -3750,6 +3809,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWorkforceRoute: typeof AuthenticatedWorkforceRouteWithChildren
   AuthenticatedAcademySlugRoute: typeof AuthenticatedAcademySlugRoute
   AuthenticatedAdminAiAgentsRoute: typeof AuthenticatedAdminAiAgentsRoute
+  AuthenticatedAdminAiContentRoute: typeof AuthenticatedAdminAiContentRoute
   AuthenticatedAdminAiGatewayLogsRoute: typeof AuthenticatedAdminAiGatewayLogsRoute
   AuthenticatedAdminAiProvidersRoute: typeof AuthenticatedAdminAiProvidersRoute
   AuthenticatedAdminAiSkillsRoute: typeof AuthenticatedAdminAiSkillsRoute
@@ -3761,6 +3821,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminContentControlRoute: typeof AuthenticatedAdminContentControlRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
+  AuthenticatedAdminGrowthRoute: typeof AuthenticatedAdminGrowthRoute
   AuthenticatedAdminIndustryCoaRoute: typeof AuthenticatedAdminIndustryCoaRoute
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
@@ -3769,6 +3830,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminSeedSectorsRoute: typeof AuthenticatedAdminSeedSectorsRoute
+  AuthenticatedAdminSeoRoute: typeof AuthenticatedAdminSeoRoute
   AuthenticatedAdminStandardVideosRoute: typeof AuthenticatedAdminStandardVideosRoute
   AuthenticatedAdminStandardsRoute: typeof AuthenticatedAdminStandardsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
@@ -3872,6 +3934,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWorkforceRoute: AuthenticatedWorkforceRouteWithChildren,
   AuthenticatedAcademySlugRoute: AuthenticatedAcademySlugRoute,
   AuthenticatedAdminAiAgentsRoute: AuthenticatedAdminAiAgentsRoute,
+  AuthenticatedAdminAiContentRoute: AuthenticatedAdminAiContentRoute,
   AuthenticatedAdminAiGatewayLogsRoute: AuthenticatedAdminAiGatewayLogsRoute,
   AuthenticatedAdminAiProvidersRoute: AuthenticatedAdminAiProvidersRoute,
   AuthenticatedAdminAiSkillsRoute: AuthenticatedAdminAiSkillsRoute,
@@ -3883,6 +3946,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminContentControlRoute: AuthenticatedAdminContentControlRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
+  AuthenticatedAdminGrowthRoute: AuthenticatedAdminGrowthRoute,
   AuthenticatedAdminIndustryCoaRoute: AuthenticatedAdminIndustryCoaRoute,
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
@@ -3891,6 +3955,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminSeedSectorsRoute: AuthenticatedAdminSeedSectorsRoute,
+  AuthenticatedAdminSeoRoute: AuthenticatedAdminSeoRoute,
   AuthenticatedAdminStandardVideosRoute: AuthenticatedAdminStandardVideosRoute,
   AuthenticatedAdminStandardsRoute: AuthenticatedAdminStandardsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
