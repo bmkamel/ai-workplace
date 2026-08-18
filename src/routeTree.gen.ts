@@ -156,6 +156,7 @@ import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
 import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_authenticated/admin.standard-videos'
+import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticated/admin.seo'
 import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
@@ -984,6 +985,11 @@ const AuthenticatedAdminStandardVideosRoute =
     path: '/admin/standard-videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminSeoRoute = AuthenticatedAdminSeoRouteImport.update({
+  id: '/admin/seo',
+  path: '/admin/seo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminSeedSectorsRoute =
   AuthenticatedAdminSeedSectorsRouteImport.update({
     id: '/admin/seed-sectors',
@@ -1279,6 +1285,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1451,6 +1458,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1628,6 +1636,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
+  '/_authenticated/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/_authenticated/admin/standard-videos': typeof AuthenticatedAdminStandardVideosRoute
   '/_authenticated/admin/standards': typeof AuthenticatedAdminStandardsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -1805,6 +1814,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
+    | '/admin/seo'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -1977,6 +1987,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
+    | '/admin/seo'
     | '/admin/standard-videos'
     | '/admin/standards'
     | '/admin/users'
@@ -2153,6 +2164,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/seed-sectors'
+    | '/_authenticated/admin/seo'
     | '/_authenticated/admin/standard-videos'
     | '/_authenticated/admin/standards'
     | '/_authenticated/admin/users'
@@ -3259,6 +3271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStandardVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/seo': {
+      id: '/_authenticated/admin/seo'
+      path: '/admin/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AuthenticatedAdminSeoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/seed-sectors': {
       id: '/_authenticated/admin/seed-sectors'
       path: '/admin/seed-sectors'
@@ -3769,6 +3788,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminSeedSectorsRoute: typeof AuthenticatedAdminSeedSectorsRoute
+  AuthenticatedAdminSeoRoute: typeof AuthenticatedAdminSeoRoute
   AuthenticatedAdminStandardVideosRoute: typeof AuthenticatedAdminStandardVideosRoute
   AuthenticatedAdminStandardsRoute: typeof AuthenticatedAdminStandardsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
@@ -3891,6 +3911,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminSeedSectorsRoute: AuthenticatedAdminSeedSectorsRoute,
+  AuthenticatedAdminSeoRoute: AuthenticatedAdminSeoRoute,
   AuthenticatedAdminStandardVideosRoute: AuthenticatedAdminStandardVideosRoute,
   AuthenticatedAdminStandardsRoute: AuthenticatedAdminStandardsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
