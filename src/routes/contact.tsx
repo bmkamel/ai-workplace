@@ -8,9 +8,8 @@ import { PageHeader, Section } from "@/components/site/Section";
 import { submitContact } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    plan: typeof search.plan === "string" ? search.plan : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { plan?: string } =>
+    typeof search.plan === "string" && search.plan ? { plan: search.plan } : {},
   head: () => ({
     meta: [
       { title: "تواصل معنا — BMK" },
