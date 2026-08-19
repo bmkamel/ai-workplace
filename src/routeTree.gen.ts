@@ -169,6 +169,7 @@ import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
 import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
+import { Route as AuthenticatedAdminContactSubmissionsRouteImport } from './routes/_authenticated/admin.contact-submissions'
 import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
 import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
@@ -1064,6 +1065,12 @@ const AuthenticatedAdminContentRoute =
     path: '/admin/content',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminContactSubmissionsRoute =
+  AuthenticatedAdminContactSubmissionsRouteImport.update({
+    id: '/admin/contact-submissions',
+    path: '/admin/contact-submissions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminCompetenciesRoute =
   AuthenticatedAdminCompetenciesRouteImport.update({
     id: '/admin/competencies',
@@ -1289,6 +1296,7 @@ export interface FileRoutesByFullPath {
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/admin/contact-submissions': typeof AuthenticatedAdminContactSubmissionsRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
@@ -1464,6 +1472,7 @@ export interface FileRoutesByTo {
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/admin/contact-submissions': typeof AuthenticatedAdminContactSubmissionsRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
@@ -1644,6 +1653,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/competencies': typeof AuthenticatedAdminCompetenciesRoute
+  '/_authenticated/admin/contact-submissions': typeof AuthenticatedAdminContactSubmissionsRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
@@ -1824,6 +1834,7 @@ export interface FileRouteTypes {
     | '/admin/branding'
     | '/admin/companies'
     | '/admin/competencies'
+    | '/admin/contact-submissions'
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
@@ -1999,6 +2010,7 @@ export interface FileRouteTypes {
     | '/admin/branding'
     | '/admin/companies'
     | '/admin/competencies'
+    | '/admin/contact-submissions'
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
@@ -2178,6 +2190,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/branding'
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/competencies'
+    | '/_authenticated/admin/contact-submissions'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/content-control'
     | '/_authenticated/admin/departments'
@@ -3388,6 +3401,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/contact-submissions': {
+      id: '/_authenticated/admin/contact-submissions'
+      path: '/admin/contact-submissions'
+      fullPath: '/admin/contact-submissions'
+      preLoaderRoute: typeof AuthenticatedAdminContactSubmissionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/competencies': {
       id: '/_authenticated/admin/competencies'
       path: '/admin/competencies'
@@ -3818,6 +3838,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompetenciesRoute: typeof AuthenticatedAdminCompetenciesRoute
+  AuthenticatedAdminContactSubmissionsRoute: typeof AuthenticatedAdminContactSubmissionsRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminContentControlRoute: typeof AuthenticatedAdminContentControlRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
@@ -3943,6 +3964,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompetenciesRoute: AuthenticatedAdminCompetenciesRoute,
+  AuthenticatedAdminContactSubmissionsRoute:
+    AuthenticatedAdminContactSubmissionsRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminContentControlRoute: AuthenticatedAdminContentControlRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
