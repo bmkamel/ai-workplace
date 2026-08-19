@@ -25,8 +25,8 @@ export const submitContact = createServerFn({ method: "POST" })
     // Resolve the visitor if a bearer token is present (optional).
     let userId: string | null = null;
     try {
-      const { getRequestHeader } = await import("@tanstack/react-start/server");
-      const auth = getRequestHeader("authorization");
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const auth = getRequest().headers.get("authorization");
       const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
       if (token) {
         const { data: u } = await supabaseAdmin.auth.getUser(token);
