@@ -1716,6 +1716,54 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          locale: string
+          message: string
+          name: string
+          organization: string | null
+          plan_code: string | null
+          source_path: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          locale?: string
+          message: string
+          name: string
+          organization?: string | null
+          plan_code?: string | null
+          source_path?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          locale?: string
+          message?: string
+          name?: string
+          organization?: string | null
+          plan_code?: string | null
+          source_path?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       content_activity_log: {
         Row: {
           action: string

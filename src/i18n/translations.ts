@@ -297,7 +297,7 @@ const _translations = {
       organization: "الجهة (اختياري)",
       message: "رسالتك",
       send: "إرسال",
-      note: "هذا نموذج تجريبي — لن يتم إرسال البيانات في هذه المرحلة.",
+      note: "سنستخدم بياناتك فقط للرد على طلبك.",
     },
     footer: {
       rights: "جميع الحقوق محفوظة",
@@ -601,7 +601,7 @@ const _translations = {
       organization: "Organization (optional)",
       message: "Your message",
       send: "Send",
-      note: "This is a demo form — data is not submitted at this stage.",
+      note: "We'll only use your details to respond to your request.",
     },
     footer: {
       rights: "All rights reserved",

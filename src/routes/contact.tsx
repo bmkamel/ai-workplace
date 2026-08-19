@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Send, Check } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Send, Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
+import { submitContact } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): { plan?: string } =>
+    typeof search.plan === "string" && search.plan ? { plan: search.plan } : {},
   head: () => ({
     meta: [
       { title: "تواصل معنا — BMK" },
@@ -22,12 +27,38 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const ar = lang === "ar";
+  const { plan } = Route.useSearch();
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = useServerFn(submitContact);
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(true);
+    if (busy || sent) return;
+    const fd = new FormData(e.currentTarget);
+    setBusy(true);
+    try {
+      await send({
+        data: {
+          name: String(fd.get("name") ?? ""),
+          email: String(fd.get("email") ?? ""),
+          organization: String(fd.get("organization") ?? "") || null,
+          message: String(fd.get("message") ?? ""),
+          planCode: plan ?? null,
+          locale: ar ? "ar" : "en",
+          sourcePath: typeof window !== "undefined" ? window.location.pathname + window.location.search : "/contact",
+          website: String(fd.get("website") ?? ""),
+        },
+      });
+      setSent(true);
+      toast.success(ar ? "تم إرسال رسالتك بنجاح." : "Your message was sent.");
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -38,38 +69,84 @@ function ContactPage() {
           onSubmit={onSubmit}
           className="card-elevated p-8 max-w-2xl mx-auto space-y-5"
         >
+          {plan && (
+            <div className="rounded-md border border-gold/40 bg-gold/10 px-4 py-2.5 text-sm text-cream">
+              {ar ? `طلب خاص بالخطة: ${plan}` : `Request regarding plan: ${plan}`}
+            </div>
+          )}
           <Field label={t.contact.name}>
             <input
+              name="name"
               required
+              minLength={2}
+              maxLength={120}
               className="w-full rounded-md bg-navy-deep/60 border border-border/60 px-4 py-2.5 text-cream focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
             />
           </Field>
           <Field label={t.contact.email}>
             <input
+              name="email"
               type="email"
               required
+              maxLength={255}
               className="w-full rounded-md bg-navy-deep/60 border border-border/60 px-4 py-2.5 text-cream focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
             />
           </Field>
           <Field label={t.contact.organization}>
-            <input className="w-full rounded-md bg-navy-deep/60 border border-border/60 px-4 py-2.5 text-cream focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold" />
+            <input
+              name="organization"
+              maxLength={200}
+              className="w-full rounded-md bg-navy-deep/60 border border-border/60 px-4 py-2.5 text-cream focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+            />
           </Field>
           <Field label={t.contact.message}>
             <textarea
+              name="message"
               required
+              minLength={10}
+              maxLength={4000}
               rows={5}
               className="w-full rounded-md bg-navy-deep/60 border border-border/60 px-4 py-2.5 text-cream focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold resize-y"
             />
           </Field>
 
+          {/* Honeypot — hidden from humans */}
+          <input
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+
           <button
             type="submit"
-            disabled={sent}
+            disabled={sent || busy}
             className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-2.5 font-semibold text-navy-deep hover:bg-gold-soft transition-colors disabled:opacity-70"
           >
-            {sent ? <Check className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-            {sent ? "✓" : t.contact.send}
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : sent ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+            {busy
+              ? ar
+                ? "جارٍ الإرسال…"
+                : "Sending…"
+              : sent
+                ? ar
+                  ? "تم الإرسال"
+                  : "Sent"
+                : t.contact.send}
           </button>
+
+          {sent && (
+            <p className="text-sm text-gold">
+              {ar ? "شكرًا لك، سيتواصل معك فريقنا قريبًا." : "Thank you — our team will get back to you shortly."}
+            </p>
+          )}
 
           <p className="text-xs text-cream/50 italic">{t.contact.note}</p>
         </form>
