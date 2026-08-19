@@ -1,0 +1,69 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
+  email: z.string().trim().email("Invalid email address").max(255),
+  organization: z.string().trim().max(200).optional().nullable(),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(4000),
+  planCode: z.string().trim().max(60).optional().nullable(),
+  locale: z.enum(["ar", "en"]).default("ar"),
+  sourcePath: z.string().trim().max(300).optional().nullable(),
+  /** Honeypot — must stay empty. */
+  website: z.string().max(200).optional().nullable(),
+});
+
+/** Persist a contact / enterprise sales lead. Works for anonymous visitors. */
+export const submitContact = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => contactSchema.parse(d))
+  .handler(async ({ data }) => {
+    // Silent bot rejection.
+    if (data.website && data.website.trim().length > 0) return { ok: true as const };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Resolve the visitor if a bearer token is present (optional).
+    let userId: string | null = null;
+    try {
+      const { getRequestHeader } = await import("@tanstack/react-start/server");
+      const auth = getRequestHeader("authorization");
+      const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+      if (token) {
+        const { data: u } = await supabaseAdmin.auth.getUser(token);
+        userId = u?.user?.id ?? null;
+      }
+    } catch {
+      userId = null;
+    }
+
+    const { data: row, error } = await supabaseAdmin
+      .from("contact_submissions")
+      .insert({
+        name: data.name,
+        email: data.email,
+        organization: data.organization ?? null,
+        message: data.message,
+        plan_code: data.planCode ?? null,
+        locale: data.locale,
+        source_path: data.sourcePath ?? "/contact",
+        user_id: userId,
+      })
+      .select("id")
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    await supabaseAdmin.from("audit_logs").insert({
+      actor_id: userId,
+      action: "contact_form_submitted",
+      entity: "contact_submissions",
+      entity_id: row.id,
+      metadata: {
+        plan_code: data.planCode ?? null,
+        email: data.email,
+        organization: data.organization ?? null,
+      },
+    });
+
+    return { ok: true as const, id: row.id };
+  });
