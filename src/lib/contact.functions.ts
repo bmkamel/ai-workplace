@@ -65,5 +65,30 @@ export const submitContact = createServerFn({ method: "POST" })
       },
     });
 
+    // Notify every admin in the in-app inbox.
+    try {
+      const { data: admins } = await supabaseAdmin
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "admin");
+      const ids = [...new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))];
+      if (ids.length) {
+        const ar = data.locale === "ar";
+        await supabaseAdmin.from("notifications").insert(
+          ids.map((uid) => ({
+            user_id: uid as string,
+            type: "contact",
+            title: ar ? `رسالة تواصل جديدة من ${data.name}` : `New contact message from ${data.name}`,
+            body: `${data.email}${data.organization ? ` • ${data.organization}` : ""}${
+              data.planCode ? ` • ${data.planCode}` : ""
+            }\n${data.message.slice(0, 300)}`,
+            link: "/admin/contact-submissions",
+          })),
+        );
+      }
+    } catch {
+      // Notification failures must not break the submission.
+    }
+
     return { ok: true as const, id: row.id };
   });
