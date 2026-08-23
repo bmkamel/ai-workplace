@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/tmp-verify-email")({
           headers,
           body: JSON.stringify({
             from: "CareerSimulation <onboarding@resend.dev>",
-            to: ["BMKAMEL@YMAIL.COM"],
+            to: ["beshabasha@gmail.com"],
             subject: "اختبار إرسال — CareerSimulation",
             html: "<p>رسالة اختبار للتأكد من نجاح إرسال البريد عبر Resend من منصة CareerSimulation.</p>",
           }),
