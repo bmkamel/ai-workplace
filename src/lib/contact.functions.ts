@@ -109,7 +109,7 @@ export const submitContact = createServerFn({ method: "POST" })
             "X-Connection-Api-Key": resendKey,
           },
           body: JSON.stringify({
-            from: "CareerSimulation <onboarding@resend.dev>",
+            from,
             to: ["BMKAMEL@YMAIL.COM"],
             reply_to: data.email,
             subject: ar
