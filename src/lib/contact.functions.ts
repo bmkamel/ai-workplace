@@ -96,6 +96,9 @@ export const submitContact = createServerFn({ method: "POST" })
       const lovableKey = process.env["LOVABLE_API_KEY"];
       if (resendKey && lovableKey) {
         const ar = data.locale === "ar";
+        // Once careersimulation.org is verified in Resend, set RESEND_FROM_EMAIL
+        // (e.g. "CareerSimulation <notify@careersimulation.org>") to deliver to any inbox.
+        const from = process.env["RESEND_FROM_EMAIL"] ?? "CareerSimulation <onboarding@resend.dev>";
         const esc = (s: string) =>
           s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
