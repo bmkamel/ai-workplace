@@ -135,3 +135,47 @@ export const submitContact = createServerFn({ method: "POST" })
 
     return { ok: true as const, id: row.id };
   });
+
+/** Admin diagnostic: verify the Resend connector credentials via the gateway. */
+export const verifyEmailProvider = createServerFn({ method: "POST" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const token = getRequest().headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
+    if (!token) throw new Error("Unauthorized");
+    const { data: u } = await supabaseAdmin.auth.getUser(token);
+    if (!u?.user) throw new Error("Unauthorized");
+    const { data: isAdmin } = await supabaseAdmin.rpc("am_i_admin");
+    if (!isAdmin) {
+      const { data: roles } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", u.user.id)
+        .eq("role", "admin");
+      if (!roles?.length) throw new Error("Forbidden");
+    }
+
+    const resendKey = process.env["RESEND_API_KEY"];
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    if (!resendKey || !lovableKey) return { ok: false as const, error: "missing_secrets" };
+
+    const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": resendKey,
+      },
+    });
+    const body = await res.text();
+    let parsed: { outcome?: string; error?: string } = {};
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      /* non-JSON body */
+    }
+    if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    if (parsed.outcome !== "verified") {
+      return { ok: false as const, error: parsed.error ?? `outcome=${parsed.outcome ?? "unknown"}` };
+    }
+    return { ok: true as const };
+  });
