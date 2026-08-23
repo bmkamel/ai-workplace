@@ -90,5 +90,95 @@ export const submitContact = createServerFn({ method: "POST" })
       // Notification failures must not break the submission.
     }
 
+    // Email the admin inbox via the Resend connector (best effort).
+    try {
+      const resendKey = process.env["RESEND_API_KEY"];
+      const lovableKey = process.env["LOVABLE_API_KEY"];
+      if (resendKey && lovableKey) {
+        const ar = data.locale === "ar";
+        // Once careersimulation.org is verified in Resend, set RESEND_FROM_EMAIL
+        // (e.g. "CareerSimulation <notify@careersimulation.org>") to deliver to any inbox.
+        const from = process.env["RESEND_FROM_EMAIL"] ?? "CareerSimulation <onboarding@resend.dev>";
+        const esc = (s: string) =>
+          s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${lovableKey}`,
+            "X-Connection-Api-Key": resendKey,
+          },
+          body: JSON.stringify({
+            from,
+            to: ["BMKAMEL@YMAIL.COM"],
+            reply_to: data.email,
+            subject: ar
+              ? `رسالة تواصل جديدة من ${data.name}${data.planCode ? ` — خطة ${data.planCode}` : ""}`
+              : `New contact message from ${data.name}${data.planCode ? ` — plan ${data.planCode}` : ""}`,
+            html: `
+              <div style="font-family:Arial,sans-serif;direction:${ar ? "rtl" : "ltr"};text-align:${ar ? "right" : "left"}">
+                <h2>${ar ? "رسالة تواصل جديدة" : "New contact message"}</h2>
+                <p><strong>${ar ? "الاسم" : "Name"}:</strong> ${esc(data.name)}</p>
+                <p><strong>${ar ? "البريد" : "Email"}:</strong> ${esc(data.email)}</p>
+                ${data.organization ? `<p><strong>${ar ? "الجهة" : "Organization"}:</strong> ${esc(data.organization)}</p>` : ""}
+                ${data.planCode ? `<p><strong>${ar ? "الخطة" : "Plan"}:</strong> ${esc(data.planCode)}</p>` : ""}
+                <hr/>
+                <p style="white-space:pre-wrap">${esc(data.message)}</p>
+              </div>`,
+          }),
+        });
+        if (!res.ok) {
+          const body = await res.text();
+          console.error(`Resend contact notify failed [${res.status}]: ${body}`);
+        }
+      }
+    } catch {
+      // Email failures must not break the submission.
+    }
+
     return { ok: true as const, id: row.id };
+  });
+
+/** Admin diagnostic: verify the Resend connector credentials via the gateway. */
+export const verifyEmailProvider = createServerFn({ method: "POST" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const token = getRequest().headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
+    if (!token) throw new Error("Unauthorized");
+    const { data: u } = await supabaseAdmin.auth.getUser(token);
+    if (!u?.user) throw new Error("Unauthorized");
+    const { data: isAdmin } = await supabaseAdmin.rpc("am_i_admin");
+    if (!isAdmin) {
+      const { data: roles } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", u.user.id)
+        .eq("role", "admin");
+      if (!roles?.length) throw new Error("Forbidden");
+    }
+
+    const resendKey = process.env["RESEND_API_KEY"];
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    if (!resendKey || !lovableKey) return { ok: false as const, error: "missing_secrets" };
+
+    const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": resendKey,
+      },
+    });
+    const body = await res.text();
+    let parsed: { outcome?: string; error?: string } = {};
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      /* non-JSON body */
+    }
+    if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    if (parsed.outcome !== "verified") {
+      return { ok: false as const, error: parsed.error ?? `outcome=${parsed.outcome ?? "unknown"}` };
+    }
+    return { ok: true as const };
   });
