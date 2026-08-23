@@ -124,6 +124,7 @@ import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authent
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
 import { Route as AuthenticatedFutureLeadersIndexRouteImport } from './routes/_authenticated/future-leaders.index'
 import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
+import { Route as ApiPublicTmpVerifyEmailRouteImport } from './routes/api/public/tmp-verify-email'
 import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
 import { Route as ApiPublicClientTelemetryRouteImport } from './routes/api/public/client-telemetry'
 import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
@@ -803,6 +804,11 @@ const ApiPublicWebhookRoute = ApiPublicWebhookRouteImport.update({
   path: '/api/public/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTmpVerifyEmailRoute = ApiPublicTmpVerifyEmailRouteImport.update({
+  id: '/api/public/tmp-verify-email',
+  path: '/api/public/tmp-verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStatsRoute = ApiPublicStatsRouteImport.update({
   id: '/api/public/stats',
   path: '/api/public/stats',
@@ -1342,6 +1348,7 @@ export interface FileRoutesByFullPath {
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/tmp-verify-email': typeof ApiPublicTmpVerifyEmailRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
@@ -1518,6 +1525,7 @@ export interface FileRoutesByTo {
   '/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/tmp-verify-email': typeof ApiPublicTmpVerifyEmailRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
@@ -1699,6 +1707,7 @@ export interface FileRoutesById {
   '/_authenticated/workspace/$id': typeof AuthenticatedWorkspaceIdRoute
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
+  '/api/public/tmp-verify-email': typeof ApiPublicTmpVerifyEmailRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
   '/_authenticated/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
@@ -1880,6 +1889,7 @@ export interface FileRouteTypes {
     | '/workspace/$id'
     | '/api/public/client-telemetry'
     | '/api/public/stats'
+    | '/api/public/tmp-verify-email'
     | '/api/public/webhook'
     | '/future-leaders/'
     | '/workspace/'
@@ -2056,6 +2066,7 @@ export interface FileRouteTypes {
     | '/workspace/$id'
     | '/api/public/client-telemetry'
     | '/api/public/stats'
+    | '/api/public/tmp-verify-email'
     | '/api/public/webhook'
     | '/future-leaders'
     | '/workspace'
@@ -2236,6 +2247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workspace/$id'
     | '/api/public/client-telemetry'
     | '/api/public/stats'
+    | '/api/public/tmp-verify-email'
     | '/api/public/webhook'
     | '/_authenticated/future-leaders/'
     | '/_authenticated/workspace/'
@@ -2271,6 +2283,7 @@ export interface RootRouteChildren {
   JobsIndexRoute: typeof JobsIndexRoute
   ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
+  ApiPublicTmpVerifyEmailRoute: typeof ApiPublicTmpVerifyEmailRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
   ApiPublicCronDailyCaseStudyRoute: typeof ApiPublicCronDailyCaseStudyRoute
   ApiPublicCronPerformanceReviewsRoute: typeof ApiPublicCronPerformanceReviewsRoute
@@ -3084,6 +3097,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/webhook'
       fullPath: '/api/public/webhook'
       preLoaderRoute: typeof ApiPublicWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tmp-verify-email': {
+      id: '/api/public/tmp-verify-email'
+      path: '/api/public/tmp-verify-email'
+      fullPath: '/api/public/tmp-verify-email'
+      preLoaderRoute: typeof ApiPublicTmpVerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/stats': {
@@ -4060,6 +4080,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsIndexRoute: JobsIndexRoute,
   ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
+  ApiPublicTmpVerifyEmailRoute: ApiPublicTmpVerifyEmailRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,
   ApiPublicCronDailyCaseStudyRoute: ApiPublicCronDailyCaseStudyRoute,
   ApiPublicCronPerformanceReviewsRoute: ApiPublicCronPerformanceReviewsRoute,
