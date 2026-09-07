@@ -339,6 +339,17 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/seo", ar: "لوحة SEO", en: "SEO Center", Icon: Database, highlight: true },
     { to: "/admin/ai-content", ar: "استوديو المحتوى الذكي", en: "AI Content Studio", Icon: Database, highlight: true },
     { to: "/admin/growth", ar: "التحليلات والنمو", en: "Analytics & Growth", Icon: Database, highlight: true },
+    { to: "/admin/contact-submissions", ar: "رسائل تواصل معنا", en: "Contact Messages", Icon: Mail },
+    { to: "/admin/permissions", ar: "الصلاحيات", en: "Permissions", Icon: Shield },
+    { to: "/admin/approval-matrix", ar: "مصفوفة الاعتماد", en: "Approval Matrix", Icon: Workflow },
+    { to: "/admin/standards", ar: "المعايير المحاسبية", en: "Standards", Icon: BookOpen },
+    { to: "/admin/standard-videos", ar: "فيديوهات المعايير", en: "Standard Videos", Icon: BookOpen },
+    { to: "/admin/branding", ar: "الهوية البصرية", en: "Branding", Icon: Sparkles },
+    { to: "/admin/integrations", ar: "التكاملات", en: "Integrations", Icon: Cog },
+    { to: "/admin/scenarios", ar: "السيناريوهات", en: "Scenarios", Icon: ClipboardList },
+    { to: "/admin/seed-sectors", ar: "بيانات القطاعات", en: "Sector Seeds", Icon: Database },
+    { to: "/admin/industry-coa", ar: "أدلة الحسابات", en: "Industry COA", Icon: Database },
+    { to: "/admin/ai-gateway-logs", ar: "سجلات بوابة AI", en: "AI Gateway Logs", Icon: FileSearch },
   ],
 };
 
