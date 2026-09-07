@@ -36,6 +36,19 @@ function Dashboard() {
   const [roles, setRoles] = useState<string[]>([]);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const [points, setPoints] = useState<number>(0);
+  const rpcAdmin = useIsRealAdmin();
+  // Remember admin access so the settings section never disappears while a
+  // role lookup is still loading or temporarily fails.
+  const [stickyAdmin, setStickyAdmin] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem("bmk:was-admin") === "1") setStickyAdmin(true);
+  }, []);
+  const isAdmin = rpcAdmin || roles.includes("admin") || stickyAdmin;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (rpcAdmin || roles.includes("admin")) localStorage.setItem("bmk:was-admin", "1");
+  }, [rpcAdmin, roles]);
 
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
