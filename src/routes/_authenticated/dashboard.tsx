@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
+import { useIsRealAdmin } from "@/hooks/use-page-visibility";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
@@ -35,6 +36,19 @@ function Dashboard() {
   const [roles, setRoles] = useState<string[]>([]);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const [points, setPoints] = useState<number>(0);
+  const rpcAdmin = useIsRealAdmin();
+  // Remember admin access so the settings section never disappears while a
+  // role lookup is still loading or temporarily fails.
+  const [stickyAdmin, setStickyAdmin] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem("bmk:was-admin") === "1") setStickyAdmin(true);
+  }, []);
+  const isAdmin = rpcAdmin || roles.includes("admin") || stickyAdmin;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (rpcAdmin || roles.includes("admin")) localStorage.setItem("bmk:was-admin", "1");
+  }, [rpcAdmin, roles]);
 
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
@@ -212,7 +226,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <ModulesHub ar={ar} isAdmin={roles.includes("admin")} />
+      <ModulesHub ar={ar} isAdmin={isAdmin} />
     </div>
   );
 }
@@ -325,6 +339,17 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/seo", ar: "لوحة SEO", en: "SEO Center", Icon: Database, highlight: true },
     { to: "/admin/ai-content", ar: "استوديو المحتوى الذكي", en: "AI Content Studio", Icon: Database, highlight: true },
     { to: "/admin/growth", ar: "التحليلات والنمو", en: "Analytics & Growth", Icon: Database, highlight: true },
+    { to: "/admin/contact-submissions", ar: "رسائل تواصل معنا", en: "Contact Messages", Icon: Mail },
+    { to: "/admin/permissions", ar: "الصلاحيات", en: "Permissions", Icon: Shield },
+    { to: "/admin/approval-matrix", ar: "مصفوفة الاعتماد", en: "Approval Matrix", Icon: Workflow },
+    { to: "/admin/standards", ar: "المعايير المحاسبية", en: "Standards", Icon: BookOpen },
+    { to: "/admin/standard-videos", ar: "فيديوهات المعايير", en: "Standard Videos", Icon: BookOpen },
+    { to: "/admin/branding", ar: "الهوية البصرية", en: "Branding", Icon: Sparkles },
+    { to: "/admin/integrations", ar: "التكاملات", en: "Integrations", Icon: Cog },
+    { to: "/admin/scenarios", ar: "السيناريوهات", en: "Scenarios", Icon: ClipboardList },
+    { to: "/admin/seed-sectors", ar: "بيانات القطاعات", en: "Sector Seeds", Icon: Database },
+    { to: "/admin/industry-coa", ar: "أدلة الحسابات", en: "Industry COA", Icon: Database },
+    { to: "/admin/ai-gateway-logs", ar: "سجلات بوابة AI", en: "AI Gateway Logs", Icon: FileSearch },
   ],
 };
 
