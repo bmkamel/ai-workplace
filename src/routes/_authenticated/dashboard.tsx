@@ -213,7 +213,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <ModulesHub ar={ar} isAdmin={roles.includes("admin")} />
+      <ModulesHub ar={ar} isAdmin={isAdmin} />
     </div>
   );
 }
