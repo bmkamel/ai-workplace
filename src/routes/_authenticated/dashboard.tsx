@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
+import { useIsRealAdmin } from "@/hooks/use-page-visibility";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
