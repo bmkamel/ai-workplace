@@ -1,0 +1,840 @@
+/**
+ * Public knowledge library — indexable, bilingual practical guides.
+ * Content is derived from the platform's own training material (IFRS/IPSAS
+ * academies, ERP simulators, CoA templates). No invented statistics, ratings
+ * or testimonials.
+ */
+
+export type Block =
+  | { h: string; p: string[] }
+  | { h: string; list: string[] }
+  | { h: string; table: { head: string[]; rows: string[][] } };
+
+export type Faq = { q: string; a: string };
+
+export type LibraryArticle = {
+  slug: string;
+  updated: string;
+  category: { ar: string; en: string };
+  title: { ar: string; en: string };
+  description: { ar: string; en: string };
+  intro: { ar: string; en: string };
+  blocks: { ar: Block[]; en: Block[] };
+  faq: { ar: Faq[]; en: Faq[] };
+  cta: { to: string; ar: string; en: string };
+  related: string[];
+};
+
+export const LIBRARY: LibraryArticle[] = [
+  {
+    slug: "accounting-interview-questions",
+    updated: "2026-09-09",
+    category: { ar: "التوظيف", en: "Careers" },
+    title: {
+      ar: "أسئلة مقابلات المحاسبة مع نماذج إجابات عملية",
+      en: "Accounting Interview Questions with Practical Model Answers",
+    },
+    description: {
+      ar: "أكثر أسئلة مقابلات المحاسبة تكرارًا مع نماذج إجابات مبنية على قيود ومواقف عمل حقيقية، بالعربية والإنجليزية.",
+      en: "The most common accounting interview questions with model answers built on real journal entries and workplace situations.",
+    },
+    intro: {
+      ar: "المقابلة المحاسبية لا تختبر الحفظ، بل تختبر قدرتك على تحويل حدث مالي إلى قيد صحيح وشرحه ببساطة. فيما يلي الأسئلة المتكررة مع طريقة الإجابة التي يتوقعها مدير الحسابات.",
+      en: "An accounting interview rarely tests memorisation. It tests whether you can turn a business event into a correct journal entry and explain it simply. Below are the recurring questions and the way a finance manager expects them answered.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "١. أسئلة الأساسيات",
+          list: [
+            "ما الفرق بين الأساس النقدي وأساس الاستحقاق؟ الإجابة القوية تربط التوقيت بالاعتراف: الإيراد يُعترف به عند تحقق الأداء وليس عند التحصيل.",
+            "اشرح المعادلة المحاسبية. الأصول = الالتزامات + حقوق الملكية، وكل قيد يحافظ على توازنها.",
+            "ما الفرق بين المصروف والأصل؟ المصروف يستنفد في الفترة، والأصل يولّد منافع اقتصادية مستقبلية.",
+            "ما هي القوائم المالية الأربع وكيف تترابط؟ صافي الربح ينتقل للأرباح المحتجزة، والنقدية تربط قائمة التدفقات بالمركز المالي.",
+          ],
+        },
+        {
+          h: "٢. أسئلة القيود (اطلب ورقة واكتب القيد)",
+          table: {
+            head: ["الموقف", "مدين", "دائن"],
+            rows: [
+              ["شراء بضاعة بالأجل 10,000", "المخزون 10,000", "الموردون 10,000"],
+              ["تسجيل مصروف مستحق 2,000", "المصروف 2,000", "مصروفات مستحقة 2,000"],
+              ["إهلاك سنوي 5,000", "مصروف الإهلاك 5,000", "مجمع الإهلاك 5,000"],
+              ["تحصيل من عميل 7,000", "النقدية 7,000", "العملاء 7,000"],
+            ],
+          },
+        },
+        {
+          h: "٣. أسئلة المعايير الدولية",
+          list: [
+            "كيف تعالج عقد إيجار وفق IFRS 16؟ اعتراف بحق الاستخدام والتزام الإيجار بالقيمة الحالية للدفعات.",
+            "ما خطوات الاعتراف بالإيراد الخمس في IFRS 15؟ العقد، التزامات الأداء، سعر المعاملة، التوزيع، الاعتراف عند الوفاء.",
+            "ما نموذج الخسائر الائتمانية المتوقعة في IFRS 9؟ مخصص استباقي بدل انتظار وقوع التعثر.",
+            "متى تستخدم IPSAS بدل IFRS؟ في القطاع الحكومي والوحدات العامة غير الهادفة للربح.",
+          ],
+        },
+        {
+          h: "٤. أسئلة أنظمة ERP",
+          list: [
+            "هل عملت على SAP أو Oracle أو Dynamics؟ اذكر الشاشة والدورة: أمر شراء ← استلام ← فاتورة مورد ← سداد.",
+            "ما هي المطابقة الثلاثية؟ مطابقة أمر الشراء مع محضر الاستلام مع فاتورة المورد قبل السداد.",
+            "كيف تقفل الشهر؟ التسويات، الاستحقاقات، الإهلاك، المطابقة البنكية، ثم ميزان المراجعة.",
+          ],
+        },
+        {
+          h: "٥. الأسئلة السلوكية",
+          p: [
+            "استخدم صيغة الموقف ← المهمة ← الإجراء ← النتيجة. مثال: «اكتشفت فرقًا في المطابقة البنكية قدره مبلغ معين، تتبعت الشيكات المعلقة، صححت القيد، وأقفلت الشهر في موعده».",
+            "إذا لم تكن لديك خبرة عمل بعد، استخدم خبرة محاكاة موثقة: دورة عمل كاملة نفّذتها داخل بيئة شركة افتراضية أقوى بكثير من إجابة نظرية.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "1. Fundamentals",
+          list: [
+            "Cash basis vs accrual basis — a strong answer ties timing to recognition: revenue is recognised when performance occurs, not when cash arrives.",
+            "Explain the accounting equation. Assets = Liabilities + Equity, and every entry keeps it balanced.",
+            "Expense vs asset — an expense is consumed in the period; an asset generates future economic benefits.",
+            "Name the four financial statements and how they link. Net profit flows to retained earnings; cash links the cash flow statement to the balance sheet.",
+          ],
+        },
+        {
+          h: "2. Journal entry questions (ask for paper and write it)",
+          table: {
+            head: ["Situation", "Debit", "Credit"],
+            rows: [
+              ["Credit purchase of inventory 10,000", "Inventory 10,000", "Accounts payable 10,000"],
+              ["Accrued expense 2,000", "Expense 2,000", "Accrued liabilities 2,000"],
+              ["Annual depreciation 5,000", "Depreciation expense 5,000", "Accumulated depreciation 5,000"],
+              ["Cash collected from customer 7,000", "Cash 7,000", "Accounts receivable 7,000"],
+            ],
+          },
+        },
+        {
+          h: "3. Standards questions",
+          list: [
+            "How do you account for a lease under IFRS 16? Recognise a right-of-use asset and a lease liability at the present value of payments.",
+            "What are the five revenue steps in IFRS 15? Contract, performance obligations, transaction price, allocation, recognition on satisfaction.",
+            "What is the expected credit loss model in IFRS 9? A forward-looking allowance instead of waiting for default.",
+            "When does IPSAS apply instead of IFRS? In the public sector and government entities.",
+          ],
+        },
+        {
+          h: "4. ERP questions",
+          list: [
+            "Have you used SAP, Oracle or Dynamics? Name the screen and the cycle: purchase order → goods receipt → vendor invoice → payment.",
+            "What is three-way matching? Matching the PO, the goods receipt and the vendor invoice before payment.",
+            "How do you close a month? Adjustments, accruals, depreciation, bank reconciliation, then the trial balance.",
+          ],
+        },
+        {
+          h: "5. Behavioural questions",
+          p: [
+            "Use Situation → Task → Action → Result. Example: 'I found a bank reconciliation difference, traced it to outstanding cheques, corrected the entry and closed on time.'",
+            "With no work history yet, use documented simulation experience: a full cycle you completed inside a virtual company answers far better than theory.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        {
+          q: "كيف أجيب عن سؤال الخبرة وأنا حديث التخرج؟",
+          a: "اعرض دورة عمل كاملة نفّذتها عمليًا — مثل دورة المشتريات أو الإقفال الشهري — داخل بيئة محاكاة، واذكر القيود التي سجلتها والتقرير الذي أخرجته.",
+        },
+        {
+          q: "ما أهم مهارة تقنية يسأل عنها المُحاور؟",
+          a: "الإكسل ونظام ERP. القدرة على التنقل بين شاشات أمر الشراء وفاتورة المورد وميزان المراجعة تفصل المرشحين بسرعة.",
+        },
+      ],
+      en: [
+        {
+          q: "How do I answer the experience question as a fresh graduate?",
+          a: "Present a full cycle you actually executed — purchasing or month-end close — inside a simulation, and name the entries you posted and the report you produced.",
+        },
+        {
+          q: "Which technical skill matters most in the interview?",
+          a: "Excel and an ERP. Being able to move between purchase order, vendor invoice and trial balance screens separates candidates quickly.",
+        },
+      ],
+    },
+    cta: { to: "/assessment", ar: "ابدأ تقييم المهارات المجاني", en: "Start the free skills assessment" },
+    related: ["ifrs-16-lease-accounting-example", "sap-fico-for-accountants"],
+  },
+
+  {
+    slug: "chart-of-accounts-template",
+    updated: "2026-09-09",
+    category: { ar: "أدوات", en: "Tools" },
+    title: {
+      ar: "قالب دليل الحسابات حسب القطاع: كيف تبنيه بشكل صحيح",
+      en: "Chart of Accounts Template by Industry: How to Build It Properly",
+    },
+    description: {
+      ar: "هيكل ترقيم دليل الحسابات، الفروق بين القطاعات (مقاولات، تجزئة، خدمات، حكومي)، وقوالب جاهزة قابلة للتطبيق مباشرة.",
+      en: "Account numbering structure, differences across industries (construction, retail, services, government) and ready templates you can apply directly.",
+    },
+    intro: {
+      ar: "دليل الحسابات هو العمود الفقري لأي نظام محاسبي. تصميم سيئ اليوم يعني تقارير غير قابلة للقراءة بعد سنة. القاعدة: رقّم بالمستويات، اربط كل حساب بقائمة مالية، وأضف أبعادًا (مركز تكلفة/مشروع) بدل تفريخ حسابات.",
+      en: "The chart of accounts is the backbone of any accounting system. A poor design today means unreadable reports a year later. The rule: number by levels, map every account to a financial statement, and add dimensions (cost centre, project) instead of multiplying accounts.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "هيكل الترقيم القياسي",
+          table: {
+            head: ["النطاق", "التصنيف", "أمثلة"],
+            rows: [
+              ["1xxxxx", "الأصول", "النقدية، العملاء، المخزون، الأصول الثابتة"],
+              ["2xxxxx", "الالتزامات", "الموردون، القروض، الضرائب المستحقة"],
+              ["3xxxxx", "حقوق الملكية", "رأس المال، الأرباح المحتجزة"],
+              ["4xxxxx", "الإيرادات", "مبيعات، إيرادات خدمات"],
+              ["5xxxxx", "تكلفة المبيعات", "مواد، أجور مباشرة"],
+              ["6xxxxx", "المصروفات التشغيلية", "رواتب، إيجار، إهلاك"],
+            ],
+          },
+        },
+        {
+          h: "قواعد تصميم لا تتجاوزها",
+          list: [
+            "لا تنشئ حسابًا لكل عميل أو مورد — استخدم دفتر الأستاذ المساعد.",
+            "استخدم أبعادًا (مركز تكلفة، مشروع، فرع) بدل حسابات مكررة لكل موقع.",
+            "اترك فجوات في الترقيم (10 أو 100) لإضافات مستقبلية.",
+            "اربط كل حساب بسطر في القائمة المالية منذ اليوم الأول.",
+            "وحّد الدليل بين الشركات في المجموعة لتسهيل التوحيد.",
+          ],
+        },
+        {
+          h: "الاختلافات حسب القطاع",
+          table: {
+            head: ["القطاع", "حسابات خاصة"],
+            rows: [
+              ["المقاولات", "أعمال تحت التنفيذ، مستخلصات، محتجزات ضمان، تكاليف عقود"],
+              ["التجزئة", "مخزون بالفروع، هالك ومردودات، خصومات موردين"],
+              ["الخدمات", "إيراد غير مفوتر، أعمال قيد التنفيذ، تكلفة ساعات مهنية"],
+              ["الحكومي (IPSAS)", "اعتمادات، ارتباطات، تحويلات، إيرادات غير تبادلية"],
+              ["التصنيع", "مواد خام، إنتاج تحت التشغيل، تام الصنع، انحرافات التكلفة"],
+            ],
+          },
+        },
+        {
+          h: "خطوات التطبيق العملي",
+          p: [
+            "ابدأ من قالب القطاع، احذف ما لا تحتاجه، ثم أضف الحسابات الخاصة بنشاطك فقط. اختبر الدليل بتسجيل عشرة قيود نموذجية من واقع نشاطك واستخرج ميزان مراجعة؛ إذا لم تستطع قراءة النتيجة بسهولة فالتصميم يحتاج تبسيطًا.",
+            "داخل المنصة تجد قوالب دليل حسابات جاهزة لكل قطاع مع قوالب قيود مرتبطة بها ويمكن ترحيلها مباشرة داخل بيئة المحاكاة.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "Standard numbering structure",
+          table: {
+            head: ["Range", "Class", "Examples"],
+            rows: [
+              ["1xxxxx", "Assets", "Cash, receivables, inventory, fixed assets"],
+              ["2xxxxx", "Liabilities", "Payables, loans, accrued taxes"],
+              ["3xxxxx", "Equity", "Capital, retained earnings"],
+              ["4xxxxx", "Revenue", "Sales, service income"],
+              ["5xxxxx", "Cost of sales", "Materials, direct labour"],
+              ["6xxxxx", "Operating expenses", "Payroll, rent, depreciation"],
+            ],
+          },
+        },
+        {
+          h: "Design rules not to break",
+          list: [
+            "Never create an account per customer or vendor — use the subsidiary ledger.",
+            "Use dimensions (cost centre, project, branch) instead of duplicating accounts per location.",
+            "Leave numbering gaps (10 or 100) for future additions.",
+            "Map every account to a financial statement line from day one.",
+            "Standardise the chart across group companies so consolidation stays simple.",
+          ],
+        },
+        {
+          h: "Industry differences",
+          table: {
+            head: ["Industry", "Specific accounts"],
+            rows: [
+              ["Construction", "Work in progress, progress billings, retentions, contract costs"],
+              ["Retail", "Branch inventory, shrinkage and returns, vendor rebates"],
+              ["Services", "Unbilled revenue, WIP, professional hours cost"],
+              ["Government (IPSAS)", "Appropriations, commitments, transfers, non-exchange revenue"],
+              ["Manufacturing", "Raw materials, WIP, finished goods, cost variances"],
+            ],
+          },
+        },
+        {
+          h: "Practical rollout",
+          p: [
+            "Start from the industry template, delete what you do not need, then add only the accounts your activity requires. Test it by posting ten typical entries and pulling a trial balance; if the result is hard to read, simplify the design.",
+            "The platform ships ready charts of accounts per industry with linked journal templates you can post inside the simulation environment.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "كم مستوى يجب أن يحتوي دليل الحسابات؟", a: "ثلاثة إلى أربعة مستويات كافية للغالبية: تصنيف رئيسي، مجموعة، حساب، حساب فرعي." },
+        { q: "هل أغيّر الدليل بعد التشغيل؟", a: "يمكن الإضافة دائمًا، لكن إعادة الترقيم بعد التشغيل مكلفة — لذلك خطط الفجوات مسبقًا." },
+      ],
+      en: [
+        { q: "How many levels should a chart of accounts have?", a: "Three to four levels are enough for most entities: class, group, account, sub-account." },
+        { q: "Can I change the chart after go-live?", a: "Adding is always possible, but renumbering after go-live is expensive — plan the gaps up front." },
+      ],
+    },
+    cta: { to: "/coa-templates", ar: "استعرض قوالب دليل الحسابات", en: "Browse the chart of accounts templates" },
+    related: ["ipsas-government-accounting-guide", "sap-fico-for-accountants"],
+  },
+
+  {
+    slug: "ifrs-16-lease-accounting-example",
+    updated: "2026-09-09",
+    category: { ar: "IFRS", en: "IFRS" },
+    title: {
+      ar: "IFRS 16 عقود الإيجار: مثال عملي بالقيود خطوة بخطوة",
+      en: "IFRS 16 Lease Accounting: A Step-by-Step Worked Example",
+    },
+    description: {
+      ar: "شرح مبسط لمعيار IFRS 16 مع مثال رقمي كامل: قياس الالتزام، حق الاستخدام، جدول الإطفاء، والقيود المحاسبية.",
+      en: "A plain explanation of IFRS 16 with a full numeric example: liability measurement, right-of-use asset, amortisation schedule and journal entries.",
+    },
+    intro: {
+      ar: "ألغى IFRS 16 التفرقة لدى المستأجر بين الإيجار التشغيلي والتمويلي: كل عقد إيجار يظهر في الميزانية كأصل حق استخدام مقابل التزام إيجار، مع استثناءات قصيرة الأجل ومنخفضة القيمة.",
+      en: "IFRS 16 removed the lessee distinction between operating and finance leases: every lease appears on the balance sheet as a right-of-use asset against a lease liability, with short-term and low-value exemptions.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "معطيات المثال",
+          list: [
+            "عقد إيجار مكتب لمدة 3 سنوات.",
+            "دفعة سنوية 100,000 تُسدد في نهاية كل سنة.",
+            "معدل الاقتراض الإضافي 10%.",
+            "لا توجد تكاليف مباشرة أولية ولا حوافز إيجار.",
+          ],
+        },
+        {
+          h: "الخطوة 1: قياس التزام الإيجار",
+          p: [
+            "القيمة الحالية للدفعات = 100,000 × (0.9091 + 0.8264 + 0.7513) = 248,680 تقريبًا.",
+            "أصل حق الاستخدام يساوي الالتزام هنا لعدم وجود تكاليف أو حوافز إضافية.",
+          ],
+        },
+        {
+          h: "الخطوة 2: قيد الإثبات الأولي",
+          table: {
+            head: ["الحساب", "مدين", "دائن"],
+            rows: [
+              ["أصل حق الاستخدام", "248,680", "—"],
+              ["التزام الإيجار", "—", "248,680"],
+            ],
+          },
+        },
+        {
+          h: "الخطوة 3: جدول الالتزام",
+          table: {
+            head: ["السنة", "رصيد أول المدة", "فائدة 10%", "الدفعة", "رصيد آخر المدة"],
+            rows: [
+              ["1", "248,680", "24,868", "100,000", "173,548"],
+              ["2", "173,548", "17,355", "100,000", "90,903"],
+              ["3", "90,903", "9,097", "100,000", "0"],
+            ],
+          },
+        },
+        {
+          h: "الخطوة 4: قيود السنة الأولى",
+          table: {
+            head: ["الحساب", "مدين", "دائن"],
+            rows: [
+              ["مصروف إهلاك حق الاستخدام (248,680 ÷ 3)", "82,893", "—"],
+              ["مجمع إهلاك حق الاستخدام", "—", "82,893"],
+              ["مصروف فوائد", "24,868", "—"],
+              ["التزام الإيجار", "100,000", "—"],
+              ["النقدية", "—", "124,868"],
+            ],
+          },
+        },
+        {
+          h: "الاستثناءات والأثر على المؤشرات",
+          list: [
+            "يجوز الإعفاء لعقود ≤ 12 شهرًا أو منخفضة القيمة، وتُحمّل كمصروف بالقسط الثابت.",
+            "المصروف يصبح متناقصًا (فائدة + إهلاك) بدل مصروف إيجار ثابت.",
+            "ترتفع الأصول والالتزامات، وتتأثر نسب المديونية، ويتحسن EBITDA لأن المصروف انتقل إلى الإهلاك والفوائد.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "Example data",
+          list: [
+            "Office lease for 3 years.",
+            "Annual payment of 100,000 at each year end.",
+            "Incremental borrowing rate 10%.",
+            "No initial direct costs and no lease incentives.",
+          ],
+        },
+        {
+          h: "Step 1: measure the lease liability",
+          p: [
+            "Present value = 100,000 × (0.9091 + 0.8264 + 0.7513) ≈ 248,680.",
+            "The right-of-use asset equals the liability here, as there are no additional costs or incentives.",
+          ],
+        },
+        {
+          h: "Step 2: initial recognition entry",
+          table: {
+            head: ["Account", "Debit", "Credit"],
+            rows: [
+              ["Right-of-use asset", "248,680", "—"],
+              ["Lease liability", "—", "248,680"],
+            ],
+          },
+        },
+        {
+          h: "Step 3: liability schedule",
+          table: {
+            head: ["Year", "Opening", "Interest 10%", "Payment", "Closing"],
+            rows: [
+              ["1", "248,680", "24,868", "100,000", "173,548"],
+              ["2", "173,548", "17,355", "100,000", "90,903"],
+              ["3", "90,903", "9,097", "100,000", "0"],
+            ],
+          },
+        },
+        {
+          h: "Step 4: year 1 entries",
+          table: {
+            head: ["Account", "Debit", "Credit"],
+            rows: [
+              ["Depreciation of ROU asset (248,680 ÷ 3)", "82,893", "—"],
+              ["Accumulated depreciation — ROU", "—", "82,893"],
+              ["Interest expense", "24,868", "—"],
+              ["Lease liability", "100,000", "—"],
+              ["Cash", "—", "124,868"],
+            ],
+          },
+        },
+        {
+          h: "Exemptions and impact on ratios",
+          list: [
+            "Leases ≤ 12 months or of low value may be expensed straight-line.",
+            "Total expense becomes front-loaded (interest + depreciation) instead of flat rent.",
+            "Assets and liabilities rise, gearing ratios change, and EBITDA improves because the cost moved to depreciation and interest.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "ما معدل الخصم المستخدم؟", a: "سعر الفائدة الضمني في العقد إن أمكن تحديده، وإلا معدل الاقتراض الإضافي للمستأجر." },
+        { q: "هل تغيّر معالجة المؤجر؟", a: "لا، المؤجر ما زال يصنف العقد إلى تمويلي أو تشغيلي." },
+      ],
+      en: [
+        { q: "Which discount rate is used?", a: "The rate implicit in the lease if determinable, otherwise the lessee's incremental borrowing rate." },
+        { q: "Did lessor accounting change?", a: "No, lessors still classify leases as finance or operating." },
+      ],
+    },
+    cta: { to: "/academies", ar: "ادخل أكاديمية IFRS", en: "Enter the IFRS academy" },
+    related: ["ifrs-15-revenue-recognition-example", "accounting-interview-questions"],
+  },
+
+  {
+    slug: "ifrs-15-revenue-recognition-example",
+    updated: "2026-09-09",
+    category: { ar: "IFRS", en: "IFRS" },
+    title: {
+      ar: "IFRS 15 الاعتراف بالإيراد: الخطوات الخمس بمثال عملي",
+      en: "IFRS 15 Revenue Recognition: The Five Steps with a Worked Example",
+    },
+    description: {
+      ar: "شرح خطوات IFRS 15 الخمس مع مثال حزمة برمجيات وخدمات وتوزيع سعر المعاملة والقيود المحاسبية.",
+      en: "The five IFRS 15 steps explained with a software-plus-service bundle example, transaction price allocation and journal entries.",
+    },
+    intro: {
+      ar: "الفكرة الجوهرية في IFRS 15: الإيراد يُعترف به عند نقل السيطرة على السلعة أو الخدمة للعميل، بالمبلغ الذي تتوقع المنشأة استحقاقه.",
+      en: "The core of IFRS 15: revenue is recognised when control of a good or service transfers to the customer, at the amount the entity expects to be entitled to.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "الخطوات الخمس",
+          list: [
+            "1) تحديد العقد مع العميل.",
+            "2) تحديد التزامات الأداء المنفصلة داخل العقد.",
+            "3) تحديد سعر المعاملة (مع المقابل المتغير والخصومات).",
+            "4) توزيع السعر على الالتزامات بنسبة أسعار البيع المستقلة.",
+            "5) الاعتراف بالإيراد عند الوفاء بكل التزام.",
+          ],
+        },
+        {
+          h: "مثال: عقد بقيمة 120,000",
+          p: [
+            "عقد يشمل ترخيص برنامج (سعر بيع مستقل 100,000) ودعمًا فنيًا لسنة (سعر بيع مستقل 50,000)، بإجمالي مستقل 150,000 وسعر عقد 120,000.",
+            "التوزيع: الترخيص = 120,000 × (100/150) = 80,000، والدعم = 120,000 × (50/150) = 40,000.",
+          ],
+        },
+        {
+          h: "توقيت الاعتراف",
+          table: {
+            head: ["التزام الأداء", "المبلغ", "التوقيت"],
+            rows: [
+              ["ترخيص البرنامج", "80,000", "عند نقطة زمنية (تسليم الترخيص)"],
+              ["الدعم الفني", "40,000", "على مدار الزمن (3,333 شهريًا)"],
+            ],
+          },
+        },
+        {
+          h: "القيود",
+          table: {
+            head: ["الحساب", "مدين", "دائن"],
+            rows: [
+              ["العملاء", "120,000", "—"],
+              ["إيراد التراخيص", "—", "80,000"],
+              ["إيراد مؤجل — دعم", "—", "40,000"],
+              ["إيراد مؤجل — دعم (شهريًا)", "3,333", "—"],
+              ["إيراد الدعم الفني (شهريًا)", "—", "3,333"],
+            ],
+          },
+        },
+        {
+          h: "أخطاء شائعة",
+          list: [
+            "الاعتراف بكامل قيمة العقد عند التوقيع رغم وجود خدمات مستمرة.",
+            "تجاهل المقابل المتغير مثل حوافز الأداء أو غرامات التأخير.",
+            "عدم فصل الالتزامات المتمايزة داخل حزمة واحدة.",
+            "إهمال تكاليف الحصول على العقد التي يجب رسملتها وإطفاؤها.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "The five steps",
+          list: [
+            "1) Identify the contract with the customer.",
+            "2) Identify the distinct performance obligations.",
+            "3) Determine the transaction price (including variable consideration and discounts).",
+            "4) Allocate the price to obligations on relative standalone selling prices.",
+            "5) Recognise revenue as each obligation is satisfied.",
+          ],
+        },
+        {
+          h: "Example: a 120,000 contract",
+          p: [
+            "The contract bundles a software licence (standalone price 100,000) and one year of support (standalone price 50,000): 150,000 standalone versus a 120,000 contract price.",
+            "Allocation: licence = 120,000 × (100/150) = 80,000; support = 120,000 × (50/150) = 40,000.",
+          ],
+        },
+        {
+          h: "Timing of recognition",
+          table: {
+            head: ["Performance obligation", "Amount", "Timing"],
+            rows: [
+              ["Software licence", "80,000", "Point in time (licence delivered)"],
+              ["Technical support", "40,000", "Over time (3,333 per month)"],
+            ],
+          },
+        },
+        {
+          h: "Journal entries",
+          table: {
+            head: ["Account", "Debit", "Credit"],
+            rows: [
+              ["Accounts receivable", "120,000", "—"],
+              ["Licence revenue", "—", "80,000"],
+              ["Deferred revenue — support", "—", "40,000"],
+              ["Deferred revenue — support (monthly)", "3,333", "—"],
+              ["Support revenue (monthly)", "—", "3,333"],
+            ],
+          },
+        },
+        {
+          h: "Common mistakes",
+          list: [
+            "Recognising the whole contract at signature while services are still to be delivered.",
+            "Ignoring variable consideration such as performance bonuses or late penalties.",
+            "Failing to separate distinct obligations inside one bundle.",
+            "Overlooking contract acquisition costs that must be capitalised and amortised.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "متى يكون الاعتراف على مدار الزمن؟", a: "عندما يستهلك العميل المنفعة أثناء الأداء، أو ينشأ أصل تحت سيطرته، أو لا يوجد استخدام بديل مع حق في السداد." },
+        { q: "كيف أقيس التقدم؟", a: "بطريقة المخرجات (وحدات مسلّمة) أو المدخلات (تكاليف متكبدة إلى إجمالي التكاليف المتوقعة)." },
+      ],
+      en: [
+        { q: "When is revenue recognised over time?", a: "When the customer consumes the benefit as you perform, an asset under their control is created, or there is no alternative use plus a right to payment." },
+        { q: "How is progress measured?", a: "By output methods (units delivered) or input methods (costs incurred over total expected costs)." },
+      ],
+    },
+    cta: { to: "/academies", ar: "ادخل أكاديمية IFRS", en: "Enter the IFRS academy" },
+    related: ["ifrs-16-lease-accounting-example", "accounting-interview-questions"],
+  },
+
+  {
+    slug: "sap-fico-for-accountants",
+    updated: "2026-09-09",
+    category: { ar: "أنظمة ERP", en: "ERP" },
+    title: {
+      ar: "مقدمة عملية إلى SAP FICO للمحاسبين",
+      en: "A Practical Introduction to SAP FICO for Accountants",
+    },
+    description: {
+      ar: "شرح مكونات SAP FICO وأهم الشاشات (FB50، FB60، ME21N، F-28) ودورة المشتريات والإقفال الشهري بلغة المحاسب.",
+      en: "SAP FICO components, the key transaction screens (FB50, FB60, ME21N, F-28), the purchase cycle and month-end close, explained in accountant language.",
+    },
+    intro: {
+      ar: "SAP FICO يجمع المحاسبة المالية (FI) ومحاسبة التكاليف (CO). المحاسب لا يحتاج إلى معرفة تقنية، بل إلى فهم الشاشات التي ينفذ عليها عمله اليومي وكيف ينعكس كل إجراء على دفتر الأستاذ.",
+      en: "SAP FICO combines Financial Accounting (FI) and Controlling (CO). An accountant does not need technical knowledge — only the screens used for daily work and how each action hits the general ledger.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "المكونات الأساسية",
+          table: {
+            head: ["المكوّن", "الوظيفة"],
+            rows: [
+              ["FI-GL", "دفتر الأستاذ العام والقيود والتقارير المالية"],
+              ["FI-AP", "الموردون والفواتير والسداد"],
+              ["FI-AR", "العملاء والفوترة والتحصيل"],
+              ["FI-AA", "الأصول الثابتة والإهلاك"],
+              ["CO-CCA", "مراكز التكلفة وتحليل الانحرافات"],
+            ],
+          },
+        },
+        {
+          h: "الشاشات التي ستستخدمها يوميًا",
+          table: {
+            head: ["الرمز", "الاستخدام"],
+            rows: [
+              ["FB50", "قيد يومية في دفتر الأستاذ العام"],
+              ["FB60", "تسجيل فاتورة مورد"],
+              ["FB70", "تسجيل فاتورة عميل"],
+              ["ME21N", "إنشاء أمر شراء"],
+              ["MIGO", "استلام البضاعة"],
+              ["MIRO", "التحقق من فاتورة المورد"],
+              ["F-28", "تحصيل من عميل"],
+              ["FS10N", "عرض أرصدة الحسابات"],
+            ],
+          },
+        },
+        {
+          h: "دورة المشتريات (Procure to Pay)",
+          list: [
+            "طلب شراء ← أمر شراء ME21N.",
+            "استلام البضاعة MIGO: مدين المخزون / دائن حساب استلام الفواتير (GR/IR).",
+            "فاتورة المورد MIRO: مدين GR/IR / دائن الموردون.",
+            "السداد F-53: مدين الموردون / دائن البنك.",
+            "المطابقة الثلاثية تمنع السداد قبل تطابق الأمر والاستلام والفاتورة.",
+          ],
+        },
+        {
+          h: "الإقفال الشهري في SAP",
+          list: [
+            "ترحيل الاستحقاقات والتسويات.",
+            "تشغيل الإهلاك AFAB.",
+            "إعادة تقييم العملات الأجنبية.",
+            "المطابقة البنكية وتسوية حسابات GR/IR.",
+            "إقفال الفترة المحاسبية ثم استخراج ميزان المراجعة والقوائم.",
+          ],
+        },
+        {
+          h: "كيف تتدرب فعليًا",
+          p: [
+            "أفضل طريقة للتعلم هي تنفيذ دورة كاملة بنفسك. داخل المنصة يوجد محاكي بواجهة تشبه SAP S/4HANA يمكنك فيه إنشاء أمر شراء، استلام البضاعة، تسجيل فاتورة المورد، والسداد، ثم رؤية أثر كل خطوة على دفتر الأستاذ.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "Core components",
+          table: {
+            head: ["Component", "Function"],
+            rows: [
+              ["FI-GL", "General ledger, journal entries and financial reporting"],
+              ["FI-AP", "Vendors, invoices and payments"],
+              ["FI-AR", "Customers, billing and collections"],
+              ["FI-AA", "Fixed assets and depreciation"],
+              ["CO-CCA", "Cost centres and variance analysis"],
+            ],
+          },
+        },
+        {
+          h: "Screens you will use daily",
+          table: {
+            head: ["Code", "Use"],
+            rows: [
+              ["FB50", "Post a general ledger journal entry"],
+              ["FB60", "Enter a vendor invoice"],
+              ["FB70", "Enter a customer invoice"],
+              ["ME21N", "Create a purchase order"],
+              ["MIGO", "Goods receipt"],
+              ["MIRO", "Vendor invoice verification"],
+              ["F-28", "Incoming customer payment"],
+              ["FS10N", "Display account balances"],
+            ],
+          },
+        },
+        {
+          h: "The procure-to-pay cycle",
+          list: [
+            "Purchase requisition → purchase order (ME21N).",
+            "Goods receipt (MIGO): debit inventory / credit GR/IR clearing.",
+            "Vendor invoice (MIRO): debit GR/IR / credit accounts payable.",
+            "Payment (F-53): debit accounts payable / credit bank.",
+            "Three-way matching blocks payment until PO, receipt and invoice agree.",
+          ],
+        },
+        {
+          h: "Month-end close in SAP",
+          list: [
+            "Post accruals and adjustments.",
+            "Run depreciation (AFAB).",
+            "Revalue foreign currency balances.",
+            "Reconcile the bank and clear GR/IR accounts.",
+            "Close the period, then pull the trial balance and statements.",
+          ],
+        },
+        {
+          h: "How to actually practise",
+          p: [
+            "The fastest way to learn is to run a full cycle yourself. The platform includes a simulator with an SAP S/4HANA-style interface where you create a purchase order, receive goods, post the vendor invoice and pay it, then see the general ledger impact of each step.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "هل أحتاج شهادة SAP للتوظيف؟", a: "أغلب الوظائف تطلب القدرة على الاستخدام أكثر من الشهادة؛ إثبات تنفيذ دورة كاملة يفيد كثيرًا في المقابلة." },
+        { q: "ما الفرق بين FI و CO؟", a: "FI للتقارير الخارجية وفق المعايير، وCO للتقارير الداخلية وتحليل التكاليف والانحرافات." },
+      ],
+      en: [
+        { q: "Do I need an SAP certificate to get hired?", a: "Most roles value demonstrated usage more than a certificate; showing a completed cycle helps in the interview." },
+        { q: "What is the difference between FI and CO?", a: "FI serves external reporting under the standards; CO serves internal cost and variance analysis." },
+      ],
+    },
+    cta: { to: "/simulation", ar: "جرّب محاكي أنظمة ERP", en: "Try the ERP simulators" },
+    related: ["accounting-interview-questions", "chart-of-accounts-template"],
+  },
+
+  {
+    slug: "ipsas-government-accounting-guide",
+    updated: "2026-09-09",
+    category: { ar: "IPSAS", en: "IPSAS" },
+    title: {
+      ar: "IPSAS للمحاسبة الحكومية: دليل مبسّط للتطبيق",
+      en: "IPSAS for Government Accounting: A Simplified Guide",
+    },
+    description: {
+      ar: "ما هي معايير IPSAS، الفرق بينها وبين IFRS، الانتقال من الأساس النقدي إلى الاستحقاق، وأهم المعايير العملية.",
+      en: "What IPSAS is, how it differs from IFRS, moving from cash basis to accrual, and the standards that matter in practice.",
+    },
+    intro: {
+      ar: "IPSAS هي معايير المحاسبة الدولية للقطاع العام، تصدر عن مجلس IPSASB وتهدف إلى شفافية ومساءلة المال العام. كثير من نصوصها مبني على IFRS مع تعديلات تراعي طبيعة العمل الحكومي.",
+      en: "IPSAS are the International Public Sector Accounting Standards issued by the IPSASB, aimed at transparency and accountability for public money. Much of the text builds on IFRS with adjustments for the nature of government activity.",
+    },
+    blocks: {
+      ar: [
+        {
+          h: "الفروق الجوهرية عن IFRS",
+          table: {
+            head: ["الموضوع", "IFRS", "IPSAS"],
+            rows: [
+              ["الهدف", "مستثمرون ومقرضون", "مواطنون وجهات رقابية ومساءلة عامة"],
+              ["الإيراد", "عقود مع عملاء (تبادلية)", "يشمل إيرادات غير تبادلية: ضرائب ومنح وتحويلات"],
+              ["الموازنة", "غير مطلوبة في القوائم", "مقارنة الموازنة بالفعلي مطلوبة"],
+              ["الأصول", "أصول مولدة للنقد", "تشمل أصول التراث والبنية التحتية والخدمية"],
+            ],
+          },
+        },
+        {
+          h: "معايير عملية يجب معرفتها",
+          list: [
+            "IPSAS 1: عرض القوائم المالية.",
+            "IPSAS 17: الممتلكات والآلات والمعدات، بما فيها البنية التحتية.",
+            "IPSAS 23: الإيراد من المعاملات غير التبادلية (الضرائب والتحويلات).",
+            "IPSAS 24: عرض معلومات الموازنة في القوائم المالية.",
+            "IPSAS 33: تطبيق أساس الاستحقاق لأول مرة.",
+          ],
+        },
+        {
+          h: "الانتقال من النقدي إلى الاستحقاق",
+          list: [
+            "حصر وتقييم الأصول والالتزامات القائمة (فتح الميزانية الافتتاحية).",
+            "بناء دليل حسابات متوافق مع IPSAS ومرتبط بتصنيف الموازنة.",
+            "الاعتراف بالاستحقاقات: مستحقات الرواتب، الذمم، المخصصات، منافع الموظفين.",
+            "الاعتراف بالإيرادات غير التبادلية عند نشوء الحق وقياسها بشكل موثوق.",
+            "الإفصاح عن مقارنة الموازنة بالفعلي وتفسير الانحرافات الجوهرية.",
+          ],
+        },
+        {
+          h: "أهم التحديات في التطبيق",
+          p: [
+            "التحدي الأكبر عادةً ليس المعيار بل البيانات: سجلات أصول ناقصة، وأنظمة موازنة منفصلة عن النظام المحاسبي، ومحاسبة الارتباطات التي لا تظهر في القوائم المالية بل في الرقابة على الموازنة.",
+            "التدرج عبر الشفافية أولًا (إفصاحات إضافية) ثم الاعتراف الكامل يقلل مخاطر التطبيق.",
+          ],
+        },
+      ],
+      en: [
+        {
+          h: "Key differences from IFRS",
+          table: {
+            head: ["Topic", "IFRS", "IPSAS"],
+            rows: [
+              ["Objective", "Investors and lenders", "Citizens, oversight bodies, public accountability"],
+              ["Revenue", "Contracts with customers (exchange)", "Includes non-exchange revenue: taxes, grants, transfers"],
+              ["Budget", "Not part of the statements", "Budget-versus-actual comparison is required"],
+              ["Assets", "Cash-generating assets", "Includes heritage, infrastructure and service assets"],
+            ],
+          },
+        },
+        {
+          h: "Standards worth knowing",
+          list: [
+            "IPSAS 1: Presentation of financial statements.",
+            "IPSAS 17: Property, plant and equipment, including infrastructure.",
+            "IPSAS 23: Revenue from non-exchange transactions (taxes and transfers).",
+            "IPSAS 24: Presentation of budget information in the financial statements.",
+            "IPSAS 33: First-time adoption of accrual basis IPSAS.",
+          ],
+        },
+        {
+          h: "Moving from cash to accrual",
+          list: [
+            "Identify and value existing assets and liabilities to build the opening balance sheet.",
+            "Build an IPSAS-aligned chart of accounts mapped to the budget classification.",
+            "Recognise accruals: payroll liabilities, receivables, provisions, employee benefits.",
+            "Recognise non-exchange revenue when the right arises and can be measured reliably.",
+            "Disclose budget-versus-actual and explain material variances.",
+          ],
+        },
+        {
+          h: "Practical challenges",
+          p: [
+            "The hardest part is usually data, not the standard: incomplete asset registers, budget systems separate from the accounting system, and commitment accounting that lives in budget control rather than the financial statements.",
+            "A staged path — extra disclosure first, then full recognition — reduces implementation risk.",
+          ],
+        },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "هل IPSAS إلزامية؟", a: "تعتمدها الدول والمنظمات الدولية طوعًا أو بقرار تنظيمي محلي؛ كثير من الحكومات تتبناها تدريجيًا." },
+        { q: "هل يوجد إصدار نقدي الأساس؟", a: "نعم، هناك معيار للأساس النقدي يُستخدم كمرحلة انتقالية قبل الاستحقاق الكامل." },
+      ],
+      en: [
+        { q: "Is IPSAS mandatory?", a: "Countries and international organisations adopt it voluntarily or by local regulation; many governments move to it in stages." },
+        { q: "Is there a cash-basis version?", a: "Yes, a cash-basis standard exists and is often used as a transition step before full accrual." },
+      ],
+    },
+    cta: { to: "/academies", ar: "ادخل أكاديمية IPSAS", en: "Enter the IPSAS academy" },
+    related: ["chart-of-accounts-template", "ifrs-15-revenue-recognition-example"],
+  },
+];
+
+export function getArticle(slug: string): LibraryArticle | undefined {
+  return LIBRARY.find((a) => a.slug === slug);
+}
