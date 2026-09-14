@@ -15,6 +15,7 @@ export const PAGE_REGISTRY: PageEntry[] = [
   { path: "/for-organizations", labelAr: "للمؤسسات", labelEn: "For Organizations", category: "public" },
   { path: "/intellectual-property", labelAr: "الملكية الفكرية", labelEn: "Intellectual Property", category: "public" },
   { path: "/jobs", labelAr: "الوظائف", labelEn: "Jobs", category: "public" },
+  { path: "/library", labelAr: "المكتبة المعرفية", labelEn: "Knowledge Library", category: "public" },
   { path: "/pricing", labelAr: "الأسعار", labelEn: "Pricing", category: "public" },
   { path: "/simulation", labelAr: "المحاكاة", labelEn: "Simulation", category: "public" },
   { path: "/status", labelAr: "حالة النظام", labelEn: "Status", category: "public" },

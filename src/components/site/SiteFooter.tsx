@@ -13,6 +13,7 @@ export function SiteFooter() {
     { to: "/simulation", label: t.nav.simulation },
     { to: "/assessment", label: t.nav.assessment },
     { to: "/jobs", label: t.nav.jobs },
+    { to: "/library", label: t.nav.library },
     { to: "/for-organizations", label: t.nav.organizations },
     { to: "/contact", label: t.nav.contact },
     { to: "/intellectual-property", label: t.nav.ip },

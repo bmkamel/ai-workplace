@@ -21,7 +21,7 @@ export type LibraryArticle = {
   intro: { ar: string; en: string };
   blocks: { ar: Block[]; en: Block[] };
   faq: { ar: Faq[]; en: Faq[] };
-  cta: { to: string; ar: string; en: string };
+  cta: { to: "/assessment" | "/academies" | "/simulation" | "/coa-templates"; ar: string; en: string };
   related: string[];
 };
 

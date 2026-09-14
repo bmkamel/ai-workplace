@@ -27,10 +27,12 @@ import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
 import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
@@ -277,6 +279,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibraryIndexRoute = LibraryIndexRouteImport.update({
+  id: '/library/',
+  path: '/library/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -295,6 +302,11 @@ const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibrarySlugRoute = LibrarySlugRouteImport.update({
+  id: '/library/$slug',
+  path: '/library/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsJobIdRoute = JobsJobIdRouteImport.update({
@@ -1281,10 +1293,12 @@ export interface FileRoutesByFullPath {
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/library/$slug': typeof LibrarySlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/library/': typeof LibraryIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1457,10 +1471,12 @@ export interface FileRoutesByTo {
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/library/$slug': typeof LibrarySlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
   '/jobs': typeof JobsIndexRoute
+  '/library': typeof LibraryIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1638,10 +1654,12 @@ export interface FileRoutesById {
   '/career-paths/$slug': typeof CareerPathsSlugRoute
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/library/$slug': typeof LibrarySlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
   '/jobs/': typeof JobsIndexRoute
+  '/library/': typeof LibraryIndexRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/_authenticated/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1819,10 +1837,12 @@ export interface FileRouteTypes {
     | '/career-paths/$slug'
     | '/cv-builder/manage'
     | '/jobs/$jobId'
+    | '/library/$slug'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
     | '/jobs/'
+    | '/library/'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-content'
@@ -1995,10 +2015,12 @@ export interface FileRouteTypes {
     | '/career-paths/$slug'
     | '/cv-builder/manage'
     | '/jobs/$jobId'
+    | '/library/$slug'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
     | '/jobs'
+    | '/library'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-content'
@@ -2175,10 +2197,12 @@ export interface FileRouteTypes {
     | '/career-paths/$slug'
     | '/cv-builder/manage'
     | '/jobs/$jobId'
+    | '/library/$slug'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
     | '/jobs/'
+    | '/library/'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
     | '/_authenticated/admin/ai-content'
@@ -2267,8 +2291,10 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
+  LibrarySlugRoute: typeof LibrarySlugRoute
   VerifyRefRoute: typeof VerifyRefRoute
   JobsIndexRoute: typeof JobsIndexRoute
+  LibraryIndexRoute: typeof LibraryIndexRoute
   ApiPublicClientTelemetryRoute: typeof ApiPublicClientTelemetryRoute
   ApiPublicStatsRoute: typeof ApiPublicStatsRoute
   ApiPublicWebhookRoute: typeof ApiPublicWebhookRoute
@@ -2407,6 +2433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library/': {
+      id: '/library/'
+      path: '/library'
+      fullPath: '/library/'
+      preLoaderRoute: typeof LibraryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/': {
       id: '/jobs/'
       path: '/jobs'
@@ -2433,6 +2466,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$ref'
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/$slug': {
+      id: '/library/$slug'
+      path: '/library/$slug'
+      fullPath: '/library/$slug'
+      preLoaderRoute: typeof LibrarySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs/$jobId': {
@@ -4056,8 +4096,10 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   JobsJobIdRoute: JobsJobIdRoute,
+  LibrarySlugRoute: LibrarySlugRoute,
   VerifyRefRoute: VerifyRefRoute,
   JobsIndexRoute: JobsIndexRoute,
+  LibraryIndexRoute: LibraryIndexRoute,
   ApiPublicClientTelemetryRoute: ApiPublicClientTelemetryRoute,
   ApiPublicStatsRoute: ApiPublicStatsRoute,
   ApiPublicWebhookRoute: ApiPublicWebhookRoute,

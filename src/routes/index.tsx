@@ -626,7 +626,30 @@ function FinalCta({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
           {t.ctaStory}
         </Link>
       </div>
+      <LibraryTeaser />
     </section>
+  );
+}
+
+/* ────────────────────── KNOWLEDGE LIBRARY TEASER ────────────────────── */
+
+function LibraryTeaser() {
+  const { lang } = useLang();
+  const ar = lang === "ar";
+  return (
+    <div className="mx-auto mt-14 max-w-4xl rounded-3xl border border-border/50 p-6 text-start">
+      <h3 className="font-display text-xl text-cream">
+        {ar ? "المكتبة المعرفية المجانية" : "Free knowledge library"}
+      </h3>
+      <p className="mt-2 text-sm text-cream/70 leading-relaxed">
+        {ar
+          ? "أدلة عملية بالعربية والإنجليزية: IFRS 16 و IFRS 15 بالقيود، IPSAS للمحاسبة الحكومية، مقدمة SAP FICO، قوالب دليل الحسابات، وأسئلة مقابلات المحاسبة."
+          : "Practical bilingual guides: IFRS 16 and IFRS 15 with entries, IPSAS for government accounting, SAP FICO basics, chart of accounts templates and accounting interview questions."}
+      </p>
+      <Link to="/library" className="mt-4 inline-block text-gold font-semibold hover:underline">
+        {ar ? "تصفّح المكتبة المعرفية" : "Browse the knowledge library"}
+      </Link>
+    </div>
   );
 }
 
