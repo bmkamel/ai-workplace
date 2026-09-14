@@ -21,3 +21,13 @@
 
 - [Intellectual Property](/intellectual-property): Ownership and usage terms for BMK content.
 - [Status](/status): Platform availability status.
+
+## Knowledge Library
+
+- [Knowledge Library](/library): Practical bilingual guides on IFRS, IPSAS, ERP systems and accounting careers.
+- [Accounting interview questions](/library/accounting-interview-questions): Common interview questions with model answers.
+- [Chart of accounts template](/library/chart-of-accounts-template): Account numbering and industry-specific charts.
+- [IFRS 16 lease accounting example](/library/ifrs-16-lease-accounting-example): Worked example with journal entries.
+- [IFRS 15 revenue recognition example](/library/ifrs-15-revenue-recognition-example): The five steps with allocation example.
+- [SAP FICO for accountants](/library/sap-fico-for-accountants): Components, key screens and the procure-to-pay cycle.
+- [IPSAS government accounting guide](/library/ipsas-government-accounting-guide): Differences from IFRS and the move to accrual.
