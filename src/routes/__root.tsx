@@ -94,6 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Build real-world experience before your first job. Work inside AI-powered virtual companies and master ERP, accounting, IFRS, IPSAS and finance skills.",
       },
       { name: "author", content: "BMK" },
+      { name: "google-site-verification", content: "4G57niOyvbrdji0dqFNP0-xZewoqOPEFA-1vwVMr4xM" },
       { property: "og:site_name", content: "BMK" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
