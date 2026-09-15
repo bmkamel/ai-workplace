@@ -38,48 +38,60 @@ function AiContentStudio() {
   const [draft, setDraft] = useState<GeneratedDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoPublish, setAutoPublish] = useState(true);
 
-  async function run() {
-    setBusy(true);
-    setDraft(null);
-    try {
-      const d = await generate({ data: { format, topic, audience, keywords } } as never);
-      setDraft(d as GeneratedDraft);
-    } catch {
-      toast.error(ar ? "تعذّر التوليد. حاول لاحقاً." : "Generation failed. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveAsDraft() {
-    if (!draft) return;
+  async function persist(d: GeneratedDraft, publish: boolean) {
     setSaving(true);
     try {
       await save({
         data: {
           patch: {
             content_type: FORMAT_TO_TYPE[format] ?? "marketing_block",
-            slug: `${draft.slug}-${Date.now().toString(36).slice(-4)}`,
-            title_ar: draft.title_ar,
-            title_en: draft.title_en,
-            summary_ar: draft.summary_ar,
-            summary_en: draft.summary_en,
-            body_ar: draft.body_ar,
-            body_en: draft.body_en,
-            seo_description_ar: draft.seo_description_ar,
-            seo_description_en: draft.seo_description_en,
-            status: "draft",
-            is_visible: false,
-            search_index: false,
+            slug: `${d.slug}-${Date.now().toString(36).slice(-4)}`,
+            title_ar: d.title_ar,
+            title_en: d.title_en,
+            summary_ar: d.summary_ar,
+            summary_en: d.summary_en,
+            body_ar: d.body_ar,
+            body_en: d.body_en,
+            seo_description_ar: d.seo_description_ar,
+            seo_description_en: d.seo_description_en,
+            status: publish ? "published" : "draft",
+            is_visible: publish,
+            search_index: publish,
+            ar_enabled: true,
+            en_enabled: true,
+            publish_at: publish ? new Date().toISOString() : null,
           },
         },
       } as never);
-      toast.success(ar ? "حُفظ كمسودة للمراجعة البشرية" : "Saved as draft for human review");
+      toast.success(
+        publish
+          ? ar
+            ? "نُشر تلقائياً وأصبح مرئياً"
+            : "Published automatically and now visible"
+          : ar
+            ? "حُفظ كمسودة للمراجعة البشرية"
+            : "Saved as draft for human review",
+      );
     } catch {
       toast.error(ar ? "تعذّر الحفظ" : "Save failed");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function run() {
+    setBusy(true);
+    setDraft(null);
+    try {
+      const d = (await generate({ data: { format, topic, audience, keywords } } as never)) as GeneratedDraft;
+      setDraft(d);
+      if (autoPublish) await persist(d, true);
+    } catch {
+      toast.error(ar ? "تعذّر التوليد. حاول لاحقاً." : "Generation failed. Try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
