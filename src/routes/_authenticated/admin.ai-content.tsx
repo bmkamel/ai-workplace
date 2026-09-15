@@ -38,48 +38,60 @@ function AiContentStudio() {
   const [draft, setDraft] = useState<GeneratedDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [autoPublish, setAutoPublish] = useState(true);
 
-  async function run() {
-    setBusy(true);
-    setDraft(null);
-    try {
-      const d = await generate({ data: { format, topic, audience, keywords } } as never);
-      setDraft(d as GeneratedDraft);
-    } catch {
-      toast.error(ar ? "تعذّر التوليد. حاول لاحقاً." : "Generation failed. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveAsDraft() {
-    if (!draft) return;
+  async function persist(d: GeneratedDraft, publish: boolean) {
     setSaving(true);
     try {
       await save({
         data: {
           patch: {
             content_type: FORMAT_TO_TYPE[format] ?? "marketing_block",
-            slug: `${draft.slug}-${Date.now().toString(36).slice(-4)}`,
-            title_ar: draft.title_ar,
-            title_en: draft.title_en,
-            summary_ar: draft.summary_ar,
-            summary_en: draft.summary_en,
-            body_ar: draft.body_ar,
-            body_en: draft.body_en,
-            seo_description_ar: draft.seo_description_ar,
-            seo_description_en: draft.seo_description_en,
-            status: "draft",
-            is_visible: false,
-            search_index: false,
+            slug: `${d.slug}-${Date.now().toString(36).slice(-4)}`,
+            title_ar: d.title_ar,
+            title_en: d.title_en,
+            summary_ar: d.summary_ar,
+            summary_en: d.summary_en,
+            body_ar: d.body_ar,
+            body_en: d.body_en,
+            seo_description_ar: d.seo_description_ar,
+            seo_description_en: d.seo_description_en,
+            status: publish ? "published" : "draft",
+            is_visible: publish,
+            search_index: publish,
+            ar_enabled: true,
+            en_enabled: true,
+            publish_at: publish ? new Date().toISOString() : null,
           },
         },
       } as never);
-      toast.success(ar ? "حُفظ كمسودة للمراجعة البشرية" : "Saved as draft for human review");
+      toast.success(
+        publish
+          ? ar
+            ? "نُشر تلقائياً وأصبح مرئياً"
+            : "Published automatically and now visible"
+          : ar
+            ? "حُفظ كمسودة للمراجعة البشرية"
+            : "Saved as draft for human review",
+      );
     } catch {
       toast.error(ar ? "تعذّر الحفظ" : "Save failed");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function run() {
+    setBusy(true);
+    setDraft(null);
+    try {
+      const d = (await generate({ data: { format, topic, audience, keywords } } as never)) as GeneratedDraft;
+      setDraft(d);
+      if (autoPublish) await persist(d, true);
+    } catch {
+      toast.error(ar ? "تعذّر التوليد. حاول لاحقاً." : "Generation failed. Try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -88,11 +100,21 @@ function AiContentStudio() {
       <h1 className="font-display text-2xl text-cream mb-1">
         {ar ? "استوديو المحتوى بالذكاء الاصطناعي" : "AI Content Studio"}
       </h1>
-      <p className="text-cream/60 text-sm mb-6">
+      <p className="text-cream/60 text-sm mb-4">
         {ar
-          ? "مسودة ← مراجعة بشرية ← اعتماد ← نشر. لا يُنشر أي محتوى تلقائياً، ولا يُسمح باختلاق معايير أو مصادر أو إحصاءات."
-          : "Draft → human review → approve → publish. Nothing publishes automatically, and the model may not invent standards, sources or statistics."}
+          ? "عند تفعيل النشر التلقائي يُنشر المحتوى فور توليده ويصبح مرئياً وقابلاً للفهرسة. النموذج ممنوع من اختلاق معايير أو مصادر أو إحصاءات."
+          : "With auto-publish on, generated content goes live immediately and becomes indexable. The model may not invent standards, sources or statistics."}
       </p>
+
+      <label className="flex items-center gap-2 text-sm text-cream/80 mb-6">
+        <input
+          type="checkbox"
+          checked={autoPublish}
+          onChange={(e) => setAutoPublish(e.target.checked)}
+          className="accent-gold"
+        />
+        {ar ? "نشر تلقائي فور التوليد" : "Auto-publish right after generation"}
+      </label>
 
       <div className="grid gap-3 md:grid-cols-2 mb-4">
         <select
@@ -146,13 +168,22 @@ function AiContentStudio() {
               <pre className="whitespace-pre-wrap text-cream/80 text-sm font-sans">{draft.body_en}</pre>
             </article>
           </div>
-          <button
-            onClick={saveAsDraft}
-            disabled={saving}
-            className="px-4 py-2 rounded border border-gold/50 text-gold text-sm disabled:opacity-50"
-          >
-            {saving ? (ar ? "جارٍ الحفظ…" : "Saving…") : ar ? "حفظ كمسودة" : "Save as draft"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => persist(draft, true)}
+              disabled={saving}
+              className="px-4 py-2 rounded bg-gold text-navy-deep text-sm font-semibold disabled:opacity-50"
+            >
+              {saving ? (ar ? "جارٍ الحفظ…" : "Saving…") : ar ? "نشر الآن" : "Publish now"}
+            </button>
+            <button
+              onClick={() => persist(draft, false)}
+              disabled={saving}
+              className="px-4 py-2 rounded border border-gold/50 text-gold text-sm disabled:opacity-50"
+            >
+              {ar ? "حفظ كمسودة" : "Save as draft"}
+            </button>
+          </div>
         </div>
       )}
     </div>
