@@ -158,13 +158,22 @@ function AiContentStudio() {
               <pre className="whitespace-pre-wrap text-cream/80 text-sm font-sans">{draft.body_en}</pre>
             </article>
           </div>
-          <button
-            onClick={saveAsDraft}
-            disabled={saving}
-            className="px-4 py-2 rounded border border-gold/50 text-gold text-sm disabled:opacity-50"
-          >
-            {saving ? (ar ? "جارٍ الحفظ…" : "Saving…") : ar ? "حفظ كمسودة" : "Save as draft"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => persist(draft, true)}
+              disabled={saving}
+              className="px-4 py-2 rounded bg-gold text-navy-deep text-sm font-semibold disabled:opacity-50"
+            >
+              {saving ? (ar ? "جارٍ الحفظ…" : "Saving…") : ar ? "نشر الآن" : "Publish now"}
+            </button>
+            <button
+              onClick={() => persist(draft, false)}
+              disabled={saving}
+              className="px-4 py-2 rounded border border-gold/50 text-gold text-sm disabled:opacity-50"
+            >
+              {ar ? "حفظ كمسودة" : "Save as draft"}
+            </button>
+          </div>
         </div>
       )}
     </div>
