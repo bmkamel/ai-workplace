@@ -100,11 +100,21 @@ function AiContentStudio() {
       <h1 className="font-display text-2xl text-cream mb-1">
         {ar ? "استوديو المحتوى بالذكاء الاصطناعي" : "AI Content Studio"}
       </h1>
-      <p className="text-cream/60 text-sm mb-6">
+      <p className="text-cream/60 text-sm mb-4">
         {ar
-          ? "مسودة ← مراجعة بشرية ← اعتماد ← نشر. لا يُنشر أي محتوى تلقائياً، ولا يُسمح باختلاق معايير أو مصادر أو إحصاءات."
-          : "Draft → human review → approve → publish. Nothing publishes automatically, and the model may not invent standards, sources or statistics."}
+          ? "عند تفعيل النشر التلقائي يُنشر المحتوى فور توليده ويصبح مرئياً وقابلاً للفهرسة. النموذج ممنوع من اختلاق معايير أو مصادر أو إحصاءات."
+          : "With auto-publish on, generated content goes live immediately and becomes indexable. The model may not invent standards, sources or statistics."}
       </p>
+
+      <label className="flex items-center gap-2 text-sm text-cream/80 mb-6">
+        <input
+          type="checkbox"
+          checked={autoPublish}
+          onChange={(e) => setAutoPublish(e.target.checked)}
+          className="accent-gold"
+        />
+        {ar ? "نشر تلقائي فور التوليد" : "Auto-publish right after generation"}
+      </label>
 
       <div className="grid gap-3 md:grid-cols-2 mb-4">
         <select
