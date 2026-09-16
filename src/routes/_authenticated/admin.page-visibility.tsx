@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useIsRealAdmin, usePreviewAsUser } from "@/hooks/use-page-visibility";
+import { useDocumentVisibility, useIsRealAdmin, usePreviewAsUser } from "@/hooks/use-page-visibility";
 import {
   listPageVisibility,
   updatePageVisibility,
