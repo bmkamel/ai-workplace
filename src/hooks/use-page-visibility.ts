@@ -76,17 +76,37 @@ export function usePageVisibility() {
   return { rows, byPath, stateFor, isHidden, loading: isLoading };
 }
 
-/** True admin flag, ignoring the preview toggle. */
+const ADMIN_STICKY_KEY = "bmk:was-admin";
+
+/**
+ * True admin flag, ignoring the preview toggle.
+ * Falls back to the user_roles table (and a sticky local flag) so a transient
+ * RPC failure never locks an admin out of the admin screens.
+ */
 export function useIsRealAdmin() {
   const { data } = useQuery({
     queryKey: ["am-i-admin"],
     queryFn: async () => {
       const { data: isAdmin } = await supabase.rpc("am_i_admin");
-      return Boolean(isAdmin);
+      if (isAdmin) return true;
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return false;
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", auth.user.id);
+      return (roles ?? []).some((r) => r.role === "admin");
     },
     staleTime: 5 * 60 * 1000,
+    retry: 2,
   });
-  return Boolean(data);
+
+  useEffect(() => {
+    if (data === true) localStorage.setItem(ADMIN_STICKY_KEY, "1");
+  }, [data]);
+
+  if (data !== undefined) return data;
+  return typeof window !== "undefined" && localStorage.getItem(ADMIN_STICKY_KEY) === "1";
 }
 
 /**
