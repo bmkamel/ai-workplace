@@ -6,6 +6,59 @@ import { supabase } from "@/integrations/supabase/client";
 const PREVIEW_KEY = "bmk:preview-as-user";
 const PREVIEW_EVENT = "bmk:preview-as-user-changed";
 
+/** Resolve the (possibly vendor-prefixed) hidden flag. SSR-safe: treats server as visible. */
+function readDocumentVisible(): boolean {
+  if (typeof document === "undefined") return true;
+  const d = document as Document & { webkitHidden?: boolean; msHidden?: boolean };
+  if (typeof d.hidden === "boolean") return !d.hidden;
+  if (typeof d.webkitHidden === "boolean") return !d.webkitHidden;
+  if (typeof d.msHidden === "boolean") return !d.msHidden;
+  return true;
+}
+
+/**
+ * True while the browser tab is actually visible to the user.
+ *
+ * Listens to every event that can change visibility across browsers:
+ * - `visibilitychange` plus the legacy `webkitvisibilitychange` / `msvisibilitychange`
+ * - `pageshow` / `pagehide` for bfcache restores (iOS Safari never fires visibilitychange there)
+ * - `focus` / `blur` as a fallback for browsers that keep `hidden === false` when backgrounded
+ *
+ * State is re-read from the document on mount (after hydration) so an initial
+ * render that happened while hidden cannot leave a stale value behind.
+ */
+export function useDocumentVisibility() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const sync = () => setVisible(readDocumentVisible());
+    const onPageShow = () => setVisible(true);
+    const onPageHide = () => setVisible(false);
+
+    sync();
+
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("webkitvisibilitychange", sync);
+    document.addEventListener("msvisibilitychange", sync);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("focus", sync);
+    window.addEventListener("blur", sync);
+
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("webkitvisibilitychange", sync);
+      document.removeEventListener("msvisibilitychange", sync);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("blur", sync);
+    };
+  }, []);
+
+  return visible;
+}
+
 /** Admin-only "view as normal user" toggle (session scoped, no data is changed). */
 export function usePreviewAsUser() {
   const [enabled, setEnabled] = useState(false);
