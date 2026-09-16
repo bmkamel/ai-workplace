@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLang } from "@/i18n/LanguageProvider";
-import { useIsRealAdmin, usePreviewAsUser } from "@/hooks/use-page-visibility";
+import { useDocumentVisibility, useIsRealAdmin, usePreviewAsUser } from "@/hooks/use-page-visibility";
 import {
   listPageVisibility,
   updatePageVisibility,
@@ -79,10 +79,18 @@ function PageVisibilityAdmin() {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const tabVisible = useDocumentVisibility();
+
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["page-visibility"],
     queryFn: () => listPageVisibility(),
   });
+
+  // Re-read the list the moment the tab becomes visible again (bfcache, tab switch,
+  // background restore) so another admin's change is never shown stale.
+  useEffect(() => {
+    if (tabVisible) void refetch();
+  }, [tabVisible, refetch]);
 
   // Register any page added to the code registry since the last visit.
   useEffect(() => {
