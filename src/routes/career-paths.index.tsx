@@ -19,9 +19,9 @@ export const Route = createFileRoute("/career-paths/")({
         property: "og:description",
         content: "اختر مسارك المهني وامضِ خطوة بخطوة حتى الاحتراف.",
       },
-      { property: "og:url", content: "/career-paths" },
+      { property: "og:url", content: "https://careersimulation.org/career-paths" },
     ],
-    links: [{ rel: "canonical", href: "/career-paths" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/career-paths" }],
   }),
   component: PathsPage,
 });
