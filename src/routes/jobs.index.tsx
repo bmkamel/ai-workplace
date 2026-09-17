@@ -20,9 +20,9 @@ export const Route = createFileRoute("/jobs/")({
         property: "og:description",
         content: "منصة توظيف افتراضية تربطك بفرص عمل حقيقية بناءً على أدائك.",
       },
-      { property: "og:url", content: "/jobs" },
+      { property: "og:url", content: "https://careersimulation.org/jobs" },
     ],
-    links: [{ rel: "canonical", href: "/jobs" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/jobs" }],
   }),
   component: JobsPage,
 });

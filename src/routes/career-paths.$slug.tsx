@@ -10,7 +10,7 @@ export const Route = createFileRoute("/career-paths/$slug")({
     if (!path) throw notFound();
     return { path };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const p = loaderData?.path;
     const title = p ? `${p.name.ar} — BMK` : "BMK";
     const desc = p?.summary.ar ?? "";
@@ -20,6 +20,12 @@ export const Route = createFileRoute("/career-paths/$slug")({
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: `https://careersimulation.org/career-paths/${params.slug}` },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [
+        { rel: "canonical", href: `https://careersimulation.org/career-paths/${params.slug}` },
       ],
     };
   },
