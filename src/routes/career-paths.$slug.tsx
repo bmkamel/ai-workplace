@@ -10,7 +10,7 @@ export const Route = createFileRoute("/career-paths/$slug")({
     if (!path) throw notFound();
     return { path };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const p = loaderData?.path;
     const title = p ? `${p.name.ar} — BMK` : "BMK";
     const desc = p?.summary.ar ?? "";
