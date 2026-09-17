@@ -31,7 +31,11 @@ export const Route = createFileRoute("/about")({
       },
       { property: "og:title", content: "About BMK" },
       { property: "og:description", content: "Experience before your first day of work." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://careersimulation.org/about" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/about" }],
   }),
 });
 
