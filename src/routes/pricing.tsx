@@ -17,7 +17,7 @@ export const Route = createFileRoute("/pricing")({
       { property: "og:title", content: "BMK — الأسعار" },
       { property: "og:description", content: "خطط اشتراك واضحة تدعم رحلتك من التعلم إلى الخبرة المهنية." },
     ],
-    links: [{ rel: "canonical", href: "https://careersimulation.org/pricing" }],
+    links: [{ rel: "canonical", href: "/pricing" }],
   }),
   component: PricingPage,
 });
