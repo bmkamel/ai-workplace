@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
+import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
@@ -139,6 +140,11 @@ function Dashboard() {
           </button>
         </div>
 
+      </div>
+
+      {/* Daily task + streak */}
+      <div className="mb-6">
+        <DailyFocusCard />
       </div>
 
       {/* Permanent journey progress panel */}
