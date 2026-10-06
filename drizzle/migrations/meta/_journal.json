@@ -8,6 +8,13 @@
       "when": 1791278148976,
       "tag": "0000_restrict_admin_config_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791285293575,
+      "tag": "0001_admin_only_departments_permissions",
+      "breakpoints": true
     }
   ]
 }
