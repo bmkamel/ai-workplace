@@ -20,7 +20,7 @@ import {
 export const Route = createFileRoute("/_authenticated/ipsas-government")({
   head: () => ({ meta: [{ title: "IPSAS الحكومية — BMK" }] }),
   component: IPSASGovernmentPage,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">{(error as Error).message}</div>,
   notFoundComponent: () => <div className="p-6">Not found</div>,
 });
 

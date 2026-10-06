@@ -12,7 +12,7 @@ import { TrendingUp, Plus } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/budget-execution-tracker")({
   head: () => ({ meta: [{ title: "متابعة تنفيذ الموازنة — BMK" }] }),
   component: BudgetExecutionPage,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">{(error as Error).message}</div>,
   notFoundComponent: () => <div className="p-6">Not found</div>,
 });
 
