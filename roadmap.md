@@ -6,4 +6,4 @@
 - [x] Speed: page-visibility list checked on phone and desktop (already memoized)
 - [x] Mobile check of key pages + dashboard header fix
 - [x] Security: departments/permissions admin-only
-- [ ] exchange_rates read rule — waiting on user approval to keep as shared reference data
+- [x] exchange_rates: admin-only table, learners read via signed-in server check
