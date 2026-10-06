@@ -37,11 +37,11 @@ function AgingReportsPage() {
   useEffect(() => {
     (async () => {
       const [{ data: sales }, { data: procs }] = await Promise.all([
-        supabase.from("sales_invoices").select("total_amount, invoice_date, status").neq("status", "paid"),
-        supabase.from("procurement_requests").select("total_amount, request_date, status").neq("status", "paid"),
+        supabase.from("sales_invoices").select("total, invoice_date, status").neq("status", "paid"),
+        supabase.from("procurement_requests").select("total, created_at, status").neq("status", "paid"),
       ]);
-      setAR(bucketize((sales ?? []).map((s: any) => ({ amount: s.total_amount ?? 0, date: s.invoice_date }))));
-      setAP(bucketize((procs ?? []).map((p: any) => ({ amount: p.total_amount ?? 0, date: p.request_date }))));
+      setAR(bucketize((sales ?? []).map((s: any) => ({ amount: Number(s.total ?? 0), date: s.invoice_date }))));
+      setAP(bucketize((procs ?? []).map((p: any) => ({ amount: Number(p.total ?? 0), date: p.created_at }))));
     })();
   }, []);
 

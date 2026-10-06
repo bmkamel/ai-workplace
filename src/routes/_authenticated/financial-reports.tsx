@@ -22,8 +22,15 @@ function ReportsPage() {
     (async () => {
       const { data } = await supabase
         .from("erp_journal_lines")
-        .select("account_id, debit, credit, erp_accounts(code, name, type)");
-      setLines((data ?? []) as unknown as Line[]);
+        .select("account_id, debit, credit, erp_accounts(code, name_en, name_ar, type)");
+      setLines(
+        ((data ?? []) as any[]).map((l) => ({
+          ...l,
+          erp_accounts: l.erp_accounts
+            ? { code: l.erp_accounts.code, type: l.erp_accounts.type, name: (ar ? l.erp_accounts.name_ar : l.erp_accounts.name_en) || l.erp_accounts.name_en }
+            : null,
+        })) as Line[],
+      );
       const { data: s } = await supabase.from("sales_invoices").select("total");
       setSales((s ?? []).reduce((a: number, r: { total: number }) => a + Number(r.total), 0));
       const { data: tx } = await supabase.from("treasury_transactions").select("direction, amount");

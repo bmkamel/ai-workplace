@@ -10,7 +10,7 @@ import { ChevronRight, ChevronDown, Book, Search } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/gfs-coa-browser")({
   head: () => ({ meta: [{ title: "دليل حسابات GFS 2014 — BMK" }] }),
   component: GfsCoaBrowserPage,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">{(error as Error).message}</div>,
   notFoundComponent: () => <div className="p-6">Not found</div>,
 });
 

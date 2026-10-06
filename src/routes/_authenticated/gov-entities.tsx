@@ -12,7 +12,7 @@ import { Building2, Plus, ChevronRight, ChevronDown, Trash2 } from "lucide-react
 export const Route = createFileRoute("/_authenticated/gov-entities")({
   head: () => ({ meta: [{ title: "الجهات الحكومية — BMK" }] }),
   component: GovEntitiesPage,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">{(error as Error).message}</div>,
   notFoundComponent: () => <div className="p-6">Not found</div>,
 });
 
