@@ -148,6 +148,9 @@ function AcademyPage() {
                         );
                       })}
                     </div>
+                    {result && (ar ? q.explanation_ar : q.explanation_en) && (
+                      <p className="mt-2 text-xs text-cream/70">{ar ? q.explanation_ar : q.explanation_en}</p>
+                    )}
                   </li>
                 ))}
               </ol>

@@ -108,6 +108,12 @@ function BankDrill({ ar }: { ar: boolean }) {
             {r.balanced && correct === BANK_DRILL.items.length && (ar ? " — الرصيدان متطابقان! أحسنت." : " — balances match! Well done.")}
           </span>
         )}
+        {checked && (
+          <ShareButtons
+            url="https://careersimulation.org/practice/bank-reconciliation"
+            text={ar ? `أنجزت تدريب التسوية البنكية على BMK (${correct}/${BANK_DRILL.items.length}) — جرّبه:` : `I completed the bank reconciliation drill on BMK (${correct}/${BANK_DRILL.items.length}) — try it:`}
+          />
+        )}
       </div>
     </div>
   );
