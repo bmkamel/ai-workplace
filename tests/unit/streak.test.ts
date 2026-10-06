@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeStreak, activeToday } from "./streak";
+import { computeStreak, activeToday } from "../../src/lib/streak";
 
 const now = new Date("2026-10-06T12:00:00Z");
 
