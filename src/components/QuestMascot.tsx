@@ -199,6 +199,7 @@ export function QuestMascot() {
       });
       window.localStorage.setItem(`bmk.daily.bonus.${todayKey()}`, "1");
       setBonusClaimed(true);
+      refreshStreak();
       toast.success(ar ? "أحسنت! 🏆" : "Amazing! 🏆", {
         description: ar
           ? `أكملت كل المهام اليومية — +${DAILY_BONUS_XP} XP إضافية`
@@ -207,7 +208,7 @@ export function QuestMascot() {
     } catch {
       /* silent — will retry next time */
     }
-  }, [award, ar, bonusClaimed]);
+  }, [award, ar, bonusClaimed, refreshStreak]);
 
   const completeTask = useCallback(
     async (task: DailyTask) => {
@@ -225,6 +226,7 @@ export function QuestMascot() {
         next.add(task.key);
         setDone(next);
         saveDoneSet(next);
+        refreshStreak();
         if (res?.awarded) {
           toast.success(ar ? `+${task.xp} XP` : `+${task.xp} XP`, {
             description: ar ? task.ar : task.en,
