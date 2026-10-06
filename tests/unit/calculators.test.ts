@@ -20,3 +20,13 @@ describe("calculators", () => {
     expect(loanPayment(12000, 0, 12).payment).toBe(1000);
   });
 });
+
+import { previousMonthRange } from "@/lib/growth-public.functions";
+describe("monthly challenge", () => {
+  it("distinction covers the whole previous month", () => {
+    const r = previousMonthRange(new Date("2026-10-06T14:00:00Z"));
+    expect(r.label).toBe("2026-09");
+    expect(r.start).toBe("2026-09-01T00:00:00.000Z");
+    expect(r.end).toBe("2026-10-01T00:00:00.000Z");
+  });
+});

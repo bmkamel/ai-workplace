@@ -6,4 +6,5 @@
 - [ ] Contact-us email — blocked: careersimulation.org DNS verification for sending
 - [ ] Short videos / university partnerships — need the owner (outside the app)
 - [ ] Search Console review — after 2 weeks
-- [ ] Publish — awaiting user
+- [x] Top-3 monthly distinction certificate (auto)
+- [x] Publish

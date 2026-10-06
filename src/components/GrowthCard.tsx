@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
-import { claimReferral, getMyGrowth, setProfilePublic, REFERRAL_POINTS } from "@/lib/growth-public.functions";
+import { claimMonthlyDistinction, claimReferral, getMyGrowth, setProfilePublic, REFERRAL_POINTS } from "@/lib/growth-public.functions";
 
 export function GrowthCard() {
   const { lang } = useLang();
@@ -13,10 +13,12 @@ export function GrowthCard() {
   const fetchGrowth = useServerFn(getMyGrowth);
   const setPublic = useServerFn(setProfilePublic);
   const claim = useServerFn(claimReferral);
+  const claimTop = useServerFn(claimMonthlyDistinction);
   const { data } = useQuery({ queryKey: ["my-growth"], queryFn: () => fetchGrowth() });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    claimTop().then((r) => { if (r.issued) toast.success(ar ? `مبروك! حصلت على شهادة تميّز (المركز ${r.rank})` : `Congrats! Distinction certificate earned (#${r.rank})`); }).catch(() => {});
     const ref = localStorage.getItem("bmk:ref");
     if (!ref) return;
     localStorage.removeItem("bmk:ref");

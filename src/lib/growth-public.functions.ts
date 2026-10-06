@@ -108,3 +108,44 @@ export const claimReferral = createServerFn({ method: "POST" })
     await awardPoints(context.userId, REFERRAL_POINTS, "referral_welcome", { referrer: data.referrerId });
     return { ok: true };
   });
+
+/** Previous calendar month [start, end) in UTC as ISO strings + YYYY-MM label. */
+export function previousMonthRange(now = new Date()) {
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  return { start: start.toISOString(), end: end.toISOString(), label: start.toISOString().slice(0, 7) };
+}
+
+/** Issues a distinction certificate once if the caller finished top 3 last month. */
+export const claimMonthlyDistinction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { start, end, label } = previousMonthRange();
+    const dedupe = `monthly_top3:${label}`;
+    const { data: existing } = await supabaseAdmin
+      .from("certificates").select("id").eq("user_id", context.userId)
+      .contains("metadata", { _dedupe: dedupe } as never).maybeSingle();
+    if (existing) return { issued: false };
+    const { data } = await supabaseAdmin
+      .from("points_ledger").select("user_id, delta")
+      .gte("created_at", start).lt("created_at", end).gt("delta", 0).limit(20000);
+    const totals = new Map<string, number>();
+    for (const r of data ?? []) totals.set(r.user_id, (totals.get(r.user_id) ?? 0) + r.delta);
+    const top = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const rank = top.findIndex(([id]) => id === context.userId) + 1;
+    if (!rank) return { issued: false };
+    const { data: prof } = await supabaseAdmin.from("profiles").select("full_name, email").eq("id", context.userId).maybeSingle();
+    const ref = `BMK-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const { error } = await supabaseAdmin.from("certificates").insert({
+      user_id: context.userId,
+      reference_no: ref,
+      kind: "distinction",
+      title_en: `Monthly Challenge Distinction — #${rank} (${label})`,
+      title_ar: `شهادة تميّز التحدي الشهري — المركز ${rank} (${label})`,
+      recipient_name: prof?.full_name || prof?.email || "Recipient",
+      metadata: { _dedupe: dedupe, rank, points: top[rank - 1][1] } as never,
+    });
+    if (error) return { issued: false };
+    return { issued: true, rank };
+  });
