@@ -31,5 +31,5 @@
 - [IFRS 15 revenue recognition example](/library/ifrs-15-revenue-recognition-example): The five steps with allocation example.
 - [SAP FICO for accountants](/library/sap-fico-for-accountants): Components, key screens and the procure-to-pay cycle.
 - [IPSAS government accounting guide](/library/ipsas-government-accounting-guide): Differences from IFRS and the move to accrual.
-- [Bank Reconciliation Step by Step](https://careersimulation.org/library/bank-reconciliation-example)
-- [Month-End Closing Checklist](https://careersimulation.org/library/month-end-closing-checklist)
+- [Bank reconciliation step by step](/library/bank-reconciliation-example): Causes of differences, worked example, post-reconciliation entries.
+- [Month-end closing checklist](/library/month-end-closing-checklist): Reconciliations, accruals, depreciation, trial balance.
