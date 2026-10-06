@@ -126,12 +126,12 @@ function Dashboard() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div className="min-w-0">
           <p className="text-sm text-gold">{t.welcome}</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-words">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-all">
             {profile?.full_name || profile?.email || "—"}
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
           <button
             onClick={signOut}
             className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold"
