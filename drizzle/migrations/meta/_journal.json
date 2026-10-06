@@ -43,6 +43,13 @@
       "when": 1791297972513,
       "tag": "0005_hide_quiz_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791298566290,
+      "tag": "0006_tighten_workforce_branding_read",
+      "breakpoints": true
     }
   ]
 }
