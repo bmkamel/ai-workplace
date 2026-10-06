@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useActivityStreak, useRefreshActivityStreak } from "@/hooks/use-activity-streak";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Sparkles,
