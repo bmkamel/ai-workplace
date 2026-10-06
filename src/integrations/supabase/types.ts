@@ -6479,6 +6479,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          is_public: boolean
           professional_title: string | null
           updated_at: string
         }
@@ -6490,6 +6491,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          is_public?: boolean
           professional_title?: string | null
           updated_at?: string
         }
@@ -6501,6 +6503,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          is_public?: boolean
           professional_title?: string | null
           updated_at?: string
         }
@@ -6698,6 +6701,27 @@ export type Database = {
           id?: string
           keys?: Json
           user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
         }
         Relationships: []
       }
