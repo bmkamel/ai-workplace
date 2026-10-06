@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -64,6 +64,19 @@ function ReportsPage() {
         <FileBarChart2 className="h-6 w-6 text-gold" />
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "التقارير المالية IFRS" : "IFRS Financial Reports"}</h1>
       </div>
+      <p className="text-sm text-cream/70 -mt-4">
+        {ar
+          ? "هذه القوائم مبنية مباشرة من القيود التي سجّلتها أنت داخل المحاكيات — كل قيد ترحّله يظهر هنا فورًا."
+          : "These statements are built directly from the entries you posted in the simulators — every entry you post shows up here."}
+      </p>
+      {lines.length === 0 && (
+        <div className="rounded-xl border border-gold/30 bg-gold/10 p-4 text-sm text-cream">
+          {ar ? "لم تسجّل أي قيود بعد. " : "You haven't posted any entries yet. "}
+          <Link to="/erp" className="text-gold underline">
+            {ar ? "سجّل أول قيد في المحاكي" : "Post your first entry in the simulator"}
+          </Link>
+        </div>
+      )}
 
       <Section title={ar ? "قائمة الدخل (P&L)" : "Income Statement (P&L)"}>
         <Group label={ar ? "الإيرادات" : "Revenue"} rows={rev} />

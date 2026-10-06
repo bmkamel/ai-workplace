@@ -33,6 +33,7 @@ export const PAGE_REGISTRY: PageEntry[] = [
   { path: "/case-study", labelAr: "دراسة الحالة", labelEn: "Case Study", category: "app" },
   { path: "/cash-flow-forecast", labelAr: "توقعات التدفق النقدي", labelEn: "Cash Flow Forecast", category: "app" },
   { path: "/certificates", labelAr: "الشهادات", labelEn: "Certificates", category: "app" },
+  { path: "/my-progress", labelAr: "تقدّمي", labelEn: "My progress", category: "app" },
   { path: "/challenges", labelAr: "التحديات", labelEn: "Challenges", category: "app" },
   { path: "/cohorts", labelAr: "الدفعات", labelEn: "Cohorts", category: "app" },
   { path: "/commitments", labelAr: "الارتباطات", labelEn: "Commitments", category: "app" },
