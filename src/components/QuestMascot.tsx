@@ -142,7 +142,8 @@ export function QuestMascot() {
   const ar = lang === "ar";
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(true);
-  const [streak, setStreak] = useState(1);
+  const { streak } = useActivityStreak();
+  const refreshStreak = useRefreshActivityStreak();
   const [tab, setTab] = useState<"tip" | "tasks">("tasks");
   const [done, setDone] = useState<Set<string>>(() =>
     typeof window === "undefined" ? new Set() : loadDoneSet(),
@@ -155,21 +156,10 @@ export function QuestMascot() {
   const hidden =
     path.startsWith("/auth") || path.startsWith("/onboarding") || path.startsWith("/journey");
 
-  // Daily streak counter (purely local, motivational)
+  // Daily bonus state (streak itself comes from the shared activity streak)
   useEffect(() => {
     try {
       const today = todayKey();
-      const last = window.localStorage.getItem("bmk.streak.date");
-      const count = parseInt(window.localStorage.getItem("bmk.streak.count") || "0", 10) || 0;
-      if (last === today) {
-        setStreak(count || 1);
-      } else {
-        const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        const next = last === y ? count + 1 : 1;
-        window.localStorage.setItem("bmk.streak.date", today);
-        window.localStorage.setItem("bmk.streak.count", String(next));
-        setStreak(next);
-      }
       setBonusClaimed(
         window.localStorage.getItem(`bmk.daily.bonus.${today}`) === "1",
       );

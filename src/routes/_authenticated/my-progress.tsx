@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Flame, Award, ClipboardCheck, GraduationCap, Briefcase, Star, ArrowLeft, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { computeStreak } from "@/lib/streak";
+import { useActivityStreak } from "@/hooks/use-activity-streak";
 
 export const Route = createFileRoute("/_authenticated/my-progress")({
   head: () => ({
@@ -32,6 +32,7 @@ function MyProgress() {
   const ar = lang === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const [s, setS] = useState<Stats | null>(null);
+  const { streak: sharedStreak } = useActivityStreak();
 
   useEffect(() => {
     (async () => {
@@ -52,7 +53,7 @@ function MyProgress() {
       const scored = done.filter((x) => typeof x.score === "number");
       setS({
         points: p.reduce((a, x) => a + x.delta, 0),
-        streak: computeStreak(p.map((x) => x.created_at)),
+        streak: 0,
         tasksDone: done.length,
         tasksOpen: t.length - done.length,
         avgScore: scored.length ? Math.round(scored.reduce((a, x) => a + (x.score ?? 0), 0) / scored.length) : null,
@@ -76,7 +77,7 @@ function MyProgress() {
 
   const cards = s
     ? [
-        { icon: Flame, label: ar ? "أيام متتالية" : "Day streak", value: s.streak },
+        { icon: Flame, label: ar ? "أيام متتالية" : "Day streak", value: sharedStreak },
         { icon: Star, label: ar ? "النقاط" : "Points", value: s.points },
         { icon: ClipboardCheck, label: ar ? "مهام مكتملة" : "Tasks done", value: s.tasksDone },
         { icon: Briefcase, label: ar ? "مهام مفتوحة" : "Open tasks", value: s.tasksOpen },

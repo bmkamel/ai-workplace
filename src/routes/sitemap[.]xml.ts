@@ -30,6 +30,8 @@ const ENTRIES: SitemapEntry[] = [
     changefreq: "monthly" as const,
     priority: "0.8",
   })),
+  { path: "/practice/bank-reconciliation", changefreq: "monthly", priority: "0.7" },
+  { path: "/practice/month-end-close", changefreq: "monthly", priority: "0.7" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({
