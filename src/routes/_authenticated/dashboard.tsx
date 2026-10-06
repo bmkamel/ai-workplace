@@ -12,6 +12,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
+import { GrowthCard } from "@/components/GrowthCard";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
@@ -145,6 +146,7 @@ function Dashboard() {
       {/* Daily task + streak */}
       <div className="mb-6">
         <DailyFocusCard />
+        <GrowthCard />
       </div>
 
       {/* Permanent journey progress panel */}
