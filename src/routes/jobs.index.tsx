@@ -10,15 +10,15 @@ import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "luc
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
-      { title: "سوق الوظائف الافتراضية — BMK" },
+      { title: "Accounting Jobs Marketplace — Virtual & Real Openings | BMK" },
       {
         name: "description",
-        content: "استعرض وظائف افتراضية حقيقية في شركات محاكاة، وابدأ رحلتك المهنية.",
+        content: "Browse accounting jobs in simulated companies and real openings across MENA — سوق وظائف المحاسبة.",
       },
-      { property: "og:title", content: "سوق الوظائف الافتراضية في BMK" },
+      { property: "og:title", content: "Accounting Jobs Marketplace | BMK" },
       {
         property: "og:description",
-        content: "منصة توظيف افتراضية تربطك بفرص عمل حقيقية بناءً على أدائك.",
+        content: "Get hired based on proven practical accounting experience, not just a CV.",
       },
       { property: "og:url", content: "/jobs" },
     ],
