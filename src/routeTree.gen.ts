@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SimulationRouteImport } from './routes/simulation'
@@ -20,6 +21,7 @@ import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
 import { Route as CvBuilderRouteImport } from './routes/cv-builder'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoaTemplatesRouteImport } from './routes/coa-templates'
+import { Route as ChallengeRouteImport } from './routes/challenge'
 import { Route as CareerPathsRouteImport } from './routes/career-paths'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AssessmentRouteImport } from './routes/assessment'
@@ -32,6 +34,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
 import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
@@ -192,6 +195,11 @@ import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/ap
 import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
 
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
@@ -245,6 +253,11 @@ const ContactRoute = ContactRouteImport.update({
 const CoaTemplatesRoute = CoaTemplatesRouteImport.update({
   id: '/coa-templates',
   path: '/coa-templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengeRoute = ChallengeRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CareerPathsRoute = CareerPathsRouteImport.update({
@@ -304,6 +317,11 @@ const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UIdRoute = UIdRouteImport.update({
+  id: '/u/$id',
+  path: '/u/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeSlugRoute = PracticeSlugRouteImport.update({
@@ -1204,6 +1222,7 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/career-paths': typeof CareerPathsRouteWithChildren
+  '/challenge': typeof ChallengeRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
   '/cv-builder': typeof CvBuilderRouteWithChildren
@@ -1215,6 +1234,7 @@ export interface FileRoutesByFullPath {
   '/simulation': typeof SimulationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
+  '/tools': typeof ToolsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1308,6 +1328,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1385,6 +1406,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
+  '/challenge': typeof ChallengeRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
   '/cv-builder': typeof CvBuilderRouteWithChildren
@@ -1396,6 +1418,7 @@ export interface FileRoutesByTo {
   '/simulation': typeof SimulationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
+  '/tools': typeof ToolsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1488,6 +1511,7 @@ export interface FileRoutesByTo {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
@@ -1569,6 +1593,7 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/career-paths': typeof CareerPathsRouteWithChildren
+  '/challenge': typeof ChallengeRoute
   '/coa-templates': typeof CoaTemplatesRoute
   '/contact': typeof ContactRoute
   '/cv-builder': typeof CvBuilderRouteWithChildren
@@ -1580,6 +1605,7 @@ export interface FileRoutesById {
   '/simulation': typeof SimulationRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
+  '/tools': typeof ToolsRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1673,6 +1699,7 @@ export interface FileRoutesById {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1754,6 +1781,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/auth'
     | '/career-paths'
+    | '/challenge'
     | '/coa-templates'
     | '/contact'
     | '/cv-builder'
@@ -1765,6 +1793,7 @@ export interface FileRouteTypes {
     | '/simulation'
     | '/sitemap.xml'
     | '/status'
+    | '/tools'
     | '/achievements'
     | '/aging-reports'
     | '/analytics'
@@ -1858,6 +1887,7 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/u/$id'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -1935,6 +1965,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/assessment'
     | '/auth'
+    | '/challenge'
     | '/coa-templates'
     | '/contact'
     | '/cv-builder'
@@ -1946,6 +1977,7 @@ export interface FileRouteTypes {
     | '/simulation'
     | '/sitemap.xml'
     | '/status'
+    | '/tools'
     | '/achievements'
     | '/aging-reports'
     | '/analytics'
@@ -2038,6 +2070,7 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/u/$id'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
@@ -2118,6 +2151,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/auth'
     | '/career-paths'
+    | '/challenge'
     | '/coa-templates'
     | '/contact'
     | '/cv-builder'
@@ -2129,6 +2163,7 @@ export interface FileRouteTypes {
     | '/simulation'
     | '/sitemap.xml'
     | '/status'
+    | '/tools'
     | '/_authenticated/achievements'
     | '/_authenticated/aging-reports'
     | '/_authenticated/analytics'
@@ -2222,6 +2257,7 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/u/$id'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -2303,6 +2339,7 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRoute
   AuthRoute: typeof AuthRoute
   CareerPathsRoute: typeof CareerPathsRouteWithChildren
+  ChallengeRoute: typeof ChallengeRoute
   CoaTemplatesRoute: typeof CoaTemplatesRoute
   ContactRoute: typeof ContactRoute
   CvBuilderRoute: typeof CvBuilderRouteWithChildren
@@ -2314,9 +2351,11 @@ export interface RootRouteChildren {
   SimulationRoute: typeof SimulationRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
+  ToolsRoute: typeof ToolsRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
   LibrarySlugRoute: typeof LibrarySlugRoute
   PracticeSlugRoute: typeof PracticeSlugRoute
+  UIdRoute: typeof UIdRoute
   VerifyRefRoute: typeof VerifyRefRoute
   JobsIndexRoute: typeof JobsIndexRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
@@ -2332,6 +2371,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/status': {
       id: '/status'
       path: '/status'
@@ -2407,6 +2453,13 @@ declare module '@tanstack/react-router' {
       path: '/coa-templates'
       fullPath: '/coa-templates'
       preLoaderRoute: typeof CoaTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenge': {
+      id: '/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof ChallengeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/career-paths': {
@@ -2491,6 +2544,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$ref'
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$id': {
+      id: '/u/$id'
+      path: '/u/$id'
+      fullPath: '/u/$id'
+      preLoaderRoute: typeof UIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/practice/$slug': {
@@ -4125,6 +4185,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRoute,
   AuthRoute: AuthRoute,
   CareerPathsRoute: CareerPathsRouteWithChildren,
+  ChallengeRoute: ChallengeRoute,
   CoaTemplatesRoute: CoaTemplatesRoute,
   ContactRoute: ContactRoute,
   CvBuilderRoute: CvBuilderRouteWithChildren,
@@ -4136,9 +4197,11 @@ const rootRouteChildren: RootRouteChildren = {
   SimulationRoute: SimulationRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
+  ToolsRoute: ToolsRoute,
   JobsJobIdRoute: JobsJobIdRoute,
   LibrarySlugRoute: LibrarySlugRoute,
   PracticeSlugRoute: PracticeSlugRoute,
+  UIdRoute: UIdRoute,
   VerifyRefRoute: VerifyRefRoute,
   JobsIndexRoute: JobsIndexRoute,
   LibraryIndexRoute: LibraryIndexRoute,
