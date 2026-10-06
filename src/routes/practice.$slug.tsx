@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ShareButtons } from "@/components/ShareButtons";
 import {
   PRACTICE, type PracticeSlug, BANK_DRILL, adjustedBalances, type BankSide,
   CLOSE_STEPS, CLOSE_ACCOUNTS, CLOSE_ENTRIES, scoreOrder, scoreEntries,
@@ -175,6 +176,12 @@ function CloseDrill({ ar }: { ar: boolean }) {
             {ar ? `الترتيب: ${orderScore}/${CLOSE_STEPS.length} — القيود: ${entryScore}/${CLOSE_ENTRIES.length}` : `Order: ${orderScore}/${CLOSE_STEPS.length} — Entries: ${entryScore}/${CLOSE_ENTRIES.length}`}
             {orderScore === CLOSE_STEPS.length && entryScore === CLOSE_ENTRIES.length && (ar ? " — إقفال مثالي!" : " — perfect close!")}
           </span>
+        )}
+        {checked && (
+          <ShareButtons
+            url="https://careersimulation.org/practice/month-end-close"
+            text={ar ? `أنجزت تدريب إقفال نهاية الشهر على BMK (${orderScore + entryScore}/${CLOSE_STEPS.length + CLOSE_ENTRIES.length}) — جرّبه:` : `I completed the month-end close drill on BMK (${orderScore + entryScore}/${CLOSE_STEPS.length + CLOSE_ENTRIES.length}) — try it:`}
+          />
         )}
       </div>
     </div>

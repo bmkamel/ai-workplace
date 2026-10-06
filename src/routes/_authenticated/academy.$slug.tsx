@@ -54,8 +54,8 @@ function AcademyPage() {
   async function openLesson(id: string) {
     setActiveId(id);
     setResult(null);
-    const { data } = await supabase.from("academy_quizzes").select("id,position,question_en,question_ar,options,correct_index,explanation_en,explanation_ar").eq("lesson_id", id).order("position");
-    const qs = ((data ?? []) as Array<Omit<Quiz, "options"> & { options: unknown }>).map((q) => ({ ...q, options: Array.isArray(q.options) ? (q.options as string[]) : [] }));
+    const { data } = await supabase.from("academy_quizzes").select("id,position,question_en,question_ar,options").eq("lesson_id", id).order("position");
+    const qs: Quiz[] = ((data ?? []) as Array<{ id: string; position: number; question_en: string; question_ar: string; options: unknown }>).map((q) => ({ ...q, options: Array.isArray(q.options) ? (q.options as string[]) : [], correct_index: -1, explanation_en: null, explanation_ar: null }));
     setQuizzes(qs);
     setAnswers(new Array(qs.length).fill(-1));
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -66,12 +66,14 @@ function AcademyPage() {
     if (answers.some((a) => a === -1)) { toast.error(ar ? "أجب على كل الأسئلة" : "Answer all questions"); return; }
     try {
       const r = await submit({ data: { lesson_id: activeId, answers } });
-      setResult(r);
+      const byId = new Map(r.review.map((x) => [x.id, x]));
+      setQuizzes((qs) => qs.map((q) => { const rv = byId.get(q.id); return rv ? { ...q, ...rv } : q; }));
+      setResult({ score: r.score, total: r.total, passed: r.passed });
       if (r.passed) {
         toast.success(t.passed);
         setProgress((p) => new Map(p).set(activeId, { lesson_id: activeId, score: r.score, total: r.total }));
       } else toast.error(t.failed);
-    } catch (e) { toast.error(String(e)); }
+    } catch { toast.error(ar ? "تعذر تصحيح الاختبار" : "Could not grade the quiz"); }
   }
 
   const activeLesson = lessons.find((l) => l.id === activeId);

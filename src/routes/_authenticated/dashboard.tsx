@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { GrowthCard } from "@/components/GrowthCard";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
@@ -147,6 +148,7 @@ function Dashboard() {
       <div className="mb-6">
         <DailyFocusCard />
         <GrowthCard />
+        <InstallAppButton />
       </div>
 
       {/* Permanent journey progress panel */}

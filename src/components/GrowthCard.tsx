@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { claimMonthlyDistinction, claimReferral, getMyGrowth, setProfilePublic, REFERRAL_POINTS } from "@/lib/growth-public.functions";
+import { ShareButtons } from "@/components/ShareButtons";
 
 export function GrowthCard() {
   const { lang } = useLang();
@@ -64,9 +65,11 @@ export function GrowthCard() {
           <p className="text-sm text-cream/80">
             {ar ? `ادعُ صديقًا واحصلا معًا على ${REFERRAL_POINTS} نقطة` : `Invite a friend — you both get ${REFERRAL_POINTS} points`}
           </p>
-          <button onClick={() => copy(refUrl)} className="mt-2 rounded-md border border-gold/40 px-3 py-1.5 text-xs text-gold">
-            {ar ? "نسخ رابط الدعوة" : "Copy invite link"}
-          </button>
+          <ShareButtons
+            className="mt-2"
+            url={refUrl}
+            text={ar ? "أتدرّب على وظائف المحاسبة في محاكاة عمل حقيقية على BMK — انضم معي:" : "I'm training for accounting jobs in a real work simulation on BMK — join me:"}
+          />
           <p className="mt-1 text-xs text-cream/50">{ar ? "الدعوات الناجحة" : "Successful invites"}: {data.referrals}</p>
         </div>
       </div>
