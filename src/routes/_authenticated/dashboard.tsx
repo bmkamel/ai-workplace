@@ -123,10 +123,10 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12">
-      <div className="flex items-start justify-between gap-4 mb-8">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
+        <div className="min-w-0">
           <p className="text-sm text-gold">{t.welcome}</p>
-          <h1 className="font-display text-3xl font-bold text-cream mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-words">
             {profile?.full_name || profile?.email || "—"}
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
