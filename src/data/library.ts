@@ -833,6 +833,160 @@ export const LIBRARY: LibraryArticle[] = [
     cta: { to: "/academies", ar: "ادخل أكاديمية IPSAS", en: "Enter the IPSAS academy" },
     related: ["chart-of-accounts-template", "ifrs-15-revenue-recognition-example"],
   },
+  {
+    slug: "bank-reconciliation-example",
+    updated: "2026-10-06",
+    category: { ar: "العمليات المحاسبية", en: "Accounting operations" },
+    title: {
+      ar: "التسوية البنكية خطوة بخطوة مع مثال محلول",
+      en: "Bank Reconciliation Step by Step with a Worked Example",
+    },
+    description: {
+      ar: "كيف تطابق كشف البنك مع دفتر النقدية، وما البنود التي تسبب الفروق، وما القيود التي تسجلها بعد التسوية.",
+      en: "How to match the bank statement to the cash book, which items cause differences, and which entries to post afterwards.",
+    },
+    intro: {
+      ar: "التسوية البنكية من أول المهام التي يُكلَّف بها المحاسب الجديد. الهدف بسيط: إثبات أن رصيد النقدية في الدفاتر يساوي رصيد البنك بعد تفسير كل فرق.",
+      en: "Bank reconciliation is one of the first tasks a new accountant is given. The goal is simple: prove the cash balance in the books equals the bank balance once every difference is explained.",
+    },
+    blocks: {
+      ar: [
+        { h: "١. أسباب الفروق", list: [
+          "شيكات صادرة لم تُصرف بعد (تُطرح من رصيد البنك).",
+          "إيداعات في الطريق لم تظهر في الكشف (تُضاف لرصيد البنك).",
+          "عمولات ومصاريف بنكية لم تُسجل في الدفاتر (تُطرح من رصيد الدفاتر).",
+          "فوائد دائنة أو تحصيلات مباشرة من العملاء (تُضاف لرصيد الدفاتر).",
+          "أخطاء تسجيل في أحد الطرفين.",
+        ] },
+        { h: "٢. مثال محلول", table: { head: ["البند", "رصيد البنك", "رصيد الدفاتر"], rows: [
+          ["الرصيد قبل التسوية", "52,000", "49,300"],
+          ["+ إيداع في الطريق", "+3,000", ""],
+          ["− شيك صادر لم يُصرف", "−5,500", ""],
+          ["− عمولة بنكية", "", "−150"],
+          ["+ تحصيل مباشر من عميل", "", "−(−)"],
+          ["الرصيد المعدّل", "49,500", "49,150 + 350 = 49,500"],
+        ] } },
+        { h: "٣. القيود بعد التسوية", list: [
+          "مصروف عمولات بنكية (مدين) / البنك (دائن).",
+          "البنك (مدين) / العملاء أو إيراد الفوائد (دائن).",
+          "لا تُسجل قيود للشيكات المعلقة أو الإيداعات في الطريق؛ فهي فروق توقيت ستُصحح نفسها.",
+        ] },
+      ],
+      en: [
+        { h: "1. Causes of differences", list: [
+          "Outstanding cheques not yet cleared (deduct from bank balance).",
+          "Deposits in transit not yet on the statement (add to bank balance).",
+          "Bank charges not yet recorded in the books (deduct from book balance).",
+          "Interest earned or direct customer collections (add to book balance).",
+          "Recording errors on either side.",
+        ] },
+        { h: "2. Worked example", table: { head: ["Item", "Bank", "Books"], rows: [
+          ["Balance before reconciliation", "52,000", "49,300"],
+          ["+ Deposit in transit", "+3,000", ""],
+          ["− Outstanding cheque", "−5,500", ""],
+          ["− Bank charge", "", "−150"],
+          ["+ Direct customer collection", "", "+350"],
+          ["Adjusted balance", "49,500", "49,500"],
+        ] } },
+        { h: "3. Entries after reconciliation", list: [
+          "Bank charges expense (Dr) / Bank (Cr).",
+          "Bank (Dr) / Receivables or Interest income (Cr).",
+          "No entries for outstanding cheques or deposits in transit — they are timing differences that clear on their own.",
+        ] },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "كم مرة تُعد التسوية البنكية؟", a: "شهريًا على الأقل ضمن إقفال الشهر، ويوميًا في الشركات ذات الحركة العالية." },
+        { q: "من يعتمد التسوية؟", a: "يُعدها محاسب ويعتمدها شخص آخر — مبدأ الفصل بين المهام في الرقابة الداخلية." },
+      ],
+      en: [
+        { q: "How often is bank reconciliation done?", a: "At least monthly as part of month-end close, and daily in high-volume companies." },
+        { q: "Who approves it?", a: "One accountant prepares it and another person approves it — segregation of duties under internal control." },
+      ],
+    },
+    cta: { to: "/simulation", ar: "طبّق التسوية البنكية في المحاكاة", en: "Practise bank reconciliation in the simulation" },
+    related: ["month-end-closing-checklist", "chart-of-accounts-template"],
+  },
+  {
+    slug: "month-end-closing-checklist",
+    updated: "2026-10-06",
+    category: { ar: "العمليات المحاسبية", en: "Accounting operations" },
+    title: {
+      ar: "قائمة مراجعة إقفال نهاية الشهر للمحاسبين",
+      en: "Month-End Closing Checklist for Accountants",
+    },
+    description: {
+      ar: "خطوات إقفال الشهر بالترتيب: التسويات، الاستحقاقات، الإهلاك، ميزان المراجعة، والقوائم المالية.",
+      en: "Month-end close steps in order: reconciliations, accruals, depreciation, trial balance and financial statements.",
+    },
+    intro: {
+      ar: "الإقفال الشهري هو المكان الذي يظهر فيه الفرق بين محاسب مبتدئ ومحاسب جاهز للعمل. هذه قائمة عملية بالترتيب الذي تتبعه أقسام المالية عادة.",
+      en: "Month-end close is where a junior accountant and a work-ready accountant look different. This is a practical checklist in the order finance teams usually follow.",
+    },
+    blocks: {
+      ar: [
+        { h: "١. قبل الإقفال", list: [
+          "إيقاف إدخال المستندات للفترة بعد موعد محدد.",
+          "التأكد من ترحيل جميع فواتير المبيعات والمشتريات.",
+          "مطابقة استلام البضائع مع فواتير الموردين.",
+        ] },
+        { h: "٢. التسويات", list: [
+          "التسوية البنكية لكل حساب.",
+          "مطابقة أعمار الذمم المدينة والدائنة مع الحسابات الإجمالية.",
+          "مطابقة جرد المخزون مع الدفاتر.",
+        ] },
+        { h: "٣. قيود التسوية", table: { head: ["القيد", "مدين", "دائن"], rows: [
+          ["مصروفات مستحقة", "المصروف", "مصروفات مستحقة"],
+          ["إيرادات مستحقة", "إيرادات مستحقة", "الإيراد"],
+          ["مصروفات مدفوعة مقدمًا", "المصروف", "مصروفات مقدمة"],
+          ["الإهلاك", "مصروف الإهلاك", "مجمع الإهلاك"],
+        ] } },
+        { h: "٤. المراجعة والإقفال", list: [
+          "استخراج ميزان المراجعة والتأكد من توازنه.",
+          "تحليل الانحرافات مقارنة بالموازنة والشهر السابق.",
+          "إعداد القوائم المالية واعتمادها.",
+          "إغلاق الفترة في النظام لمنع التعديل.",
+        ] },
+      ],
+      en: [
+        { h: "1. Before closing", list: [
+          "Cut off document entry for the period after a set deadline.",
+          "Make sure all sales and purchase invoices are posted.",
+          "Match goods receipts to supplier invoices.",
+        ] },
+        { h: "2. Reconciliations", list: [
+          "Bank reconciliation for every account.",
+          "Match receivable and payable aging to the control accounts.",
+          "Match inventory count to the books.",
+        ] },
+        { h: "3. Adjusting entries", table: { head: ["Entry", "Debit", "Credit"], rows: [
+          ["Accrued expenses", "Expense", "Accrued expenses"],
+          ["Accrued revenue", "Accrued revenue", "Revenue"],
+          ["Prepaid expenses", "Expense", "Prepaid expenses"],
+          ["Depreciation", "Depreciation expense", "Accumulated depreciation"],
+        ] } },
+        { h: "4. Review and close", list: [
+          "Run the trial balance and confirm it balances.",
+          "Analyse variances against budget and the prior month.",
+          "Prepare and approve the financial statements.",
+          "Lock the period in the system to prevent changes.",
+        ] },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "كم يستغرق الإقفال الشهري؟", a: "يختلف حسب حجم الشركة وأتمتة الأنظمة؛ الهدف تقليصه بتوحيد الإجراءات وأتمتة التسويات." },
+        { q: "ما الفرق بين الإقفال الشهري والسنوي؟", a: "السنوي يضيف إقفال حسابات الإيرادات والمصروفات في الأرباح المحتجزة وتجهيز المراجعة الخارجية." },
+      ],
+      en: [
+        { q: "How long does month-end close take?", a: "It depends on company size and automation; the aim is to shorten it by standardising steps and automating reconciliations." },
+        { q: "How is year-end different?", a: "Year-end adds closing revenue and expense accounts to retained earnings and preparing for the external audit." },
+      ],
+    },
+    cta: { to: "/simulation", ar: "جرّب محاكاة إقفال نهاية الشهر", en: "Try the month-end close simulation" },
+    related: ["bank-reconciliation-example", "ifrs-15-revenue-recognition-example"],
+  },
 ];
 
 export function getArticle(slug: string): LibraryArticle | undefined {
