@@ -162,12 +162,22 @@ function ArticlePage() {
             ? "طبّق هذا الموضوع عمليًا داخل بيئة عمل افتراضية كاملة."
             : "Practise this topic inside a complete virtual work environment."}
         </p>
-        <Link
-          to={article.cta.to}
-          className="inline-block mt-4 rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep"
-        >
-          {ar ? article.cta.ar : article.cta.en}
-        </Link>
+        {article.practice ? (
+          <Link
+            to="/practice/$slug"
+            params={{ slug: article.practice }}
+            className="inline-block mt-4 rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep"
+          >
+            {ar ? article.cta.ar : article.cta.en}
+          </Link>
+        ) : (
+          <Link
+            to={article.cta.to}
+            className="inline-block mt-4 rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep"
+          >
+            {ar ? article.cta.ar : article.cta.en}
+          </Link>
+        )}
       </div>
 
       <section className="mt-10">
