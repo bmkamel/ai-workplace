@@ -15,6 +15,13 @@
       "when": 1791285293575,
       "tag": "0001_admin_only_departments_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791286208120,
+      "tag": "0002_exchange_rates_admin_only_reads",
+      "breakpoints": true
     }
   ]
 }

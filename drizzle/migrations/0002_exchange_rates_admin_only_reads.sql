@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS rates_read_auth ON public.exchange_rates;

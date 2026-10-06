@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Coins, Plus } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { listExchangeRates } from "@/lib/exchange-rates.functions";
 
 export const Route = createFileRoute("/_authenticated/currencies")({
   head: () => ({ meta: [{ title: "العملات وأسعار الصرف — BMK" }] }),
@@ -20,10 +22,11 @@ function CurrenciesPage() {
   const [rates, setRates] = useState<Rate[]>([]);
   const [form, setForm] = useState({ base: "USD", quote: "SAR", rate: "" });
 
+  const fetchRates = useServerFn(listExchangeRates);
   async function load() {
-    const [{ data: c }, { data: r }] = await Promise.all([
+    const [{ data: c }, r] = await Promise.all([
       supabase.from("currencies").select("*").order("code"),
-      supabase.from("exchange_rates").select("*").order("rate_date", { ascending: false }).limit(100),
+      fetchRates().catch(() => []),
     ]);
     setCurrencies((c ?? []) as Currency[]);
     setRates((r ?? []) as Rate[]);
