@@ -64,6 +64,7 @@ import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authent
 import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedNftCertificatesRouteImport } from './routes/_authenticated/nft-certificates'
+import { Route as AuthenticatedMyProgressRouteImport } from './routes/_authenticated/my-progress'
 import { Route as AuthenticatedMobileSsoRouteImport } from './routes/_authenticated/mobile-sso'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
@@ -473,6 +474,11 @@ const AuthenticatedNftCertificatesRoute =
     path: '/nft-certificates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMyProgressRoute = AuthenticatedMyProgressRouteImport.update({
+  id: '/my-progress',
+  path: '/my-progress',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMobileSsoRoute = AuthenticatedMobileSsoRouteImport.update({
   id: '/mobile-sso',
   path: '/mobile-sso',
@@ -1262,6 +1268,7 @@ export interface FileRoutesByFullPath {
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/my-progress': typeof AuthenticatedMyProgressRoute
   '/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
@@ -1440,6 +1447,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/my-progress': typeof AuthenticatedMyProgressRoute
   '/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office': typeof AuthenticatedOfficeRoute
@@ -1623,6 +1631,7 @@ export interface FileRoutesById {
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/mobile-sso': typeof AuthenticatedMobileSsoRoute
+  '/_authenticated/my-progress': typeof AuthenticatedMyProgressRoute
   '/_authenticated/nft-certificates': typeof AuthenticatedNftCertificatesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/office': typeof AuthenticatedOfficeRoute
@@ -1806,6 +1815,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/mentors'
     | '/mobile-sso'
+    | '/my-progress'
     | '/nft-certificates'
     | '/notifications'
     | '/office'
@@ -1984,6 +1994,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/mentors'
     | '/mobile-sso'
+    | '/my-progress'
     | '/nft-certificates'
     | '/notifications'
     | '/office'
@@ -2166,6 +2177,7 @@ export interface FileRouteTypes {
     | '/_authenticated/marketplace'
     | '/_authenticated/mentors'
     | '/_authenticated/mobile-sso'
+    | '/_authenticated/my-progress'
     | '/_authenticated/nft-certificates'
     | '/_authenticated/notifications'
     | '/_authenticated/office'
@@ -2690,6 +2702,13 @@ declare module '@tanstack/react-router' {
       path: '/nft-certificates'
       fullPath: '/nft-certificates'
       preLoaderRoute: typeof AuthenticatedNftCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-progress': {
+      id: '/_authenticated/my-progress'
+      path: '/my-progress'
+      fullPath: '/my-progress'
+      preLoaderRoute: typeof AuthenticatedMyProgressRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mobile-sso': {
@@ -3840,6 +3859,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRouteWithChildren
   AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
   AuthenticatedMobileSsoRoute: typeof AuthenticatedMobileSsoRoute
+  AuthenticatedMyProgressRoute: typeof AuthenticatedMyProgressRoute
   AuthenticatedNftCertificatesRoute: typeof AuthenticatedNftCertificatesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOfficeRoute: typeof AuthenticatedOfficeRoute
@@ -3966,6 +3986,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRouteWithChildren,
   AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
   AuthenticatedMobileSsoRoute: AuthenticatedMobileSsoRoute,
+  AuthenticatedMyProgressRoute: AuthenticatedMyProgressRoute,
   AuthenticatedNftCertificatesRoute: AuthenticatedNftCertificatesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOfficeRoute: AuthenticatedOfficeRoute,
