@@ -1,0 +1,110 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export type PublicProfile = {
+  id: string;
+  full_name: string;
+  professional_title: string | null;
+  bio: string | null;
+  country: string | null;
+  points: number;
+  certificates: { reference_no: string; title_en: string; title_ar: string; issued_at: string }[];
+};
+
+/** Public: only returns profiles whose owner opted in (is_public). Safe columns only. */
+export const getPublicProfile = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }): Promise<PublicProfile | null> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: p } = await supabaseAdmin
+      .from("profiles")
+      .select("id, full_name, professional_title, bio, country, is_public")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!p || !p.is_public) return null;
+    const [{ data: certs }, { data: pts }] = await Promise.all([
+      supabaseAdmin.from("certificates").select("reference_no, title_en, title_ar, issued_at").eq("user_id", p.id).order("issued_at", { ascending: false }),
+      supabaseAdmin.from("points_ledger").select("delta").eq("user_id", p.id),
+    ]);
+    return {
+      id: p.id,
+      full_name: p.full_name || "BMK Learner",
+      professional_title: p.professional_title,
+      bio: p.bio,
+      country: p.country,
+      points: (pts ?? []).reduce((s, r) => s + (r.delta ?? 0), 0),
+      certificates: certs ?? [],
+    };
+  });
+
+export type LeaderRow = { rank: number; name: string; points: number; profileId: string | null };
+
+/** Public monthly challenge leaderboard. Names shown only for public profiles. */
+export const getMonthlyLeaderboard = createServerFn({ method: "GET" }).handler(async (): Promise<LeaderRow[]> => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const start = new Date();
+  start.setUTCDate(1);
+  start.setUTCHours(0, 0, 0, 0);
+  const { data } = await supabaseAdmin
+    .from("points_ledger")
+    .select("user_id, delta")
+    .gte("created_at", start.toISOString())
+    .gt("delta", 0)
+    .limit(5000);
+  const totals = new Map<string, number>();
+  for (const r of data ?? []) totals.set(r.user_id, (totals.get(r.user_id) ?? 0) + r.delta);
+  const top = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+  if (!top.length) return [];
+  const { data: profs } = await supabaseAdmin
+    .from("profiles")
+    .select("id, full_name, is_public")
+    .in("id", top.map(([id]) => id));
+  const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+  return top.map(([id, points], i) => {
+    const p = byId.get(id);
+    const pub = !!p?.is_public;
+    return { rank: i + 1, points, name: pub ? p!.full_name || "BMK Learner" : "", profileId: pub ? id : null };
+  });
+});
+
+export const getMyGrowth = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [{ data: p }, { count }] = await Promise.all([
+      context.supabase.from("profiles").select("is_public").eq("id", context.userId).maybeSingle(),
+      context.supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_id", context.userId),
+    ]);
+    return { userId: context.userId, isPublic: !!p?.is_public, referrals: count ?? 0 };
+  });
+
+export const setProfilePublic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ isPublic: z.boolean() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.from("profiles").update({ is_public: data.isPublic }).eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const REFERRAL_POINTS = 100;
+
+/** Records a referral once per new user (accounts younger than 7 days) and rewards both sides. */
+export const claimReferral = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ referrerId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    if (data.referrerId === context.userId) return { ok: false, reason: "self" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const created = u?.user?.created_at ? new Date(u.user.created_at).getTime() : 0;
+    if (!created || Date.now() - created > 7 * 864e5) return { ok: false, reason: "not_new" };
+    const { data: ref } = await supabaseAdmin.from("profiles").select("id").eq("id", data.referrerId).maybeSingle();
+    if (!ref) return { ok: false, reason: "unknown" };
+    const { error } = await supabaseAdmin.from("referrals").insert({ referrer_id: data.referrerId, referred_id: context.userId });
+    if (error) return { ok: false, reason: "exists" };
+    const { awardPoints } = await import("@/lib/points.server");
+    await awardPoints(data.referrerId, REFERRAL_POINTS, "referral_reward", { referred: context.userId });
+    await awardPoints(context.userId, REFERRAL_POINTS, "referral_welcome", { referrer: data.referrerId });
+    return { ok: true };
+  });
