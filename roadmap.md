@@ -1,9 +1,9 @@
-# Roadmap — improvement suggestions batch
-- [x] Daily task + streak card on dashboard
-- [x] Reports explain they come from the learner's own simulator entries (+ empty state)
-- [x] My Progress page (/my-progress)
-- [x] Library: 2 new articles (bank reconciliation, month-end close)
-- [x] Speed: page-visibility list checked on phone and desktop (already memoized)
-- [x] Mobile check of key pages + dashboard header fix
-- [x] Security: departments/permissions admin-only
-- [x] exchange_rates: admin-only table, learners read via signed-in server check
+# Roadmap — growth batch
+- [x] Free public calculators (/tools)
+- [x] Opt-in public profile (/u/:id) + LinkedIn share
+- [x] Referral link (100 pts both sides)
+- [x] Monthly challenge leaderboard (/challenge)
+- [ ] Contact-us email — blocked: careersimulation.org DNS verification for sending
+- [ ] Short videos / university partnerships — need the owner (outside the app)
+- [ ] Search Console review — after 2 weeks
+- [ ] Publish — awaiting user

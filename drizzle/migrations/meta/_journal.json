@@ -29,6 +29,13 @@
       "when": 1791292847478,
       "tag": "0003_lock_ai_providers_kb_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791297050753,
+      "tag": "0004_growth_public_profile_referrals",
+      "breakpoints": true
     }
   ]
 }

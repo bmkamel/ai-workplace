@@ -177,6 +177,10 @@ function RootComponent() {
 
   useEffect(() => {
     installClientTelemetry();
+    try {
+      const ref = new URLSearchParams(window.location.search).get("ref");
+      if (ref && /^[0-9a-f-]{36}$/i.test(ref)) localStorage.setItem("bmk:ref", ref);
+    } catch { /* ignore */ }
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();

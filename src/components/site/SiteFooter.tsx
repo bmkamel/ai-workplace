@@ -3,7 +3,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import bmkLogo from "@/assets/bmk-logo.png";
 
 export function SiteFooter() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const year = new Date().getFullYear();
 
   const links = [
@@ -14,6 +14,8 @@ export function SiteFooter() {
     { to: "/assessment", label: t.nav.assessment },
     { to: "/jobs", label: t.nav.jobs },
     { to: "/library", label: t.nav.library },
+    { to: "/tools", label: lang === "ar" ? "أدوات مجانية" : "Free tools" },
+    { to: "/challenge", label: lang === "ar" ? "التحدي الشهري" : "Monthly challenge" },
     { to: "/for-organizations", label: t.nav.organizations },
     { to: "/contact", label: t.nav.contact },
     { to: "/intellectual-property", label: t.nav.ip },
