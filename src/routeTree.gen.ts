@@ -32,6 +32,7 @@ import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
 import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
+import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
 import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
@@ -303,6 +304,11 @@ const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
 const VerifyRefRoute = VerifyRefRouteImport.update({
   id: '/verify/$ref',
   path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeSlugRoute = PracticeSlugRouteImport.update({
+  id: '/practice/$slug',
+  path: '/practice/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibrarySlugRoute = LibrarySlugRouteImport.update({
@@ -1301,6 +1307,7 @@ export interface FileRoutesByFullPath {
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1480,6 +1487,7 @@ export interface FileRoutesByTo {
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
@@ -1664,6 +1672,7 @@ export interface FileRoutesById {
   '/cv-builder/manage': typeof CvBuilderManageRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
@@ -1848,6 +1857,7 @@ export interface FileRouteTypes {
     | '/cv-builder/manage'
     | '/jobs/$jobId'
     | '/library/$slug'
+    | '/practice/$slug'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -2027,6 +2037,7 @@ export interface FileRouteTypes {
     | '/cv-builder/manage'
     | '/jobs/$jobId'
     | '/library/$slug'
+    | '/practice/$slug'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
@@ -2210,6 +2221,7 @@ export interface FileRouteTypes {
     | '/cv-builder/manage'
     | '/jobs/$jobId'
     | '/library/$slug'
+    | '/practice/$slug'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
@@ -2304,6 +2316,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
   LibrarySlugRoute: typeof LibrarySlugRoute
+  PracticeSlugRoute: typeof PracticeSlugRoute
   VerifyRefRoute: typeof VerifyRefRoute
   JobsIndexRoute: typeof JobsIndexRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
@@ -2478,6 +2491,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$ref'
       fullPath: '/verify/$ref'
       preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/$slug': {
+      id: '/practice/$slug'
+      path: '/practice/$slug'
+      fullPath: '/practice/$slug'
+      preLoaderRoute: typeof PracticeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library/$slug': {
@@ -4118,6 +4138,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   JobsJobIdRoute: JobsJobIdRoute,
   LibrarySlugRoute: LibrarySlugRoute,
+  PracticeSlugRoute: PracticeSlugRoute,
   VerifyRefRoute: VerifyRefRoute,
   JobsIndexRoute: JobsIndexRoute,
   LibraryIndexRoute: LibraryIndexRoute,

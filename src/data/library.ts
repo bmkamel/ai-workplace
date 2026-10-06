@@ -23,6 +23,8 @@ export type LibraryArticle = {
   faq: { ar: Faq[]; en: Faq[] };
   cta: { to: "/assessment" | "/academies" | "/simulation" | "/coa-templates"; ar: string; en: string };
   related: string[];
+  /** Dedicated hands-on drill at /practice/$slug, overrides cta.to. */
+  practice?: "bank-reconciliation" | "month-end-close";
 };
 
 export const LIBRARY: LibraryArticle[] = [
@@ -905,7 +907,8 @@ export const LIBRARY: LibraryArticle[] = [
         { q: "Who approves it?", a: "One accountant prepares it and another person approves it — segregation of duties under internal control." },
       ],
     },
-    cta: { to: "/simulation", ar: "طبّق التسوية البنكية في المحاكاة", en: "Practise bank reconciliation in the simulation" },
+    cta: { to: "/simulation", ar: "ابدأ تدريب التسوية البنكية", en: "Start the bank reconciliation drill" },
+    practice: "bank-reconciliation",
     related: ["month-end-closing-checklist", "chart-of-accounts-template"],
   },
   {
@@ -984,7 +987,8 @@ export const LIBRARY: LibraryArticle[] = [
         { q: "How is year-end different?", a: "Year-end adds closing revenue and expense accounts to retained earnings and preparing for the external audit." },
       ],
     },
-    cta: { to: "/simulation", ar: "جرّب محاكاة إقفال نهاية الشهر", en: "Try the month-end close simulation" },
+    cta: { to: "/simulation", ar: "ابدأ تدريب إقفال نهاية الشهر", en: "Start the month-end close drill" },
+    practice: "month-end-close",
     related: ["bank-reconciliation-example", "ifrs-15-revenue-recognition-example"],
   },
 ];

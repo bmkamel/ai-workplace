@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useActivityStreak, useRefreshActivityStreak } from "@/hooks/use-activity-streak";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Sparkles,
@@ -142,7 +143,8 @@ export function QuestMascot() {
   const ar = lang === "ar";
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(true);
-  const [streak, setStreak] = useState(1);
+  const { streak } = useActivityStreak();
+  const refreshStreak = useRefreshActivityStreak();
   const [tab, setTab] = useState<"tip" | "tasks">("tasks");
   const [done, setDone] = useState<Set<string>>(() =>
     typeof window === "undefined" ? new Set() : loadDoneSet(),
@@ -155,21 +157,10 @@ export function QuestMascot() {
   const hidden =
     path.startsWith("/auth") || path.startsWith("/onboarding") || path.startsWith("/journey");
 
-  // Daily streak counter (purely local, motivational)
+  // Daily bonus state (streak itself comes from the shared activity streak)
   useEffect(() => {
     try {
       const today = todayKey();
-      const last = window.localStorage.getItem("bmk.streak.date");
-      const count = parseInt(window.localStorage.getItem("bmk.streak.count") || "0", 10) || 0;
-      if (last === today) {
-        setStreak(count || 1);
-      } else {
-        const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        const next = last === y ? count + 1 : 1;
-        window.localStorage.setItem("bmk.streak.date", today);
-        window.localStorage.setItem("bmk.streak.count", String(next));
-        setStreak(next);
-      }
       setBonusClaimed(
         window.localStorage.getItem(`bmk.daily.bonus.${today}`) === "1",
       );
@@ -208,6 +199,7 @@ export function QuestMascot() {
       });
       window.localStorage.setItem(`bmk.daily.bonus.${todayKey()}`, "1");
       setBonusClaimed(true);
+      refreshStreak();
       toast.success(ar ? "أحسنت! 🏆" : "Amazing! 🏆", {
         description: ar
           ? `أكملت كل المهام اليومية — +${DAILY_BONUS_XP} XP إضافية`
@@ -216,7 +208,7 @@ export function QuestMascot() {
     } catch {
       /* silent — will retry next time */
     }
-  }, [award, ar, bonusClaimed]);
+  }, [award, ar, bonusClaimed, refreshStreak]);
 
   const completeTask = useCallback(
     async (task: DailyTask) => {
@@ -234,6 +226,7 @@ export function QuestMascot() {
         next.add(task.key);
         setDone(next);
         saveDoneSet(next);
+        refreshStreak();
         if (res?.awarded) {
           toast.success(ar ? `+${task.xp} XP` : `+${task.xp} XP`, {
             description: ar ? task.ar : task.en,

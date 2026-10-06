@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Flame, Target, ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { computeStreak, activeToday } from "@/lib/streak";
+import { useActivityStreak } from "@/hooks/use-activity-streak";
 
 type Task = { id: string; title: string; session_id: string | null; due_at: string | null };
 
@@ -11,8 +11,7 @@ export function DailyFocusCard() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
-  const [streak, setStreak] = useState(0);
-  const [doneToday, setDoneToday] = useState(false);
+  const { streak, activeToday: doneToday } = useActivityStreak();
   const [task, setTask] = useState<Task | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -20,9 +19,7 @@ export function DailyFocusCard() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const since = new Date(Date.now() - 120 * 864e5).toISOString();
-      const [{ data: pts }, { data: tasks }] = await Promise.all([
-        supabase.from("points_ledger").select("created_at").eq("user_id", u.user.id).gte("created_at", since),
+      const [{ data: tasks }] = await Promise.all([
         supabase
           .from("work_tasks")
           .select("id,title,session_id,due_at")
@@ -31,9 +28,6 @@ export function DailyFocusCard() {
           .order("due_at", { ascending: true, nullsFirst: false })
           .limit(1),
       ]);
-      const dates = (pts ?? []).map((p: { created_at: string }) => p.created_at);
-      setStreak(computeStreak(dates));
-      setDoneToday(activeToday(dates));
       setTask(((tasks ?? [])[0] as Task) ?? null);
       setLoaded(true);
     })();
