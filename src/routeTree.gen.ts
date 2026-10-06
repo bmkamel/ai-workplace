@@ -9,260 +9,194 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as StatusRouteImport } from './routes/status'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SimulationRouteImport } from './routes/simulation'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
-import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
-import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
-import { Route as CvBuilderRouteImport } from './routes/cv-builder'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CoaTemplatesRouteImport } from './routes/coa-templates'
-import { Route as CareerPathsRouteImport } from './routes/career-paths'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AssessmentRouteImport } from './routes/assessment'
-import { Route as AcademiesRouteImport } from './routes/academies'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as LibraryIndexRouteImport } from './routes/library.index'
-import { Route as JobsIndexRouteImport } from './routes/jobs.index'
-import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
-import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
-import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
-import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
-import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
-import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
-import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
-import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
-import { Route as AuthenticatedWorkforceRouteImport } from './routes/_authenticated/workforce'
-import { Route as AuthenticatedWorkflowsRouteImport } from './routes/_authenticated/workflows'
-import { Route as AuthenticatedVoiceRealtimeRouteImport } from './routes/_authenticated/voice-realtime'
-import { Route as AuthenticatedVoiceCloneRouteImport } from './routes/_authenticated/voice-clone'
-import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
-import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
-import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authenticated/vacancies'
-import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
-import { Route as AuthenticatedTranscriptRouteImport } from './routes/_authenticated/transcript'
-import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
-import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
-import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
-import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
-import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
-import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
-import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
-import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
-import { Route as AuthenticatedPointsShopRouteImport } from './routes/_authenticated/points-shop'
-import { Route as AuthenticatedPerformanceReviewsRouteImport } from './routes/_authenticated/performance-reviews'
-import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
-import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedNftCertificatesRouteImport } from './routes/_authenticated/nft-certificates'
-import { Route as AuthenticatedMobileSsoRouteImport } from './routes/_authenticated/mobile-sso'
-import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
-import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
-import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
-import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
-import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
-import { Route as AuthenticatedKnowledgeRouteImport } from './routes/_authenticated/knowledge'
-import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
-import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
-import { Route as AuthenticatedIpsasGovernmentRouteImport } from './routes/_authenticated/ipsas-government'
-import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
-import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
-import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
-import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
-import { Route as AuthenticatedGovEntitiesRouteImport } from './routes/_authenticated/gov-entities'
-import { Route as AuthenticatedGfsCoaBrowserRouteImport } from './routes/_authenticated/gfs-coa-browser'
-import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
-import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
-import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
-import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenticated/fiscal-years'
-import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
-import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
-import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
-import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
-import { Route as AuthenticatedErpWorkdayRouteImport } from './routes/_authenticated/erp-workday'
-import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
-import { Route as AuthenticatedErpSageRouteImport } from './routes/_authenticated/erp-sage'
-import { Route as AuthenticatedErpQbRouteImport } from './routes/_authenticated/erp-qb'
-import { Route as AuthenticatedErpOracleRouteImport } from './routes/_authenticated/erp-oracle'
-import { Route as AuthenticatedErpOdooRouteImport } from './routes/_authenticated/erp-odoo'
-import { Route as AuthenticatedErpNetsuiteRouteImport } from './routes/_authenticated/erp-netsuite'
-import { Route as AuthenticatedErpDynamicsRouteImport } from './routes/_authenticated/erp-dynamics'
-import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
-import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
-import { Route as AuthenticatedEmploymentTermsRouteImport } from './routes/_authenticated/employment-terms'
-import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
-import { Route as AuthenticatedDocumentRegistryRouteImport } from './routes/_authenticated/document-registry'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
-import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
-import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
-import { Route as AuthenticatedCompetenciesRouteImport } from './routes/_authenticated/competencies'
-import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
-import { Route as AuthenticatedCohortsRouteImport } from './routes/_authenticated/cohorts'
-import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
-import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
-import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
-import { Route as AuthenticatedCaseStudyRouteImport } from './routes/_authenticated/case-study'
-import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
-import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
-import { Route as AuthenticatedBudgetExecutionTrackerRouteImport } from './routes/_authenticated/budget-execution-tracker'
-import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
-import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
-import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
-import { Route as AuthenticatedAskFinanceRouteImport } from './routes/_authenticated/ask-finance'
-import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
-import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
-import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AcademiesRouteImport } from './routes/academies'
+import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CareerPathsRouteImport } from './routes/career-paths'
+import { Route as CoaTemplatesRouteImport } from './routes/coa-templates'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CvBuilderRouteImport } from './routes/cv-builder'
+import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
+import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
+import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SimulationRouteImport } from './routes/simulation'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
-import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
-import { Route as AuthenticatedFutureLeadersIndexRouteImport } from './routes/_authenticated/future-leaders.index'
-import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
-import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
-import { Route as ApiPublicClientTelemetryRouteImport } from './routes/api/public/client-telemetry'
-import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
-import { Route as AuthenticatedWorkforceRoleRouteImport } from './routes/_authenticated/workforce.$role'
-import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
-import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
-import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
-import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
-import { Route as AuthenticatedManagerCallSessionIdRouteImport } from './routes/_authenticated/manager-call.$sessionId'
-import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
-import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
-import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
-import { Route as AuthenticatedFutureLeadersCompanyIdRouteImport } from './routes/_authenticated/future-leaders.$companyId'
-import { Route as AuthenticatedErpWorkdayInvoiceRouteImport } from './routes/_authenticated/erp-workday.invoice'
-import { Route as AuthenticatedErpSapVendorsRouteImport } from './routes/_authenticated/erp-sap.vendors'
-import { Route as AuthenticatedErpSapMigoRouteImport } from './routes/_authenticated/erp-sap.migo'
-import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenticated/erp-sap.me21n'
-import { Route as AuthenticatedErpSapFb70RouteImport } from './routes/_authenticated/erp-sap.fb70'
-import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
-import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
-import { Route as AuthenticatedErpSageInvoiceRouteImport } from './routes/_authenticated/erp-sage.invoice'
-import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
-import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_authenticated/erp-oracle.ap-invoice'
-import { Route as AuthenticatedErpOdooBillRouteImport } from './routes/_authenticated/erp-odoo.bill'
-import { Route as AuthenticatedErpNetsuiteBillRouteImport } from './routes/_authenticated/erp-netsuite.bill'
-import { Route as AuthenticatedErpDynamicsInvoiceRouteImport } from './routes/_authenticated/erp-dynamics.invoice'
-import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
-import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
-import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
-import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
-import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_authenticated/admin.standard-videos'
-import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticated/admin.seo'
-import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
-import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
-import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
-import { Route as AuthenticatedAdminPageVisibilityRouteImport } from './routes/_authenticated/admin.page-visibility'
-import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
-import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
-import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
-import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
-import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
-import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
-import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
-import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
-import { Route as AuthenticatedAdminContactSubmissionsRouteImport } from './routes/_authenticated/admin.contact-submissions'
-import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
-import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
-import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
-import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin.audit-logs'
-import { Route as AuthenticatedAdminApprovalMatrixRouteImport } from './routes/_authenticated/admin.approval-matrix'
-import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
-import { Route as AuthenticatedAdminAiProvidersRouteImport } from './routes/_authenticated/admin.ai-providers'
-import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
-import { Route as AuthenticatedAdminAiContentRouteImport } from './routes/_authenticated/admin.ai-content'
-import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
+import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
+import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedApplicationsRouteImport } from './routes/_authenticated/applications'
+import { Route as AuthenticatedAskFinanceRouteImport } from './routes/_authenticated/ask-finance'
+import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
+import { Route as AuthenticatedBankReconciliationRouteImport } from './routes/_authenticated/bank-reconciliation'
+import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
+import { Route as AuthenticatedBudgetExecutionTrackerRouteImport } from './routes/_authenticated/budget-execution-tracker'
+import { Route as AuthenticatedBudgetsRouteImport } from './routes/_authenticated/budgets'
+import { Route as AuthenticatedCareerProgressionRouteImport } from './routes/_authenticated/career-progression'
+import { Route as AuthenticatedCaseStudyRouteImport } from './routes/_authenticated/case-study'
+import { Route as AuthenticatedCashFlowForecastRouteImport } from './routes/_authenticated/cash-flow-forecast'
+import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
+import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
+import { Route as AuthenticatedCohortsRouteImport } from './routes/_authenticated/cohorts'
+import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
+import { Route as AuthenticatedCompetenciesRouteImport } from './routes/_authenticated/competencies'
+import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
+import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
+import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDocumentRegistryRouteImport } from './routes/_authenticated/document-registry'
+import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
+import { Route as AuthenticatedEmploymentTermsRouteImport } from './routes/_authenticated/employment-terms'
+import { Route as AuthenticatedEquityStatementRouteImport } from './routes/_authenticated/equity-statement'
+import { Route as AuthenticatedErpRouteImport } from './routes/_authenticated/erp'
+import { Route as AuthenticatedErpDynamicsRouteImport } from './routes/_authenticated/erp-dynamics'
+import { Route as AuthenticatedErpNetsuiteRouteImport } from './routes/_authenticated/erp-netsuite'
+import { Route as AuthenticatedErpOdooRouteImport } from './routes/_authenticated/erp-odoo'
+import { Route as AuthenticatedErpOracleRouteImport } from './routes/_authenticated/erp-oracle'
+import { Route as AuthenticatedErpQbRouteImport } from './routes/_authenticated/erp-qb'
+import { Route as AuthenticatedErpSageRouteImport } from './routes/_authenticated/erp-sage'
+import { Route as AuthenticatedErpSapRouteImport } from './routes/_authenticated/erp-sap'
+import { Route as AuthenticatedErpWorkdayRouteImport } from './routes/_authenticated/erp-workday'
+import { Route as AuthenticatedEsgRouteImport } from './routes/_authenticated/esg'
+import { Route as AuthenticatedEventsRouteImport } from './routes/_authenticated/events'
+import { Route as AuthenticatedFinancialRatiosRouteImport } from './routes/_authenticated/financial-ratios'
+import { Route as AuthenticatedFinancialReportsRouteImport } from './routes/_authenticated/financial-reports'
+import { Route as AuthenticatedFiscalYearsRouteImport } from './routes/_authenticated/fiscal-years'
+import { Route as AuthenticatedFixedAssetsRouteImport } from './routes/_authenticated/fixed-assets'
+import { Route as AuthenticatedFraudDetectionRouteImport } from './routes/_authenticated/fraud-detection'
+import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authenticated/future-leaders'
+import { Route as AuthenticatedGfsCoaBrowserRouteImport } from './routes/_authenticated/gfs-coa-browser'
+import { Route as AuthenticatedGovEntitiesRouteImport } from './routes/_authenticated/gov-entities'
+import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
+import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
+import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
+import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
+import { Route as AuthenticatedIpsasGovernmentRouteImport } from './routes/_authenticated/ipsas-government'
+import { Route as AuthenticatedIpsasReportsRouteImport } from './routes/_authenticated/ipsas-reports'
+import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
+import { Route as AuthenticatedKnowledgeRouteImport } from './routes/_authenticated/knowledge'
+import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
+import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
+import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
+import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
+import { Route as AuthenticatedMobileSsoRouteImport } from './routes/_authenticated/mobile-sso'
+import { Route as AuthenticatedNftCertificatesRouteImport } from './routes/_authenticated/nft-certificates'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedOfficeRouteImport } from './routes/_authenticated/office'
+import { Route as AuthenticatedOfficeSkillsRouteImport } from './routes/_authenticated/office-skills'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedPayrollRouteImport } from './routes/_authenticated/payroll'
+import { Route as AuthenticatedPerformanceReviewsRouteImport } from './routes/_authenticated/performance-reviews'
+import { Route as AuthenticatedPointsShopRouteImport } from './routes/_authenticated/points-shop'
+import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
+import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
+import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
+import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
+import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
+import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
+import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
+import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
+import { Route as AuthenticatedTranscriptRouteImport } from './routes/_authenticated/transcript'
+import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
+import { Route as AuthenticatedVacanciesRouteImport } from './routes/_authenticated/vacancies'
+import { Route as AuthenticatedVirtualJobsRouteImport } from './routes/_authenticated/virtual-jobs'
+import { Route as AuthenticatedVirtualOffersRouteImport } from './routes/_authenticated/virtual-offers'
+import { Route as AuthenticatedVoiceCloneRouteImport } from './routes/_authenticated/voice-clone'
+import { Route as AuthenticatedVoiceRealtimeRouteImport } from './routes/_authenticated/voice-realtime'
+import { Route as AuthenticatedWorkflowsRouteImport } from './routes/_authenticated/workflows'
+import { Route as AuthenticatedWorkforceRouteImport } from './routes/_authenticated/workforce'
+import { Route as AcademiesIndexRouteImport } from './routes/academies.index'
+import { Route as AcademiesSlugRouteImport } from './routes/academies.$slug'
+import { Route as CareerPathsIndexRouteImport } from './routes/career-paths.index'
+import { Route as CareerPathsSlugRouteImport } from './routes/career-paths.$slug'
+import { Route as CvBuilderManageRouteImport } from './routes/cv-builder.manage'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
+import { Route as LibraryIndexRouteImport } from './routes/library.index'
+import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
+import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
-import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
-import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
-import { Route as ApiPublicCronWeeklyReviewRouteImport } from './routes/api/public/cron/weekly-review'
-import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
-import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
+import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
+import { Route as AuthenticatedAdminAiContentRouteImport } from './routes/_authenticated/admin.ai-content'
+import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
+import { Route as AuthenticatedAdminAiProvidersRouteImport } from './routes/_authenticated/admin.ai-providers'
+import { Route as AuthenticatedAdminAiSkillsRouteImport } from './routes/_authenticated/admin.ai-skills'
+import { Route as AuthenticatedAdminApprovalMatrixRouteImport } from './routes/_authenticated/admin.approval-matrix'
+import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin.audit-logs'
+import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
+import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
+import { Route as AuthenticatedAdminCompetenciesRouteImport } from './routes/_authenticated/admin.competencies'
+import { Route as AuthenticatedAdminContactSubmissionsRouteImport } from './routes/_authenticated/admin.contact-submissions'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
+import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
+import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
+import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
+import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
+import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
+import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
+import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
+import { Route as AuthenticatedAdminPageVisibilityRouteImport } from './routes/_authenticated/admin.page-visibility'
+import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
+import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
+import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
+import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticated/admin.seo'
+import { Route as AuthenticatedAdminStandardVideosRouteImport } from './routes/_authenticated/admin.standard-videos'
+import { Route as AuthenticatedAdminStandardsRouteImport } from './routes/_authenticated/admin.standards'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin.vacancies'
+import { Route as AuthenticatedChallengesKeyRouteImport } from './routes/_authenticated/challenges.$key'
+import { Route as AuthenticatedContractIdRouteImport } from './routes/_authenticated/contract.$id'
+import { Route as AuthenticatedErpDynamicsInvoiceRouteImport } from './routes/_authenticated/erp-dynamics.invoice'
+import { Route as AuthenticatedErpNetsuiteBillRouteImport } from './routes/_authenticated/erp-netsuite.bill'
+import { Route as AuthenticatedErpOdooBillRouteImport } from './routes/_authenticated/erp-odoo.bill'
+import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_authenticated/erp-oracle.ap-invoice'
+import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
+import { Route as AuthenticatedErpSageInvoiceRouteImport } from './routes/_authenticated/erp-sage.invoice'
+import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
+import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
+import { Route as AuthenticatedErpSapFb70RouteImport } from './routes/_authenticated/erp-sap.fb70'
+import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenticated/erp-sap.me21n'
+import { Route as AuthenticatedErpSapMigoRouteImport } from './routes/_authenticated/erp-sap.migo'
+import { Route as AuthenticatedErpSapVendorsRouteImport } from './routes/_authenticated/erp-sap.vendors'
+import { Route as AuthenticatedErpWorkdayInvoiceRouteImport } from './routes/_authenticated/erp-workday.invoice'
+import { Route as AuthenticatedFutureLeadersIndexRouteImport } from './routes/_authenticated/future-leaders.index'
+import { Route as AuthenticatedFutureLeadersCompanyIdRouteImport } from './routes/_authenticated/future-leaders.$companyId'
+import { Route as AuthenticatedFutureLeadersNewRouteImport } from './routes/_authenticated/future-leaders.new'
+import { Route as AuthenticatedInterviewIdRouteImport } from './routes/_authenticated/interview.$id'
+import { Route as AuthenticatedJourneyStageRouteImport } from './routes/_authenticated/journey.$stage'
+import { Route as AuthenticatedManagerCallSessionIdRouteImport } from './routes/_authenticated/manager-call.$sessionId'
+import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
+import { Route as AuthenticatedPoliciesSlugRouteImport } from './routes/_authenticated/policies.$slug'
+import { Route as AuthenticatedTrainingPlanOfferIdRouteImport } from './routes/_authenticated/training-plan.$offerId'
+import { Route as AuthenticatedWelcomeSessionIdRouteImport } from './routes/_authenticated/welcome.$sessionId'
+import { Route as AuthenticatedWorkforceRoleRouteImport } from './routes/_authenticated/workforce.$role'
+import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace.index'
+import { Route as AuthenticatedWorkspaceIdRouteImport } from './routes/_authenticated/workspace.$id'
+import { Route as ApiPublicClientTelemetryRouteImport } from './routes/api/public/client-telemetry'
+import { Route as ApiPublicStatsRouteImport } from './routes/api/public/stats'
+import { Route as ApiPublicWebhookRouteImport } from './routes/api/public/webhook'
 import { Route as AuthenticatedInterviewIdScorecardRouteImport } from './routes/_authenticated/interview.$id.scorecard'
+import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/public/cron/daily-case-study'
+import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
+import { Route as ApiPublicCronWeeklyReviewRouteImport } from './routes/api/public/cron/weekly-review'
+import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
+import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
-const StatusRoute = StatusRouteImport.update({
-  id: '/status',
-  path: '/status',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SimulationRoute = SimulationRouteImport.update({
-  id: '/simulation',
-  path: '/simulation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
-  id: '/intellectual-property',
-  path: '/intellectual-property',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
-  id: '/for-organizations',
-  path: '/for-organizations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DiagnosticsRoute = DiagnosticsRouteImport.update({
-  id: '/diagnostics',
-  path: '/diagnostics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CvBuilderRoute = CvBuilderRouteImport.update({
-  id: '/cv-builder',
-  path: '/cv-builder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoaTemplatesRoute = CoaTemplatesRouteImport.update({
-  id: '/coa-templates',
-  path: '/coa-templates',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CareerPathsRoute = CareerPathsRouteImport.update({
-  id: '/career-paths',
-  path: '/career-paths',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssessmentRoute = AssessmentRouteImport.update({
-  id: '/assessment',
-  path: '/assessment',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademiesRoute = AcademiesRouteImport.update({
-  id: '/academies',
-  path: '/academies',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -270,509 +204,96 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AcademiesRoute = AcademiesRouteImport.update({
+  id: '/academies',
+  path: '/academies',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AssessmentRoute = AssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LibraryIndexRoute = LibraryIndexRouteImport.update({
-  id: '/library/',
-  path: '/library/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JobsIndexRoute = JobsIndexRouteImport.update({
-  id: '/jobs/',
-  path: '/jobs/',
+const CareerPathsRoute = CareerPathsRouteImport.update({
+  id: '/career-paths',
+  path: '/career-paths',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CareerPathsIndexRoute = CareerPathsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CareerPathsRoute,
-} as any)
-const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AcademiesRoute,
-} as any)
-const VerifyRefRoute = VerifyRefRouteImport.update({
-  id: '/verify/$ref',
-  path: '/verify/$ref',
+const CoaTemplatesRoute = CoaTemplatesRouteImport.update({
+  id: '/coa-templates',
+  path: '/coa-templates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LibrarySlugRoute = LibrarySlugRouteImport.update({
-  id: '/library/$slug',
-  path: '/library/$slug',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JobsJobIdRoute = JobsJobIdRouteImport.update({
-  id: '/jobs/$jobId',
-  path: '/jobs/$jobId',
+const CvBuilderRoute = CvBuilderRouteImport.update({
+  id: '/cv-builder',
+  path: '/cv-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CvBuilderManageRoute = CvBuilderManageRouteImport.update({
-  id: '/manage',
-  path: '/manage',
-  getParentRoute: () => CvBuilderRoute,
+const DiagnosticsRoute = DiagnosticsRouteImport.update({
+  id: '/diagnostics',
+  path: '/diagnostics',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const CareerPathsSlugRoute = CareerPathsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => CareerPathsRoute,
+const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
+  id: '/for-organizations',
+  path: '/for-organizations',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AcademiesRoute,
+const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
+  id: '/intellectual-property',
+  path: '/intellectual-property',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedWorkforceRoute = AuthenticatedWorkforceRouteImport.update({
-  id: '/workforce',
-  path: '/workforce',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
-  id: '/workflows',
-  path: '/workflows',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedVoiceRealtimeRoute =
-  AuthenticatedVoiceRealtimeRouteImport.update({
-    id: '/voice-realtime',
-    path: '/voice-realtime',
+const SimulationRoute = SimulationRouteImport.update({
+  id: '/simulation',
+  path: '/simulation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAchievementsRoute =
+  AuthenticatedAchievementsRouteImport.update({
+    id: '/achievements',
+    path: '/achievements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedVoiceCloneRoute = AuthenticatedVoiceCloneRouteImport.update({
-  id: '/voice-clone',
-  path: '/voice-clone',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedVirtualOffersRoute =
-  AuthenticatedVirtualOffersRouteImport.update({
-    id: '/virtual-offers',
-    path: '/virtual-offers',
+const AuthenticatedAgingReportsRoute =
+  AuthenticatedAgingReportsRouteImport.update({
+    id: '/aging-reports',
+    path: '/aging-reports',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedVirtualJobsRoute =
-  AuthenticatedVirtualJobsRouteImport.update({
-    id: '/virtual-jobs',
-    path: '/virtual-jobs',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedVacanciesRoute = AuthenticatedVacanciesRouteImport.update({
-  id: '/vacancies',
-  path: '/vacancies',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTreasuryRoute = AuthenticatedTreasuryRouteImport.update({
-  id: '/treasury',
-  path: '/treasury',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTranscriptRoute = AuthenticatedTranscriptRouteImport.update({
-  id: '/transcript',
-  path: '/transcript',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
-  id: '/tax',
-  path: '/tax',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
-  id: '/sales',
-  path: '/sales',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
-  id: '/risk',
-  path: '/risk',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProfitCentersRoute =
-  AuthenticatedProfitCentersRouteImport.update({
-    id: '/profit-centers',
-    path: '/profit-centers',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProcurementRoute =
-  AuthenticatedProcurementRouteImport.update({
-    id: '/procurement',
-    path: '/procurement',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPosRoute = AuthenticatedPosRouteImport.update({
-  id: '/pos',
-  path: '/pos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
-  id: '/policies',
-  path: '/policies',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPointsShopRoute = AuthenticatedPointsShopRouteImport.update({
-  id: '/points-shop',
-  path: '/points-shop',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPerformanceReviewsRoute =
-  AuthenticatedPerformanceReviewsRouteImport.update({
-    id: '/performance-reviews',
-    path: '/performance-reviews',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
-  id: '/payroll',
-  path: '/payroll',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOfficeSkillsRoute =
-  AuthenticatedOfficeSkillsRouteImport.update({
-    id: '/office-skills',
-    path: '/office-skills',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedOfficeRoute = AuthenticatedOfficeRouteImport.update({
-  id: '/office',
-  path: '/office',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNotificationsRoute =
-  AuthenticatedNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedNftCertificatesRoute =
-  AuthenticatedNftCertificatesRouteImport.update({
-    id: '/nft-certificates',
-    path: '/nft-certificates',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMobileSsoRoute = AuthenticatedMobileSsoRouteImport.update({
-  id: '/mobile-sso',
-  path: '/mobile-sso',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
-  id: '/mentors',
-  path: '/mentors',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMarketplaceRoute =
-  AuthenticatedMarketplaceRouteImport.update({
-    id: '/marketplace',
-    path: '/marketplace',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedManufacturingRoute =
-  AuthenticatedManufacturingRouteImport.update({
-    id: '/manufacturing',
-    path: '/manufacturing',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedLoansRoute = AuthenticatedLoansRouteImport.update({
-  id: '/loans',
-  path: '/loans',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedKnowledgeBaseRoute =
-  AuthenticatedKnowledgeBaseRouteImport.update({
-    id: '/knowledge-base',
-    path: '/knowledge-base',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedKnowledgeRoute = AuthenticatedKnowledgeRouteImport.update({
-  id: '/knowledge',
-  path: '/knowledge',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
-  id: '/journey',
-  path: '/journey',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedIpsasReportsRoute =
-  AuthenticatedIpsasReportsRouteImport.update({
-    id: '/ipsas-reports',
-    path: '/ipsas-reports',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedIpsasGovernmentRoute =
-  AuthenticatedIpsasGovernmentRouteImport.update({
-    id: '/ipsas-government',
-    path: '/ipsas-government',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedInvestmentsRoute =
-  AuthenticatedInvestmentsRouteImport.update({
-    id: '/investments',
-    path: '/investments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedInventoryValuationRoute =
-  AuthenticatedInventoryValuationRouteImport.update({
-    id: '/inventory-valuation',
-    path: '/inventory-valuation',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
-  id: '/insights',
-  path: '/insights',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGovEntitiesRoute =
-  AuthenticatedGovEntitiesRouteImport.update({
-    id: '/gov-entities',
-    path: '/gov-entities',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedGfsCoaBrowserRoute =
-  AuthenticatedGfsCoaBrowserRouteImport.update({
-    id: '/gfs-coa-browser',
-    path: '/gfs-coa-browser',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFutureLeadersRoute =
-  AuthenticatedFutureLeadersRouteImport.update({
-    id: '/future-leaders',
-    path: '/future-leaders',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFraudDetectionRoute =
-  AuthenticatedFraudDetectionRouteImport.update({
-    id: '/fraud-detection',
-    path: '/fraud-detection',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFixedAssetsRoute =
-  AuthenticatedFixedAssetsRouteImport.update({
-    id: '/fixed-assets',
-    path: '/fixed-assets',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFiscalYearsRoute =
-  AuthenticatedFiscalYearsRouteImport.update({
-    id: '/fiscal-years',
-    path: '/fiscal-years',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFinancialReportsRoute =
-  AuthenticatedFinancialReportsRouteImport.update({
-    id: '/financial-reports',
-    path: '/financial-reports',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFinancialRatiosRoute =
-  AuthenticatedFinancialRatiosRouteImport.update({
-    id: '/financial-ratios',
-    path: '/financial-ratios',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
-  id: '/esg',
-  path: '/esg',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpWorkdayRoute = AuthenticatedErpWorkdayRouteImport.update({
-  id: '/erp-workday',
-  path: '/erp-workday',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpSapRoute = AuthenticatedErpSapRouteImport.update({
-  id: '/erp-sap',
-  path: '/erp-sap',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpSageRoute = AuthenticatedErpSageRouteImport.update({
-  id: '/erp-sage',
-  path: '/erp-sage',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpQbRoute = AuthenticatedErpQbRouteImport.update({
-  id: '/erp-qb',
-  path: '/erp-qb',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpOracleRoute = AuthenticatedErpOracleRouteImport.update({
-  id: '/erp-oracle',
-  path: '/erp-oracle',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpOdooRoute = AuthenticatedErpOdooRouteImport.update({
-  id: '/erp-odoo',
-  path: '/erp-odoo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedErpNetsuiteRoute =
-  AuthenticatedErpNetsuiteRouteImport.update({
-    id: '/erp-netsuite',
-    path: '/erp-netsuite',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedErpDynamicsRoute =
-  AuthenticatedErpDynamicsRouteImport.update({
-    id: '/erp-dynamics',
-    path: '/erp-dynamics',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
-  id: '/erp',
-  path: '/erp',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedEquityStatementRoute =
-  AuthenticatedEquityStatementRouteImport.update({
-    id: '/equity-statement',
-    path: '/equity-statement',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedEmploymentTermsRoute =
-  AuthenticatedEmploymentTermsRouteImport.update({
-    id: '/employment-terms',
-    path: '/employment-terms',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDocumentRegistryRoute =
-  AuthenticatedDocumentRegistryRouteImport.update({
-    id: '/document-registry',
-    path: '/document-registry',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCurrenciesRoute = AuthenticatedCurrenciesRouteImport.update({
-  id: '/currencies',
-  path: '/currencies',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
-  id: '/crm',
-  path: '/crm',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedContractsRoute = AuthenticatedContractsRouteImport.update({
-  id: '/contracts',
-  path: '/contracts',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCompetenciesRoute =
-  AuthenticatedCompetenciesRouteImport.update({
-    id: '/competencies',
-    path: '/competencies',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCommitmentsRoute =
-  AuthenticatedCommitmentsRouteImport.update({
-    id: '/commitments',
-    path: '/commitments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCohortsRoute = AuthenticatedCohortsRouteImport.update({
-  id: '/cohorts',
-  path: '/cohorts',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
-  id: '/challenges',
-  path: '/challenges',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCertificatesRoute =
-  AuthenticatedCertificatesRouteImport.update({
-    id: '/certificates',
-    path: '/certificates',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCashFlowForecastRoute =
-  AuthenticatedCashFlowForecastRouteImport.update({
-    id: '/cash-flow-forecast',
-    path: '/cash-flow-forecast',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCaseStudyRoute = AuthenticatedCaseStudyRouteImport.update({
-  id: '/case-study',
-  path: '/case-study',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCareerProgressionRoute =
-  AuthenticatedCareerProgressionRouteImport.update({
-    id: '/career-progression',
-    path: '/career-progression',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedBudgetsRoute = AuthenticatedBudgetsRouteImport.update({
-  id: '/budgets',
-  path: '/budgets',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedBudgetExecutionTrackerRoute =
-  AuthenticatedBudgetExecutionTrackerRouteImport.update({
-    id: '/budget-execution-tracker',
-    path: '/budget-execution-tracker',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
-  id: '/branches',
-  path: '/branches',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedBankReconciliationRoute =
-  AuthenticatedBankReconciliationRouteImport.update({
-    id: '/bank-reconciliation',
-    path: '/bank-reconciliation',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
-  id: '/assistant',
-  path: '/assistant',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAskFinanceRoute = AuthenticatedAskFinanceRouteImport.update({
-  id: '/ask-finance',
-  path: '/ask-finance',
+const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedApplicationsRoute =
@@ -781,360 +302,506 @@ const AuthenticatedApplicationsRoute =
     path: '/applications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
+const AuthenticatedAskFinanceRoute = AuthenticatedAskFinanceRouteImport.update({
+  id: '/ask-finance',
+  path: '/ask-finance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAgingReportsRoute =
-  AuthenticatedAgingReportsRouteImport.update({
-    id: '/aging-reports',
-    path: '/aging-reports',
+const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBankReconciliationRoute =
+  AuthenticatedBankReconciliationRouteImport.update({
+    id: '/bank-reconciliation',
+    path: '/bank-reconciliation',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAchievementsRoute =
-  AuthenticatedAchievementsRouteImport.update({
-    id: '/achievements',
-    path: '/achievements',
+const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
+  id: '/branches',
+  path: '/branches',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBudgetExecutionTrackerRoute =
+  AuthenticatedBudgetExecutionTrackerRouteImport.update({
+    id: '/budget-execution-tracker',
+    path: '/budget-execution-tracker',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedWorkspaceIndexRoute =
-  AuthenticatedWorkspaceIndexRouteImport.update({
-    id: '/workspace/',
-    path: '/workspace/',
+const AuthenticatedBudgetsRoute = AuthenticatedBudgetsRouteImport.update({
+  id: '/budgets',
+  path: '/budgets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCareerProgressionRoute =
+  AuthenticatedCareerProgressionRouteImport.update({
+    id: '/career-progression',
+    path: '/career-progression',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedFutureLeadersIndexRoute =
-  AuthenticatedFutureLeadersIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+const AuthenticatedCaseStudyRoute = AuthenticatedCaseStudyRouteImport.update({
+  id: '/case-study',
+  path: '/case-study',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCashFlowForecastRoute =
+  AuthenticatedCashFlowForecastRouteImport.update({
+    id: '/cash-flow-forecast',
+    path: '/cash-flow-forecast',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicWebhookRoute = ApiPublicWebhookRouteImport.update({
-  id: '/api/public/webhook',
-  path: '/api/public/webhook',
+const AuthenticatedCertificatesRoute =
+  AuthenticatedCertificatesRouteImport.update({
+    id: '/certificates',
+    path: '/certificates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCohortsRoute = AuthenticatedCohortsRouteImport.update({
+  id: '/cohorts',
+  path: '/cohorts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCommitmentsRoute =
+  AuthenticatedCommitmentsRouteImport.update({
+    id: '/commitments',
+    path: '/commitments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCompetenciesRoute =
+  AuthenticatedCompetenciesRouteImport.update({
+    id: '/competencies',
+    path: '/competencies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedContractsRoute = AuthenticatedContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCurrenciesRoute = AuthenticatedCurrenciesRouteImport.update({
+  id: '/currencies',
+  path: '/currencies',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDocumentRegistryRoute =
+  AuthenticatedDocumentRegistryRouteImport.update({
+    id: '/document-registry',
+    path: '/document-registry',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEmploymentTermsRoute =
+  AuthenticatedEmploymentTermsRouteImport.update({
+    id: '/employment-terms',
+    path: '/employment-terms',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEquityStatementRoute =
+  AuthenticatedEquityStatementRouteImport.update({
+    id: '/equity-statement',
+    path: '/equity-statement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedErpRoute = AuthenticatedErpRouteImport.update({
+  id: '/erp',
+  path: '/erp',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpDynamicsRoute =
+  AuthenticatedErpDynamicsRouteImport.update({
+    id: '/erp-dynamics',
+    path: '/erp-dynamics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedErpNetsuiteRoute =
+  AuthenticatedErpNetsuiteRouteImport.update({
+    id: '/erp-netsuite',
+    path: '/erp-netsuite',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedErpOdooRoute = AuthenticatedErpOdooRouteImport.update({
+  id: '/erp-odoo',
+  path: '/erp-odoo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpOracleRoute = AuthenticatedErpOracleRouteImport.update({
+  id: '/erp-oracle',
+  path: '/erp-oracle',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpQbRoute = AuthenticatedErpQbRouteImport.update({
+  id: '/erp-qb',
+  path: '/erp-qb',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpSageRoute = AuthenticatedErpSageRouteImport.update({
+  id: '/erp-sage',
+  path: '/erp-sage',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpSapRoute = AuthenticatedErpSapRouteImport.update({
+  id: '/erp-sap',
+  path: '/erp-sap',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpWorkdayRoute = AuthenticatedErpWorkdayRouteImport.update({
+  id: '/erp-workday',
+  path: '/erp-workday',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEsgRoute = AuthenticatedEsgRouteImport.update({
+  id: '/esg',
+  path: '/esg',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEventsRoute = AuthenticatedEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFinancialRatiosRoute =
+  AuthenticatedFinancialRatiosRouteImport.update({
+    id: '/financial-ratios',
+    path: '/financial-ratios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinancialReportsRoute =
+  AuthenticatedFinancialReportsRouteImport.update({
+    id: '/financial-reports',
+    path: '/financial-reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFiscalYearsRoute =
+  AuthenticatedFiscalYearsRouteImport.update({
+    id: '/fiscal-years',
+    path: '/fiscal-years',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFixedAssetsRoute =
+  AuthenticatedFixedAssetsRouteImport.update({
+    id: '/fixed-assets',
+    path: '/fixed-assets',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFraudDetectionRoute =
+  AuthenticatedFraudDetectionRouteImport.update({
+    id: '/fraud-detection',
+    path: '/fraud-detection',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFutureLeadersRoute =
+  AuthenticatedFutureLeadersRouteImport.update({
+    id: '/future-leaders',
+    path: '/future-leaders',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGfsCoaBrowserRoute =
+  AuthenticatedGfsCoaBrowserRouteImport.update({
+    id: '/gfs-coa-browser',
+    path: '/gfs-coa-browser',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGovEntitiesRoute =
+  AuthenticatedGovEntitiesRouteImport.update({
+    id: '/gov-entities',
+    path: '/gov-entities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInventoryValuationRoute =
+  AuthenticatedInventoryValuationRouteImport.update({
+    id: '/inventory-valuation',
+    path: '/inventory-valuation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvestmentsRoute =
+  AuthenticatedInvestmentsRouteImport.update({
+    id: '/investments',
+    path: '/investments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedIpsasGovernmentRoute =
+  AuthenticatedIpsasGovernmentRouteImport.update({
+    id: '/ipsas-government',
+    path: '/ipsas-government',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedIpsasReportsRoute =
+  AuthenticatedIpsasReportsRouteImport.update({
+    id: '/ipsas-reports',
+    path: '/ipsas-reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKnowledgeRoute = AuthenticatedKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKnowledgeBaseRoute =
+  AuthenticatedKnowledgeBaseRouteImport.update({
+    id: '/knowledge-base',
+    path: '/knowledge-base',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLoansRoute = AuthenticatedLoansRouteImport.update({
+  id: '/loans',
+  path: '/loans',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedManufacturingRoute =
+  AuthenticatedManufacturingRouteImport.update({
+    id: '/manufacturing',
+    path: '/manufacturing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMarketplaceRoute =
+  AuthenticatedMarketplaceRouteImport.update({
+    id: '/marketplace',
+    path: '/marketplace',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
+  id: '/mentors',
+  path: '/mentors',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMobileSsoRoute = AuthenticatedMobileSsoRouteImport.update({
+  id: '/mobile-sso',
+  path: '/mobile-sso',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNftCertificatesRoute =
+  AuthenticatedNftCertificatesRouteImport.update({
+    id: '/nft-certificates',
+    path: '/nft-certificates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOfficeRoute = AuthenticatedOfficeRouteImport.update({
+  id: '/office',
+  path: '/office',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOfficeSkillsRoute =
+  AuthenticatedOfficeSkillsRouteImport.update({
+    id: '/office-skills',
+    path: '/office-skills',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerformanceReviewsRoute =
+  AuthenticatedPerformanceReviewsRouteImport.update({
+    id: '/performance-reviews',
+    path: '/performance-reviews',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPointsShopRoute = AuthenticatedPointsShopRouteImport.update({
+  id: '/points-shop',
+  path: '/points-shop',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPosRoute = AuthenticatedPosRouteImport.update({
+  id: '/pos',
+  path: '/pos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProcurementRoute =
+  AuthenticatedProcurementRouteImport.update({
+    id: '/procurement',
+    path: '/procurement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfitCentersRoute =
+  AuthenticatedProfitCentersRouteImport.update({
+    id: '/profit-centers',
+    path: '/profit-centers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
+  id: '/risk',
+  path: '/risk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
+  id: '/tax',
+  path: '/tax',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTranscriptRoute = AuthenticatedTranscriptRouteImport.update({
+  id: '/transcript',
+  path: '/transcript',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTreasuryRoute = AuthenticatedTreasuryRouteImport.update({
+  id: '/treasury',
+  path: '/treasury',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVacanciesRoute = AuthenticatedVacanciesRouteImport.update({
+  id: '/vacancies',
+  path: '/vacancies',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVirtualJobsRoute =
+  AuthenticatedVirtualJobsRouteImport.update({
+    id: '/virtual-jobs',
+    path: '/virtual-jobs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVirtualOffersRoute =
+  AuthenticatedVirtualOffersRouteImport.update({
+    id: '/virtual-offers',
+    path: '/virtual-offers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVoiceCloneRoute = AuthenticatedVoiceCloneRouteImport.update({
+  id: '/voice-clone',
+  path: '/voice-clone',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVoiceRealtimeRoute =
+  AuthenticatedVoiceRealtimeRouteImport.update({
+    id: '/voice-realtime',
+    path: '/voice-realtime',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkflowsRoute = AuthenticatedWorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWorkforceRoute = AuthenticatedWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AcademiesIndexRoute = AcademiesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AcademiesRoute,
+} as any)
+const AcademiesSlugRoute = AcademiesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AcademiesRoute,
+} as any)
+const CareerPathsIndexRoute = CareerPathsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CareerPathsRoute,
+} as any)
+const CareerPathsSlugRoute = CareerPathsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CareerPathsRoute,
+} as any)
+const CvBuilderManageRoute = CvBuilderManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
+  getParentRoute: () => CvBuilderRoute,
+} as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicStatsRoute = ApiPublicStatsRouteImport.update({
-  id: '/api/public/stats',
-  path: '/api/public/stats',
+const JobsJobIdRoute = JobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicClientTelemetryRoute =
-  ApiPublicClientTelemetryRouteImport.update({
-    id: '/api/public/client-telemetry',
-    path: '/api/public/client-telemetry',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthenticatedWorkspaceIdRoute =
-  AuthenticatedWorkspaceIdRouteImport.update({
-    id: '/workspace/$id',
-    path: '/workspace/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedWorkforceRoleRoute =
-  AuthenticatedWorkforceRoleRouteImport.update({
-    id: '/$role',
-    path: '/$role',
-    getParentRoute: () => AuthenticatedWorkforceRoute,
-  } as any)
-const AuthenticatedWelcomeSessionIdRoute =
-  AuthenticatedWelcomeSessionIdRouteImport.update({
-    id: '/welcome/$sessionId',
-    path: '/welcome/$sessionId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedTrainingPlanOfferIdRoute =
-  AuthenticatedTrainingPlanOfferIdRouteImport.update({
-    id: '/training-plan/$offerId',
-    path: '/training-plan/$offerId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPoliciesSlugRoute =
-  AuthenticatedPoliciesSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedPoliciesRoute,
-  } as any)
-const AuthenticatedMarketplaceNewRoute =
-  AuthenticatedMarketplaceNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedMarketplaceRoute,
-  } as any)
-const AuthenticatedManagerCallSessionIdRoute =
-  AuthenticatedManagerCallSessionIdRouteImport.update({
-    id: '/manager-call/$sessionId',
-    path: '/manager-call/$sessionId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedJourneyStageRoute =
-  AuthenticatedJourneyStageRouteImport.update({
-    id: '/$stage',
-    path: '/$stage',
-    getParentRoute: () => AuthenticatedJourneyRoute,
-  } as any)
-const AuthenticatedInterviewIdRoute =
-  AuthenticatedInterviewIdRouteImport.update({
-    id: '/interview/$id',
-    path: '/interview/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFutureLeadersNewRoute =
-  AuthenticatedFutureLeadersNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedFutureLeadersRoute,
-  } as any)
-const AuthenticatedFutureLeadersCompanyIdRoute =
-  AuthenticatedFutureLeadersCompanyIdRouteImport.update({
-    id: '/$companyId',
-    path: '/$companyId',
-    getParentRoute: () => AuthenticatedFutureLeadersRoute,
-  } as any)
-const AuthenticatedErpWorkdayInvoiceRoute =
-  AuthenticatedErpWorkdayInvoiceRouteImport.update({
-    id: '/invoice',
-    path: '/invoice',
-    getParentRoute: () => AuthenticatedErpWorkdayRoute,
-  } as any)
-const AuthenticatedErpSapVendorsRoute =
-  AuthenticatedErpSapVendorsRouteImport.update({
-    id: '/vendors',
-    path: '/vendors',
-    getParentRoute: () => AuthenticatedErpSapRoute,
-  } as any)
-const AuthenticatedErpSapMigoRoute = AuthenticatedErpSapMigoRouteImport.update({
-  id: '/migo',
-  path: '/migo',
-  getParentRoute: () => AuthenticatedErpSapRoute,
+const LibraryIndexRoute = LibraryIndexRouteImport.update({
+  id: '/library/',
+  path: '/library/',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedErpSapMe21nRoute =
-  AuthenticatedErpSapMe21nRouteImport.update({
-    id: '/me21n',
-    path: '/me21n',
-    getParentRoute: () => AuthenticatedErpSapRoute,
-  } as any)
-const AuthenticatedErpSapFb70Route = AuthenticatedErpSapFb70RouteImport.update({
-  id: '/fb70',
-  path: '/fb70',
-  getParentRoute: () => AuthenticatedErpSapRoute,
+const LibrarySlugRoute = LibrarySlugRouteImport.update({
+  id: '/library/$slug',
+  path: '/library/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedErpSapFb60Route = AuthenticatedErpSapFb60RouteImport.update({
-  id: '/fb60',
-  path: '/fb60',
-  getParentRoute: () => AuthenticatedErpSapRoute,
+const VerifyRefRoute = VerifyRefRouteImport.update({
+  id: '/verify/$ref',
+  path: '/verify/$ref',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedErpSapCustomersRoute =
-  AuthenticatedErpSapCustomersRouteImport.update({
-    id: '/customers',
-    path: '/customers',
-    getParentRoute: () => AuthenticatedErpSapRoute,
-  } as any)
-const AuthenticatedErpSageInvoiceRoute =
-  AuthenticatedErpSageInvoiceRouteImport.update({
-    id: '/invoice',
-    path: '/invoice',
-    getParentRoute: () => AuthenticatedErpSageRoute,
-  } as any)
-const AuthenticatedErpQbBillRoute = AuthenticatedErpQbBillRouteImport.update({
-  id: '/bill',
-  path: '/bill',
-  getParentRoute: () => AuthenticatedErpQbRoute,
-} as any)
-const AuthenticatedErpOracleApInvoiceRoute =
-  AuthenticatedErpOracleApInvoiceRouteImport.update({
-    id: '/ap-invoice',
-    path: '/ap-invoice',
-    getParentRoute: () => AuthenticatedErpOracleRoute,
-  } as any)
-const AuthenticatedErpOdooBillRoute =
-  AuthenticatedErpOdooBillRouteImport.update({
-    id: '/bill',
-    path: '/bill',
-    getParentRoute: () => AuthenticatedErpOdooRoute,
-  } as any)
-const AuthenticatedErpNetsuiteBillRoute =
-  AuthenticatedErpNetsuiteBillRouteImport.update({
-    id: '/bill',
-    path: '/bill',
-    getParentRoute: () => AuthenticatedErpNetsuiteRoute,
-  } as any)
-const AuthenticatedErpDynamicsInvoiceRoute =
-  AuthenticatedErpDynamicsInvoiceRouteImport.update({
-    id: '/invoice',
-    path: '/invoice',
-    getParentRoute: () => AuthenticatedErpDynamicsRoute,
-  } as any)
-const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
-  id: '/contract/$id',
-  path: '/contract/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedChallengesKeyRoute =
-  AuthenticatedChallengesKeyRouteImport.update({
-    id: '/$key',
-    path: '/$key',
-    getParentRoute: () => AuthenticatedChallengesRoute,
-  } as any)
-const AuthenticatedAdminVacanciesRoute =
-  AuthenticatedAdminVacanciesRouteImport.update({
-    id: '/admin/vacancies',
-    path: '/admin/vacancies',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/admin/users',
-  path: '/admin/users',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminStandardsRoute =
-  AuthenticatedAdminStandardsRouteImport.update({
-    id: '/admin/standards',
-    path: '/admin/standards',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminStandardVideosRoute =
-  AuthenticatedAdminStandardVideosRouteImport.update({
-    id: '/admin/standard-videos',
-    path: '/admin/standard-videos',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminSeoRoute = AuthenticatedAdminSeoRouteImport.update({
-  id: '/admin/seo',
-  path: '/admin/seo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminSeedSectorsRoute =
-  AuthenticatedAdminSeedSectorsRouteImport.update({
-    id: '/admin/seed-sectors',
-    path: '/admin/seed-sectors',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminScenariosRoute =
-  AuthenticatedAdminScenariosRouteImport.update({
-    id: '/admin/scenarios',
-    path: '/admin/scenarios',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminPermissionsRoute =
-  AuthenticatedAdminPermissionsRouteImport.update({
-    id: '/admin/permissions',
-    path: '/admin/permissions',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminPageVisibilityRoute =
-  AuthenticatedAdminPageVisibilityRouteImport.update({
-    id: '/admin/page-visibility',
-    path: '/admin/page-visibility',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminModulesRoute =
-  AuthenticatedAdminModulesRouteImport.update({
-    id: '/admin/modules',
-    path: '/admin/modules',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminJobGradesRoute =
-  AuthenticatedAdminJobGradesRouteImport.update({
-    id: '/admin/job-grades',
-    path: '/admin/job-grades',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminIntegrationsRoute =
-  AuthenticatedAdminIntegrationsRouteImport.update({
-    id: '/admin/integrations',
-    path: '/admin/integrations',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminIndustryCoaRoute =
-  AuthenticatedAdminIndustryCoaRouteImport.update({
-    id: '/admin/industry-coa',
-    path: '/admin/industry-coa',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminGrowthRoute =
-  AuthenticatedAdminGrowthRouteImport.update({
-    id: '/admin/growth',
-    path: '/admin/growth',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminDepartmentsRoute =
-  AuthenticatedAdminDepartmentsRouteImport.update({
-    id: '/admin/departments',
-    path: '/admin/departments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminContentControlRoute =
-  AuthenticatedAdminContentControlRouteImport.update({
-    id: '/admin/content-control',
-    path: '/admin/content-control',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminContentRoute =
-  AuthenticatedAdminContentRouteImport.update({
-    id: '/admin/content',
-    path: '/admin/content',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminContactSubmissionsRoute =
-  AuthenticatedAdminContactSubmissionsRouteImport.update({
-    id: '/admin/contact-submissions',
-    path: '/admin/contact-submissions',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminCompetenciesRoute =
-  AuthenticatedAdminCompetenciesRouteImport.update({
-    id: '/admin/competencies',
-    path: '/admin/competencies',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminCompaniesRoute =
-  AuthenticatedAdminCompaniesRouteImport.update({
-    id: '/admin/companies',
-    path: '/admin/companies',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminBrandingRoute =
-  AuthenticatedAdminBrandingRouteImport.update({
-    id: '/admin/branding',
-    path: '/admin/branding',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAuditLogsRoute =
-  AuthenticatedAdminAuditLogsRouteImport.update({
-    id: '/admin/audit-logs',
-    path: '/admin/audit-logs',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminApprovalMatrixRoute =
-  AuthenticatedAdminApprovalMatrixRouteImport.update({
-    id: '/admin/approval-matrix',
-    path: '/admin/approval-matrix',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAiSkillsRoute =
-  AuthenticatedAdminAiSkillsRouteImport.update({
-    id: '/admin/ai-skills',
-    path: '/admin/ai-skills',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAiProvidersRoute =
-  AuthenticatedAdminAiProvidersRouteImport.update({
-    id: '/admin/ai-providers',
-    path: '/admin/ai-providers',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAiGatewayLogsRoute =
-  AuthenticatedAdminAiGatewayLogsRouteImport.update({
-    id: '/admin/ai-gateway-logs',
-    path: '/admin/ai-gateway-logs',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAiContentRoute =
-  AuthenticatedAdminAiContentRouteImport.update({
-    id: '/admin/ai-content',
-    path: '/admin/ai-content',
+const AuthenticatedAcademySlugRoute =
+  AuthenticatedAcademySlugRouteImport.update({
+    id: '/academy/$slug',
+    path: '/academy/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminAiAgentsRoute =
@@ -1143,27 +810,355 @@ const AuthenticatedAdminAiAgentsRoute =
     path: '/admin/ai-agents',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAcademySlugRoute =
-  AuthenticatedAcademySlugRouteImport.update({
-    id: '/academy/$slug',
-    path: '/academy/$slug',
+const AuthenticatedAdminAiContentRoute =
+  AuthenticatedAdminAiContentRouteImport.update({
+    id: '/admin/ai-content',
+    path: '/admin/ai-content',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
-  id: '/api/public/webhooks/stripe',
-  path: '/api/public/webhooks/stripe',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedAdminAiGatewayLogsRoute =
+  AuthenticatedAdminAiGatewayLogsRouteImport.update({
+    id: '/admin/ai-gateway-logs',
+    path: '/admin/ai-gateway-logs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAiProvidersRoute =
+  AuthenticatedAdminAiProvidersRouteImport.update({
+    id: '/admin/ai-providers',
+    path: '/admin/ai-providers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAiSkillsRoute =
+  AuthenticatedAdminAiSkillsRouteImport.update({
+    id: '/admin/ai-skills',
+    path: '/admin/ai-skills',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminApprovalMatrixRoute =
+  AuthenticatedAdminApprovalMatrixRouteImport.update({
+    id: '/admin/approval-matrix',
+    path: '/admin/approval-matrix',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAuditLogsRoute =
+  AuthenticatedAdminAuditLogsRouteImport.update({
+    id: '/admin/audit-logs',
+    path: '/admin/audit-logs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminBrandingRoute =
+  AuthenticatedAdminBrandingRouteImport.update({
+    id: '/admin/branding',
+    path: '/admin/branding',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminCompaniesRoute =
+  AuthenticatedAdminCompaniesRouteImport.update({
+    id: '/admin/companies',
+    path: '/admin/companies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminCompetenciesRoute =
+  AuthenticatedAdminCompetenciesRouteImport.update({
+    id: '/admin/competencies',
+    path: '/admin/competencies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminContactSubmissionsRoute =
+  AuthenticatedAdminContactSubmissionsRouteImport.update({
+    id: '/admin/contact-submissions',
+    path: '/admin/contact-submissions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/admin/content',
+    path: '/admin/content',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminContentControlRoute =
+  AuthenticatedAdminContentControlRouteImport.update({
+    id: '/admin/content-control',
+    path: '/admin/content-control',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminDepartmentsRoute =
+  AuthenticatedAdminDepartmentsRouteImport.update({
+    id: '/admin/departments',
+    path: '/admin/departments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminGrowthRoute =
+  AuthenticatedAdminGrowthRouteImport.update({
+    id: '/admin/growth',
+    path: '/admin/growth',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminIndustryCoaRoute =
+  AuthenticatedAdminIndustryCoaRouteImport.update({
+    id: '/admin/industry-coa',
+    path: '/admin/industry-coa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminIntegrationsRoute =
+  AuthenticatedAdminIntegrationsRouteImport.update({
+    id: '/admin/integrations',
+    path: '/admin/integrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminJobGradesRoute =
+  AuthenticatedAdminJobGradesRouteImport.update({
+    id: '/admin/job-grades',
+    path: '/admin/job-grades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminModulesRoute =
+  AuthenticatedAdminModulesRouteImport.update({
+    id: '/admin/modules',
+    path: '/admin/modules',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminPageVisibilityRoute =
+  AuthenticatedAdminPageVisibilityRouteImport.update({
+    id: '/admin/page-visibility',
+    path: '/admin/page-visibility',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminPermissionsRoute =
+  AuthenticatedAdminPermissionsRouteImport.update({
+    id: '/admin/permissions',
+    path: '/admin/permissions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminScenariosRoute =
+  AuthenticatedAdminScenariosRouteImport.update({
+    id: '/admin/scenarios',
+    path: '/admin/scenarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSeedSectorsRoute =
+  AuthenticatedAdminSeedSectorsRouteImport.update({
+    id: '/admin/seed-sectors',
+    path: '/admin/seed-sectors',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSeoRoute = AuthenticatedAdminSeoRouteImport.update({
+  id: '/admin/seo',
+  path: '/admin/seo',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicHooksDailyTasksRoute =
-  ApiPublicHooksDailyTasksRouteImport.update({
-    id: '/api/public/hooks/daily-tasks',
-    path: '/api/public/hooks/daily-tasks',
+const AuthenticatedAdminStandardVideosRoute =
+  AuthenticatedAdminStandardVideosRouteImport.update({
+    id: '/admin/standard-videos',
+    path: '/admin/standard-videos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminStandardsRoute =
+  AuthenticatedAdminStandardsRouteImport.update({
+    id: '/admin/standards',
+    path: '/admin/standards',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminVacanciesRoute =
+  AuthenticatedAdminVacanciesRouteImport.update({
+    id: '/admin/vacancies',
+    path: '/admin/vacancies',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedChallengesKeyRoute =
+  AuthenticatedChallengesKeyRouteImport.update({
+    id: '/$key',
+    path: '/$key',
+    getParentRoute: () => AuthenticatedChallengesRoute,
+  } as any)
+const AuthenticatedContractIdRoute = AuthenticatedContractIdRouteImport.update({
+  id: '/contract/$id',
+  path: '/contract/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedErpDynamicsInvoiceRoute =
+  AuthenticatedErpDynamicsInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpDynamicsRoute,
+  } as any)
+const AuthenticatedErpNetsuiteBillRoute =
+  AuthenticatedErpNetsuiteBillRouteImport.update({
+    id: '/bill',
+    path: '/bill',
+    getParentRoute: () => AuthenticatedErpNetsuiteRoute,
+  } as any)
+const AuthenticatedErpOdooBillRoute =
+  AuthenticatedErpOdooBillRouteImport.update({
+    id: '/bill',
+    path: '/bill',
+    getParentRoute: () => AuthenticatedErpOdooRoute,
+  } as any)
+const AuthenticatedErpOracleApInvoiceRoute =
+  AuthenticatedErpOracleApInvoiceRouteImport.update({
+    id: '/ap-invoice',
+    path: '/ap-invoice',
+    getParentRoute: () => AuthenticatedErpOracleRoute,
+  } as any)
+const AuthenticatedErpQbBillRoute = AuthenticatedErpQbBillRouteImport.update({
+  id: '/bill',
+  path: '/bill',
+  getParentRoute: () => AuthenticatedErpQbRoute,
+} as any)
+const AuthenticatedErpSageInvoiceRoute =
+  AuthenticatedErpSageInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpSageRoute,
+  } as any)
+const AuthenticatedErpSapCustomersRoute =
+  AuthenticatedErpSapCustomersRouteImport.update({
+    id: '/customers',
+    path: '/customers',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpSapFb60Route = AuthenticatedErpSapFb60RouteImport.update({
+  id: '/fb60',
+  path: '/fb60',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapFb70Route = AuthenticatedErpSapFb70RouteImport.update({
+  id: '/fb70',
+  path: '/fb70',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapMe21nRoute =
+  AuthenticatedErpSapMe21nRouteImport.update({
+    id: '/me21n',
+    path: '/me21n',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpSapMigoRoute = AuthenticatedErpSapMigoRouteImport.update({
+  id: '/migo',
+  path: '/migo',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapVendorsRoute =
+  AuthenticatedErpSapVendorsRouteImport.update({
+    id: '/vendors',
+    path: '/vendors',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpWorkdayInvoiceRoute =
+  AuthenticatedErpWorkdayInvoiceRouteImport.update({
+    id: '/invoice',
+    path: '/invoice',
+    getParentRoute: () => AuthenticatedErpWorkdayRoute,
+  } as any)
+const AuthenticatedFutureLeadersIndexRoute =
+  AuthenticatedFutureLeadersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
+const AuthenticatedFutureLeadersCompanyIdRoute =
+  AuthenticatedFutureLeadersCompanyIdRouteImport.update({
+    id: '/$companyId',
+    path: '/$companyId',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
+const AuthenticatedFutureLeadersNewRoute =
+  AuthenticatedFutureLeadersNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedFutureLeadersRoute,
+  } as any)
+const AuthenticatedInterviewIdRoute =
+  AuthenticatedInterviewIdRouteImport.update({
+    id: '/interview/$id',
+    path: '/interview/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedJourneyStageRoute =
+  AuthenticatedJourneyStageRouteImport.update({
+    id: '/$stage',
+    path: '/$stage',
+    getParentRoute: () => AuthenticatedJourneyRoute,
+  } as any)
+const AuthenticatedManagerCallSessionIdRoute =
+  AuthenticatedManagerCallSessionIdRouteImport.update({
+    id: '/manager-call/$sessionId',
+    path: '/manager-call/$sessionId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMarketplaceNewRoute =
+  AuthenticatedMarketplaceNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedMarketplaceRoute,
+  } as any)
+const AuthenticatedPoliciesSlugRoute =
+  AuthenticatedPoliciesSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedPoliciesRoute,
+  } as any)
+const AuthenticatedTrainingPlanOfferIdRoute =
+  AuthenticatedTrainingPlanOfferIdRouteImport.update({
+    id: '/training-plan/$offerId',
+    path: '/training-plan/$offerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWelcomeSessionIdRoute =
+  AuthenticatedWelcomeSessionIdRouteImport.update({
+    id: '/welcome/$sessionId',
+    path: '/welcome/$sessionId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkforceRoleRoute =
+  AuthenticatedWorkforceRoleRouteImport.update({
+    id: '/$role',
+    path: '/$role',
+    getParentRoute: () => AuthenticatedWorkforceRoute,
+  } as any)
+const AuthenticatedWorkspaceIndexRoute =
+  AuthenticatedWorkspaceIndexRouteImport.update({
+    id: '/workspace/',
+    path: '/workspace/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceIdRoute =
+  AuthenticatedWorkspaceIdRouteImport.update({
+    id: '/workspace/$id',
+    path: '/workspace/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiPublicClientTelemetryRoute =
+  ApiPublicClientTelemetryRouteImport.update({
+    id: '/api/public/client-telemetry',
+    path: '/api/public/client-telemetry',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronWeeklyReviewRoute =
-  ApiPublicCronWeeklyReviewRouteImport.update({
-    id: '/api/public/cron/weekly-review',
-    path: '/api/public/cron/weekly-review',
+const ApiPublicStatsRoute = ApiPublicStatsRouteImport.update({
+  id: '/api/public/stats',
+  path: '/api/public/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWebhookRoute = ApiPublicWebhookRouteImport.update({
+  id: '/api/public/webhook',
+  path: '/api/public/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedInterviewIdScorecardRoute =
+  AuthenticatedInterviewIdScorecardRouteImport.update({
+    id: '/scorecard',
+    path: '/scorecard',
+    getParentRoute: () => AuthenticatedInterviewIdRoute,
+  } as any)
+const ApiPublicCronDailyCaseStudyRoute =
+  ApiPublicCronDailyCaseStudyRouteImport.update({
+    id: '/api/public/cron/daily-case-study',
+    path: '/api/public/cron/daily-case-study',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicCronPerformanceReviewsRoute =
@@ -1172,18 +1167,23 @@ const ApiPublicCronPerformanceReviewsRoute =
     path: '/api/public/cron/performance-reviews',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCronDailyCaseStudyRoute =
-  ApiPublicCronDailyCaseStudyRouteImport.update({
-    id: '/api/public/cron/daily-case-study',
-    path: '/api/public/cron/daily-case-study',
+const ApiPublicCronWeeklyReviewRoute =
+  ApiPublicCronWeeklyReviewRouteImport.update({
+    id: '/api/public/cron/weekly-review',
+    path: '/api/public/cron/weekly-review',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedInterviewIdScorecardRoute =
-  AuthenticatedInterviewIdScorecardRouteImport.update({
-    id: '/scorecard',
-    path: '/scorecard',
-    getParentRoute: () => AuthenticatedInterviewIdRoute,
+const ApiPublicHooksDailyTasksRoute =
+  ApiPublicHooksDailyTasksRouteImport.update({
+    id: '/api/public/hooks/daily-tasks',
+    path: '/api/public/hooks/daily-tasks',
+    getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
+  id: '/api/public/webhooks/stripe',
+  path: '/api/public/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -2307,116 +2307,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/status': {
-      id: '/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof StatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/simulation': {
-      id: '/simulation'
-      path: '/simulation'
-      fullPath: '/simulation'
-      preLoaderRoute: typeof SimulationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/intellectual-property': {
-      id: '/intellectual-property'
-      path: '/intellectual-property'
-      fullPath: '/intellectual-property'
-      preLoaderRoute: typeof IntellectualPropertyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-organizations': {
-      id: '/for-organizations'
-      path: '/for-organizations'
-      fullPath: '/for-organizations'
-      preLoaderRoute: typeof ForOrganizationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/diagnostics': {
-      id: '/diagnostics'
-      path: '/diagnostics'
-      fullPath: '/diagnostics'
-      preLoaderRoute: typeof DiagnosticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cv-builder': {
-      id: '/cv-builder'
-      path: '/cv-builder'
-      fullPath: '/cv-builder'
-      preLoaderRoute: typeof CvBuilderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/coa-templates': {
-      id: '/coa-templates'
-      path: '/coa-templates'
-      fullPath: '/coa-templates'
-      preLoaderRoute: typeof CoaTemplatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/career-paths': {
-      id: '/career-paths'
-      path: '/career-paths'
-      fullPath: '/career-paths'
-      preLoaderRoute: typeof CareerPathsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assessment': {
-      id: '/assessment'
-      path: '/assessment'
-      fullPath: '/assessment'
-      preLoaderRoute: typeof AssessmentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academies': {
-      id: '/academies'
-      path: '/academies'
-      fullPath: '/academies'
-      preLoaderRoute: typeof AcademiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -2426,669 +2321,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/library/': {
-      id: '/library/'
-      path: '/library'
-      fullPath: '/library/'
-      preLoaderRoute: typeof LibraryIndexRouteImport
+    '/academies': {
+      id: '/academies'
+      path: '/academies'
+      fullPath: '/academies'
+      preLoaderRoute: typeof AcademiesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/jobs/': {
-      id: '/jobs/'
-      path: '/jobs'
-      fullPath: '/jobs/'
-      preLoaderRoute: typeof JobsIndexRouteImport
+    '/assessment': {
+      id: '/assessment'
+      path: '/assessment'
+      fullPath: '/assessment'
+      preLoaderRoute: typeof AssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/career-paths/': {
-      id: '/career-paths/'
-      path: '/'
-      fullPath: '/career-paths/'
-      preLoaderRoute: typeof CareerPathsIndexRouteImport
-      parentRoute: typeof CareerPathsRoute
-    }
-    '/academies/': {
-      id: '/academies/'
-      path: '/'
-      fullPath: '/academies/'
-      preLoaderRoute: typeof AcademiesIndexRouteImport
-      parentRoute: typeof AcademiesRoute
-    }
-    '/verify/$ref': {
-      id: '/verify/$ref'
-      path: '/verify/$ref'
-      fullPath: '/verify/$ref'
-      preLoaderRoute: typeof VerifyRefRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/library/$slug': {
-      id: '/library/$slug'
-      path: '/library/$slug'
-      fullPath: '/library/$slug'
-      preLoaderRoute: typeof LibrarySlugRouteImport
+    '/career-paths': {
+      id: '/career-paths'
+      path: '/career-paths'
+      fullPath: '/career-paths'
+      preLoaderRoute: typeof CareerPathsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/jobs/$jobId': {
-      id: '/jobs/$jobId'
-      path: '/jobs/$jobId'
-      fullPath: '/jobs/$jobId'
-      preLoaderRoute: typeof JobsJobIdRouteImport
+    '/coa-templates': {
+      id: '/coa-templates'
+      path: '/coa-templates'
+      fullPath: '/coa-templates'
+      preLoaderRoute: typeof CoaTemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cv-builder/manage': {
-      id: '/cv-builder/manage'
-      path: '/manage'
-      fullPath: '/cv-builder/manage'
-      preLoaderRoute: typeof CvBuilderManageRouteImport
-      parentRoute: typeof CvBuilderRoute
-    }
-    '/career-paths/$slug': {
-      id: '/career-paths/$slug'
-      path: '/$slug'
-      fullPath: '/career-paths/$slug'
-      preLoaderRoute: typeof CareerPathsSlugRouteImport
-      parentRoute: typeof CareerPathsRoute
-    }
-    '/academies/$slug': {
-      id: '/academies/$slug'
-      path: '/$slug'
-      fullPath: '/academies/$slug'
-      preLoaderRoute: typeof AcademiesSlugRouteImport
-      parentRoute: typeof AcademiesRoute
-    }
-    '/_authenticated/workforce': {
-      id: '/_authenticated/workforce'
-      path: '/workforce'
-      fullPath: '/workforce'
-      preLoaderRoute: typeof AuthenticatedWorkforceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/workflows': {
-      id: '/_authenticated/workflows'
-      path: '/workflows'
-      fullPath: '/workflows'
-      preLoaderRoute: typeof AuthenticatedWorkflowsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/voice-realtime': {
-      id: '/_authenticated/voice-realtime'
-      path: '/voice-realtime'
-      fullPath: '/voice-realtime'
-      preLoaderRoute: typeof AuthenticatedVoiceRealtimeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/voice-clone': {
-      id: '/_authenticated/voice-clone'
-      path: '/voice-clone'
-      fullPath: '/voice-clone'
-      preLoaderRoute: typeof AuthenticatedVoiceCloneRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/virtual-offers': {
-      id: '/_authenticated/virtual-offers'
-      path: '/virtual-offers'
-      fullPath: '/virtual-offers'
-      preLoaderRoute: typeof AuthenticatedVirtualOffersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/virtual-jobs': {
-      id: '/_authenticated/virtual-jobs'
-      path: '/virtual-jobs'
-      fullPath: '/virtual-jobs'
-      preLoaderRoute: typeof AuthenticatedVirtualJobsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/vacancies': {
-      id: '/_authenticated/vacancies'
-      path: '/vacancies'
-      fullPath: '/vacancies'
-      preLoaderRoute: typeof AuthenticatedVacanciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/treasury': {
-      id: '/_authenticated/treasury'
-      path: '/treasury'
-      fullPath: '/treasury'
-      preLoaderRoute: typeof AuthenticatedTreasuryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/transcript': {
-      id: '/_authenticated/transcript'
-      path: '/transcript'
-      fullPath: '/transcript'
-      preLoaderRoute: typeof AuthenticatedTranscriptRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/tax': {
-      id: '/_authenticated/tax'
-      path: '/tax'
-      fullPath: '/tax'
-      preLoaderRoute: typeof AuthenticatedTaxRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/security': {
-      id: '/_authenticated/security'
-      path: '/security'
-      fullPath: '/security'
-      preLoaderRoute: typeof AuthenticatedSecurityRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/sales': {
-      id: '/_authenticated/sales'
-      path: '/sales'
-      fullPath: '/sales'
-      preLoaderRoute: typeof AuthenticatedSalesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/risk': {
-      id: '/_authenticated/risk'
-      path: '/risk'
-      fullPath: '/risk'
-      preLoaderRoute: typeof AuthenticatedRiskRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/projects': {
-      id: '/_authenticated/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/profit-centers': {
-      id: '/_authenticated/profit-centers'
-      path: '/profit-centers'
-      fullPath: '/profit-centers'
-      preLoaderRoute: typeof AuthenticatedProfitCentersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/procurement': {
-      id: '/_authenticated/procurement'
-      path: '/procurement'
-      fullPath: '/procurement'
-      preLoaderRoute: typeof AuthenticatedProcurementRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pos': {
-      id: '/_authenticated/pos'
-      path: '/pos'
-      fullPath: '/pos'
-      preLoaderRoute: typeof AuthenticatedPosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/policies': {
-      id: '/_authenticated/policies'
-      path: '/policies'
-      fullPath: '/policies'
-      preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/points-shop': {
-      id: '/_authenticated/points-shop'
-      path: '/points-shop'
-      fullPath: '/points-shop'
-      preLoaderRoute: typeof AuthenticatedPointsShopRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/performance-reviews': {
-      id: '/_authenticated/performance-reviews'
-      path: '/performance-reviews'
-      fullPath: '/performance-reviews'
-      preLoaderRoute: typeof AuthenticatedPerformanceReviewsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/payroll': {
-      id: '/_authenticated/payroll'
-      path: '/payroll'
-      fullPath: '/payroll'
-      preLoaderRoute: typeof AuthenticatedPayrollRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/office-skills': {
-      id: '/_authenticated/office-skills'
-      path: '/office-skills'
-      fullPath: '/office-skills'
-      preLoaderRoute: typeof AuthenticatedOfficeSkillsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/office': {
-      id: '/_authenticated/office'
-      path: '/office'
-      fullPath: '/office'
-      preLoaderRoute: typeof AuthenticatedOfficeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/nft-certificates': {
-      id: '/_authenticated/nft-certificates'
-      path: '/nft-certificates'
-      fullPath: '/nft-certificates'
-      preLoaderRoute: typeof AuthenticatedNftCertificatesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/mobile-sso': {
-      id: '/_authenticated/mobile-sso'
-      path: '/mobile-sso'
-      fullPath: '/mobile-sso'
-      preLoaderRoute: typeof AuthenticatedMobileSsoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/mentors': {
-      id: '/_authenticated/mentors'
-      path: '/mentors'
-      fullPath: '/mentors'
-      preLoaderRoute: typeof AuthenticatedMentorsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/marketplace': {
-      id: '/_authenticated/marketplace'
-      path: '/marketplace'
-      fullPath: '/marketplace'
-      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/manufacturing': {
-      id: '/_authenticated/manufacturing'
-      path: '/manufacturing'
-      fullPath: '/manufacturing'
-      preLoaderRoute: typeof AuthenticatedManufacturingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/loans': {
-      id: '/_authenticated/loans'
-      path: '/loans'
-      fullPath: '/loans'
-      preLoaderRoute: typeof AuthenticatedLoansRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/knowledge-base': {
-      id: '/_authenticated/knowledge-base'
-      path: '/knowledge-base'
-      fullPath: '/knowledge-base'
-      preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/knowledge': {
-      id: '/_authenticated/knowledge'
-      path: '/knowledge'
-      fullPath: '/knowledge'
-      preLoaderRoute: typeof AuthenticatedKnowledgeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/journey': {
-      id: '/_authenticated/journey'
-      path: '/journey'
-      fullPath: '/journey'
-      preLoaderRoute: typeof AuthenticatedJourneyRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ipsas-reports': {
-      id: '/_authenticated/ipsas-reports'
-      path: '/ipsas-reports'
-      fullPath: '/ipsas-reports'
-      preLoaderRoute: typeof AuthenticatedIpsasReportsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ipsas-government': {
-      id: '/_authenticated/ipsas-government'
-      path: '/ipsas-government'
-      fullPath: '/ipsas-government'
-      preLoaderRoute: typeof AuthenticatedIpsasGovernmentRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/investments': {
-      id: '/_authenticated/investments'
-      path: '/investments'
-      fullPath: '/investments'
-      preLoaderRoute: typeof AuthenticatedInvestmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/inventory-valuation': {
-      id: '/_authenticated/inventory-valuation'
-      path: '/inventory-valuation'
-      fullPath: '/inventory-valuation'
-      preLoaderRoute: typeof AuthenticatedInventoryValuationRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/inventory': {
-      id: '/_authenticated/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof AuthenticatedInventoryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/insights': {
-      id: '/_authenticated/insights'
-      path: '/insights'
-      fullPath: '/insights'
-      preLoaderRoute: typeof AuthenticatedInsightsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/gov-entities': {
-      id: '/_authenticated/gov-entities'
-      path: '/gov-entities'
-      fullPath: '/gov-entities'
-      preLoaderRoute: typeof AuthenticatedGovEntitiesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/gfs-coa-browser': {
-      id: '/_authenticated/gfs-coa-browser'
-      path: '/gfs-coa-browser'
-      fullPath: '/gfs-coa-browser'
-      preLoaderRoute: typeof AuthenticatedGfsCoaBrowserRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/future-leaders': {
-      id: '/_authenticated/future-leaders'
-      path: '/future-leaders'
-      fullPath: '/future-leaders'
-      preLoaderRoute: typeof AuthenticatedFutureLeadersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/fraud-detection': {
-      id: '/_authenticated/fraud-detection'
-      path: '/fraud-detection'
-      fullPath: '/fraud-detection'
-      preLoaderRoute: typeof AuthenticatedFraudDetectionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/fixed-assets': {
-      id: '/_authenticated/fixed-assets'
-      path: '/fixed-assets'
-      fullPath: '/fixed-assets'
-      preLoaderRoute: typeof AuthenticatedFixedAssetsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/fiscal-years': {
-      id: '/_authenticated/fiscal-years'
-      path: '/fiscal-years'
-      fullPath: '/fiscal-years'
-      preLoaderRoute: typeof AuthenticatedFiscalYearsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/financial-reports': {
-      id: '/_authenticated/financial-reports'
-      path: '/financial-reports'
-      fullPath: '/financial-reports'
-      preLoaderRoute: typeof AuthenticatedFinancialReportsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/financial-ratios': {
-      id: '/_authenticated/financial-ratios'
-      path: '/financial-ratios'
-      fullPath: '/financial-ratios'
-      preLoaderRoute: typeof AuthenticatedFinancialRatiosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/events': {
-      id: '/_authenticated/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof AuthenticatedEventsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/esg': {
-      id: '/_authenticated/esg'
-      path: '/esg'
-      fullPath: '/esg'
-      preLoaderRoute: typeof AuthenticatedEsgRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-workday': {
-      id: '/_authenticated/erp-workday'
-      path: '/erp-workday'
-      fullPath: '/erp-workday'
-      preLoaderRoute: typeof AuthenticatedErpWorkdayRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-sap': {
-      id: '/_authenticated/erp-sap'
-      path: '/erp-sap'
-      fullPath: '/erp-sap'
-      preLoaderRoute: typeof AuthenticatedErpSapRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-sage': {
-      id: '/_authenticated/erp-sage'
-      path: '/erp-sage'
-      fullPath: '/erp-sage'
-      preLoaderRoute: typeof AuthenticatedErpSageRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-qb': {
-      id: '/_authenticated/erp-qb'
-      path: '/erp-qb'
-      fullPath: '/erp-qb'
-      preLoaderRoute: typeof AuthenticatedErpQbRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-oracle': {
-      id: '/_authenticated/erp-oracle'
-      path: '/erp-oracle'
-      fullPath: '/erp-oracle'
-      preLoaderRoute: typeof AuthenticatedErpOracleRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-odoo': {
-      id: '/_authenticated/erp-odoo'
-      path: '/erp-odoo'
-      fullPath: '/erp-odoo'
-      preLoaderRoute: typeof AuthenticatedErpOdooRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-netsuite': {
-      id: '/_authenticated/erp-netsuite'
-      path: '/erp-netsuite'
-      fullPath: '/erp-netsuite'
-      preLoaderRoute: typeof AuthenticatedErpNetsuiteRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp-dynamics': {
-      id: '/_authenticated/erp-dynamics'
-      path: '/erp-dynamics'
-      fullPath: '/erp-dynamics'
-      preLoaderRoute: typeof AuthenticatedErpDynamicsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/erp': {
-      id: '/_authenticated/erp'
-      path: '/erp'
-      fullPath: '/erp'
-      preLoaderRoute: typeof AuthenticatedErpRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/equity-statement': {
-      id: '/_authenticated/equity-statement'
-      path: '/equity-statement'
-      fullPath: '/equity-statement'
-      preLoaderRoute: typeof AuthenticatedEquityStatementRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/employment-terms': {
-      id: '/_authenticated/employment-terms'
-      path: '/employment-terms'
-      fullPath: '/employment-terms'
-      preLoaderRoute: typeof AuthenticatedEmploymentTermsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/documents': {
-      id: '/_authenticated/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/document-registry': {
-      id: '/_authenticated/document-registry'
-      path: '/document-registry'
-      fullPath: '/document-registry'
-      preLoaderRoute: typeof AuthenticatedDocumentRegistryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/currencies': {
-      id: '/_authenticated/currencies'
-      path: '/currencies'
-      fullPath: '/currencies'
-      preLoaderRoute: typeof AuthenticatedCurrenciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/crm': {
-      id: '/_authenticated/crm'
-      path: '/crm'
-      fullPath: '/crm'
-      preLoaderRoute: typeof AuthenticatedCrmRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/contracts': {
-      id: '/_authenticated/contracts'
-      path: '/contracts'
-      fullPath: '/contracts'
-      preLoaderRoute: typeof AuthenticatedContractsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/competencies': {
-      id: '/_authenticated/competencies'
-      path: '/competencies'
-      fullPath: '/competencies'
-      preLoaderRoute: typeof AuthenticatedCompetenciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/commitments': {
-      id: '/_authenticated/commitments'
-      path: '/commitments'
-      fullPath: '/commitments'
-      preLoaderRoute: typeof AuthenticatedCommitmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/cohorts': {
-      id: '/_authenticated/cohorts'
-      path: '/cohorts'
-      fullPath: '/cohorts'
-      preLoaderRoute: typeof AuthenticatedCohortsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/challenges': {
-      id: '/_authenticated/challenges'
-      path: '/challenges'
-      fullPath: '/challenges'
-      preLoaderRoute: typeof AuthenticatedChallengesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/certificates': {
-      id: '/_authenticated/certificates'
-      path: '/certificates'
-      fullPath: '/certificates'
-      preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/cash-flow-forecast': {
-      id: '/_authenticated/cash-flow-forecast'
-      path: '/cash-flow-forecast'
-      fullPath: '/cash-flow-forecast'
-      preLoaderRoute: typeof AuthenticatedCashFlowForecastRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/case-study': {
-      id: '/_authenticated/case-study'
-      path: '/case-study'
-      fullPath: '/case-study'
-      preLoaderRoute: typeof AuthenticatedCaseStudyRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/career-progression': {
-      id: '/_authenticated/career-progression'
-      path: '/career-progression'
-      fullPath: '/career-progression'
-      preLoaderRoute: typeof AuthenticatedCareerProgressionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/budgets': {
-      id: '/_authenticated/budgets'
-      path: '/budgets'
-      fullPath: '/budgets'
-      preLoaderRoute: typeof AuthenticatedBudgetsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/budget-execution-tracker': {
-      id: '/_authenticated/budget-execution-tracker'
-      path: '/budget-execution-tracker'
-      fullPath: '/budget-execution-tracker'
-      preLoaderRoute: typeof AuthenticatedBudgetExecutionTrackerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/branches': {
-      id: '/_authenticated/branches'
-      path: '/branches'
-      fullPath: '/branches'
-      preLoaderRoute: typeof AuthenticatedBranchesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/bank-reconciliation': {
-      id: '/_authenticated/bank-reconciliation'
-      path: '/bank-reconciliation'
-      fullPath: '/bank-reconciliation'
-      preLoaderRoute: typeof AuthenticatedBankReconciliationRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assistant': {
-      id: '/_authenticated/assistant'
-      path: '/assistant'
-      fullPath: '/assistant'
-      preLoaderRoute: typeof AuthenticatedAssistantRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ask-finance': {
-      id: '/_authenticated/ask-finance'
-      path: '/ask-finance'
-      fullPath: '/ask-finance'
-      preLoaderRoute: typeof AuthenticatedAskFinanceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/applications': {
-      id: '/_authenticated/applications'
-      path: '/applications'
-      fullPath: '/applications'
-      preLoaderRoute: typeof AuthenticatedApplicationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/analytics': {
-      id: '/_authenticated/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cv-builder': {
+      id: '/cv-builder'
+      path: '/cv-builder'
+      fullPath: '/cv-builder'
+      preLoaderRoute: typeof CvBuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagnostics': {
+      id: '/diagnostics'
+      path: '/diagnostics'
+      fullPath: '/diagnostics'
+      preLoaderRoute: typeof DiagnosticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-organizations': {
+      id: '/for-organizations'
+      path: '/for-organizations'
+      fullPath: '/for-organizations'
+      preLoaderRoute: typeof ForOrganizationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intellectual-property': {
+      id: '/intellectual-property'
+      path: '/intellectual-property'
+      fullPath: '/intellectual-property'
+      preLoaderRoute: typeof IntellectualPropertyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/simulation': {
+      id: '/simulation'
+      path: '/simulation'
+      fullPath: '/simulation'
+      preLoaderRoute: typeof SimulationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/achievements': {
+      id: '/_authenticated/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/aging-reports': {
@@ -3098,417 +2447,669 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgingReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/achievements': {
-      id: '/_authenticated/achievements'
-      path: '/achievements'
-      fullPath: '/achievements'
-      preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
+    '/_authenticated/analytics': {
+      id: '/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/workspace/': {
-      id: '/_authenticated/workspace/'
-      path: '/workspace'
-      fullPath: '/workspace/'
-      preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
+    '/_authenticated/applications': {
+      id: '/_authenticated/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof AuthenticatedApplicationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/future-leaders/': {
-      id: '/_authenticated/future-leaders/'
+    '/_authenticated/ask-finance': {
+      id: '/_authenticated/ask-finance'
+      path: '/ask-finance'
+      fullPath: '/ask-finance'
+      preLoaderRoute: typeof AuthenticatedAskFinanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assistant': {
+      id: '/_authenticated/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bank-reconciliation': {
+      id: '/_authenticated/bank-reconciliation'
+      path: '/bank-reconciliation'
+      fullPath: '/bank-reconciliation'
+      preLoaderRoute: typeof AuthenticatedBankReconciliationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/branches': {
+      id: '/_authenticated/branches'
+      path: '/branches'
+      fullPath: '/branches'
+      preLoaderRoute: typeof AuthenticatedBranchesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/budget-execution-tracker': {
+      id: '/_authenticated/budget-execution-tracker'
+      path: '/budget-execution-tracker'
+      fullPath: '/budget-execution-tracker'
+      preLoaderRoute: typeof AuthenticatedBudgetExecutionTrackerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/budgets': {
+      id: '/_authenticated/budgets'
+      path: '/budgets'
+      fullPath: '/budgets'
+      preLoaderRoute: typeof AuthenticatedBudgetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/career-progression': {
+      id: '/_authenticated/career-progression'
+      path: '/career-progression'
+      fullPath: '/career-progression'
+      preLoaderRoute: typeof AuthenticatedCareerProgressionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/case-study': {
+      id: '/_authenticated/case-study'
+      path: '/case-study'
+      fullPath: '/case-study'
+      preLoaderRoute: typeof AuthenticatedCaseStudyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cash-flow-forecast': {
+      id: '/_authenticated/cash-flow-forecast'
+      path: '/cash-flow-forecast'
+      fullPath: '/cash-flow-forecast'
+      preLoaderRoute: typeof AuthenticatedCashFlowForecastRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/certificates': {
+      id: '/_authenticated/certificates'
+      path: '/certificates'
+      fullPath: '/certificates'
+      preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/challenges': {
+      id: '/_authenticated/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof AuthenticatedChallengesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cohorts': {
+      id: '/_authenticated/cohorts'
+      path: '/cohorts'
+      fullPath: '/cohorts'
+      preLoaderRoute: typeof AuthenticatedCohortsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/commitments': {
+      id: '/_authenticated/commitments'
+      path: '/commitments'
+      fullPath: '/commitments'
+      preLoaderRoute: typeof AuthenticatedCommitmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/competencies': {
+      id: '/_authenticated/competencies'
+      path: '/competencies'
+      fullPath: '/competencies'
+      preLoaderRoute: typeof AuthenticatedCompetenciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/contracts': {
+      id: '/_authenticated/contracts'
+      path: '/contracts'
+      fullPath: '/contracts'
+      preLoaderRoute: typeof AuthenticatedContractsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm': {
+      id: '/_authenticated/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof AuthenticatedCrmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/currencies': {
+      id: '/_authenticated/currencies'
+      path: '/currencies'
+      fullPath: '/currencies'
+      preLoaderRoute: typeof AuthenticatedCurrenciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/document-registry': {
+      id: '/_authenticated/document-registry'
+      path: '/document-registry'
+      fullPath: '/document-registry'
+      preLoaderRoute: typeof AuthenticatedDocumentRegistryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/employment-terms': {
+      id: '/_authenticated/employment-terms'
+      path: '/employment-terms'
+      fullPath: '/employment-terms'
+      preLoaderRoute: typeof AuthenticatedEmploymentTermsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/equity-statement': {
+      id: '/_authenticated/equity-statement'
+      path: '/equity-statement'
+      fullPath: '/equity-statement'
+      preLoaderRoute: typeof AuthenticatedEquityStatementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp': {
+      id: '/_authenticated/erp'
+      path: '/erp'
+      fullPath: '/erp'
+      preLoaderRoute: typeof AuthenticatedErpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-dynamics': {
+      id: '/_authenticated/erp-dynamics'
+      path: '/erp-dynamics'
+      fullPath: '/erp-dynamics'
+      preLoaderRoute: typeof AuthenticatedErpDynamicsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-netsuite': {
+      id: '/_authenticated/erp-netsuite'
+      path: '/erp-netsuite'
+      fullPath: '/erp-netsuite'
+      preLoaderRoute: typeof AuthenticatedErpNetsuiteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-odoo': {
+      id: '/_authenticated/erp-odoo'
+      path: '/erp-odoo'
+      fullPath: '/erp-odoo'
+      preLoaderRoute: typeof AuthenticatedErpOdooRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-oracle': {
+      id: '/_authenticated/erp-oracle'
+      path: '/erp-oracle'
+      fullPath: '/erp-oracle'
+      preLoaderRoute: typeof AuthenticatedErpOracleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-qb': {
+      id: '/_authenticated/erp-qb'
+      path: '/erp-qb'
+      fullPath: '/erp-qb'
+      preLoaderRoute: typeof AuthenticatedErpQbRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-sage': {
+      id: '/_authenticated/erp-sage'
+      path: '/erp-sage'
+      fullPath: '/erp-sage'
+      preLoaderRoute: typeof AuthenticatedErpSageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-sap': {
+      id: '/_authenticated/erp-sap'
+      path: '/erp-sap'
+      fullPath: '/erp-sap'
+      preLoaderRoute: typeof AuthenticatedErpSapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-workday': {
+      id: '/_authenticated/erp-workday'
+      path: '/erp-workday'
+      fullPath: '/erp-workday'
+      preLoaderRoute: typeof AuthenticatedErpWorkdayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/esg': {
+      id: '/_authenticated/esg'
+      path: '/esg'
+      fullPath: '/esg'
+      preLoaderRoute: typeof AuthenticatedEsgRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/events': {
+      id: '/_authenticated/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof AuthenticatedEventsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financial-ratios': {
+      id: '/_authenticated/financial-ratios'
+      path: '/financial-ratios'
+      fullPath: '/financial-ratios'
+      preLoaderRoute: typeof AuthenticatedFinancialRatiosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financial-reports': {
+      id: '/_authenticated/financial-reports'
+      path: '/financial-reports'
+      fullPath: '/financial-reports'
+      preLoaderRoute: typeof AuthenticatedFinancialReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fiscal-years': {
+      id: '/_authenticated/fiscal-years'
+      path: '/fiscal-years'
+      fullPath: '/fiscal-years'
+      preLoaderRoute: typeof AuthenticatedFiscalYearsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fixed-assets': {
+      id: '/_authenticated/fixed-assets'
+      path: '/fixed-assets'
+      fullPath: '/fixed-assets'
+      preLoaderRoute: typeof AuthenticatedFixedAssetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fraud-detection': {
+      id: '/_authenticated/fraud-detection'
+      path: '/fraud-detection'
+      fullPath: '/fraud-detection'
+      preLoaderRoute: typeof AuthenticatedFraudDetectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/future-leaders': {
+      id: '/_authenticated/future-leaders'
+      path: '/future-leaders'
+      fullPath: '/future-leaders'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gfs-coa-browser': {
+      id: '/_authenticated/gfs-coa-browser'
+      path: '/gfs-coa-browser'
+      fullPath: '/gfs-coa-browser'
+      preLoaderRoute: typeof AuthenticatedGfsCoaBrowserRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gov-entities': {
+      id: '/_authenticated/gov-entities'
+      path: '/gov-entities'
+      fullPath: '/gov-entities'
+      preLoaderRoute: typeof AuthenticatedGovEntitiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/insights': {
+      id: '/_authenticated/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AuthenticatedInsightsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inventory': {
+      id: '/_authenticated/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof AuthenticatedInventoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inventory-valuation': {
+      id: '/_authenticated/inventory-valuation'
+      path: '/inventory-valuation'
+      fullPath: '/inventory-valuation'
+      preLoaderRoute: typeof AuthenticatedInventoryValuationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/investments': {
+      id: '/_authenticated/investments'
+      path: '/investments'
+      fullPath: '/investments'
+      preLoaderRoute: typeof AuthenticatedInvestmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ipsas-government': {
+      id: '/_authenticated/ipsas-government'
+      path: '/ipsas-government'
+      fullPath: '/ipsas-government'
+      preLoaderRoute: typeof AuthenticatedIpsasGovernmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ipsas-reports': {
+      id: '/_authenticated/ipsas-reports'
+      path: '/ipsas-reports'
+      fullPath: '/ipsas-reports'
+      preLoaderRoute: typeof AuthenticatedIpsasReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/journey': {
+      id: '/_authenticated/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof AuthenticatedJourneyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/knowledge': {
+      id: '/_authenticated/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof AuthenticatedKnowledgeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/knowledge-base': {
+      id: '/_authenticated/knowledge-base'
+      path: '/knowledge-base'
+      fullPath: '/knowledge-base'
+      preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/loans': {
+      id: '/_authenticated/loans'
+      path: '/loans'
+      fullPath: '/loans'
+      preLoaderRoute: typeof AuthenticatedLoansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/manufacturing': {
+      id: '/_authenticated/manufacturing'
+      path: '/manufacturing'
+      fullPath: '/manufacturing'
+      preLoaderRoute: typeof AuthenticatedManufacturingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marketplace': {
+      id: '/_authenticated/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mentors': {
+      id: '/_authenticated/mentors'
+      path: '/mentors'
+      fullPath: '/mentors'
+      preLoaderRoute: typeof AuthenticatedMentorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mobile-sso': {
+      id: '/_authenticated/mobile-sso'
+      path: '/mobile-sso'
+      fullPath: '/mobile-sso'
+      preLoaderRoute: typeof AuthenticatedMobileSsoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nft-certificates': {
+      id: '/_authenticated/nft-certificates'
+      path: '/nft-certificates'
+      fullPath: '/nft-certificates'
+      preLoaderRoute: typeof AuthenticatedNftCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/office': {
+      id: '/_authenticated/office'
+      path: '/office'
+      fullPath: '/office'
+      preLoaderRoute: typeof AuthenticatedOfficeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/office-skills': {
+      id: '/_authenticated/office-skills'
+      path: '/office-skills'
+      fullPath: '/office-skills'
+      preLoaderRoute: typeof AuthenticatedOfficeSkillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payroll': {
+      id: '/_authenticated/payroll'
+      path: '/payroll'
+      fullPath: '/payroll'
+      preLoaderRoute: typeof AuthenticatedPayrollRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/performance-reviews': {
+      id: '/_authenticated/performance-reviews'
+      path: '/performance-reviews'
+      fullPath: '/performance-reviews'
+      preLoaderRoute: typeof AuthenticatedPerformanceReviewsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/points-shop': {
+      id: '/_authenticated/points-shop'
+      path: '/points-shop'
+      fullPath: '/points-shop'
+      preLoaderRoute: typeof AuthenticatedPointsShopRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/policies': {
+      id: '/_authenticated/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pos': {
+      id: '/_authenticated/pos'
+      path: '/pos'
+      fullPath: '/pos'
+      preLoaderRoute: typeof AuthenticatedPosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/procurement': {
+      id: '/_authenticated/procurement'
+      path: '/procurement'
+      fullPath: '/procurement'
+      preLoaderRoute: typeof AuthenticatedProcurementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profit-centers': {
+      id: '/_authenticated/profit-centers'
+      path: '/profit-centers'
+      fullPath: '/profit-centers'
+      preLoaderRoute: typeof AuthenticatedProfitCentersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projects': {
+      id: '/_authenticated/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/risk': {
+      id: '/_authenticated/risk'
+      path: '/risk'
+      fullPath: '/risk'
+      preLoaderRoute: typeof AuthenticatedRiskRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sales': {
+      id: '/_authenticated/sales'
+      path: '/sales'
+      fullPath: '/sales'
+      preLoaderRoute: typeof AuthenticatedSalesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/security': {
+      id: '/_authenticated/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof AuthenticatedSecurityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tax': {
+      id: '/_authenticated/tax'
+      path: '/tax'
+      fullPath: '/tax'
+      preLoaderRoute: typeof AuthenticatedTaxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/transcript': {
+      id: '/_authenticated/transcript'
+      path: '/transcript'
+      fullPath: '/transcript'
+      preLoaderRoute: typeof AuthenticatedTranscriptRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/treasury': {
+      id: '/_authenticated/treasury'
+      path: '/treasury'
+      fullPath: '/treasury'
+      preLoaderRoute: typeof AuthenticatedTreasuryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vacancies': {
+      id: '/_authenticated/vacancies'
+      path: '/vacancies'
+      fullPath: '/vacancies'
+      preLoaderRoute: typeof AuthenticatedVacanciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/virtual-jobs': {
+      id: '/_authenticated/virtual-jobs'
+      path: '/virtual-jobs'
+      fullPath: '/virtual-jobs'
+      preLoaderRoute: typeof AuthenticatedVirtualJobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/virtual-offers': {
+      id: '/_authenticated/virtual-offers'
+      path: '/virtual-offers'
+      fullPath: '/virtual-offers'
+      preLoaderRoute: typeof AuthenticatedVirtualOffersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voice-clone': {
+      id: '/_authenticated/voice-clone'
+      path: '/voice-clone'
+      fullPath: '/voice-clone'
+      preLoaderRoute: typeof AuthenticatedVoiceCloneRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voice-realtime': {
+      id: '/_authenticated/voice-realtime'
+      path: '/voice-realtime'
+      fullPath: '/voice-realtime'
+      preLoaderRoute: typeof AuthenticatedVoiceRealtimeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workflows': {
+      id: '/_authenticated/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof AuthenticatedWorkflowsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workforce': {
+      id: '/_authenticated/workforce'
+      path: '/workforce'
+      fullPath: '/workforce'
+      preLoaderRoute: typeof AuthenticatedWorkforceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/academies/': {
+      id: '/academies/'
       path: '/'
-      fullPath: '/future-leaders/'
-      preLoaderRoute: typeof AuthenticatedFutureLeadersIndexRouteImport
-      parentRoute: typeof AuthenticatedFutureLeadersRoute
+      fullPath: '/academies/'
+      preLoaderRoute: typeof AcademiesIndexRouteImport
+      parentRoute: typeof AcademiesRoute
     }
-    '/api/public/webhook': {
-      id: '/api/public/webhook'
-      path: '/api/public/webhook'
-      fullPath: '/api/public/webhook'
-      preLoaderRoute: typeof ApiPublicWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/stats': {
-      id: '/api/public/stats'
-      path: '/api/public/stats'
-      fullPath: '/api/public/stats'
-      preLoaderRoute: typeof ApiPublicStatsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/client-telemetry': {
-      id: '/api/public/client-telemetry'
-      path: '/api/public/client-telemetry'
-      fullPath: '/api/public/client-telemetry'
-      preLoaderRoute: typeof ApiPublicClientTelemetryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/workspace/$id': {
-      id: '/_authenticated/workspace/$id'
-      path: '/workspace/$id'
-      fullPath: '/workspace/$id'
-      preLoaderRoute: typeof AuthenticatedWorkspaceIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/workforce/$role': {
-      id: '/_authenticated/workforce/$role'
-      path: '/$role'
-      fullPath: '/workforce/$role'
-      preLoaderRoute: typeof AuthenticatedWorkforceRoleRouteImport
-      parentRoute: typeof AuthenticatedWorkforceRoute
-    }
-    '/_authenticated/welcome/$sessionId': {
-      id: '/_authenticated/welcome/$sessionId'
-      path: '/welcome/$sessionId'
-      fullPath: '/welcome/$sessionId'
-      preLoaderRoute: typeof AuthenticatedWelcomeSessionIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/training-plan/$offerId': {
-      id: '/_authenticated/training-plan/$offerId'
-      path: '/training-plan/$offerId'
-      fullPath: '/training-plan/$offerId'
-      preLoaderRoute: typeof AuthenticatedTrainingPlanOfferIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/policies/$slug': {
-      id: '/_authenticated/policies/$slug'
+    '/academies/$slug': {
+      id: '/academies/$slug'
       path: '/$slug'
-      fullPath: '/policies/$slug'
-      preLoaderRoute: typeof AuthenticatedPoliciesSlugRouteImport
-      parentRoute: typeof AuthenticatedPoliciesRoute
+      fullPath: '/academies/$slug'
+      preLoaderRoute: typeof AcademiesSlugRouteImport
+      parentRoute: typeof AcademiesRoute
     }
-    '/_authenticated/marketplace/new': {
-      id: '/_authenticated/marketplace/new'
-      path: '/new'
-      fullPath: '/marketplace/new'
-      preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
-      parentRoute: typeof AuthenticatedMarketplaceRoute
+    '/career-paths/': {
+      id: '/career-paths/'
+      path: '/'
+      fullPath: '/career-paths/'
+      preLoaderRoute: typeof CareerPathsIndexRouteImport
+      parentRoute: typeof CareerPathsRoute
     }
-    '/_authenticated/manager-call/$sessionId': {
-      id: '/_authenticated/manager-call/$sessionId'
-      path: '/manager-call/$sessionId'
-      fullPath: '/manager-call/$sessionId'
-      preLoaderRoute: typeof AuthenticatedManagerCallSessionIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/career-paths/$slug': {
+      id: '/career-paths/$slug'
+      path: '/$slug'
+      fullPath: '/career-paths/$slug'
+      preLoaderRoute: typeof CareerPathsSlugRouteImport
+      parentRoute: typeof CareerPathsRoute
     }
-    '/_authenticated/journey/$stage': {
-      id: '/_authenticated/journey/$stage'
-      path: '/$stage'
-      fullPath: '/journey/$stage'
-      preLoaderRoute: typeof AuthenticatedJourneyStageRouteImport
-      parentRoute: typeof AuthenticatedJourneyRoute
+    '/cv-builder/manage': {
+      id: '/cv-builder/manage'
+      path: '/manage'
+      fullPath: '/cv-builder/manage'
+      preLoaderRoute: typeof CvBuilderManageRouteImport
+      parentRoute: typeof CvBuilderRoute
     }
-    '/_authenticated/interview/$id': {
-      id: '/_authenticated/interview/$id'
-      path: '/interview/$id'
-      fullPath: '/interview/$id'
-      preLoaderRoute: typeof AuthenticatedInterviewIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/future-leaders/new': {
-      id: '/_authenticated/future-leaders/new'
-      path: '/new'
-      fullPath: '/future-leaders/new'
-      preLoaderRoute: typeof AuthenticatedFutureLeadersNewRouteImport
-      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    '/jobs/$jobId': {
+      id: '/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId'
+      preLoaderRoute: typeof JobsJobIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/future-leaders/$companyId': {
-      id: '/_authenticated/future-leaders/$companyId'
-      path: '/$companyId'
-      fullPath: '/future-leaders/$companyId'
-      preLoaderRoute: typeof AuthenticatedFutureLeadersCompanyIdRouteImport
-      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    '/library/': {
+      id: '/library/'
+      path: '/library'
+      fullPath: '/library/'
+      preLoaderRoute: typeof LibraryIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/erp-workday/invoice': {
-      id: '/_authenticated/erp-workday/invoice'
-      path: '/invoice'
-      fullPath: '/erp-workday/invoice'
-      preLoaderRoute: typeof AuthenticatedErpWorkdayInvoiceRouteImport
-      parentRoute: typeof AuthenticatedErpWorkdayRoute
+    '/library/$slug': {
+      id: '/library/$slug'
+      path: '/library/$slug'
+      fullPath: '/library/$slug'
+      preLoaderRoute: typeof LibrarySlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/erp-sap/vendors': {
-      id: '/_authenticated/erp-sap/vendors'
-      path: '/vendors'
-      fullPath: '/erp-sap/vendors'
-      preLoaderRoute: typeof AuthenticatedErpSapVendorsRouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
+    '/verify/$ref': {
+      id: '/verify/$ref'
+      path: '/verify/$ref'
+      fullPath: '/verify/$ref'
+      preLoaderRoute: typeof VerifyRefRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/erp-sap/migo': {
-      id: '/_authenticated/erp-sap/migo'
-      path: '/migo'
-      fullPath: '/erp-sap/migo'
-      preLoaderRoute: typeof AuthenticatedErpSapMigoRouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sap/me21n': {
-      id: '/_authenticated/erp-sap/me21n'
-      path: '/me21n'
-      fullPath: '/erp-sap/me21n'
-      preLoaderRoute: typeof AuthenticatedErpSapMe21nRouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sap/fb70': {
-      id: '/_authenticated/erp-sap/fb70'
-      path: '/fb70'
-      fullPath: '/erp-sap/fb70'
-      preLoaderRoute: typeof AuthenticatedErpSapFb70RouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sap/fb60': {
-      id: '/_authenticated/erp-sap/fb60'
-      path: '/fb60'
-      fullPath: '/erp-sap/fb60'
-      preLoaderRoute: typeof AuthenticatedErpSapFb60RouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sap/customers': {
-      id: '/_authenticated/erp-sap/customers'
-      path: '/customers'
-      fullPath: '/erp-sap/customers'
-      preLoaderRoute: typeof AuthenticatedErpSapCustomersRouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sage/invoice': {
-      id: '/_authenticated/erp-sage/invoice'
-      path: '/invoice'
-      fullPath: '/erp-sage/invoice'
-      preLoaderRoute: typeof AuthenticatedErpSageInvoiceRouteImport
-      parentRoute: typeof AuthenticatedErpSageRoute
-    }
-    '/_authenticated/erp-qb/bill': {
-      id: '/_authenticated/erp-qb/bill'
-      path: '/bill'
-      fullPath: '/erp-qb/bill'
-      preLoaderRoute: typeof AuthenticatedErpQbBillRouteImport
-      parentRoute: typeof AuthenticatedErpQbRoute
-    }
-    '/_authenticated/erp-oracle/ap-invoice': {
-      id: '/_authenticated/erp-oracle/ap-invoice'
-      path: '/ap-invoice'
-      fullPath: '/erp-oracle/ap-invoice'
-      preLoaderRoute: typeof AuthenticatedErpOracleApInvoiceRouteImport
-      parentRoute: typeof AuthenticatedErpOracleRoute
-    }
-    '/_authenticated/erp-odoo/bill': {
-      id: '/_authenticated/erp-odoo/bill'
-      path: '/bill'
-      fullPath: '/erp-odoo/bill'
-      preLoaderRoute: typeof AuthenticatedErpOdooBillRouteImport
-      parentRoute: typeof AuthenticatedErpOdooRoute
-    }
-    '/_authenticated/erp-netsuite/bill': {
-      id: '/_authenticated/erp-netsuite/bill'
-      path: '/bill'
-      fullPath: '/erp-netsuite/bill'
-      preLoaderRoute: typeof AuthenticatedErpNetsuiteBillRouteImport
-      parentRoute: typeof AuthenticatedErpNetsuiteRoute
-    }
-    '/_authenticated/erp-dynamics/invoice': {
-      id: '/_authenticated/erp-dynamics/invoice'
-      path: '/invoice'
-      fullPath: '/erp-dynamics/invoice'
-      preLoaderRoute: typeof AuthenticatedErpDynamicsInvoiceRouteImport
-      parentRoute: typeof AuthenticatedErpDynamicsRoute
-    }
-    '/_authenticated/contract/$id': {
-      id: '/_authenticated/contract/$id'
-      path: '/contract/$id'
-      fullPath: '/contract/$id'
-      preLoaderRoute: typeof AuthenticatedContractIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/challenges/$key': {
-      id: '/_authenticated/challenges/$key'
-      path: '/$key'
-      fullPath: '/challenges/$key'
-      preLoaderRoute: typeof AuthenticatedChallengesKeyRouteImport
-      parentRoute: typeof AuthenticatedChallengesRoute
-    }
-    '/_authenticated/admin/vacancies': {
-      id: '/_authenticated/admin/vacancies'
-      path: '/admin/vacancies'
-      fullPath: '/admin/vacancies'
-      preLoaderRoute: typeof AuthenticatedAdminVacanciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/admin/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/standards': {
-      id: '/_authenticated/admin/standards'
-      path: '/admin/standards'
-      fullPath: '/admin/standards'
-      preLoaderRoute: typeof AuthenticatedAdminStandardsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/standard-videos': {
-      id: '/_authenticated/admin/standard-videos'
-      path: '/admin/standard-videos'
-      fullPath: '/admin/standard-videos'
-      preLoaderRoute: typeof AuthenticatedAdminStandardVideosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/seo': {
-      id: '/_authenticated/admin/seo'
-      path: '/admin/seo'
-      fullPath: '/admin/seo'
-      preLoaderRoute: typeof AuthenticatedAdminSeoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/seed-sectors': {
-      id: '/_authenticated/admin/seed-sectors'
-      path: '/admin/seed-sectors'
-      fullPath: '/admin/seed-sectors'
-      preLoaderRoute: typeof AuthenticatedAdminSeedSectorsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/scenarios': {
-      id: '/_authenticated/admin/scenarios'
-      path: '/admin/scenarios'
-      fullPath: '/admin/scenarios'
-      preLoaderRoute: typeof AuthenticatedAdminScenariosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/permissions': {
-      id: '/_authenticated/admin/permissions'
-      path: '/admin/permissions'
-      fullPath: '/admin/permissions'
-      preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/page-visibility': {
-      id: '/_authenticated/admin/page-visibility'
-      path: '/admin/page-visibility'
-      fullPath: '/admin/page-visibility'
-      preLoaderRoute: typeof AuthenticatedAdminPageVisibilityRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/modules': {
-      id: '/_authenticated/admin/modules'
-      path: '/admin/modules'
-      fullPath: '/admin/modules'
-      preLoaderRoute: typeof AuthenticatedAdminModulesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/job-grades': {
-      id: '/_authenticated/admin/job-grades'
-      path: '/admin/job-grades'
-      fullPath: '/admin/job-grades'
-      preLoaderRoute: typeof AuthenticatedAdminJobGradesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/integrations': {
-      id: '/_authenticated/admin/integrations'
-      path: '/admin/integrations'
-      fullPath: '/admin/integrations'
-      preLoaderRoute: typeof AuthenticatedAdminIntegrationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/industry-coa': {
-      id: '/_authenticated/admin/industry-coa'
-      path: '/admin/industry-coa'
-      fullPath: '/admin/industry-coa'
-      preLoaderRoute: typeof AuthenticatedAdminIndustryCoaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/growth': {
-      id: '/_authenticated/admin/growth'
-      path: '/admin/growth'
-      fullPath: '/admin/growth'
-      preLoaderRoute: typeof AuthenticatedAdminGrowthRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/departments': {
-      id: '/_authenticated/admin/departments'
-      path: '/admin/departments'
-      fullPath: '/admin/departments'
-      preLoaderRoute: typeof AuthenticatedAdminDepartmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/content-control': {
-      id: '/_authenticated/admin/content-control'
-      path: '/admin/content-control'
-      fullPath: '/admin/content-control'
-      preLoaderRoute: typeof AuthenticatedAdminContentControlRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/content': {
-      id: '/_authenticated/admin/content'
-      path: '/admin/content'
-      fullPath: '/admin/content'
-      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/contact-submissions': {
-      id: '/_authenticated/admin/contact-submissions'
-      path: '/admin/contact-submissions'
-      fullPath: '/admin/contact-submissions'
-      preLoaderRoute: typeof AuthenticatedAdminContactSubmissionsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/competencies': {
-      id: '/_authenticated/admin/competencies'
-      path: '/admin/competencies'
-      fullPath: '/admin/competencies'
-      preLoaderRoute: typeof AuthenticatedAdminCompetenciesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/companies': {
-      id: '/_authenticated/admin/companies'
-      path: '/admin/companies'
-      fullPath: '/admin/companies'
-      preLoaderRoute: typeof AuthenticatedAdminCompaniesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/branding': {
-      id: '/_authenticated/admin/branding'
-      path: '/admin/branding'
-      fullPath: '/admin/branding'
-      preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/audit-logs': {
-      id: '/_authenticated/admin/audit-logs'
-      path: '/admin/audit-logs'
-      fullPath: '/admin/audit-logs'
-      preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/approval-matrix': {
-      id: '/_authenticated/admin/approval-matrix'
-      path: '/admin/approval-matrix'
-      fullPath: '/admin/approval-matrix'
-      preLoaderRoute: typeof AuthenticatedAdminApprovalMatrixRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/ai-skills': {
-      id: '/_authenticated/admin/ai-skills'
-      path: '/admin/ai-skills'
-      fullPath: '/admin/ai-skills'
-      preLoaderRoute: typeof AuthenticatedAdminAiSkillsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/ai-providers': {
-      id: '/_authenticated/admin/ai-providers'
-      path: '/admin/ai-providers'
-      fullPath: '/admin/ai-providers'
-      preLoaderRoute: typeof AuthenticatedAdminAiProvidersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/ai-gateway-logs': {
-      id: '/_authenticated/admin/ai-gateway-logs'
-      path: '/admin/ai-gateway-logs'
-      fullPath: '/admin/ai-gateway-logs'
-      preLoaderRoute: typeof AuthenticatedAdminAiGatewayLogsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin/ai-content': {
-      id: '/_authenticated/admin/ai-content'
-      path: '/admin/ai-content'
-      fullPath: '/admin/ai-content'
-      preLoaderRoute: typeof AuthenticatedAdminAiContentRouteImport
+    '/_authenticated/academy/$slug': {
+      id: '/_authenticated/academy/$slug'
+      path: '/academy/$slug'
+      fullPath: '/academy/$slug'
+      preLoaderRoute: typeof AuthenticatedAcademySlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/ai-agents': {
@@ -3518,32 +3119,424 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiAgentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/academy/$slug': {
-      id: '/_authenticated/academy/$slug'
-      path: '/academy/$slug'
-      fullPath: '/academy/$slug'
-      preLoaderRoute: typeof AuthenticatedAcademySlugRouteImport
+    '/_authenticated/admin/ai-content': {
+      id: '/_authenticated/admin/ai-content'
+      path: '/admin/ai-content'
+      fullPath: '/admin/ai-content'
+      preLoaderRoute: typeof AuthenticatedAdminAiContentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/webhooks/stripe': {
-      id: '/api/public/webhooks/stripe'
-      path: '/api/public/webhooks/stripe'
-      fullPath: '/api/public/webhooks/stripe'
-      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
+    '/_authenticated/admin/ai-gateway-logs': {
+      id: '/_authenticated/admin/ai-gateway-logs'
+      path: '/admin/ai-gateway-logs'
+      fullPath: '/admin/ai-gateway-logs'
+      preLoaderRoute: typeof AuthenticatedAdminAiGatewayLogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/ai-providers': {
+      id: '/_authenticated/admin/ai-providers'
+      path: '/admin/ai-providers'
+      fullPath: '/admin/ai-providers'
+      preLoaderRoute: typeof AuthenticatedAdminAiProvidersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/ai-skills': {
+      id: '/_authenticated/admin/ai-skills'
+      path: '/admin/ai-skills'
+      fullPath: '/admin/ai-skills'
+      preLoaderRoute: typeof AuthenticatedAdminAiSkillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/approval-matrix': {
+      id: '/_authenticated/admin/approval-matrix'
+      path: '/admin/approval-matrix'
+      fullPath: '/admin/approval-matrix'
+      preLoaderRoute: typeof AuthenticatedAdminApprovalMatrixRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/audit-logs': {
+      id: '/_authenticated/admin/audit-logs'
+      path: '/admin/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/branding': {
+      id: '/_authenticated/admin/branding'
+      path: '/admin/branding'
+      fullPath: '/admin/branding'
+      preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/companies': {
+      id: '/_authenticated/admin/companies'
+      path: '/admin/companies'
+      fullPath: '/admin/companies'
+      preLoaderRoute: typeof AuthenticatedAdminCompaniesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/competencies': {
+      id: '/_authenticated/admin/competencies'
+      path: '/admin/competencies'
+      fullPath: '/admin/competencies'
+      preLoaderRoute: typeof AuthenticatedAdminCompetenciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/contact-submissions': {
+      id: '/_authenticated/admin/contact-submissions'
+      path: '/admin/contact-submissions'
+      fullPath: '/admin/contact-submissions'
+      preLoaderRoute: typeof AuthenticatedAdminContactSubmissionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/admin/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/content-control': {
+      id: '/_authenticated/admin/content-control'
+      path: '/admin/content-control'
+      fullPath: '/admin/content-control'
+      preLoaderRoute: typeof AuthenticatedAdminContentControlRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/departments': {
+      id: '/_authenticated/admin/departments'
+      path: '/admin/departments'
+      fullPath: '/admin/departments'
+      preLoaderRoute: typeof AuthenticatedAdminDepartmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/growth': {
+      id: '/_authenticated/admin/growth'
+      path: '/admin/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AuthenticatedAdminGrowthRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/industry-coa': {
+      id: '/_authenticated/admin/industry-coa'
+      path: '/admin/industry-coa'
+      fullPath: '/admin/industry-coa'
+      preLoaderRoute: typeof AuthenticatedAdminIndustryCoaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/integrations': {
+      id: '/_authenticated/admin/integrations'
+      path: '/admin/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/job-grades': {
+      id: '/_authenticated/admin/job-grades'
+      path: '/admin/job-grades'
+      fullPath: '/admin/job-grades'
+      preLoaderRoute: typeof AuthenticatedAdminJobGradesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/modules': {
+      id: '/_authenticated/admin/modules'
+      path: '/admin/modules'
+      fullPath: '/admin/modules'
+      preLoaderRoute: typeof AuthenticatedAdminModulesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/page-visibility': {
+      id: '/_authenticated/admin/page-visibility'
+      path: '/admin/page-visibility'
+      fullPath: '/admin/page-visibility'
+      preLoaderRoute: typeof AuthenticatedAdminPageVisibilityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/permissions': {
+      id: '/_authenticated/admin/permissions'
+      path: '/admin/permissions'
+      fullPath: '/admin/permissions'
+      preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/scenarios': {
+      id: '/_authenticated/admin/scenarios'
+      path: '/admin/scenarios'
+      fullPath: '/admin/scenarios'
+      preLoaderRoute: typeof AuthenticatedAdminScenariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/seed-sectors': {
+      id: '/_authenticated/admin/seed-sectors'
+      path: '/admin/seed-sectors'
+      fullPath: '/admin/seed-sectors'
+      preLoaderRoute: typeof AuthenticatedAdminSeedSectorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/seo': {
+      id: '/_authenticated/admin/seo'
+      path: '/admin/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AuthenticatedAdminSeoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/standard-videos': {
+      id: '/_authenticated/admin/standard-videos'
+      path: '/admin/standard-videos'
+      fullPath: '/admin/standard-videos'
+      preLoaderRoute: typeof AuthenticatedAdminStandardVideosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/standards': {
+      id: '/_authenticated/admin/standards'
+      path: '/admin/standards'
+      fullPath: '/admin/standards'
+      preLoaderRoute: typeof AuthenticatedAdminStandardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/vacancies': {
+      id: '/_authenticated/admin/vacancies'
+      path: '/admin/vacancies'
+      fullPath: '/admin/vacancies'
+      preLoaderRoute: typeof AuthenticatedAdminVacanciesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/challenges/$key': {
+      id: '/_authenticated/challenges/$key'
+      path: '/$key'
+      fullPath: '/challenges/$key'
+      preLoaderRoute: typeof AuthenticatedChallengesKeyRouteImport
+      parentRoute: typeof AuthenticatedChallengesRoute
+    }
+    '/_authenticated/contract/$id': {
+      id: '/_authenticated/contract/$id'
+      path: '/contract/$id'
+      fullPath: '/contract/$id'
+      preLoaderRoute: typeof AuthenticatedContractIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/erp-dynamics/invoice': {
+      id: '/_authenticated/erp-dynamics/invoice'
+      path: '/invoice'
+      fullPath: '/erp-dynamics/invoice'
+      preLoaderRoute: typeof AuthenticatedErpDynamicsInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpDynamicsRoute
+    }
+    '/_authenticated/erp-netsuite/bill': {
+      id: '/_authenticated/erp-netsuite/bill'
+      path: '/bill'
+      fullPath: '/erp-netsuite/bill'
+      preLoaderRoute: typeof AuthenticatedErpNetsuiteBillRouteImport
+      parentRoute: typeof AuthenticatedErpNetsuiteRoute
+    }
+    '/_authenticated/erp-odoo/bill': {
+      id: '/_authenticated/erp-odoo/bill'
+      path: '/bill'
+      fullPath: '/erp-odoo/bill'
+      preLoaderRoute: typeof AuthenticatedErpOdooBillRouteImport
+      parentRoute: typeof AuthenticatedErpOdooRoute
+    }
+    '/_authenticated/erp-oracle/ap-invoice': {
+      id: '/_authenticated/erp-oracle/ap-invoice'
+      path: '/ap-invoice'
+      fullPath: '/erp-oracle/ap-invoice'
+      preLoaderRoute: typeof AuthenticatedErpOracleApInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpOracleRoute
+    }
+    '/_authenticated/erp-qb/bill': {
+      id: '/_authenticated/erp-qb/bill'
+      path: '/bill'
+      fullPath: '/erp-qb/bill'
+      preLoaderRoute: typeof AuthenticatedErpQbBillRouteImport
+      parentRoute: typeof AuthenticatedErpQbRoute
+    }
+    '/_authenticated/erp-sage/invoice': {
+      id: '/_authenticated/erp-sage/invoice'
+      path: '/invoice'
+      fullPath: '/erp-sage/invoice'
+      preLoaderRoute: typeof AuthenticatedErpSageInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpSageRoute
+    }
+    '/_authenticated/erp-sap/customers': {
+      id: '/_authenticated/erp-sap/customers'
+      path: '/customers'
+      fullPath: '/erp-sap/customers'
+      preLoaderRoute: typeof AuthenticatedErpSapCustomersRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/fb60': {
+      id: '/_authenticated/erp-sap/fb60'
+      path: '/fb60'
+      fullPath: '/erp-sap/fb60'
+      preLoaderRoute: typeof AuthenticatedErpSapFb60RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/fb70': {
+      id: '/_authenticated/erp-sap/fb70'
+      path: '/fb70'
+      fullPath: '/erp-sap/fb70'
+      preLoaderRoute: typeof AuthenticatedErpSapFb70RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/me21n': {
+      id: '/_authenticated/erp-sap/me21n'
+      path: '/me21n'
+      fullPath: '/erp-sap/me21n'
+      preLoaderRoute: typeof AuthenticatedErpSapMe21nRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/migo': {
+      id: '/_authenticated/erp-sap/migo'
+      path: '/migo'
+      fullPath: '/erp-sap/migo'
+      preLoaderRoute: typeof AuthenticatedErpSapMigoRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/vendors': {
+      id: '/_authenticated/erp-sap/vendors'
+      path: '/vendors'
+      fullPath: '/erp-sap/vendors'
+      preLoaderRoute: typeof AuthenticatedErpSapVendorsRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-workday/invoice': {
+      id: '/_authenticated/erp-workday/invoice'
+      path: '/invoice'
+      fullPath: '/erp-workday/invoice'
+      preLoaderRoute: typeof AuthenticatedErpWorkdayInvoiceRouteImport
+      parentRoute: typeof AuthenticatedErpWorkdayRoute
+    }
+    '/_authenticated/future-leaders/': {
+      id: '/_authenticated/future-leaders/'
+      path: '/'
+      fullPath: '/future-leaders/'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersIndexRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
+    '/_authenticated/future-leaders/$companyId': {
+      id: '/_authenticated/future-leaders/$companyId'
+      path: '/$companyId'
+      fullPath: '/future-leaders/$companyId'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersCompanyIdRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
+    '/_authenticated/future-leaders/new': {
+      id: '/_authenticated/future-leaders/new'
+      path: '/new'
+      fullPath: '/future-leaders/new'
+      preLoaderRoute: typeof AuthenticatedFutureLeadersNewRouteImport
+      parentRoute: typeof AuthenticatedFutureLeadersRoute
+    }
+    '/_authenticated/interview/$id': {
+      id: '/_authenticated/interview/$id'
+      path: '/interview/$id'
+      fullPath: '/interview/$id'
+      preLoaderRoute: typeof AuthenticatedInterviewIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/journey/$stage': {
+      id: '/_authenticated/journey/$stage'
+      path: '/$stage'
+      fullPath: '/journey/$stage'
+      preLoaderRoute: typeof AuthenticatedJourneyStageRouteImport
+      parentRoute: typeof AuthenticatedJourneyRoute
+    }
+    '/_authenticated/manager-call/$sessionId': {
+      id: '/_authenticated/manager-call/$sessionId'
+      path: '/manager-call/$sessionId'
+      fullPath: '/manager-call/$sessionId'
+      preLoaderRoute: typeof AuthenticatedManagerCallSessionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/marketplace/new': {
+      id: '/_authenticated/marketplace/new'
+      path: '/new'
+      fullPath: '/marketplace/new'
+      preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
+      parentRoute: typeof AuthenticatedMarketplaceRoute
+    }
+    '/_authenticated/policies/$slug': {
+      id: '/_authenticated/policies/$slug'
+      path: '/$slug'
+      fullPath: '/policies/$slug'
+      preLoaderRoute: typeof AuthenticatedPoliciesSlugRouteImport
+      parentRoute: typeof AuthenticatedPoliciesRoute
+    }
+    '/_authenticated/training-plan/$offerId': {
+      id: '/_authenticated/training-plan/$offerId'
+      path: '/training-plan/$offerId'
+      fullPath: '/training-plan/$offerId'
+      preLoaderRoute: typeof AuthenticatedTrainingPlanOfferIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/welcome/$sessionId': {
+      id: '/_authenticated/welcome/$sessionId'
+      path: '/welcome/$sessionId'
+      fullPath: '/welcome/$sessionId'
+      preLoaderRoute: typeof AuthenticatedWelcomeSessionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workforce/$role': {
+      id: '/_authenticated/workforce/$role'
+      path: '/$role'
+      fullPath: '/workforce/$role'
+      preLoaderRoute: typeof AuthenticatedWorkforceRoleRouteImport
+      parentRoute: typeof AuthenticatedWorkforceRoute
+    }
+    '/_authenticated/workspace/': {
+      id: '/_authenticated/workspace/'
+      path: '/workspace'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/$id': {
+      id: '/_authenticated/workspace/$id'
+      path: '/workspace/$id'
+      fullPath: '/workspace/$id'
+      preLoaderRoute: typeof AuthenticatedWorkspaceIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/client-telemetry': {
+      id: '/api/public/client-telemetry'
+      path: '/api/public/client-telemetry'
+      fullPath: '/api/public/client-telemetry'
+      preLoaderRoute: typeof ApiPublicClientTelemetryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/daily-tasks': {
-      id: '/api/public/hooks/daily-tasks'
-      path: '/api/public/hooks/daily-tasks'
-      fullPath: '/api/public/hooks/daily-tasks'
-      preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
+    '/api/public/stats': {
+      id: '/api/public/stats'
+      path: '/api/public/stats'
+      fullPath: '/api/public/stats'
+      preLoaderRoute: typeof ApiPublicStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/cron/weekly-review': {
-      id: '/api/public/cron/weekly-review'
-      path: '/api/public/cron/weekly-review'
-      fullPath: '/api/public/cron/weekly-review'
-      preLoaderRoute: typeof ApiPublicCronWeeklyReviewRouteImport
+    '/api/public/webhook': {
+      id: '/api/public/webhook'
+      path: '/api/public/webhook'
+      fullPath: '/api/public/webhook'
+      preLoaderRoute: typeof ApiPublicWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/interview/$id/scorecard': {
+      id: '/_authenticated/interview/$id/scorecard'
+      path: '/scorecard'
+      fullPath: '/interview/$id/scorecard'
+      preLoaderRoute: typeof AuthenticatedInterviewIdScorecardRouteImport
+      parentRoute: typeof AuthenticatedInterviewIdRoute
+    }
+    '/api/public/cron/daily-case-study': {
+      id: '/api/public/cron/daily-case-study'
+      path: '/api/public/cron/daily-case-study'
+      fullPath: '/api/public/cron/daily-case-study'
+      preLoaderRoute: typeof ApiPublicCronDailyCaseStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/performance-reviews': {
@@ -3553,19 +3546,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronPerformanceReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/cron/daily-case-study': {
-      id: '/api/public/cron/daily-case-study'
-      path: '/api/public/cron/daily-case-study'
-      fullPath: '/api/public/cron/daily-case-study'
-      preLoaderRoute: typeof ApiPublicCronDailyCaseStudyRouteImport
+    '/api/public/cron/weekly-review': {
+      id: '/api/public/cron/weekly-review'
+      path: '/api/public/cron/weekly-review'
+      fullPath: '/api/public/cron/weekly-review'
+      preLoaderRoute: typeof ApiPublicCronWeeklyReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/interview/$id/scorecard': {
-      id: '/_authenticated/interview/$id/scorecard'
-      path: '/scorecard'
-      fullPath: '/interview/$id/scorecard'
-      preLoaderRoute: typeof AuthenticatedInterviewIdScorecardRouteImport
-      parentRoute: typeof AuthenticatedInterviewIdRoute
+    '/api/public/hooks/daily-tasks': {
+      id: '/api/public/hooks/daily-tasks'
+      path: '/api/public/hooks/daily-tasks'
+      fullPath: '/api/public/hooks/daily-tasks'
+      preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/stripe': {
+      id: '/api/public/webhooks/stripe'
+      path: '/api/public/webhooks/stripe'
+      fullPath: '/api/public/webhooks/stripe'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
