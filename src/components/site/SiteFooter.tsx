@@ -14,6 +14,8 @@ export function SiteFooter() {
     { to: "/assessment", label: t.nav.assessment },
     { to: "/jobs", label: t.nav.jobs },
     { to: "/library", label: t.nav.library },
+    { to: "/tools", label: lang === "ar" ? "أدوات مجانية" : "Free tools" },
+    { to: "/challenge", label: lang === "ar" ? "التحدي الشهري" : "Monthly challenge" },
     { to: "/for-organizations", label: t.nav.organizations },
     { to: "/contact", label: t.nav.contact },
     { to: "/intellectual-property", label: t.nav.ip },
