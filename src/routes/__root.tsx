@@ -181,11 +181,19 @@ function RootComponent() {
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
-    if (typeof window !== "undefined" && "serviceWorker" in navigator && window.location.protocol === "https:") {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
     }
+    if ("caches" in window) {
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+    }
+    const onPreloadError = () => {
+      if (sessionStorage.getItem("bmk:chunk-reload")) return;
+      sessionStorage.setItem("bmk:chunk-reload", "1");
+      window.location.reload();
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    setTimeout(() => sessionStorage.removeItem("bmk:chunk-reload"), 10000);
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
 
