@@ -65,7 +65,7 @@ export function SiteHeader() {
             height={36}
             className="h-9 w-9 rounded-full object-cover"
           />
-          <span className="font-display text-sm md:text-base font-bold tracking-tight text-cream truncate max-w-[180px] md:max-w-none">
+          <span className="hidden sm:inline font-display text-sm md:text-base font-bold tracking-tight text-cream truncate max-w-[180px] md:max-w-none">
             {lang === "ar" ? "محاكاة المسارات المهنية" : "Career Simulation"}
           </span>
         </Link>
@@ -93,7 +93,7 @@ export function SiteHeader() {
             <Languages className="h-3.5 w-3.5" />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
-          <ThemeSwitcher />
+          <span className="hidden sm:inline-flex"><ThemeSwitcher /></span>
           {user ? (
             <>
               <NotificationsBell />
