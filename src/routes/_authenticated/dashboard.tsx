@@ -220,6 +220,11 @@ function Dashboard() {
         </Link>
       )}
 
+      <Link to="/quick-interview" className="flex items-center justify-between rounded-xl border border-gold/30 bg-gold/5 px-5 py-4 hover:border-gold">
+        <span className="text-cream font-semibold">🎙️ {ar ? "مقابلة صوتية سريعة — سؤالان في دقيقتين" : "Quick voice interview — 2 questions in 2 minutes"}</span>
+        <span className="text-gold text-sm">{ar ? "ابدأ" : "Start"}</span>
+      </Link>
+
       {onboardingDone === false && !isAdmin && !showAllTools ? (
         <button
           onClick={() => setShowAllTools(true)}

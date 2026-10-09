@@ -141,6 +141,7 @@ function ToolsPage() {
         <p className="text-cream">{ar ? "تريد تطبيق هذه القيود داخل SAP حقيقي الشكل؟" : "Want to post these entries in a real-looking SAP?"}</p>
         <div className="flex gap-2">
           <Link to="/assessment" className="rounded-md bg-gold px-4 py-2 text-sm text-background">{ar ? "اختبر جاهزيتك" : "Check your readiness"}</Link>
+          <Link to="/quick-interview" className="rounded-md border border-gold/40 px-4 py-2 text-sm text-gold">{ar ? "🎙️ مقابلة صوتية سريعة" : "🎙️ Quick voice interview"}</Link>
           <Link to="/cv-builder" className="rounded-md border border-gold/40 px-4 py-2 text-sm text-gold">{ar ? "قيّم سيرتك الذاتية" : "Score your CV"}</Link>
         </div>
       </div>
