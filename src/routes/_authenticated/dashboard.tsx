@@ -144,53 +144,49 @@ function Dashboard() {
 
       </div>
 
+      {/* Beginners: one clear first step, before anything else */}
+      {onboardingDone === false && (
+        <div className="mb-6 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/10 to-navy-deep p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-gold mb-2">
+            <Sparkles className="h-5 w-5" />
+            <h2 className="font-display text-xl text-cream">{t.startJourney}</h2>
+          </div>
+          <p className="text-cream/75 text-sm leading-relaxed mb-4 max-w-2xl">{t.startJourneyText}</p>
+          <ol className="mb-5 grid gap-2 sm:grid-cols-4 text-xs text-cream/80">
+            {(ar
+              ? ["اختر وظيفتك", "تقييم سريع", "يوم عمل افتراضي", "شهادتك"]
+              : ["Pick your job", "Quick assessment", "Virtual workday", "Your certificate"]
+            ).map((s, i) => (
+              <li key={s} className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/30 px-3 py-2">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-navy-deep text-[11px] font-bold">{i + 1}</span>
+                {s}
+              </li>
+            ))}
+          </ol>
+          <Link
+            to="/onboarding"
+            className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-md bg-gold px-5 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+          >
+            {t.startCta} <Arrow className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+
       {/* Daily task + streak */}
       <div className="mb-6">
         <DailyFocusCard />
-        <GrowthCard />
-        <InstallAppButton />
+        {onboardingDone && (
+          <>
+            <GrowthCard />
+            <InstallAppButton />
+          </>
+        )}
       </div>
 
       {/* Permanent journey progress panel */}
       <div className="mb-8">
         <JourneyProgressPanel />
       </div>
-
-      {/* BMK Future Leaders — teen entrepreneurship */}
-      <Link
-        to="/future-leaders"
-        className="block mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/15 via-bmk-blue/40 to-bmk-blue p-6 hover:border-gold transition group"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-full bg-gold/20 border border-gold/40 text-gold text-[10px] font-mono mb-2">
-              <Sparkles className="h-3 w-3" /> {ar ? "جديد · المرحلة ٤" : "NEW · PHASE 4"}
-            </div>
-            <h2 className="font-display text-xl text-cream">{ar ? "BMK Future Leaders — ابنِ شركتك الأولى" : "BMK Future Leaders — Build your first startup"}</h2>
-            <p className="text-cream/70 text-sm max-w-2xl mt-1">{ar ? "ادعُ أصدقاءك. أطلق منتجاتك. حقّق المبيعات. تعلّم المال والقيادة من خلال إدارة شركة حقيقية." : "Invite friends. Launch products. Make sales. Learn money & leadership by running a real company."}</p>
-          </div>
-          <span className="text-gold inline-flex items-center gap-1 text-sm font-semibold group-hover:translate-x-0.5 transition"><Arrow className="h-4 w-4" /></span>
-        </div>
-      </Link>
-
-
-
-      {/* Onboarding / Ready banner */}
-      {onboardingDone === false && (
-        <div className="mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/10 to-navy-deep p-6">
-          <div className="flex items-center gap-2 text-gold mb-2">
-            <Sparkles className="h-5 w-5" />
-            <h2 className="font-display text-xl text-cream">{t.startJourney}</h2>
-          </div>
-          <p className="text-cream/75 text-sm leading-relaxed mb-4 max-w-2xl">{t.startJourneyText}</p>
-          <Link
-            to="/onboarding"
-            className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
-          >
-            {t.startCta} <Arrow className="h-4 w-4" />
-          </Link>
-        </div>
-      )}
 
       {onboardingDone && (
         <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
@@ -208,35 +204,31 @@ function Dashboard() {
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-border/40 bg-card/40 p-5">
-          <div className="flex items-center gap-2 text-gold mb-3">
-            <UserIcon className="h-4 w-4" />
-            <span className="text-sm font-semibold">{t.overview}</span>
+      {(onboardingDone || isAdmin) && (
+        <Link
+          to="/future-leaders"
+          className="block mb-8 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/15 via-bmk-blue/40 to-bmk-blue p-6 hover:border-gold transition group"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl text-cream">{ar ? "BMK Future Leaders — ابنِ شركتك الأولى" : "BMK Future Leaders — Build your first startup"}</h2>
+              <p className="text-cream/70 text-sm max-w-2xl mt-1">{ar ? "ادعُ أصدقاءك. أطلق منتجاتك. حقّق المبيعات. تعلّم المال والقيادة من خلال إدارة شركة حقيقية." : "Invite friends. Launch products. Make sales. Learn money & leadership by running a real company."}</p>
+            </div>
+            <span className="text-gold inline-flex items-center gap-1 text-sm font-semibold group-hover:translate-x-0.5 transition"><Arrow className="h-4 w-4" /></span>
           </div>
-          <dl className="grid gap-2 text-sm">
-            <Row label={t.email} value={profile?.email} />
-            <Row label={t.title} value={profile?.professional_title} />
-            <Row label={t.country} value={profile?.country} />
-          </dl>
-        </div>
-        <div className="rounded-xl border border-border/40 bg-card/40 p-5">
-          <div className="flex items-center gap-2 text-gold mb-3">
-            <Shield className="h-4 w-4" />
-            <span className="text-sm font-semibold">{t.role}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {roles.length === 0 && <span className="text-cream/60 text-sm">—</span>}
-            {roles.map((r) => (
-              <span key={r} className="rounded-full bg-gold/10 text-gold border border-gold/30 px-3 py-1 text-xs">
-                {r}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+        </Link>
+      )}
 
-      <ModulesHub ar={ar} isAdmin={isAdmin} />
+      {onboardingDone === false && !isAdmin && !showAllTools ? (
+        <button
+          onClick={() => setShowAllTools(true)}
+          className="w-full rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-cream/70 hover:border-gold hover:text-gold"
+        >
+          {ar ? "عرض كل الأدوات المتقدمة" : "Show all advanced tools"}
+        </button>
+      ) : (
+        <ModulesHub ar={ar} isAdmin={isAdmin} />
+      )}
     </div>
   );
 }
