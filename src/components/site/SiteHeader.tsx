@@ -24,20 +24,22 @@ export function SiteHeader() {
   // Primary links shown on desktop nav — kept focused to avoid confusion with real product features.
   const primaryLinks = [
     { to: "/", label: t.nav.home },
+    user
+      ? ({ to: "/journey", label: lang === "ar" ? "رحلتي" : "My journey" } as const)
+      : ({ to: "/assessment", label: lang === "ar" ? "ابدأ هنا" : "Start here" } as const),
     { to: "/career-paths", label: t.nav.paths },
-    { to: "/simulation", label: t.nav.simulation },
-    { to: "/academies", label: t.nav.academies },
+    { to: "/tools", label: lang === "ar" ? "أدوات مجانية" : "Free tools" },
     { to: "/pricing", label: lang === "ar" ? "الأسعار" : "Pricing" },
-    ...(user
-      ? [{ to: "/cv-builder", label: lang === "ar" ? "صانع السيرة" : "CV Builder" } as const]
-      : []),
   ] as const;
 
-  // Secondary links surface on mobile menu and as a "More" dropdown context.
+  // Secondary links surface only in the mobile menu.
   const secondaryLinks = [
-    { to: "/about", label: t.nav.about },
-    { to: "/assessment", label: t.nav.assessment },
+    { to: "/simulation", label: t.nav.simulation },
+    { to: "/academies", label: t.nav.academies },
+    { to: "/library", label: lang === "ar" ? "المكتبة" : "Library" },
     { to: "/jobs", label: t.nav.jobs },
+    ...(user ? [{ to: "/cv-builder", label: lang === "ar" ? "صانع السيرة" : "CV Builder" } as const] : []),
+    { to: "/about", label: t.nav.about },
     { to: "/for-organizations", label: t.nav.organizations },
   ] as const;
 
@@ -119,9 +121,9 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
-              className="hidden md:inline-flex items-center rounded-md bg-gold px-4 py-1.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
+              className="inline-flex items-center rounded-md bg-gold px-3 md:px-4 py-1.5 text-xs md:text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors whitespace-nowrap"
             >
-              {lang === "ar" ? "تسجيل الدخول" : "Sign in"}
+              {lang === "ar" ? "ابدأ مجاناً" : "Start free"}
             </Link>
           )}
           <button
