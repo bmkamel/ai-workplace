@@ -97,6 +97,7 @@ function Dashboard() {
         admin: "Manage users",
       };
 
+  const [showAllTools, setShowAllTools] = useState(false);
   const autoIssueCerts = useServerFn(autoIssueEligibleCertificates);
   useEffect(() => { autoIssueCerts().catch(() => {}); }, [autoIssueCerts]);
 
