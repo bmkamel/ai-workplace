@@ -991,6 +991,149 @@ export const LIBRARY: LibraryArticle[] = [
     practice: "month-end-close",
     related: ["bank-reconciliation-example", "ifrs-15-revenue-recognition-example"],
   },
+  {
+    slug: "vat-accounting-gcc-egypt",
+    updated: "2026-10-09",
+    category: { ar: "الضرائب", en: "Tax" },
+    title: {
+      ar: "محاسبة ضريبة القيمة المضافة في السعودية والإمارات ومصر مع قيود عملية",
+      en: "VAT Accounting in Saudi Arabia, UAE and Egypt with Journal Entries",
+    },
+    description: {
+      ar: "شرح عملي لتسجيل ضريبة المدخلات والمخرجات وتسوية الإقرار الضريبي، مع النسب الأساسية في السعودية والإمارات ومصر.",
+      en: "A practical guide to recording input and output VAT and settling the VAT return, with standard rates in KSA, UAE and Egypt.",
+    },
+    intro: {
+      ar: "ضريبة القيمة المضافة لا تُعد مصروفًا على الشركة المسجلة؛ هي أمانة تحصّلها من العميل وتسترد منها ما دفعته للمورد، ثم تسدد الفرق للجهة الضريبية.",
+      en: "For a registered business VAT is not an expense: you collect it from customers, recover what you paid suppliers, and pay the difference to the tax authority.",
+    },
+    blocks: {
+      ar: [
+        { h: "النسب الأساسية العامة", table: { head: ["الدولة", "النسبة الأساسية"], rows: [["السعودية", "15%"], ["الإمارات", "5%"], ["مصر", "14%"]] } },
+        { h: "القيود الأساسية (مثال بنسبة 15%)", table: { head: ["العملية", "مدين", "دائن"], rows: [
+          ["بيع 10,000 + ضريبة", "العملاء 11,500", "المبيعات 10,000 / ضريبة مخرجات 1,500"],
+          ["شراء 6,000 + ضريبة", "المشتريات 6,000 / ضريبة مدخلات 900", "الموردون 6,900"],
+          ["تسوية الإقرار", "ضريبة مخرجات 1,500", "ضريبة مدخلات 900 / ضريبة مستحقة 600"],
+          ["سداد للهيئة", "ضريبة مستحقة 600", "البنك 600"],
+        ] } },
+        { h: "أخطاء شائعة", list: [
+          "تسجيل ضريبة المدخلات على مشتريات غير قابلة للاسترداد (مثل بعض مصروفات الضيافة).",
+          "عدم مطابقة حساب الضريبة في الدفاتر مع الإقرار قبل التقديم.",
+          "إصدار فواتير لا تستوفي متطلبات الفوترة الإلكترونية المحلية.",
+        ] },
+      ],
+      en: [
+        { h: "Standard rates", table: { head: ["Country", "Standard rate"], rows: [["Saudi Arabia", "15%"], ["UAE", "5%"], ["Egypt", "14%"]] } },
+        { h: "Core entries (15% example)", table: { head: ["Event", "Debit", "Credit"], rows: [
+          ["Sale 10,000 + VAT", "Receivables 11,500", "Sales 10,000 / Output VAT 1,500"],
+          ["Purchase 6,000 + VAT", "Purchases 6,000 / Input VAT 900", "Payables 6,900"],
+          ["Return settlement", "Output VAT 1,500", "Input VAT 900 / VAT payable 600"],
+          ["Payment to authority", "VAT payable 600", "Bank 600"],
+        ] } },
+        { h: "Common mistakes", list: [
+          "Claiming input VAT on non-recoverable purchases (e.g. some entertainment costs).",
+          "Filing the return without reconciling the VAT ledger accounts first.",
+          "Issuing invoices that miss local e-invoicing requirements.",
+        ] },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "هل ضريبة القيمة المضافة مصروف؟", a: "لا للشركة المسجلة؛ هي التزام أو أصل حتى التسوية، إلا الجزء غير القابل للاسترداد." },
+        { q: "ماذا لو زادت المدخلات على المخرجات؟", a: "ينتج رصيد مدين قابل للاسترداد أو الترحيل للفترة التالية حسب أنظمة الدولة." },
+      ],
+      en: [
+        { q: "Is VAT an expense?", a: "Not for a registered business; it sits as a liability or asset until settled, except the non-recoverable part." },
+        { q: "What if input exceeds output VAT?", a: "You get a refundable or carry-forward balance depending on local rules." },
+      ],
+    },
+    cta: { to: "/assessment", ar: "اختبر مستواك في المحاسبة", en: "Test your accounting level" },
+    related: ["month-end-closing-checklist", "accounting-interview-questions"],
+  },
+  {
+    slug: "financial-ratios-analysis-guide",
+    updated: "2026-10-09",
+    category: { ar: "التحليل المالي", en: "Financial Analysis" },
+    title: {
+      ar: "دليل النسب المالية: السيولة والربحية والمديونية مع أمثلة",
+      en: "Financial Ratios Guide: Liquidity, Profitability and Leverage with Examples",
+    },
+    description: {
+      ar: "أهم النسب المالية التي يُسأل عنها المحاسب في المقابلات والعمل، مع المعادلة وطريقة التفسير.",
+      en: "The key financial ratios accountants are asked about at interviews and work, with formulas and interpretation.",
+    },
+    intro: {
+      ar: "النسبة وحدها لا تكفي؛ قيمتها في مقارنتها بفترات سابقة أو بشركات القطاع نفسه.",
+      en: "A ratio on its own says little; its value comes from comparing it with prior periods or industry peers.",
+    },
+    blocks: {
+      ar: [
+        { h: "النسب الأساسية", table: { head: ["النسبة", "المعادلة", "ماذا تقيس"], rows: [
+          ["التداول", "الأصول المتداولة ÷ الالتزامات المتداولة", "القدرة على سداد الالتزامات القصيرة"],
+          ["السريعة", "(المتداولة − المخزون) ÷ الالتزامات المتداولة", "سيولة دون الاعتماد على المخزون"],
+          ["هامش صافي الربح", "صافي الربح ÷ الإيرادات", "الربحية من كل وحدة مبيعات"],
+          ["العائد على حقوق الملكية", "صافي الربح ÷ متوسط حقوق الملكية", "عائد الملاك"],
+          ["الديون إلى حقوق الملكية", "إجمالي الديون ÷ حقوق الملكية", "درجة الاعتماد على الاقتراض"],
+          ["أيام التحصيل", "(متوسط العملاء ÷ الإيرادات) × 365", "سرعة تحصيل المبيعات الآجلة"],
+        ] } },
+        { h: "مثال سريع", p: ["أصول متداولة 500,000 والتزامات متداولة 250,000: نسبة التداول = 2. أي لكل ريال التزام قصير يوجد ريالان من الأصول المتداولة."] },
+      ],
+      en: [
+        { h: "Core ratios", table: { head: ["Ratio", "Formula", "Measures"], rows: [
+          ["Current", "Current assets ÷ current liabilities", "Ability to meet short-term obligations"],
+          ["Quick", "(Current assets − inventory) ÷ current liabilities", "Liquidity without relying on stock"],
+          ["Net margin", "Net profit ÷ revenue", "Profit per unit of sales"],
+          ["Return on equity", "Net profit ÷ average equity", "Owners' return"],
+          ["Debt to equity", "Total debt ÷ equity", "Reliance on borrowing"],
+          ["Days sales outstanding", "(Avg receivables ÷ revenue) × 365", "Speed of collecting credit sales"],
+        ] } },
+        { h: "Quick example", p: ["Current assets 500,000 and current liabilities 250,000 give a current ratio of 2: two units of current assets for every unit of short-term debt."] },
+      ],
+    },
+    faq: {
+      ar: [{ q: "ما نسبة التداول المثالية؟", a: "لا توجد قيمة واحدة؛ تختلف حسب القطاع، والمقارنة بالمنافسين أهم من رقم ثابت." }],
+      en: [{ q: "What is an ideal current ratio?", a: "There is no single value; it varies by industry, so peer comparison matters more than a fixed number." }],
+    },
+    cta: { to: "/academies", ar: "تعلّم التحليل المالي في الأكاديمية", en: "Learn financial analysis in the academy" },
+    related: ["accounting-interview-questions", "month-end-closing-checklist"],
+  },
+  {
+    slug: "ifrs-9-expected-credit-loss-example",
+    updated: "2026-10-09",
+    category: { ar: "المعايير الدولية", en: "IFRS" },
+    title: {
+      ar: "IFRS 9: حساب مخصص الخسائر الائتمانية المتوقعة بمثال عملي",
+      en: "IFRS 9: Calculating Expected Credit Loss with a Practical Example",
+    },
+    description: {
+      ar: "كيف تحسب مخصص الديون المشكوك فيها وفق IFRS 9 باستخدام مصفوفة أعمار الديون، مع القيود.",
+      en: "How to calculate the bad-debt allowance under IFRS 9 using a receivables ageing matrix, with entries.",
+    },
+    intro: {
+      ar: "IFRS 9 يطلب الاعتراف بالخسارة المتوقعة مسبقًا، لا انتظار تعثر العميل. للعملاء التجاريين يُسمح بالمنهج المبسّط عبر مصفوفة الأعمار.",
+      en: "IFRS 9 requires recognising expected losses upfront rather than waiting for default. For trade receivables the simplified approach with an ageing matrix is allowed.",
+    },
+    blocks: {
+      ar: [
+        { h: "مثال مصفوفة الأعمار (نسب افتراضية للتوضيح)", table: { head: ["العمر", "الرصيد", "نسبة الخسارة", "المخصص"], rows: [
+          ["غير مستحق", "100,000", "1%", "1,000"], ["1–30 يوم", "40,000", "3%", "1,200"], ["31–90 يوم", "20,000", "10%", "2,000"], ["أكثر من 90", "10,000", "40%", "4,000"], ["الإجمالي", "170,000", "", "8,200"],
+        ] } },
+        { h: "القيد", p: ["إذا كان رصيد المخصص الحالي 5,000: مدين مصروف الخسائر الائتمانية 3,200 / دائن مخصص الخسائر الائتمانية 3,200."] },
+      ],
+      en: [
+        { h: "Ageing matrix example (illustrative rates)", table: { head: ["Age", "Balance", "Loss rate", "Allowance"], rows: [
+          ["Not due", "100,000", "1%", "1,000"], ["1–30 days", "40,000", "3%", "1,200"], ["31–90 days", "20,000", "10%", "2,000"], ["Over 90", "10,000", "40%", "4,000"], ["Total", "170,000", "", "8,200"],
+        ] } },
+        { h: "The entry", p: ["With an existing allowance of 5,000: Dr Credit loss expense 3,200 / Cr Loss allowance 3,200."] },
+      ],
+    },
+    faq: {
+      ar: [{ q: "من أين تأتي نسب الخسارة؟", a: "من خبرة التحصيل التاريخية معدّلة بتوقعات مستقبلية للاقتصاد والقطاع." }],
+      en: [{ q: "Where do loss rates come from?", a: "Historical collection experience adjusted for forward-looking economic and industry expectations." }],
+    },
+    cta: { to: "/academies", ar: "ادرس IFRS 9 في أكاديمية IFRS", en: "Study IFRS 9 in the IFRS academy" },
+    related: ["ifrs-15-revenue-recognition-example", "ifrs-16-lease-accounting-example"],
+  },
 ];
 
 export function getArticle(slug: string): LibraryArticle | undefined {
