@@ -3,7 +3,11 @@ import { z } from "zod";
 import { planPaypalEvent } from "@/lib/paypal";
 
 export const Route = createFileRoute("/api/public/webhooks/paypal")({
-  server: { handlers: { POST: async ({ request }) => {
+  server: { handlers: {
+    // GET otherwise falls through to the HTML renderer; it is not a webhook test.
+    GET: () => new Response("Method not allowed", { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } }),
+    HEAD: () => new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } }),
+    POST: async ({ request }) => {
     try {
       // Reject unsigned probes before loading payment configuration. A missing
       // signature is a caller error, not a temporary payment-service outage.
