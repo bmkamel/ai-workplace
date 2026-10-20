@@ -8,6 +8,7 @@ CREATE SCHEMA auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
   $$ SELECT nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
 GRANT USAGE ON SCHEMA auth TO authenticated, anon;
+CREATE TABLE public.audit_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), actor_id uuid, action text NOT NULL, entity text NOT NULL, entity_id text, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TYPE public.journal_status AS ENUM ('draft', 'posted');
 CREATE TABLE public.erp_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL);
 CREATE TABLE public.erp_journal_entries (

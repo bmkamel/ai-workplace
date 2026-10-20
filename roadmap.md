@@ -33,7 +33,7 @@
 ## Phase 1 — stability & security (Oct 2026)
 - [x] BMK-002 test bypass blocked in production/non-local hosts (unit tests)
 - [x] BMK-004 /api/public/stats returns "unavailable" instead of false zeros (unit tests)
-- [ ] BMK-009 posted-journal immutability + reversal — written & tested locally; BLOCKED: owner approval to apply DB change
+- [ ] BMK-009 posted-journal immutability + reversal — written & tested locally; BLOCKED: owner approval to apply DB change — local live-schema test 40/40, audit + rollback ready; apply BLOCKED on owner approval
 - [x] BMK-008 /verify and /u safety tests; certificate row id removed from public verify
 - [ ] BMK-001 canonical project — BLOCKED: owner decision (see docs/phase1-stability-report.md)
 - [ ] BMK-003 certificate wording — BLOCKED: human review of claims
