@@ -26,3 +26,14 @@
 `readRepo(paths) → files`؛ `applyPatch(sessionId, files) → branch`؛ `runChecks(branch) → {checks[], passed}`؛ `requestDeploy(branch, approvedBy) → deployId`؛ `rollback(deployId)`. كل منها createServerFn بحارس أدمن، بلا shell مفتوح ولا وصول للإنتاج/القاعدة/الأسرار من النموذج.
 
 ليست بديلًا كاملًا لـ Lovable حتى تُثبت دورة النشر فعليًا؛ دورة الكود والاختبار والمراجعة أصبحت تعمل.
+
+## أول دورة فعلية (2026-10-20) — النتائج والعوائق
+- نُفذت دورة كاملة: قراءة ملف → patch → فرع `studio/docs-status-20261020` → PR #1 → CI → مراجعة. توقفت قبل الاعتماد والدمج.
+- إصلاحات CI التي اكتشفتها الدورة ( commits على نفس الفرع):
+  1. `qa-smoke.yml`: حزمة `tsgo` غير موجودة على npm → `bunx @typescript/native-preview --noEmit`.
+  2. `e2e.yml`: كان يفشل عند غياب أسرار GitHub → مهمة `preflight` تتحقق من التوفر دون كشف القيم، وE2E يُتخطى بوضوح (skipped) عند غيابها ولا تُمرَّر أسرار إنتاج. الفحص يبقى ظاهرًا ويعمل فور ضبط الأسرار.
+  3. `qa-smoke.yml`: خادم التطوير يحتاج قيم Supabase **العلنية** (publishable) — أُضيفت للخطوة فقط (ليست سرًّا؛ تُشحن للمتصفح أصلًا).
+  4. `smoke_pages.py`: فيديوهات تسويقية تُقدَّم من بيئة Lovable (`/__l5e/assets-v1/*.mp4`) غير موجودة في نسخة GitHub → تُسجَّل كتحذير لا كفشل، مع طباعة عناوينها.
+  5. `android-apk.yml`: بناء APK ثقيل وبيئته مكسورة (sdkmanager) → أُزيل من بوابة PR؛ يعمل على الوسوم والتشغيل اليدوي فقط.
+- نتيجة CI النهائية: qa = success، preflight = success، e2e = skipped (بانتظار أسرار المالك).
+- عوائق متبقية: (أ) E2E الكامل يتطلب ضبط 4 أسرار في إعدادات المستودع؛ (ب) ملاحظة hydration_mismatch ظهرت في صفحات /contact و/career-paths (تحذير، لا فشل) — تستحق متابعة؛ (ج) النشر يدوي دائمًا.
