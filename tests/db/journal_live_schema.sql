@@ -46,7 +46,6 @@ INSERT INTO ids SELECT 'old', id FROM public.erp_post_journal_entry('2026-01-05'
 RESET ROLE;
 -- Pre-existing live behaviour (not caused by 0012): deleting a user who has journal lines
 -- fails because erp_journal_lines.account_id is ON DELETE RESTRICT.
-SAVEPOINT pre;
 SELECT expect_error('baseline: user deletion with journal lines already fails (RESTRICT FK)',
   $q$DELETE FROM auth.users WHERE id='11111111-1111-4111-8111-111111111111'$q$);
 SET ROLE authenticated;
