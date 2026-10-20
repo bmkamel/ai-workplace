@@ -77,6 +77,8 @@ export interface AIChatOptions {
   agentCode?: string;
   operation?: string;
   metadata?: Record<string, unknown>;
+  /** Admin-configured credit rate for this call (e.g. ai_skills.cost_per_call_credits). Unknown → cost stays null. */
+  costPerCallCredits?: number | null;
 }
 
 export interface AIUsage {
@@ -111,6 +113,8 @@ export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; env
   huggingface: { url: "https://api-inference.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://huggingface.co/settings/tokens" },
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer", free: true },
 };
+
+import { estimateCostCredits } from "./ai-usage";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -160,6 +164,7 @@ async function logUsage(row: {
   status: "success" | "error";
   error_message?: string;
   metadata?: Record<string, unknown>;
+  cost_credits?: number | null;
 }): Promise<void> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -227,6 +232,7 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
         user_id: opts.userId, agent_code: opts.agentCode, provider: providerCode,
         model, operation: opts.operation, latency_ms: latencyMs, usage,
         status: "success", metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
+        cost_credits: estimateCostCredits(opts.costPerCallCredits),
       });
       return { content, provider: providerCode, model, attempts: attempt, usage, latencyMs };
     } catch (e) {
