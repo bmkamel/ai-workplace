@@ -2,7 +2,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Clock, EyeOff, Home, RefreshCw, Wrench } from "lucide-react";
-import { usePageVisibility, useIsAdmin, type PageState } from "@/hooks/use-page-visibility";
+import { usePageVisibility, useIsAdmin, useAdminStatus, type PageState } from "@/hooks/use-page-visibility";
 import { useLang } from "@/i18n/LanguageProvider";
 
 /**
@@ -12,6 +12,38 @@ import { useLang } from "@/i18n/LanguageProvider";
  */
 export function PageGate({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/admin.")) {
+    return <AdminOnly>{children}</AdminOnly>;
+  }
+  return <VisibilityGate pathname={pathname}>{children}</VisibilityGate>;
+}
+
+/**
+ * UI guard for admin screens. Data stays protected server-side (admin checks in
+ * server functions + RLS); this stops non-admins from seeing admin screens at all.
+ */
+function AdminOnly({ children }: { children: ReactNode }) {
+  const { isAdmin, loading } = useAdminStatus();
+  const { lang, dir } = useLang();
+  if (loading) return <div className="min-h-[50vh]" aria-busy="true" />;
+  if (isAdmin) return <>{children}</>;
+  const ar = lang === "ar";
+  return (
+    <div dir={dir} className="flex min-h-[60vh] items-center justify-center px-4 py-12">
+      <div role="alert" className="max-w-md rounded-2xl border border-border/60 bg-card/70 p-8 text-center">
+        <h1 className="text-xl font-bold text-cream">{ar ? "هذه الصفحة للإدارة فقط" : "Admins only"}</h1>
+        <p className="mt-2 text-sm text-cream/70">
+          {ar ? "ليست لديك صلاحية الوصول إلى هذه الصفحة." : "You don't have permission to view this page."}
+        </p>
+        <Link to="/dashboard" className="mt-5 inline-flex rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep">
+          {ar ? "العودة إلى لوحتي" : "Back to my dashboard"}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function VisibilityGate({ pathname, children }: { pathname: string; children: ReactNode }) {
   const { stateFor, loading } = usePageVisibility();
   const isAdmin = useIsAdmin();
 

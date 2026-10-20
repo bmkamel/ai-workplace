@@ -24,7 +24,9 @@ export const submitQuiz = createServerFn({ method: "POST" })
 
     const list = quizzes ?? [];
     const { score, total, passed } = gradeQuiz(list, data.answers);
-    const { error: saveError } = await supabase.from("academy_progress").upsert(
+    // academy_progress is server-write-only (RLS); scores come from the grader above.
+    void supabase;
+    const { error: saveError } = await supabaseAdmin.from("academy_progress").upsert(
       { user_id: userId, lesson_id: data.lesson_id, score, total },
       { onConflict: "user_id,lesson_id" },
     );

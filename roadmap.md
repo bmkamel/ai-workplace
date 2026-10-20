@@ -16,3 +16,14 @@
 - [ ] Search Console review — after 2 weeks
 - [x] Top-3 monthly distinction certificate (auto)
 - [x] Publish
+
+# Phase 1 — stability & trust (30 days)
+- [x] Security: certificate forging, direct quiz-score writes and interview self-grading blocked (migration 0008 + server-only writes); admin UI gate; live denial test tests/e2e/test_access_denial.py 5/5
+- [x] Payments: Web Crypto Stripe signature, replay window, idempotent event claim, cancellation revokes entitlements; checkout disabled → contact when keys missing; unit tests
+- [x] CI: unit tests added to QA workflow (bun run test:unit)
+- [x] Core journey smoke (dashboard/onboarding/assessment/P2P/readiness/pricing, desktop + mobile, RTL) — no JS errors
+- [x] Email: admin status panel + documented sender-domain requirement; submissions always saved
+- [x] SEO: verify page meta, reset-password noindex
+- [ ] Live Stripe payment + webhook — blocked: Stripe keys not configured
+- [ ] Email delivery — blocked: sender domain verification
+- [ ] Lighthouse/a11y audit — not run in this phase

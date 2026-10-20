@@ -28,6 +28,9 @@ jobs:
       - name: TypeScript typecheck
         run: bunx tsgo --noEmit
 
+      - name: Unit tests
+        run: bun run test:unit
+
       - name: Production build (dev mode)
         run: bun run build:dev
 

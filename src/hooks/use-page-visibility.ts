@@ -130,8 +130,8 @@ export function usePageVisibility() {
 }
 
 /** Server-validated role only; browser storage never grants admin UI access. */
-export function useIsRealAdmin() {
-  const { data } = useQuery({
+export function useAdminStatus() {
+  const { data, isPending } = useQuery({
     queryKey: ["am-i-admin"],
     queryFn: async () => {
       const { data: isAdmin } = await supabase.rpc("am_i_admin");
@@ -147,8 +147,11 @@ export function useIsRealAdmin() {
     staleTime: 5 * 60 * 1000,
     retry: 2,
   });
+  return { isAdmin: data === true, loading: isPending };
+}
 
-  return data === true;
+export function useIsRealAdmin() {
+  return useAdminStatus().isAdmin;
 }
 
 /**

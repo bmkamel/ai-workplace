@@ -15,3 +15,6 @@
 - Dashboard next-step summaries read only authenticated user-owned records; public accounting drills remain explicitly labeled simulations, not credentials or ledger postings.
 - Workspace AI task briefs and evaluations use shared validated schemas; invalid output must not create a task or invent a grade.
 - The floating coach starts collapsed and remains viewport-bounded so it does not obstruct mobile workflows.
+- Certificates, quiz scores (academy_progress) and interview grading fields are written only by server functions via the service role after ownership/eligibility checks; learners have read-only RLS and a DB trigger blocks self-grading, so client writes can never forge credentials.
+- Paid checkout starts only when Stripe secret + webhook secret are configured (otherwise route to contact); Stripe webhooks verify signatures with Web Crypto (Workers-safe) and claim each event id once via a unique index before fulfilling.
+- Admin screens are gated in the UI by PageGate (am_i_admin) in addition to server-side admin checks and RLS, which remain the real boundary.

@@ -73,6 +73,13 @@ function PricingPage() {
     setBusy(planCode);
     try {
       const r = await checkout({ data: { planCode, billing, origin: window.location.origin } });
+      if (r.gateway === "unavailable") {
+        toast.info(
+          ar
+            ? "الدفع الإلكتروني غير مفعّل بعد. أرسل لنا طلبك وسنتواصل معك لتفعيل الخطة."
+            : "Online payment isn't enabled yet. Send us a request and we'll activate the plan for you.",
+        );
+      }
       if (r.url) window.location.href = r.url;
     } catch (e) {
       toast.error((e as Error).message);

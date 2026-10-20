@@ -216,7 +216,9 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
         total: 0,
       }));
       if (rows.length > 0) {
-        await supabase
+        // academy_progress is server-write-only; enrol with zero scores for this user only.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await supabaseAdmin
           .from("academy_progress")
           .upsert(rows, { onConflict: "user_id,lesson_id", ignoreDuplicates: true });
       }

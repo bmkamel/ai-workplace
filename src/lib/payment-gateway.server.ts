@@ -12,7 +12,7 @@ export type CheckoutInput = {
   cancelUrl: string;
 };
 
-export type CheckoutResult = { url: string; sessionId: string; gateway: "stripe" | "paymob" };
+export type CheckoutResult = { url: string; sessionId: string; gateway: "stripe" };
 
 async function stripeCheckout(input: CheckoutInput): Promise<CheckoutResult> {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -43,34 +43,14 @@ async function stripeCheckout(input: CheckoutInput): Promise<CheckoutResult> {
   return { url: json.url, sessionId: json.id, gateway: "stripe" };
 }
 
-async function paymobCheckout(input: CheckoutInput): Promise<CheckoutResult> {
-  const key = process.env.PAYMOB_API_KEY;
-  if (!key) throw new Error("Paymob not configured. Set PAYMOB_API_KEY.");
-  // Paymob 3-step flow abbreviated — implementers should complete with iframe id.
-  throw new Error("Paymob checkout: implementation pending — needs integration_id + iframe_id secrets.");
+/** True only when the server has the keys needed to take a card payment safely. */
+export function isStripeCheckoutReady(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 }
 
-export async function createCheckoutSession(
-  input: CheckoutInput,
-  gateway: "stripe" | "paymob" = "stripe",
-): Promise<CheckoutResult> {
-  if (gateway === "paymob") return paymobCheckout(input);
+export async function createCheckoutSession(input: CheckoutInput): Promise<CheckoutResult> {
+  // Paymob is not implemented; only Stripe can be used, and only when fully configured.
   return stripeCheckout(input);
 }
 
-/** Verify Stripe webhook signature (raw body + header). */
-export function verifyStripeSignature(rawBody: string, signature: string, secret: string): boolean {
-  // Stripe format: t=timestamp,v1=hex,v0=...
-  const parts = Object.fromEntries(signature.split(",").map((p) => p.split("=") as [string, string]));
-  const timestamp = parts.t;
-  const v1 = parts.v1;
-  if (!timestamp || !v1) return false;
-  const crypto = require("node:crypto") as typeof import("node:crypto");
-  const payload = `${timestamp}.${rawBody}`;
-  const expected = crypto.createHmac("sha256", secret).update(payload).digest("hex");
-  try {
-    return crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
-  } catch {
-    return false;
-  }
-}
+export { verifyStripeSignature } from "./stripe-signature";
