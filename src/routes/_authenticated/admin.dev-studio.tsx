@@ -4,13 +4,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, type RepoInfo } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
   type StudioCapabilities,
   type StudioProposal,
+  type StudioReview,
   type StudioStatus,
+  type StandardsSummary,
 } from "@/lib/dev-studio";
 
 export const Route = createFileRoute("/_authenticated/admin/dev-studio")({
@@ -29,11 +31,13 @@ type Session = {
   injectionFlags: string[];
   error: string | null;
   audit: AuditEntry[];
+  grounded?: boolean;
   branch?: string;
   pr?: { number: number; url: string };
   headSha?: string;
   checks?: { state: string; runs: Array<{ name: string; conclusion: string | null; url: string }> };
   realDiff?: Array<{ filename: string; status: string; patch?: string }>;
+  aiReview?: { review: StudioReview; model: string; headSha: string };
   mergeSha?: string;
 };
 type StandardUpdate = {
@@ -44,6 +48,8 @@ type StandardUpdate = {
   publishedOn: string;
   effectiveOn: string;
   review: "new" | "under_review" | "approved_for_content" | "not_applicable";
+  notes?: string;
+  aiSummary?: StandardsSummary;
 };
 
 const SESSIONS_KEY = "bmk.devStudio.sessions.v1";
