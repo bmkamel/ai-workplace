@@ -51,10 +51,12 @@ async def main():
 
         for path, label in PAGES:
             page = await ctx.new_page()
-            console_errors, net_errors = [], []
+            console_errors, net_errors, asset_404s = [], [], []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.on("response", lambda r: net_errors.append(f"{r.status} {r.url}")
                     if r.status >= 500 and "localhost" in r.url else None)
+            page.on("response", lambda r: asset_404s.append(r.url)
+                    if 400 <= r.status < 500 and "/__l5e/" in r.url else None)
 
             url = BASE + path
             status_code = None
