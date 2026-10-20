@@ -84,6 +84,20 @@ export async function verifyPaypalWebhook(headers: Headers, event: unknown, envi
   return result.verification_status === "SUCCESS";
 }
 
+/** Read/cancel only: never turn a browser status check into a fulfillment event. */
+export async function managePaypalConsent(c: { id: string; user_id: string; billing: string; paypal_plan_id: string | null; paypal_environment: string | null; gateway_subscription_id: string | null }, userId: string, cancel: boolean) {
+  if (c.user_id !== userId || !c.gateway_subscription_id || !c.paypal_environment) throw new Error("Subscription not owned");
+  const path = `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`;
+  const remote = await paypalApi(c.paypal_environment, path);
+  const owner = parseCustomId(remote.custom_id);
+  if (!owner || owner.userId !== userId || owner.consentId !== c.id || owner.billing !== c.billing || remote.plan_id !== c.paypal_plan_id) throw new Error("Subscription owner not verified");
+  if (cancel) {
+    if (remote.status !== "CANCELLED") await paypalApi(c.paypal_environment, `${path}/cancel`, { reason: "Customer cancelled automatic renewal from BMK" }, `cancel-${c.id}`);
+    return { result: "cancel_requested" };
+  }
+  return { result: "pending" };
+}
+
 export async function applyPaypalEvent(action: Exclude<PaypalAction, { kind: "ignore" }>, environment: string) {
   const remote = await paypalApi(environment, `/v1/billing/subscriptions/${encodeURIComponent(action.subscriptionId)}`);
   const custom = parseCustomId(remote.custom_id);

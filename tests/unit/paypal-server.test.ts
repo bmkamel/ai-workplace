@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const rpc = vi.hoisted(() => vi.fn());
 const single = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc, from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ single }) }) }) }) } }));
-import { verifyPaypalWebhook, applyPaypalEvent } from "@/lib/paypal.server";
+import { verifyPaypalWebhook, applyPaypalEvent, managePaypalConsent } from "@/lib/paypal.server";
 
 const user = "39d0100a-8684-47bb-b7b0-1025d41c03d8";
 const consentId = "11111111-2222-4333-8444-555555555555";
@@ -25,6 +25,28 @@ function api(remote: unknown, verification = "SUCCESS") {
 }
 
 describe("PayPal verification and fulfillment boundaries", () => {
+  const consent = { id: consentId, user_id: user, billing: "month", paypal_plan_id: "P-TEST", paypal_environment: "live", gateway_subscription_id: "I-TEST" };
+  it("cannot reactivate an ACTIVE subscription after a cancellation request", async () => {
+    api({ status: "ACTIVE", plan_id: "P-TEST", custom_id: `${user}|month|${consentId}` });
+    expect(await managePaypalConsent(consent, user, true)).toEqual({ result: "cancel_requested" });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/I-TEST/cancel"), expect.objectContaining({ method: "POST" }));
+  });
+  it("status checks never grant access or fabricate payment events", async () => {
+    api({ status: "ACTIVE", plan_id: "P-TEST", custom_id: `${user}|month|${consentId}` });
+    expect(await managePaypalConsent(consent, user, false)).toEqual({ result: "pending" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("rejects cross-user cancellation before contacting PayPal", async () => {
+    api({});
+    await expect(managePaypalConsent(consent, consentId, true)).rejects.toThrow("not owned");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("rejects cancellation when PayPal owner differs", async () => {
+    api({ status: "ACTIVE", plan_id: "P-TEST", custom_id: `${consentId}|month|${consentId}` });
+    await expect(managePaypalConsent(consent, user, true)).rejects.toThrow("owner not verified");
+    expect(rpc).not.toHaveBeenCalled();
+  });
   it("requires every transmission header and SUCCESS from PayPal", async () => {
     api({}, "FAILURE");
     expect(await verifyPaypalWebhook(new Headers(), {}, "sandbox")).toBe(false);

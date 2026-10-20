@@ -64,14 +64,21 @@ export const startPaypalSubscription = createServerFn({ method: "POST" }).middle
   if (price !== data.expectedPriceCents || plan.currency !== data.expectedCurrency) throw new Error("Price changed; refresh and accept again / تغير السعر؛ حدّث الصفحة ووافق مجددًا");
   const remotePlan = data.billing === "year" ? settings.plan_id_year : settings.plan_id_month;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: prior, error: priorError } = await supabaseAdmin.from("subscription_consents").select("id,gateway_subscription_id").eq("user_id", context.userId).eq("gateway", "paypal").order("created_at", { ascending: false }).limit(20);
-  if (priorError) throw new Error("Subscription lookup failed");
-  for (const c of prior ?? []) {
-    if (!c.gateway_subscription_id) continue;
-    const r = await paypalApi(settings.environment, `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`);
-    if (["ACTIVE", "APPROVAL_PENDING", "APPROVED", "SUSPENDED"].includes(r.status)) throw new Error("An existing PayPal subscription must be managed or cancelled first / لديك اشتراك PayPal؛ أدره أو ألغِه أولاً");
+  const cleared: string[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data: prior, error: priorError } = await supabaseAdmin.from("subscription_consents").select("id,gateway_subscription_id,paypal_environment").eq("user_id", context.userId).eq("gateway", "paypal").not("gateway_subscription_id", "is", null).order("created_at").range(offset, offset + 999);
+    if (priorError) throw new Error("Subscription lookup failed");
+    for (const c of prior ?? []) {
+      if (!c.gateway_subscription_id || !c.paypal_environment) throw new Error("Existing subscription needs verification");
+      const r = await paypalApi(c.paypal_environment, `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`);
+      if (!["CANCELLED", "EXPIRED"].includes(r.status)) throw new Error("An existing PayPal subscription must be managed or cancelled first / لديك اشتراك PayPal؛ أدره أو ألغِه أولاً");
+      cleared.push(c.id);
+    }
+    if (!prior || prior.length < 1000) break;
   }
-  const { data: consent, error } = await supabaseAdmin.from("subscription_consents").insert({ user_id: context.userId, plan_code: plan.code, billing: data.billing, price_cents: price, currency: plan.currency, terms_version: data.termsVersion, accepted_auto_renew: true, accepted_no_refund: true, paypal_plan_id: remotePlan, paypal_environment: settings.environment, user_agent: getRequestHeader("user-agent")?.slice(0, 500) ?? null }).select("id").single();
+  if (!remotePlan) throw new Error("Remote plan unavailable");
+  const { data: consentId, error } = await supabaseAdmin.rpc("paypal_reserve_consent", { p_user: context.userId, p_billing: data.billing, p_price: price, p_currency: plan.currency, p_terms: data.termsVersion, p_plan: remotePlan, p_environment: settings.environment, p_cleared: cleared, p_agent: getRequestHeader("user-agent")?.slice(0, 500) ?? "" });
+  const consent = consentId ? { id: consentId } : null;
   if (error || !consent) throw new Error("Consent could not be recorded");
   const remote = await paypalApi(settings.environment, "/v1/billing/subscriptions", { plan_id: remotePlan, custom_id: buildCustomId(context.userId, data.billing, consent.id), application_context: { brand_name: "BMK", user_action: "SUBSCRIBE_NOW", return_url: `${origin}/pricing?paypal=return`, cancel_url: `${origin}/pricing?paypal=cancel` } }, consent.id);
   const subscriptionId = z.string().regex(/^I-[A-Z0-9]+$/).parse(remote.id);
@@ -94,17 +101,6 @@ export const listMyPaypal = createServerFn({ method: "GET" }).middleware([requir
 export const reconcileMyPaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ consentId: z.string().uuid(), cancel: z.boolean().default(false) }).strict().parse(v)).handler(async ({ data, context }) => {
   const { data: c, error } = await context.supabase.from("subscription_consents").select("*").eq("id", data.consentId).eq("user_id", context.userId).single();
   if (error || !c?.gateway_subscription_id || !c.paypal_environment) throw new Error("Subscription not owned / الاشتراك غير موجود");
-  const { paypalApi } = await import("./paypal.server");
-  const { parseCustomId } = await import("./paypal");
-  const path = `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`;
-  const remote = await paypalApi(c.paypal_environment, path);
-  const owner = parseCustomId(remote.custom_id);
-  if (!owner || owner.userId !== context.userId || owner.consentId !== c.id || owner.billing !== c.billing || remote.plan_id !== c.paypal_plan_id) throw new Error("Subscription owner not verified");
-  if (data.cancel) {
-    if (remote.status !== "CANCELLED") await paypalApi(c.paypal_environment, `${path}/cancel`, { reason: "Customer cancelled automatic renewal from BMK" }, `cancel-${c.id}`);
-    return { result: "cancel_requested" };
-  }
-  // Status checks never fabricate webhook events or grant access. Only signed
-  // webhook processing may fulfill or change the persisted paid subscription.
-  return { result: "pending" };
+  const { managePaypalConsent } = await import("./paypal.server");
+  return managePaypalConsent(c, context.userId, data.cancel);
 });
