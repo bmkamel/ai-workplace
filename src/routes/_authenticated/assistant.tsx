@@ -114,6 +114,7 @@ function AssistantPage() {
   }
 
   async function removeConv(id: string) {
+    if (sending) return;
     if (!confirm(ar ? "حذف المحادثة؟" : "Delete this conversation?")) return;
     try {
       await removeConversation({ data: { conversationId: id } });
@@ -142,8 +143,14 @@ function AssistantPage() {
         speak(res.message.content).catch(() => {});
       }
       // refresh sidebar
-      const cv = await fetchConversations();
-      setConversations(cv);
+      try {
+        const cv = await fetchConversations();
+        setConversations(cv);
+      } catch {
+        // The message is already saved: a sidebar refresh failure must not
+        // restore its input and invite the user to send the same message twice.
+        toast.error(ar ? "تم حفظ الرد، لكن تعذر تحديث قائمة المحادثات." : "Reply saved, but the conversation list could not refresh.");
+      }
     } catch (e) {
       toast.error((e as Error).message);
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));

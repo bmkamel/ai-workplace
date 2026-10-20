@@ -135,10 +135,11 @@ export const seedChartOfAccounts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from("erp_accounts")
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId);
+    if (countError) throw new Error(countError.message);
     if ((count ?? 0) > 0) return { seeded: false, count };
     const rows = DEFAULT_COA.map((a) => ({
       user_id: userId,
