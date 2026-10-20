@@ -192,7 +192,7 @@ function DevStudioPage() {
     try {
       const r = await proposeFn({ data: { prompt, lang } });
       const upd: Session = r.ok
-        ? { ...base, status: r.proposal.refused ? "failed" : "proposed", proposal: r.proposal, blockedFiles: r.blockedFiles, injectionFlags: r.injectionFlags, audit: [...base.audit, stamp(r.proposal.refused ? "AI refused request" : `AI proposal generated (${r.model})`), ...(r.blockedFiles.length ? [stamp(`blocked forbidden paths: ${r.blockedFiles.join(", ")}`)] : [])] }
+        ? { ...base, status: r.proposal.refused ? "failed" : "proposed", proposal: r.proposal, blockedFiles: r.blockedFiles, injectionFlags: r.injectionFlags, grounded: r.grounded, audit: [...base.audit, stamp(r.proposal.refused ? "AI refused request" : `AI proposal generated (${r.model}${r.grounded ? ", grounded in repo files" : ", ungrounded"})`), ...(r.blockedFiles.length ? [stamp(`blocked forbidden paths: ${r.blockedFiles.join(", ")}`)] : [])] }
         : { ...base, status: "failed", error: r.error, audit: [...base.audit, stamp(`failed: ${r.error}`)] };
       list = list.map((x) => (x.id === id ? upd : x));
       persist(list);
@@ -307,9 +307,22 @@ function DevStudioPage() {
                           <details key={f.path} className="mb-2 rounded border border-border/40">
                             <summary className="cursor-pointer p-2 text-sm"><code>{f.action}</code> {f.path} — {f.summary}</summary>
                             <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 whitespace-pre">{f.diff || (ar ? "(لا diff)" : "(no diff)")}</pre>
+                            {caps.repoRead && f.action !== "create" && (
+                              <div className="p-2 pt-0">
+                                <Button variant="ghost" size="sm" disabled={busy} onClick={() => viewFile(f.path)}>{ar ? "عرض الملف الحالي من المستودع" : "View current file from repo"}</Button>
+                              </div>
+                            )}
                           </details>
                         ))}
-                        <p className="text-xs text-muted-foreground">{ar ? "الـ diff مقترح دون قراءة المستودع وقد لا يطابق الملفات الحالية." : "Diffs are proposed without reading the repository and may not match current files."}</p>
+                        {fileView && (
+                          <details open className="mb-2 rounded border border-primary/40">
+                            <summary className="cursor-pointer p-2 text-sm font-semibold">{ar ? "الملف الحالي:" : "Current file:"} {fileView.path}</summary>
+                            <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 whitespace-pre max-h-96">{fileView.content ?? (ar ? "(الملف غير موجود في الفرع الافتراضي)" : "(file not found on default branch)")}</pre>
+                          </details>
+                        )}
+                        <p className="text-xs text-muted-foreground">{cur.grounded
+                          ? (ar ? "هذه المقترحات رُوجعت مقابل محتوى المستودع الفعلي (تمريرتان)." : "These proposals were refined against the actual repository contents (two passes).")
+                          : (ar ? "الـ diff مقترح دون قراءة المستودع وقد لا يطابق الملفات الحالية." : "Diffs are proposed without reading the repository and may not match current files.")}</p>
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div><h3 className="font-semibold text-sm mb-1">{ar ? "الاختبارات المقترحة" : "Suggested tests"}</h3><ul className="list-disc ps-5 text-sm">{cur.proposal.tests.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
