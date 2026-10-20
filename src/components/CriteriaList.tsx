@@ -1,15 +1,14 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { CRITERIA } from '../constants/criteria';
+import { useLang } from "@/i18n/LanguageProvider";
+import { CRITERIA } from "@/constants/criteria";
 
 export const CriteriaList = () => {
-  const { i18n } = useTranslation();
-  const currentLang = i18n.language as 'ar' | 'en';
+  const { lang } = useLang();
+  const currentLang = lang === "en" ? "en" : "ar";
 
   return (
-    <div className="grid gap-4 p-4" dir={currentLang === 'ar' ? 'rtl' : 'ltr'}>
+    <div className="grid gap-4 p-4" dir={currentLang === "ar" ? "rtl" : "ltr"}>
       {CRITERIA.map((criterion) => (
-        <div key={criterion.id} className="p-4 border rounded-lg shadow-sm bg-white">
+        <div key={criterion.id} className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <h3 className="text-lg font-bold">{criterion.label[currentLang]}</h3>
         </div>
       ))}
