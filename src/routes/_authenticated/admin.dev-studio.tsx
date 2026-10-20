@@ -352,6 +352,35 @@ function DevStudioPage() {
             </div>
           </section>
 
+          <section className="card-elevated p-4 space-y-2">
+            <h2 className="font-semibold">{ar ? "سجل الفروع والإصدارات" : "Branch & release history"}</h2>
+            {caps.repoRead ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="branch-pick" className="text-sm text-muted-foreground">{ar ? "الفرع:" : "Branch:"}</label>
+                  <select id="branch-pick" dir="ltr" value={histBranch} onChange={(e) => loadHistory(e.target.value)} className="rounded border border-border bg-background p-1.5 text-sm">
+                    <option value="">{ar ? "اختر فرعًا…" : "Pick a branch…"}</option>
+                    {branches.map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+                {histBranch && (commits ? (
+                  <ul className="text-sm space-y-1" dir="ltr">
+                    {commits.map((c) => <li key={c.sha} className="border-b border-border/40 py-1"><code>{c.sha.slice(0, 7)}</code> — {c.message} <span className="text-xs text-muted-foreground">({c.author}, {c.date.slice(0, 10)})</span></li>)}
+                  </ul>
+                ) : <p className="text-sm text-muted-foreground">{ar ? "جارٍ القراءة…" : "Loading…"}</p>)}
+              </>
+            ) : <p className="text-sm text-muted-foreground">{ar ? "يتطلب ربط GitHub." : "Requires the GitHub link."}</p>}
+          </section>
+
+          <section className="card-elevated p-4 space-y-1">
+            <h2 className="font-semibold">{ar ? "حالة المعاينة" : "Preview status"}</h2>
+            <p className="text-sm text-muted-foreground">{ar
+              ? "لا توفر Lovable واجهة برمجية لمعاينة فروع GitHub منفصلة. المعاينة الحية الوحيدة هي معاينة المشروع الرئيسية وتعكس حالة العمل الحالية في Lovable (وليس فرع studio):"
+              : "Lovable exposes no API for per-branch previews. The only live preview is the main project preview, reflecting the current Lovable workspace (not a studio branch):"}</p>
+            <a className="text-sm underline" href="https://id-preview--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app" target="_blank" rel="noopener noreferrer" dir="ltr">id-preview--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app</a>
+            <p className="text-xs text-muted-foreground">{ar ? "بعد دمج PR في main تصل التغييرات إلى Lovable عبر مزامنة Git ثم تظهر في المعاينة. النشر للإنتاج يبقى يدويًا." : "After a PR merges into main, changes reach Lovable via Git sync and appear in the preview. Production publish stays manual."}</p>
+          </section>
+
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <aside className="card-elevated p-3 space-y-2">
               <h2 className="font-semibold">{ar ? "الجلسات (محفوظة في هذا المتصفح)" : "Sessions (this browser only)"}</h2>
