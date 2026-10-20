@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -109,6 +110,8 @@ function AdminIntegrations() {
           </p>
         </div>
       </header>
+
+      <Button asChild variant="outline" className="mb-6"><Link to="/admin/paypal">{ar ? "أسعار الاشتراك وإعداد PayPal" : "Subscription prices & PayPal"}</Link></Button>
 
       {loading ? (
         <div className="text-cream/60 text-sm">…</div>

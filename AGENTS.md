@@ -18,3 +18,4 @@
 - Certificates, quiz scores (academy_progress) and interview grading fields are written only by server functions via the service role after ownership/eligibility checks; learners have read-only RLS and a DB trigger blocks self-grading, so client writes can never forge credentials.
 - Paid checkout starts only when Stripe secret + webhook secret are configured (otherwise route to contact); Stripe webhooks verify signatures with Web Crypto (Workers-safe) and claim each event id once via a unique index before fulfilling.
 - Admin screens are gated in the UI by PageGate (am_i_admin) in addition to server-side admin checks and RLS, which remain the real boundary.
+- PayPal uses fetch-based server helpers, immutable consent price/remote-plan snapshots, and service-role-only atomic fulfillment RPCs; sandbox never grants paid access, and checkout stays disabled until saved prices, credentials, webhook configuration, sync and explicit admin enablement are present.
