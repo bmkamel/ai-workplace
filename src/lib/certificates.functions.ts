@@ -229,7 +229,9 @@ export const issueCertificate = createServerFn({ method: "POST" })
       .maybeSingle();
 
     const ref = generateRef();
-    const { data: cert, error } = await supabase
+    // Certificates are server-issued only (no learner INSERT policy); eligibility verified above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cert, error } = await supabaseAdmin
       .from("certificates")
       .insert({
         user_id: userId,

@@ -57,6 +57,13 @@
       "when": 1792491801144,
       "tag": "0007_atomic_journal_posting",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792493393309,
+      "tag": "0008_phase1_trust_hardening",
+      "breakpoints": true
     }
   ]
 }

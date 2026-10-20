@@ -62,7 +62,11 @@ export const startCheckout = createServerFn({ method: "POST" })
       }
       return { url: `${data.origin}/dashboard?activated=free`, gateway: "free" as const };
     }
-    const { createCheckoutSession } = await import("./payment-gateway.server");
+    const { createCheckoutSession, isStripeCheckoutReady } = await import("./payment-gateway.server");
+    // Never start a card payment that cannot be fulfilled (missing keys/webhook secret).
+    if (!isStripeCheckoutReady()) {
+      return { url: `${data.origin}/contact?plan=${encodeURIComponent(plan.code)}`, gateway: "unavailable" as const };
+    }
     const session = await createCheckoutSession({
       userId: context.userId,
       planCode: plan.code,

@@ -277,32 +277,17 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         true,
       );
 
-      let evalObj: {
-        overall_score: number;
-        technical_score: number;
-        communication_score: number;
-        strengths: string[];
-        weaknesses: string[];
-        training_plan: string[];
-        summary: string;
-        decision: "accepted" | "needs_training" | "rejected";
-      };
-      try {
-        evalObj = JSON.parse(raw);
-      } catch {
-        evalObj = {
-          overall_score: 60,
-          technical_score: 60,
-          communication_score: 60,
-          strengths: [],
-          weaknesses: [],
-          training_plan: [],
-          summary: raw.slice(0, 400),
-          decision: "needs_training",
-        };
+      const { parseInterviewEvaluation } = await import("@/lib/interview-validation");
+      const evalObj = parseInterviewEvaluation(raw);
+      if (!evalObj) {
+        // Never invent a grade: leave the interview open so it can be re-evaluated.
+        throw new Error("Interview evaluation failed — please try again / تعذر تقييم المقابلة، حاول مجددًا");
       }
 
-      await supabase
+      // Grading fields are server-only (DB trigger); write with the service role
+      // after the ownership check above, scoped to this user's interview.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: gradeErr } = await supabaseAdmin
         .from("interviews")
         .update({
           status: "completed",
@@ -316,7 +301,10 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
           summary: evalObj.summary,
           decision: evalObj.decision,
         })
-        .eq("id", interview.id);
+        .eq("id", interview.id)
+        .eq("user_id", userId);
+      if (gradeErr) throw new Error("Could not save interview result");
+
 
       // Anti-farming: cap XP per 24h and gate rewards on actual outcome.
       let earn = 0;

@@ -9,6 +9,7 @@ import {
   setContactSubmissionStatus,
   type ContactSubmission,
 } from "@/lib/contact-admin.functions";
+import { verifyEmailProvider } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/contact-submissions")({
   head: () => ({
@@ -93,6 +94,7 @@ function ContactSubmissionsPage() {
           ? "العملاء المحتملون الواردون من نموذج التواصل، مع إمكانية التصفية ووضع علامة \"تمت المعالجة\"."
           : "Inbound leads from the contact form, filterable and markable as handled."}
       </p>
+      <EmailStatusPanel ar={ar} />
 
       <div className="flex flex-wrap items-end gap-3 mb-5">
         <label className="flex flex-col gap-1 text-xs text-cream/60">
@@ -209,6 +211,57 @@ function ContactSubmissionsPage() {
             )}
           </tbody>
         </table>
+      </div>
+    </div>
+  );
+}
+
+/** Shows whether contact-form email alerts can actually be delivered. */
+function EmailStatusPanel({ ar }: { ar: boolean }) {
+  const verifyFn = useServerFn(verifyEmailProvider);
+  const [state, setState] = useState<"idle" | "checking" | "ok" | "fail">("idle");
+  const [detail, setDetail] = useState<string | null>(null);
+
+  async function check() {
+    setState("checking");
+    setDetail(null);
+    try {
+      const r = await verifyFn();
+      if (r.ok) setState("ok");
+      else {
+        setState("fail");
+        setDetail(r.error);
+      }
+    } catch (e) {
+      setState("fail");
+      setDetail((e as Error).message);
+    }
+  }
+
+  return (
+    <div className="mb-6 rounded-xl border border-border/60 bg-card/60 p-4 text-sm" role="status">
+      <p className="font-semibold text-cream">{ar ? "حالة تنبيهات البريد" : "Email alert status"}</p>
+      <p className="mt-1 text-cream/70">
+        {ar
+          ? "تُحفظ كل رسالة هنا دائمًا حتى لو فشل البريد. لإرسال التنبيهات لأي صندوق بريد يجب توثيق نطاق careersimulation.org لدى مزوّد البريد وضبط عنوان المرسل (RESEND_FROM_EMAIL)؛ بدون ذلك قد لا تصل الرسائل."
+          : "Every message is always saved here, even if email fails. To deliver alerts to any inbox, verify careersimulation.org with the email provider and set the sender address (RESEND_FROM_EMAIL); until then alerts may not arrive."}
+      </p>
+      <div className="mt-3 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={check}
+          disabled={state === "checking"}
+          className="rounded-md border border-border/60 px-3 py-1.5 text-xs font-medium text-cream hover:bg-muted/40 disabled:opacity-60"
+        >
+          {state === "checking" ? (ar ? "جارٍ الفحص…" : "Checking…") : ar ? "فحص الاتصال بمزوّد البريد" : "Check email provider"}
+        </button>
+        {state === "ok" && <span className="text-xs text-cream/80">{ar ? "بيانات المزوّد سليمة ✓" : "Provider credentials OK ✓"}</span>}
+        {state === "fail" && (
+          <span className="text-xs text-destructive">
+            {ar ? "غير جاهز: " : "Not ready: "}
+            {detail}
+          </span>
+        )}
       </div>
     </div>
   );

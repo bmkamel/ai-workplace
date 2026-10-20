@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { verifyStripeSignature } from "@/lib/payment-gateway.server";
+import { verifyStripeSignature } from "@/lib/stripe-signature";
+import { planStripeEvent } from "@/lib/stripe-webhook";
 
 /**
- * Stripe webhook — fulfills paid subscriptions.
- * Configure in Stripe Dashboard:
- *   URL:    https://<domain>/api/public/webhooks/stripe
- *   Events: checkout.session.completed, invoice.paid
- *   Copy the signing secret to STRIPE_WEBHOOK_SECRET.
+ * Stripe webhook — fulfills and cancels subscriptions.
+ * Events: checkout.session.completed, customer.subscription.deleted
+ * Requires STRIPE_WEBHOOK_SECRET. Each event id is processed once
+ * (unique index on payment_transactions(gateway, gateway_txn_id)).
  */
 export const Route = createFileRoute("/api/public/webhooks/stripe")({
   server: {
@@ -16,75 +16,91 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
         if (!secret) return new Response("Webhook not configured", { status: 503 });
         const signature = request.headers.get("stripe-signature") ?? "";
         const rawBody = await request.text();
-        if (!verifyStripeSignature(rawBody, signature, secret)) {
+        if (!(await verifyStripeSignature(rawBody, signature, secret))) {
           return new Response("Invalid signature", { status: 401 });
         }
-        const event = JSON.parse(rawBody) as { type: string; data: { object: Record<string, unknown> } };
+        let event: unknown;
+        try {
+          event = JSON.parse(rawBody);
+        } catch {
+          return new Response("Bad payload", { status: 400 });
+        }
+        const action = planStripeEvent(event);
+        if (action.kind === "ignore") return new Response("ok", { status: 200 });
+
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        if (event.type === "checkout.session.completed") {
-          const s = event.data.object as {
-            id?: string;
-            client_reference_id?: string;
-            customer?: string;
-            subscription?: string;
-            amount_total?: number;
-            currency?: string;
-            metadata?: { user_id?: string; plan_code?: string };
-          };
-          const userId = s.metadata?.user_id ?? s.client_reference_id ?? null;
-          const planCode = s.metadata?.plan_code ?? null;
-          if (!userId || !planCode) return new Response("ok", { status: 200 });
-
+        if (action.kind === "activate") {
           const { data: plan } = await supabaseAdmin
             .from("subscription_plans")
             .select("id, features")
-            .eq("code", planCode)
+            .eq("code", action.planCode)
             .maybeSingle();
           if (!plan) return new Response("plan_missing", { status: 200 });
 
-          // Upsert active subscription (per user + plan)
+          // Claim the event first: a duplicate delivery hits the unique index and stops here.
+          const { data: claim, error: claimErr } = await supabaseAdmin
+            .from("payment_transactions")
+            .insert({
+              user_id: action.userId,
+              gateway: "stripe",
+              gateway_txn_id: action.eventId,
+              amount_cents: action.amountCents,
+              currency: action.currency,
+              status: "processing",
+              metadata: { plan_code: action.planCode, event: "checkout.session.completed" },
+            })
+            .select("id")
+            .single();
+          if (claimErr) {
+            if ((claimErr as { code?: string }).code === "23505") return new Response("duplicate", { status: 200 });
+            return new Response("db_error", { status: 500 });
+          }
+
           const { data: existing } = await supabaseAdmin
             .from("user_subscriptions")
             .select("id")
-            .eq("user_id", userId)
+            .eq("user_id", action.userId)
             .eq("plan_id", plan.id)
             .maybeSingle();
           const subRow = {
-            user_id: userId,
+            user_id: action.userId,
             plan_id: plan.id,
             status: "active",
             gateway: "stripe",
-            gateway_customer_id: s.customer ?? null,
-            gateway_subscription_id: s.subscription ?? null,
+            gateway_customer_id: action.customerId,
+            gateway_subscription_id: action.subscriptionId,
           };
-          if (existing) {
-            await supabaseAdmin.from("user_subscriptions").update(subRow).eq("id", existing.id);
-          } else {
-            await supabaseAdmin.from("user_subscriptions").insert(subRow);
-          }
+          const subRes = existing
+            ? await supabaseAdmin.from("user_subscriptions").update(subRow).eq("id", existing.id)
+            : await supabaseAdmin.from("user_subscriptions").insert(subRow);
 
-          // Grant entitlements for every feature on the plan
           const features = Array.isArray(plan.features) ? (plan.features as string[]) : [];
-          if (features.length) {
-            await supabaseAdmin.from("entitlements").upsert(
-              features.map((code) => ({ user_id: userId, resource_code: code, source: `stripe:${planCode}` })),
-              { onConflict: "user_id,resource_code" },
-            );
-          }
+          const entRes = features.length
+            ? await supabaseAdmin.from("entitlements").upsert(
+                features.map((code) => ({ user_id: action.userId, resource_code: code, source: `stripe:${action.planCode}` })),
+                { onConflict: "user_id,resource_code" },
+              )
+            : { error: null };
 
-          // Record the payment
-          await supabaseAdmin.from("payment_transactions").insert({
-            user_id: userId,
-            gateway: "stripe",
-            gateway_txn_id: s.id ?? null,
-            amount_cents: s.amount_total ?? 0,
-            currency: (s.currency ?? "usd").toUpperCase(),
-            status: "succeeded",
-            metadata: { plan_code: planCode, event: event.type },
-          });
+          const ok = !subRes.error && !entRes.error;
+          await supabaseAdmin.from("payment_transactions").update({ status: ok ? "succeeded" : "failed" }).eq("id", claim.id);
+          return new Response(ok ? "ok" : "fulfil_failed", { status: ok ? 200 : 500 });
         }
 
+        // cancel
+        const { data: sub } = await supabaseAdmin
+          .from("user_subscriptions")
+          .select("id, user_id, plan_id, subscription_plans(code)")
+          .eq("gateway", "stripe")
+          .eq("gateway_subscription_id", action.subscriptionId)
+          .maybeSingle();
+        if (!sub) return new Response("ok", { status: 200 });
+        await supabaseAdmin.from("user_subscriptions").update({ status: "canceled" }).eq("id", sub.id);
+        const code = (sub as { subscription_plans?: { code?: string } | null }).subscription_plans?.code;
+        if (code) {
+          await supabaseAdmin.from("entitlements").delete().eq("user_id", sub.user_id).eq("source", `stripe:${code}`);
+        }
         return new Response("ok", { status: 200 });
       },
     },
