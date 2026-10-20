@@ -5,6 +5,10 @@ import { planPaypalEvent } from "@/lib/paypal";
 export const Route = createFileRoute("/api/public/webhooks/paypal")({
   server: { handlers: { POST: async ({ request }) => {
     try {
+      // Reject unsigned probes before loading payment configuration. A missing
+      // signature is a caller error, not a temporary payment-service outage.
+      const transmissionHeaders = ["paypal-auth-algo", "paypal-cert-url", "paypal-transmission-id", "paypal-transmission-sig", "paypal-transmission-time"];
+      if (transmissionHeaders.some((name) => !request.headers.get(name))) return new Response("Invalid signature", { status: 401, headers: { "Cache-Control": "no-store" } });
       const { paypalCredentialsAvailable, paypalConfig, verifyPaypalWebhook, applyPaypalEvent } = await import("@/lib/paypal.server");
       if (!paypalCredentialsAvailable()) return new Response("PayPal not configured", { status: 503 });
       if (Number(request.headers.get("content-length") ?? 0) > 262144) return new Response("Too large", { status: 413 });
