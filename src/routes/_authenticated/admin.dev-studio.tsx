@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
@@ -29,6 +29,12 @@ type Session = {
   injectionFlags: string[];
   error: string | null;
   audit: AuditEntry[];
+  branch?: string;
+  pr?: { number: number; url: string };
+  headSha?: string;
+  checks?: { state: string; runs: Array<{ name: string; conclusion: string | null; url: string }> };
+  realDiff?: Array<{ filename: string; status: string; patch?: string }>;
+  mergeSha?: string;
 };
 type StandardUpdate = {
   id: string;
@@ -69,6 +75,9 @@ function DevStudioPage() {
   const ar = lang === "ar";
   const capsFn = useServerFn(getStudioCapabilities);
   const proposeFn = useServerFn(generateDevProposal);
+  const applyFn = useServerFn(applyProposalToBranch);
+  const statusFn = useServerFn(getBranchStatus);
+  const mergeFn = useServerFn(approveAndMerge);
   const [caps, setCaps] = useState<StudioCapabilities | null>(null);
   const [denied, setDenied] = useState(false);
   const [tab, setTab] = useState<"studio" | "standards">("studio");
@@ -91,6 +100,49 @@ function DevStudioPage() {
   function move(s: Session, to: StudioStatus, event: string) {
     if (!canTransition(s.status, to)) return;
     persist(sessions.map((x) => (x.id === s.id ? { ...x, status: to, audit: [...x.audit, stamp(event)] } : x)));
+  }
+
+  function patch(id: string, fn: (s: Session) => Session) {
+    setSessions((prev) => { const next = prev.map((x) => (x.id === id ? fn(x) : x)); localStorage.setItem(SESSIONS_KEY, JSON.stringify(next.slice(0, 50))); return next; });
+  }
+
+  async function applyToBranch(s: Session) {
+    if (!s.proposal) return;
+    setBusy(true);
+    try {
+      const r = await applyFn({ data: { sessionId: s.id, title: s.proposal.title, files: s.proposal.files.map((f) => ({ path: f.path, action: f.action, content: f.content })) } });
+      patch(s.id, (x) => r.ok
+        ? { ...x, status: canTransition(x.status, "testing") ? "testing" : x.status, branch: r.branch, pr: r.pr, audit: [...x.audit, stamp(`branch ${r.branch} + PR #${r.pr.number} (CI started on GitHub Actions)`)] }
+        : { ...x, audit: [...x.audit, stamp(`apply failed: ${r.error}`)] });
+      if (!r.ok) toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function refreshStatus(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await statusFn({ data: { branch: s.branch } });
+      if (!r.ok) { toast.error(r.error); patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`status failed: ${r.error}`)] })); return; }
+      patch(s.id, (x) => {
+        const to: StudioStatus | null = r.checks.state === "success" ? "needs_approval" : r.checks.state === "failure" ? "failed" : null;
+        return { ...x, headSha: r.headSha, checks: r.checks, realDiff: r.diff.files, status: to && canTransition(x.status, to) ? to : x.status, audit: [...x.audit, stamp(`checks ${r.checks.state} @ ${r.headSha.slice(0, 7)}`)] };
+      });
+    } finally { setBusy(false); }
+  }
+
+  async function approve(s: Session) {
+    if (!s.branch || !s.pr || !s.headSha) return;
+    const typed = window.prompt(ar ? `اكتب APPROVE لاعتماد ودمج ${s.headSha.slice(0, 7)}` : `Type APPROVE to approve and merge ${s.headSha.slice(0, 7)}`);
+    if (typed !== "APPROVE") return;
+    setBusy(true);
+    try {
+      const r = await mergeFn({ data: { branch: s.branch, prNumber: s.pr.number, approvedHeadSha: s.headSha, confirm: typed } });
+      patch(s.id, (x) => r.ok
+        ? { ...x, status: "approved", mergeSha: r.mergeSha, audit: [...x.audit, stamp(`approved & merged → ${r.mergeSha.slice(0, 7)}`)] }
+        : { ...x, audit: [...x.audit, stamp(`merge refused: ${r.error}`)] });
+      if (!r.ok) toast.error(r.error);
+    } finally { setBusy(false); }
   }
 
   async function submit() {
@@ -120,7 +172,7 @@ function DevStudioPage() {
     ["repoRead", "قراءة المستودع (Git)", "Repository read (Git)"],
     ["applyPatch", "تطبيق التعديل في فرع معزول", "Apply patch on isolated branch"],
     ["sandboxTests", "اختبارات وتحليل ثابت في بيئة معزولة", "Isolated sandbox tests & static analysis"],
-    ["deploy", "خط نشر منفصل", "Separate deploy pipeline"],
+    ["deploy", "نشر الإنتاج (لا واجهة متاحة)", "Production deploy (no API available)"],
     ["rollback", "التراجع", "Rollback"],
   ];
 
@@ -200,14 +252,24 @@ function DevStudioPage() {
                       </div>
                     </>
                   )}
+                  {cur.realDiff && (
+                    <div>
+                      <h3 className="font-semibold text-sm mb-1">{ar ? "الفرق الفعلي في المستودع" : "Actual repository diff"} <code className="text-xs">{cur.branch}</code></h3>
+                      {cur.realDiff.map((f) => <details key={f.filename} className="mb-1 rounded border border-border/40"><summary className="p-2 text-sm cursor-pointer">{f.status} {f.filename}</summary><pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40">{f.patch ?? "(binary/large)"}</pre></details>)}
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل الاختبارات" : "Test log"}</h3>
-                    <p className="text-sm text-muted-foreground">{ar ? "لم تُشغّل أي اختبارات: مشغّل الاختبارات المعزول غير متصل." : "No tests run: isolated test runner is not connected."}</p>
+                    {cur.checks ? (
+                      <ul className="text-sm">{cur.checks.runs.map((r) => <li key={r.url}><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> — {r.conclusion ?? (ar ? "قيد التشغيل" : "running")}</li>)}</ul>
+                    ) : <p className="text-sm text-muted-foreground">{caps.sandboxTests ? (ar ? "لم تُجلب نتائج بعد." : "No results fetched yet.") : (ar ? "لم تُشغّل أي اختبارات: مستودع GitHub غير متصل." : "No tests run: GitHub repository not connected.")}</p>}
+                    {cur.pr && <a className="text-xs underline" href={cur.pr.url} target="_blank" rel="noopener noreferrer">PR #{cur.pr.number}</a>}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" disabled={!caps.sandboxTests || !canTransition(cur.status, "testing")} title={ar ? "يتطلب مشغّل اختبارات معزول" : "Requires isolated test runner"}>{ar ? "شغّل الاختبارات (غير متصل)" : "Run tests (not connected)"}</Button>
-                    <Button variant="outline" disabled={!canTransition(cur.status, "approved")} onClick={() => move(cur, "approved", "admin approved")}>{ar ? "اعتماد" : "Approve"}</Button>
-                    <Button variant="outline" disabled={!caps.deploy || !canTransition(cur.status, "deployed")} title={ar ? "يتطلب خط نشر منفصل" : "Requires deploy pipeline"}>{ar ? "انشر (غير متصل)" : "Deploy (not connected)"}</Button>
+                    <Button variant="outline" disabled={busy || !caps.applyPatch || !cur.proposal || cur.status !== "proposed"} onClick={() => applyToBranch(cur)}>{caps.applyPatch ? (ar ? "طبّق على فرع وافتح PR" : "Apply to branch & open PR") : (ar ? "طبّق (GitHub غير متصل)" : "Apply (GitHub not connected)")}</Button>
+                    <Button variant="outline" disabled={busy || !cur.branch} onClick={() => refreshStatus(cur)}>{ar ? "حدّث الاختبارات و diff" : "Refresh checks & diff"}</Button>
+                    <Button variant="outline" disabled={busy || cur.status !== "needs_approval" || !cur.headSha} onClick={() => approve(cur)}>{ar ? "اعتماد صريح ودمج" : "Explicit approve & merge"}</Button>
+                    <Button variant="outline" disabled title={ar ? "لا توجد واجهة نشر متاحة للتطبيق" : "No deploy API available to the app"}>{ar ? "انشر (غير متاح)" : "Deploy (unavailable)"}</Button>
                     <Button variant="ghost" disabled={!canTransition(cur.status, "draft")} onClick={() => move(cur, "draft", "returned to draft")}>{ar ? "إرجاع لمسودة" : "Back to draft"}</Button>
                   </div>
                   <div>

@@ -27,4 +27,4 @@
 - Sandbox admin prices use per-admin, expiring development-only server drafts with no shared billing writes; shared configuration drives Live only, and Sandbox sync/enable/checkout remain blocked until durable isolated storage exists, preventing trial settings from altering production prices or entitlements.
 - PayPal webhook GET/HEAD explicitly return 405 with Allow: POST; only POST verifies notifications, so HTML rendering cannot be mistaken for a delivery or signature check.
 - Onboarding navigation passes clicked selections explicitly and advances only after a successful save; local UX tests intercept persistence rather than write to the shared backend.
-- AI Dev Studio proposals are untrusted: validated by `src/lib/dev-studio.ts` (forbidden paths, restricted status transitions); apply/test/deploy stay disabled until real adapters exist.
+- AI Dev Studio: proposals are untrusted and validated by `src/lib/dev-studio.ts`; repo access goes only through `src/lib/dev-studio-github.ts` (studio/* branches, safe paths, merge needs SHA-bound approval + green CI); deploy stays manual because the app has no publish API.
