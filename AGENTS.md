@@ -19,3 +19,5 @@
 - Paid checkout starts only when Stripe secret + webhook secret are configured (otherwise route to contact); Stripe webhooks verify signatures with Web Crypto (Workers-safe) and claim each event id once via a unique index before fulfilling.
 - Admin screens are gated in the UI by PageGate (am_i_admin) in addition to server-side admin checks and RLS, which remain the real boundary.
 - PayPal uses fetch-based server helpers, immutable consent price/remote-plan snapshots, and service-role-only atomic reservation/fulfillment RPCs; signed webhooks alone change paid access, sandbox never grants paid access, and checkout stays disabled until saved prices, credentials, webhook configuration, sync and explicit admin enablement are present. This prevents concurrent checkout and browser-return activation.
+- The E2E test-auth bypass is honoured only outside production builds and on localhost hosts (`test-bypass-guard.ts`), so leaked test secrets cannot open production accounts.
+- Database changes that need owner approval are staged in `db/proposed/` with a throwaway-Postgres test in `tests/db/`, because preview and the published site share one database.
