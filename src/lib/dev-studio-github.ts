@@ -29,7 +29,9 @@ const SAFE_SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 export function readGithubConfig(env: Record<string, string | undefined>): GithubConfig | null {
   const lovableKey = env.LOVABLE_API_KEY;
   const connectionKey = env.GITHUB_API_KEY;
-  const [owner, repo] = (env.STUDIO_GITHUB_REPO ?? "").split("/");
+  const parts = (env.STUDIO_GITHUB_REPO ?? "").split("/");
+  const [owner, repo] = parts;
+  if (parts.length !== 2 || parts.some((p) => p === "." || p === "..")) return null;
   if (!lovableKey || !connectionKey || !owner || !repo || !SAFE_SEGMENT.test(owner) || !SAFE_SEGMENT.test(repo)) return null;
   return { lovableKey, connectionKey, owner, repo };
 }
