@@ -71,6 +71,13 @@
       "when": 1792494290301,
       "tag": "0009_paypal_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792495256835,
+      "tag": "0010_paypal_safe_fulfillment",
+      "breakpoints": true
     }
   ]
 }
