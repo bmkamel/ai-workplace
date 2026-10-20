@@ -7,7 +7,16 @@ import { useLang } from "@/i18n/LanguageProvider";
 import bmkLogo from "@/assets/bmk-logo.png";
 
 export const Route = createFileRoute("/verify/$ref")({
-  head: () => ({ meta: [{ title: "Verify Certificate — BMK" }] }),
+  head: () => ({
+    meta: [
+      { title: "Verify Certificate — BMK | التحقق من الشهادة" },
+      { name: "description", content: "Verify the authenticity of a BMK career simulation certificate by its reference number. / تحقق من صحة شهادة BMK برقمها المرجعي." },
+      { property: "og:title", content: "Verify a BMK Certificate" },
+      { property: "og:description", content: "Check that a BMK certificate is genuine using its reference number." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: VerifyPage,
 });
 
