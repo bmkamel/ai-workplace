@@ -94,14 +94,17 @@ export const listMyPaypal = createServerFn({ method: "GET" }).middleware([requir
 export const reconcileMyPaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ consentId: z.string().uuid(), cancel: z.boolean().default(false) }).strict().parse(v)).handler(async ({ data, context }) => {
   const { data: c, error } = await context.supabase.from("subscription_consents").select("*").eq("id", data.consentId).eq("user_id", context.userId).single();
   if (error || !c?.gateway_subscription_id || !c.paypal_environment) throw new Error("Subscription not owned / الاشتراك غير موجود");
-  const { paypalApi, applyPaypalEvent } = await import("./paypal.server");
+  const { paypalApi } = await import("./paypal.server");
+  const { parseCustomId } = await import("./paypal");
+  const path = `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`;
+  const remote = await paypalApi(c.paypal_environment, path);
+  const owner = parseCustomId(remote.custom_id);
+  if (!owner || owner.userId !== context.userId || owner.consentId !== c.id || owner.billing !== c.billing || remote.plan_id !== c.paypal_plan_id) throw new Error("Subscription owner not verified");
   if (data.cancel) {
-    const remote = await paypalApi(c.paypal_environment, `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`);
-    if (remote.status !== "CANCELLED") await paypalApi(c.paypal_environment, `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}/cancel`, { reason: "Customer cancelled automatic renewal from BMK" }, `cancel-${c.id}`);
+    if (remote.status !== "CANCELLED") await paypalApi(c.paypal_environment, `${path}/cancel`, { reason: "Customer cancelled automatic renewal from BMK" }, `cancel-${c.id}`);
+    return { result: "cancel_requested" };
   }
-  const r = await paypalApi(c.paypal_environment, `/v1/billing/subscriptions/${encodeURIComponent(c.gateway_subscription_id)}`);
-  const kind = r.status === "CANCELLED" ? "cancel" : ["SUSPENDED", "EXPIRED"].includes(r.status) ? "deactivate" : "activate";
-  if (kind === "activate" && r.status !== "ACTIVE") return { result: "pending" };
-  const result = await applyPaypalEvent({ kind, eventId: `reconcile:${c.gateway_subscription_id}:${r.status}:${r.billing_info?.last_payment?.time ?? "none"}`, subscriptionId: c.gateway_subscription_id, ...(kind === "deactivate" ? { status: r.status === "EXPIRED" ? "expired" as const : "suspended" as const } : {}) } as any, c.paypal_environment);
-  return { result };
+  // Status checks never fabricate webhook events or grant access. Only signed
+  // webhook processing may fulfill or change the persisted paid subscription.
+  return { result: "pending" };
 });

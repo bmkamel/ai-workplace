@@ -20,7 +20,7 @@ export function PaypalSubscriptions() {
     setBusy(true);
     try {
       const r = await reconcile({ data: { consentId: id, cancel } });
-      toast.info(r.result === "pending" ? (ar ? "ننتظر تأكيد PayPal؛ لم يُفعّل الاشتراك." : "Awaiting PayPal confirmation; not activated.") : (ar ? "تم التحقق من حالة PayPal." : "PayPal status verified."));
+      toast.info(r.result === "cancel_requested" ? (ar ? "أُرسل إلغاء التجديد إلى PayPal؛ ننتظر إشعار التأكيد." : "Cancellation sent to PayPal; awaiting confirmation.") : (ar ? "تم فحص PayPal؛ تحديث الاشتراك يعتمد على إشعار الدفع المؤكد." : "PayPal checked; subscription updates require a verified payment notification."));
       await load();
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
