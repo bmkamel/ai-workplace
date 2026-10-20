@@ -53,4 +53,5 @@
 - [ ] BMK-015 provider key storage — owner decision (env secrets or managed encryption)
 - [x] Full platform audit report docs/full-platform-audit.md (read-only)
 - [x] PayPal sandbox/live credential separation (sandbox test still BLOCKED on owner keys)
-- [ ] AI Dev Studio: GitHub connection + STUDIO_GITHUB_REPO + durable audit tables BLOCKED on owner (docs/ai-development-studio-architecture.md)
+- [x] AI Dev Studio: GitHub connection linked + STUDIO_GITHUB_REPO set (20 Oct 2026); live read-only path verified
+- [ ] AI Dev Studio: first real end-to-end cycle (proposal → branch/PR → green CI → approved merge) not yet run; durable audit tables BLOCKED on owner (docs/ai-development-studio-architecture.md)

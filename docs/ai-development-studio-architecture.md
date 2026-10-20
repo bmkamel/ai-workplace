@@ -1,8 +1,8 @@
 # BMK AI Development Studio — Architecture & Status
 
-Date: 20 Oct 2026. Base commit read: `3832c86`. Route: `/admin/dev-studio` (admin only).
+Date: 20 Oct 2026 (updated same day after GitHub linking). Base commit read: `cd1959f`. Route: `/admin/dev-studio` (admin only).
 
-**Status:** this is not a Lovable replacement. No full end-to-end cycle has run yet: the GitHub connection is missing and there is no deploy API.
+**Status:** this is not a Lovable replacement. GitHub is now linked (connection "Bmkamel's GitHub API", gateway-backed, scopes `repo`/`workflow`) and `STUDIO_GITHUB_REPO=bmkamel/ai-workplace` is set. A live read-only check on 20 Oct 2026 confirmed the adapter reads the real repo (default branch `main`) and still refuses `.env` reads and default-branch writes. No full end-to-end cycle (proposal → PR → green CI → approved merge) has run yet, and there is no deploy API.
 
 ## Capabilities
 
@@ -13,10 +13,10 @@ Date: 20 Oct 2026. Base commit read: `3832c86`. Route: `/admin/dev-studio` (admi
 | AI plan + proposed files/diff/full content (`ai-gateway.server`) | yes | build/type only; no live AI call made in this round | live if `LOVABLE_API_KEY` present |
 | Rate/cost limits: shared daily AI limit + 20s per admin | yes | unit | live (burst map is per worker instance) |
 | Forbidden-path filter (env, supabase/, db/, migrations, payments/prices, .github, secrets, traversal) | yes | unit | live; enforced in proposal validation AND GitHub adapter |
-| Repo read/write via backend (GitHub REST through connector gateway) | yes (`src/lib/dev-studio-github.ts`) | unit with injected fetch (13) | **BLOCKED: no GitHub connection in workspace; `STUDIO_GITHUB_REPO` unset** |
-| Version control: studio/* branch, commit, PR, compare diff, commit author = connection, requester id in commit message | yes | unit (mocked) | BLOCKED as above |
-| Isolated runner (tests, typecheck, build, smoke) | uses existing `.github/workflows/qa-smoke.yml` on PRs: GitHub-hosted VM, no secrets, 15-min timeout | adapter reads check-runs (unit) | BLOCKED as above; never runs model code inside this server |
-| Explicit approval → merge | yes: typed `APPROVE` + approval bound to exact head SHA + green checks required, server re-checks | unit | BLOCKED as above |
+| Repo read/write via backend (GitHub REST through connector gateway) | yes (`src/lib/dev-studio-github.ts`) | unit with injected fetch (13) + live read-only check 20 Oct 2026 | **live** (connection linked, `STUDIO_GITHUB_REPO` set) |
+| Version control: studio/* branch, commit, PR, compare diff, commit author = connection, requester id in commit message | yes | unit (mocked); live read verified, live write not yet exercised | live, first real branch/PR still pending |
+| Isolated runner (tests, typecheck, build, smoke) | uses existing `.github/workflows/qa-smoke.yml` on PRs: GitHub-hosted VM, no secrets, 15-min timeout | adapter reads check-runs (unit) | live; runs on every PR; never runs model code inside this server |
+| Explicit approval → merge | yes: typed `APPROVE` + approval bound to exact head SHA + green checks required, server re-checks | unit | live; recommend branch protection requiring the QA check (owner step 3) |
 | Production deploy | no | — | **BLOCKED: the app has no publish API.** Merge to synced branch reaches Lovable via Git sync; publishing stays a manual owner action in Lovable |
 | Post-deploy smoke/health | no automated step | — | BLOCKED with deploy; manual: `tests/e2e/smoke_pages.py` against the live URL |
 | Rollback | design only | — | revert PR via the same branch/PR/approval flow + republish previous version in Lovable history |
@@ -42,8 +42,8 @@ Idempotency: an existing branch (422) is reused; an existing open PR is returned
 - **Supply chain via CI:** runs in GitHub Actions with no repository secrets used by `qa-smoke.yml`. Do not add secrets to that workflow.
 
 ## Owner setup to unblock
-1. Create a GitHub connection for the repo synced with this project: https://lovable.dev/connectors/github/connect?workspace=hEbaM4ikrWarpZRinjgA (least privilege: contents + pull requests + checks read on that one repo). Then link it to this project, which provides `GITHUB_API_KEY`.
-2. Add `STUDIO_GITHUB_REPO=owner/repo` in Project Settings → Secrets.
-3. Enable branch protection on the default branch requiring the `QA Smoke & Typecheck` check.
+1. ~~Create and link a GitHub connection~~ — done 20 Oct 2026 (existing workspace connection "Bmkamel's GitHub API" linked; provides `GITHUB_API_KEY`).
+2. ~~Add `STUDIO_GITHUB_REPO`~~ — done 20 Oct 2026 (`bmkamel/ai-workplace`).
+3. Enable branch protection on the default branch requiring the `QA Smoke & Typecheck` check (recommended; the Studio already refuses merge on red checks, protection stops bypasses outside the Studio).
 4. Approve durable tables for sessions/approvals/audit in an isolated backend (proposal to be staged in `db/proposed/`).
 5. Deploy remains manual in Lovable until an official publish API exists.
