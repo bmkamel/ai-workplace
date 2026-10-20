@@ -8533,6 +8533,20 @@ export type Database = {
         Returns: string
       }
       paypal_public_status: { Args: never; Returns: Json }
+      paypal_reserve_consent: {
+        Args: {
+          p_agent: string
+          p_billing: string
+          p_cleared: string[]
+          p_currency: string
+          p_environment: string
+          p_plan: string
+          p_price: number
+          p_terms: string
+          p_user: string
+        }
+        Returns: string
+      }
       paypal_save_prices: {
         Args: {
           p_currency: string
