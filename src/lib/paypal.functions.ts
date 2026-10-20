@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ConsentSchema, PricingInputSchema, buildCustomId, paypalReadiness, selectPaypalCheckout, validPaypalOrigin } from "./paypal";
 
@@ -19,35 +19,54 @@ export const getPaypalStatus = createServerFn({ method: "GET" }).handler(async (
   if (error) throw new Error("Settings unavailable");
   const s = z.object({ planCode: z.string(), environment: z.string(), configured: z.boolean(), enabled: z.boolean(), synced: z.boolean() }).parse(data);
   const { paypalCredentialsAvailable } = await import("./paypal.server");
-  return { ...s, ready: paypalCredentialsAvailable(s.environment) && s.enabled && s.synced, hasCredentials: paypalCredentialsAvailable(s.environment) };
+  const live = s.environment === "live";
+  return { ...s, configured: live && s.configured, enabled: live && s.enabled, synced: live && s.synced, ready: live && paypalCredentialsAvailable("live") && s.enabled && s.synced, hasCredentials: live && paypalCredentialsAvailable("live") };
 });
 
-export const getPaypalAdmin = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+const AdminEnvironmentSchema = z.object({ environment: z.enum(["sandbox", "live"]) }).strict();
+
+export const getPaypalAdmin = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => AdminEnvironmentSchema.parse(v)).handler(async ({ data, context }) => {
   await admin(context);
   const { paypalConfig, paypalCredentialsAvailable } = await import("./paypal.server");
+  if (data.environment === "sandbox") {
+    const { paypalSandboxDrafts } = await import("./paypal-sandbox-settings.server");
+    const draft = paypalSandboxDrafts.read(context.userId, getRequest().url);
+    const plan = draft ? { price_month_cents: draft.monthCents, price_year_cents: draft.yearCents, currency: draft.currency } : null;
+    return { settings: null, plan, hasCredentials: paypalCredentialsAvailable("sandbox"), reason: "not_synced" as const, storage: "development_draft" as const };
+  }
   const settings = await paypalConfig();
   const { data: plan, error } = await context.supabase.from("subscription_plans").select("price_month_cents,price_year_cents,currency").eq("code", "pro").single();
   if (error) throw new Error("Plan unavailable");
-  return { settings, plan, hasCredentials: paypalCredentialsAvailable(settings?.environment), reason: paypalReadiness(paypalCredentialsAvailable(settings?.environment), settings, plan) };
+  return { settings, plan, hasCredentials: paypalCredentialsAvailable("live"), reason: paypalReadiness(paypalCredentialsAvailable("live"), settings, plan), storage: "shared_live" as const };
 });
 
 export const savePaypalPrices = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => PricingInputSchema.extend({ environment: z.enum(["sandbox", "live"]) }).parse(v)).handler(async ({ data, context }) => {
   await admin(context);
+  if (data.environment === "sandbox") {
+    const { paypalSandboxDrafts } = await import("./paypal-sandbox-settings.server");
+    paypalSandboxDrafts.save(context.userId, getRequest().url, { monthCents: data.monthCents, yearCents: data.yearCents, currency: data.currency });
+    return { ok: true };
+  }
   const { error } = await context.supabase.rpc("paypal_save_prices", { p_month: data.monthCents, p_year: data.yearCents, p_currency: data.currency, p_environment: data.environment });
   if (error) throw new Error("Prices could not be saved / تعذر حفظ الأسعار");
   return { ok: true };
 });
 
-export const syncPaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+export const syncPaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => AdminEnvironmentSchema.parse(v)).handler(async ({ data, context }) => {
   await admin(context);
+  const { requireLivePaypalSettings } = await import("./paypal-sandbox-settings.server");
+  requireLivePaypalSettings(data.environment);
   const { syncPaypalPlans } = await import("./paypal.server");
   return syncPaypalPlans(context.userId);
 });
 
-export const enablePaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ enabled: z.boolean() }).strict().parse(v)).handler(async ({ data, context }) => {
+export const enablePaypal = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => AdminEnvironmentSchema.extend({ enabled: z.boolean() }).strict().parse(v)).handler(async ({ data, context }) => {
   await admin(context);
+  const { requireLivePaypalSettings } = await import("./paypal-sandbox-settings.server");
+  requireLivePaypalSettings(data.environment);
   const { paypalConfig, paypalCredentialsAvailable } = await import("./paypal.server");
   const s = await paypalConfig();
+  requireLivePaypalSettings(s?.environment);
   const { data: p } = await context.supabase.from("subscription_plans").select("*").eq("code", s?.plan_code ?? "pro").single();
   if (!s || (data.enabled && paypalReadiness(paypalCredentialsAvailable(s.environment), { ...s, enabled: true }, p) !== "ready")) throw new Error("Sync and credentials required / يلزم إعداد المفاتيح والمزامنة");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
