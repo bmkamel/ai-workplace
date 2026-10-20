@@ -4,7 +4,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const builder = { middleware: () => builder, inputValidator: () => builder, handler: (fn: unknown) => fn };
   return builder;
 } }));
-vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null }));
+vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null, getRequest: () => new Request("http://localhost:8080/admin/paypal") }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 const manage = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/paypal.server", () => ({ managePaypalConsent: manage }));
@@ -31,10 +31,22 @@ describe("PayPal server authorization", () => {
     rpc.mockResolvedValue({ data: true, error: { message: "unavailable" } });
     await expect(invoke(savePaypalPrices)).rejects.toThrow("Admin required");
   });
-  it("saves exactly the monthly, annual and currency values approved by an admin", async () => {
+  it("saves exactly the Live monthly, annual and currency values approved by an admin", async () => {
     rpc.mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ error: null });
+    expect(await invoke(savePaypalPrices, { monthCents: 1999, yearCents: 18000, currency: "EUR", environment: "live" })).toEqual({ ok: true });
+    expect(rpc).toHaveBeenLastCalledWith("paypal_save_prices", { p_month: 1999, p_year: 18000, p_currency: "EUR", p_environment: "live" });
+  });
+  it("saves Sandbox draft values without calling the shared price RPC", async () => {
+    rpc.mockResolvedValue({ data: true, error: null });
     expect(await invoke(savePaypalPrices, { monthCents: 1999, yearCents: 18000, currency: "EUR", environment: "sandbox" })).toEqual({ ok: true });
-    expect(rpc).toHaveBeenLastCalledWith("paypal_save_prices", { p_month: 1999, p_year: 18000, p_currency: "EUR", p_environment: "sandbox" });
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("am_i_admin");
+    expect(single).not.toHaveBeenCalled();
+  });
+  it.each([syncPaypal, enablePaypal])("rejects Sandbox sync/enable before loading shared settings or contacting PayPal", async (fn) => {
+    rpc.mockResolvedValue({ data: true, error: null });
+    await expect(invoke(fn, { environment: "sandbox", enabled: true })).rejects.toThrow("blocked");
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("am_i_admin");
+    expect(single).not.toHaveBeenCalled();
   });
   it("scopes consent lookup to the authenticated owner and rejects missing rows", async () => {
     single.mockResolvedValue({ data: null, error: null });
