@@ -18,6 +18,7 @@ export function buildStatsResponse(results: { modules: CountResult; agents: Coun
       modules: results.modules.count,
       ai_agents: results.agents.count,
       ai_skills: results.skills.count,
+      standards: ["IFRS", "IAS", "IPSAS", "ISA", "COSO", "GAAP"],
       version: "2.0",
       updated_at: new Date().toISOString(),
     },
