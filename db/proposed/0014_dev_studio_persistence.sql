@@ -23,7 +23,7 @@ CREATE TABLE public.studio_sessions (
 );
 CREATE INDEX studio_sessions_admin_created ON public.studio_sessions (admin_id, created_at DESC);
 GRANT SELECT ON public.studio_sessions TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.studio_sessions TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.studio_sessions TO service_role;
 ALTER TABLE public.studio_sessions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY studio_admin_reads_own_sessions ON public.studio_sessions
   FOR SELECT TO authenticated USING (admin_id = auth.uid() AND bmk_internal.has_role(auth.uid(), 'admin'::public.app_role));
