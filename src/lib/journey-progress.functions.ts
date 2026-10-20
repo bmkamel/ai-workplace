@@ -38,6 +38,10 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
         supabase.from("certificates").select("id").eq("user_id", userId).limit(1),
       ]);
 
+    for (const result of [cv, onboarding, interviews, contracts, offers, workspace, certs]) {
+      if (result.error) throw new Error(result.error.message);
+    }
+
     const ivRows = interviews.data ?? [];
     const ctRows = contracts.data ?? [];
     const offRows = offers.data ?? [];

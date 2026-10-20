@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, Plus, Trash2, Bot, Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
   listAgents,
@@ -15,7 +17,13 @@ import { TTSReader } from "@/components/tts/TTSReader";
 import { useTTS } from "@/lib/use-tts";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
-  head: () => ({ meta: [{ title: "BMK AI Assistant" }] }),
+  head: () => ({ meta: [
+    { title: "BMK AI Accounting Assistant | المساعد المحاسبي" },
+    { name: "description", content: "Private conversations with BMK accounting and career agents." },
+    { property: "og:title", content: "BMK AI Accounting Assistant" },
+    { property: "og:description", content: "Accounting guidance and career coaching in Arabic and English." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: AssistantPage,
 });
 
@@ -26,6 +34,15 @@ type Msg = { id: string; role: "user" | "assistant" | "system"; content: string;
 function AssistantPage() {
   const { lang } = useLang();
   const ar = lang === "ar";
+  const fetchAgents = useServerFn(listAgents);
+  const fetchConversations = useServerFn(listConversations);
+  const fetchConversation = useServerFn(getConversation);
+  const send = useServerFn(sendMessage);
+  const removeConversation = useServerFn(deleteConversation);
+  const [loadError, setLoadError] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const conversationRequest = useRef(0);
 
   const [agents, setAgents] = useState<Agent[]>([]);
   const [conversations, setConversations] = useState<Conv[]>([]);
@@ -49,38 +66,48 @@ function AssistantPage() {
 
   // initial load
   useEffect(() => {
+    let cancelled = false;
+    setInitialLoading(true); setLoadError(false);
     (async () => {
       try {
-        const [ag, cv] = await Promise.all([listAgents(), listConversations()]);
+        const [ag, cv] = await Promise.all([fetchAgents(), fetchConversations()]);
+        if (cancelled) return;
         setAgents(ag);
         setConversations(cv);
         if (!activeAgentId && ag.length) setActiveAgentId(ag[0].id);
       } catch (e) {
-        toast.error((e as Error).message);
-      }
+        if (!cancelled) { setLoadError(true); toast.error((e as Error).message); }
+      } finally { if (!cancelled) setInitialLoading(false); }
     })();
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
   async function openConversation(id: string) {
+    if (sending) return;
+    const request = ++conversationRequest.current;
     setLoadingConv(true);
     try {
-      const { conversation, messages: msgs } = await getConversation({ data: { conversationId: id } });
+      const { conversation, messages: msgs } = await fetchConversation({ data: { conversationId: id } });
+      if (request !== conversationRequest.current) return;
       setActiveConvId(conversation.id);
       if (conversation.agent_id) setActiveAgentId(conversation.agent_id);
       setMessages(msgs as Msg[]);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
-      setLoadingConv(false);
+      if (request === conversationRequest.current) setLoadingConv(false);
     }
   }
 
   function newChat() {
+    if (sending) return;
+    conversationRequest.current++;
+    setLoadingConv(false);
     setActiveConvId(null);
     setMessages([]);
     setInput("");
@@ -89,7 +116,7 @@ function AssistantPage() {
   async function removeConv(id: string) {
     if (!confirm(ar ? "حذف المحادثة؟" : "Delete this conversation?")) return;
     try {
-      await deleteConversation({ data: { conversationId: id } });
+      await removeConversation({ data: { conversationId: id } });
       setConversations((c) => c.filter((x) => x.id !== id));
       if (activeConvId === id) newChat();
     } catch (e) {
@@ -99,14 +126,14 @@ function AssistantPage() {
 
   async function onSend(e?: React.FormEvent) {
     e?.preventDefault();
-    if (!input.trim() || !activeAgentId || sending) return;
+    if (!input.trim() || !activeAgentId || sending || loadingConv) return;
     const text = input.trim();
     setInput("");
     const optimistic: Msg = { id: `tmp-${Date.now()}`, role: "user", content: text };
     setMessages((m) => [...m, optimistic]);
     setSending(true);
     try {
-      const res = await sendMessage({
+      const res = await send({
         data: { conversationId: activeConvId ?? undefined, agentId: activeAgentId, message: text },
       });
       setActiveConvId(res.conversationId);
@@ -115,11 +142,12 @@ function AssistantPage() {
         speak(res.message.content).catch(() => {});
       }
       // refresh sidebar
-      const cv = await listConversations();
+      const cv = await fetchConversations();
       setConversations(cv);
     } catch (e) {
       toast.error((e as Error).message);
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
+      setInput(text);
     } finally {
       setSending(false);
     }
@@ -193,7 +221,10 @@ function AssistantPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-12 gap-4 h-[78vh]">
+        {initialLoading && <p role="status" className="mb-4 text-sm text-muted-foreground">{ar ? "جارٍ تحميل المحادثات…" : "Loading conversations…"}</p>}
+        {loadError && <div role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذر تحميل المحادثات." : "Could not load conversations."}<Button variant="outline" className="ms-2" onClick={() => setRetry((v) => v + 1)}>{ar ? "إعادة المحاولة" : "Retry"}</Button></div>}
+        {!initialLoading && !loadError && !agents.length && <p className="mb-4 text-sm text-muted-foreground">{ar ? "لا يوجد وكلاء متاحون الآن." : "No agents are available right now."}</p>}
+        <div className="grid grid-cols-12 gap-4 md:h-[78vh]">
           {/* Sidebar */}
           <aside className="col-span-12 md:col-span-3 flex flex-col rounded-xl border border-border bg-card overflow-hidden">
             <button
@@ -210,7 +241,8 @@ function AssistantPage() {
               {agents.map((a) => (
                 <button
                   key={a.id}
-                  onClick={() => setActiveAgentId(a.id)}
+                  onClick={() => { if (!sending) setActiveAgentId(a.id); }}
+                  disabled={sending}
                   className={`w-full text-start text-sm rounded-md px-2 py-1.5 transition ${
                     activeAgentId === a.id ? "bg-primary/10 text-primary" : "hover:bg-muted/60"
                   }`}
@@ -252,7 +284,7 @@ function AssistantPage() {
           </aside>
 
           {/* Chat */}
-          <section className="col-span-12 md:col-span-9 flex flex-col rounded-xl border border-border bg-card overflow-hidden">
+          <section className="col-span-12 md:col-span-9 min-h-[65dvh] flex flex-col rounded-xl border border-border bg-card overflow-hidden">
             <header className="px-4 py-3 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-primary" />
@@ -322,10 +354,11 @@ function AssistantPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void onSend(); }
                 }}
+                maxLength={8000}
                 rows={2}
                 placeholder={ar ? "اكتب رسالتك..." : "Type your message..."}
                 className="flex-1 resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-                disabled={sending || !activeAgentId}
+                disabled={sending || loadingConv || !activeAgentId}
               />
               <button
                 type="button"
@@ -340,7 +373,7 @@ function AssistantPage() {
               </button>
               <button
                 type="submit"
-                disabled={sending || !input.trim() || !activeAgentId}
+                disabled={sending || loadingConv || !input.trim() || !activeAgentId}
                 className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium disabled:opacity-50 hover:opacity-90 flex items-center gap-1.5"
               >
                 <Send className="h-4 w-4" />

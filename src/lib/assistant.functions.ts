@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
+import { requireOwnedConversation } from "@/lib/record-ownership";
 
 /** List the signed-in user's conversations. */
 export const listConversations = createServerFn({ method: "POST" })
@@ -10,6 +11,7 @@ export const listConversations = createServerFn({ method: "POST" })
     const { data, error } = await context.supabase
       .from("assistant_conversations")
       .select("id,title,agent_id,updated_at,created_at")
+      .eq("user_id", context.userId)
       .order("updated_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
@@ -21,17 +23,12 @@ export const getConversation = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((d: { conversationId: string }) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: conv, error: ce } = await context.supabase
-      .from("assistant_conversations")
-      .select("id,title,agent_id,created_at,updated_at")
-      .eq("id", data.conversationId)
-      .maybeSingle();
-    if (ce) throw new Error(ce.message);
-    if (!conv) throw new Error("Conversation not found");
+    const conv = await requireOwnedConversation(context.supabase, context.userId, data.conversationId);
     const { data: msgs, error: me } = await context.supabase
       .from("assistant_messages")
       .select("id,role,content,created_at,model")
       .eq("conversation_id", data.conversationId)
+      .eq("user_id", context.userId)
       .order("created_at", { ascending: true });
     if (me) throw new Error(me.message);
     return { conversation: conv, messages: msgs ?? [] };
@@ -42,10 +39,12 @@ export const deleteConversation = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((d: { conversationId: string }) => z.object({ conversationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    await requireOwnedConversation(context.supabase, context.userId, data.conversationId);
     const { error } = await context.supabase
       .from("assistant_conversations")
       .delete()
-      .eq("id", data.conversationId);
+      .eq("id", data.conversationId)
+      .eq("user_id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -62,6 +61,9 @@ export const sendMessage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+
+    // Verify supplied parent before privileged reads, writes or billed AI work.
+    if (data.conversationId) await requireOwnedConversation(supabase, userId, data.conversationId);
 
     // Load agent config via admin client — system_prompt/persona are restricted columns
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -86,16 +88,20 @@ export const sendMessage = createServerFn({ method: "POST" })
       conversationId = created.id;
     } else {
       // bump updated_at
-      await supabase.from("assistant_conversations").update({ agent_id: agent.id }).eq("id", conversationId);
+      const { error } = await supabase.from("assistant_conversations").update({ agent_id: agent.id }).eq("id", conversationId).eq("user_id", userId);
+      if (error) throw new Error(error.message);
     }
 
     // Load prior messages (last 30) to keep token budget sane
-    const { data: prior } = await supabase
+    const { data: prior, error: historyError } = await supabase
       .from("assistant_messages")
       .select("role,content")
       .eq("conversation_id", conversationId)
-      .order("created_at", { ascending: true })
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
       .limit(30);
+
+    if (historyError) throw new Error(historyError.message);
 
     const systemPrompt =
       agent.system_prompt?.trim() ||
@@ -103,17 +109,19 @@ export const sendMessage = createServerFn({ method: "POST" })
 
     const messages: AIMessage[] = [
       { role: "system", content: systemPrompt },
-      ...((prior ?? []).map((m) => ({ role: m.role as AIMessage["role"], content: m.content }))),
+      ...((prior ?? []).reverse().filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role as AIMessage["role"], content: m.content }))),
       { role: "user", content: data.message },
     ];
 
     // Persist user message first
-    await supabase.from("assistant_messages").insert({
+    const { error: userMessageError } = await supabase.from("assistant_messages").insert({
       conversation_id: conversationId,
       user_id: userId,
       role: "user",
       content: data.message,
     });
+
+    if (userMessageError) throw new Error(userMessageError.message);
 
     // Call gateway
     const result = await aiChat({
@@ -121,6 +129,7 @@ export const sendMessage = createServerFn({ method: "POST" })
       model: agent.model ?? undefined,
       messages,
       temperature: 0.6,
+      userId, agentCode: agent.id, operation: "assistant_message",
     });
 
     // Persist assistant message
@@ -138,7 +147,8 @@ export const sendMessage = createServerFn({ method: "POST" })
     if (se) throw new Error(se.message);
 
     // Touch conversation
-    await supabase.from("assistant_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+    const { error: touchError } = await supabase.from("assistant_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("user_id", userId);
+    if (touchError) throw new Error(touchError.message);
 
     return {
       conversationId,

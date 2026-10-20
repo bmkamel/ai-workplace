@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
+import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -19,7 +20,13 @@ import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة التحكم — BMK" }] }),
+  head: () => ({ meta: [
+    { title: "BMK Learner Dashboard | لوحة المتدرب" },
+    { name: "description", content: "Your career target, current task, learning results and next step on BMK." },
+    { property: "og:title", content: "BMK Learner Dashboard" },
+    { property: "og:description", content: "Follow your personal accounting training journey." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Dashboard,
 });
 
@@ -40,18 +47,7 @@ function Dashboard() {
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const [points, setPoints] = useState<number>(0);
   const rpcAdmin = useIsRealAdmin();
-  // Remember admin access so the settings section never disappears while a
-  // role lookup is still loading or temporarily fails.
-  const [stickyAdmin, setStickyAdmin] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (localStorage.getItem("bmk:was-admin") === "1") setStickyAdmin(true);
-  }, []);
-  const isAdmin = rpcAdmin || roles.includes("admin") || stickyAdmin;
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (rpcAdmin || roles.includes("admin")) localStorage.setItem("bmk:was-admin", "1");
-  }, [rpcAdmin, roles]);
+  const isAdmin = rpcAdmin || roles.includes("admin");
 
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
@@ -145,6 +141,8 @@ function Dashboard() {
 
       </div>
 
+      <LearnerNextStep />
+
       {/* Beginners: one clear first step, before anything else */}
       {onboardingDone === false && (
         <div className="mb-6 rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/10 to-navy-deep p-5 sm:p-6">
@@ -184,10 +182,10 @@ function Dashboard() {
         )}
       </div>
 
-      {/* Permanent journey progress panel */}
-      <div className="mb-8">
+      {/* Quest details stay secondary until onboarding is complete. */}
+      {(onboardingDone || isAdmin || showAllTools) && <div className="mb-8">
         <JourneyProgressPanel />
-      </div>
+      </div>}
 
       {onboardingDone && (
         <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">

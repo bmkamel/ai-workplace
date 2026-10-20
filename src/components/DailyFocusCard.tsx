@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Flame, Target, ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import { Button } from "@/components/ui/button";
 import { useActivityStreak } from "@/hooks/use-activity-streak";
 
 type Task = { id: string; title: string; session_id: string | null; due_at: string | null };
@@ -13,13 +14,17 @@ export function DailyFocusCard() {
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const { streak, activeToday: doneToday } = useActivityStreak();
   const [task, setTask] = useState<Task | null>(null);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    setError(false); setLoaded(false);
     (async () => {
       const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
-      const [{ data: tasks }] = await Promise.all([
+      if (!u.user) throw new Error("Not signed in");
+      const [{ data: tasks, error: taskError }] = await Promise.all([
         supabase
           .from("work_tasks")
           .select("id,title,session_id,due_at")
@@ -28,10 +33,13 @@ export function DailyFocusCard() {
           .order("due_at", { ascending: true, nullsFirst: false })
           .limit(1),
       ]);
+      if (taskError) throw taskError;
+      if (cancelled) return;
       setTask(((tasks ?? [])[0] as Task) ?? null);
       setLoaded(true);
-    })();
-  }, []);
+    })().catch(() => { if (!cancelled) { setError(true); setLoaded(true); } });
+    return () => { cancelled = true; };
+  }, [retry]);
 
   return (
     <div className="grid gap-4 sm:grid-cols-[auto_1fr] rounded-2xl border border-gold/30 bg-card/50 p-5">
@@ -51,7 +59,7 @@ export function DailyFocusCard() {
             </span>
           )}
         </div>
-        {!loaded ? (
+        {error ? <div role="alert" className="mt-2 text-sm text-destructive">{ar ? "تعذر تحميل المهمة." : "Could not load your task."}<Button variant="outline" size="sm" className="ms-2" onClick={() => setRetry((v) => v + 1)}>{ar ? "إعادة" : "Retry"}</Button></div> : !loaded ? (
           <div className="h-6 mt-2 w-2/3 rounded bg-muted/40 animate-pulse" />
         ) : task ? (
           <>

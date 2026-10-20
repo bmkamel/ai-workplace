@@ -129,13 +129,7 @@ export function usePageVisibility() {
   return { rows, byPath, stateFor, isHidden, loading: isLoading };
 }
 
-const ADMIN_STICKY_KEY = "bmk:was-admin";
-
-/**
- * True admin flag, ignoring the preview toggle.
- * Falls back to the user_roles table (and a sticky local flag) so a transient
- * RPC failure never locks an admin out of the admin screens.
- */
+/** Server-validated role only; browser storage never grants admin UI access. */
 export function useIsRealAdmin() {
   const { data } = useQuery({
     queryKey: ["am-i-admin"],
@@ -154,12 +148,7 @@ export function useIsRealAdmin() {
     retry: 2,
   });
 
-  useEffect(() => {
-    if (data === true) localStorage.setItem(ADMIN_STICKY_KEY, "1");
-  }, [data]);
-
-  if (data !== undefined) return data;
-  return typeof window !== "undefined" && localStorage.getItem(ADMIN_STICKY_KEY) === "1";
+  return data === true;
 }
 
 /**

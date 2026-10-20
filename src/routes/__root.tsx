@@ -31,14 +31,14 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-gold font-display">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-cream">Page not found / الصفحة غير موجودة</h2>
         <p className="mt-2 text-sm text-cream/70">
-          The page you're looking for doesn't exist or has been moved.
+          The page you're looking for doesn't exist or has been moved. / الصفحة المطلوبة غير موجودة أو تغير رابطها.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
           >
-            Go home
+            Go home / الرئيسية
           </Link>
         </div>
       </div>
@@ -57,9 +57,9 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold text-cream">This page didn't load</h1>
+        <h1 className="text-xl font-semibold text-cream">This page didn't load / تعذر تحميل الصفحة</h1>
         <p className="mt-2 text-sm text-cream/70">
-          Something went wrong. Try again or head home.
+          Something went wrong. Try again or head home. / حدث خطأ؛ أعد المحاولة أو عد للرئيسية.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -69,13 +69,13 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
             }}
             className="inline-flex items-center rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep"
           >
-            Try again
+            Try again / إعادة المحاولة
           </button>
           <a
             href="/"
             className="inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-cream"
           >
-            Go home
+            Go home / الرئيسية
           </a>
         </div>
       </div>
@@ -100,16 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0c2340" },
-      {
-        property: "og:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/851d051e-5e9d-4449-955f-07d10d2a8834",
-      },
+
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -198,8 +189,12 @@ function RootComponent() {
       window.location.reload();
     };
     window.addEventListener("vite:preloadError", onPreloadError);
-    setTimeout(() => sessionStorage.removeItem("bmk:chunk-reload"), 10000);
-    return () => sub.subscription.unsubscribe();
+    const reloadTimer = setTimeout(() => sessionStorage.removeItem("bmk:chunk-reload"), 10000);
+    return () => {
+      sub.subscription.unsubscribe();
+      clearTimeout(reloadTimer);
+      window.removeEventListener("vite:preloadError", onPreloadError);
+    };
   }, [router, queryClient]);
 
   return (

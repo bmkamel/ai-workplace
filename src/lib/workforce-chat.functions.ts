@@ -24,7 +24,7 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z.object({
-      roleCode: z.string().min(2).max(8),
+      roleCode: z.string().transform((v) => v.toUpperCase()).refine((v) => Object.hasOwn(PERSONA, v), "Unknown executive role"),
       message: z.string().trim().min(1).max(4000),
       lang: z.enum(["ar", "en"]).default("ar"),
     }).parse(d),
@@ -40,15 +40,16 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
       .is("virtual_company_id", null)
       .maybeSingle();
 
-    const { data: existing } = await supabase
+    const { data: existing, error: historyError } = await supabase
       .from("workforce_chats")
       .select("id,messages")
       .eq("user_id", userId)
       .eq("role_code", role)
       .maybeSingle();
 
+    if (historyError) throw new Error(historyError.message);
     const history: AIMessage[] = Array.isArray(existing?.messages)
-      ? (existing!.messages as AIMessage[]).slice(-20)
+      ? (existing?.messages as AIMessage[]).filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-20)
       : [];
 
     const tone = PERSONA[role] ?? { en: "You are a senior executive.", ar: "أنت مدير تنفيذي كبير." };
@@ -62,7 +63,7 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
       { role: "user", content: data.message },
     ];
 
-    const result = await aiChat({ provider: "lovable", messages, temperature: 0.7 });
+    const result = await aiChat({ provider: "lovable", messages, temperature: 0.7, userId, agentCode: role, operation: "workforce_chat" });
 
     const newMessages: AIMessage[] = [
       ...history,
@@ -72,14 +73,16 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
 
 
     if (existing) {
-      await supabase.from("workforce_chats").update({ messages: newMessages }).eq("id", existing.id);
+      const { error } = await supabase.from("workforce_chats").update({ messages: newMessages }).eq("id", existing.id).eq("user_id", userId);
+      if (error) throw new Error(error.message);
     } else {
-      await supabase.from("workforce_chats").insert({
+      const { error } = await supabase.from("workforce_chats").insert({
         user_id: userId,
         role_code: role,
         persona_name: persona?.display_name ?? role,
         messages: newMessages,
       });
+      if (error) throw new Error(error.message);
     }
 
     return { reply: result.content, messages: newMessages };
@@ -87,13 +90,14 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
 
 export const getWorkforceChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ roleCode: z.string() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ roleCode: z.string().transform((v) => v.toUpperCase()).refine((v) => Object.hasOwn(PERSONA, v), "Unknown executive role") }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase
+    const { data: row, error } = await context.supabase
       .from("workforce_chats")
       .select("messages")
       .eq("user_id", context.userId)
       .eq("role_code", data.roleCode.toUpperCase())
       .maybeSingle();
+    if (error) throw new Error(error.message);
     return { messages: (row?.messages ?? []) as AIMessage[] };
   });

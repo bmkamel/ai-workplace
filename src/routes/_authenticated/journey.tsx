@@ -25,7 +25,13 @@ import { Button } from "@/components/ui/button";
 import { getJourneyProgress } from "@/lib/journey-progress.functions";
 
 export const Route = createFileRoute("/_authenticated/journey")({
-  head: () => ({ meta: [{ title: "رحلتك في BMK — Your Journey" }] }),
+  head: () => ({ meta: [
+    { title: "BMK Career Journey | رحلتك المهنية" },
+    { name: "description", content: "Your verified milestones from assessment to training, work tasks and certificates." },
+    { property: "og:title", content: "BMK Career Journey" },
+    { property: "og:description", content: "Follow your accounting career training milestones." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: JourneyPage,
 });
 
@@ -119,7 +125,7 @@ const STAGES: Stage[] = [
     whyAr: "تكسب خبرة عملية يومية موثّقة بدليل إنجاز",
     whyEn: "Earn evidence-backed daily work experience",
     rewardPts: 500,
-    cta: { to: "/dashboard", ar: "افتح لوحة التحكم", en: "Open dashboard" },
+    cta: { to: "/workspace", ar: "افتح المكتب الافتراضي", en: "Open workspace" },
     color: "from-indigo-400 to-violet-600",
   },
   {
@@ -145,7 +151,7 @@ function JourneyPage() {
   const [seen, setSeen] = useState<Record<string, boolean>>({});
 
   const fetchProgress = useServerFn(getJourneyProgress);
-  const { data: liveProgress } = useQuery({
+  const { data: liveProgress, isPending, isError, refetch } = useQuery({
     queryKey: ["journey-progress"],
     queryFn: () => fetchProgress(),
     refetchOnWindowFocus: true,
@@ -173,24 +179,9 @@ function JourneyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
-  // Merge: a stage counts as complete if the user actually finished it
-  // (from real DB events) OR has at least viewed it in the tour.
-  const completed = useMemo<Record<string, boolean>>(() => {
-    const merged: Record<string, boolean> = { ...seen };
-    if (liveProgress) {
-      for (const key of Object.keys(liveProgress)) {
-        if ((liveProgress as any)[key]) merged[key] = true;
-      }
-    }
-    return merged;
-  }, [seen, liveProgress]);
-
-  const totalXP = useMemo(
-    () => STAGES.filter((s) => completed[s.key]).reduce((sum, s) => sum + s.rewardPts, 0),
-    [completed],
-  );
-  const maxXP = STAGES.reduce((s, st) => s + st.rewardPts, 0);
-  const doneCount = STAGES.filter((s) => completed[s.key]).length;
+  // Only persisted milestones count; viewing the tour does not earn progress or XP.
+  const completed = liveProgress ?? {};
+  const doneCount = STAGES.filter((s) => completed[s.key as keyof typeof completed]).length;
   const progress = Math.round((doneCount / STAGES.length) * 100);
 
   const stage = STAGES[active];
@@ -229,16 +220,18 @@ function JourneyPage() {
         </div>
       </header>
 
-      {/* XP bar */}
+      {isPending && <p role="status" className="mb-4 text-sm text-muted-foreground">{ar ? "جارٍ تحميل تقدمك…" : "Loading your progress…"}</p>}
+      {isError && <div role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذر تحميل تقدمك." : "Could not load progress."} <Button variant="outline" onClick={() => refetch()}>{ar ? "إعادة المحاولة" : "Retry"}</Button></div>}
+      {/* Persisted milestones */}
       <div className="rounded-2xl border border-gold/20 bg-navy/60 p-4 mb-6 backdrop-blur">
         <div className="flex items-center justify-between mb-2 text-sm">
           <div className="flex items-center gap-2 text-cream">
             <Zap className="w-4 h-4 text-gold" />
-            <span className="font-medium">{ar ? "تقدّمك في الجولة" : "Tour progress"}</span>
+            <span className="font-medium">{ar ? "مراحل منجزة فعليًا" : "Completed milestones"}</span>
           </div>
           <div className="flex items-center gap-3 text-cream/80">
             <span className="inline-flex items-center gap-1">
-              <Star className="w-4 h-4 text-gold" /> {totalXP} / {maxXP} XP
+              <CheckCircle2 className="w-4 h-4 text-gold" /> {doneCount} / {STAGES.length}
             </span>
             <span className="text-gold font-semibold">{progress}%</span>
           </div>
@@ -257,7 +250,7 @@ function JourneyPage() {
           {STAGES.map((s, i) => {
             const SIcon = s.icon;
             const isActive = i === active;
-            const isSeen = !!completed[s.key];
+            const isSeen = !!completed[s.key as keyof typeof completed];
             const isDone = !!liveProgress?.[s.key as keyof typeof liveProgress];
             return (
               <button
