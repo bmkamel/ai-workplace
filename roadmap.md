@@ -1,5 +1,6 @@
 # Roadmap — growth batch
-- [ ] PayPal: admin prices, consent, verified subscriptions/cancellation/webhook, regression and browser checks (no publish).
+- [x] PayPal code: admin prices, immutable consent, guarded checkout, signed webhook with atomic fulfillment/reservation, cancellation; tested disabled admin/pricing RTL/LTR/mobile, unit regression and 13 public smoke pages; no publish.
+- [ ] PayPal live verification — blocked: Business REST credentials/webhook ID absent; endpoint not published, pricing remains hidden to visitors; live save/checkout/payment/cancellation/concurrency were not exercised.
 - [x] Independent final verification of c4f573de: all 33 diffs reviewed; 50 tests rerun; 17 authenticated desktop/mobile page checks and cross-user conversation-read denial verified; three minimal fixes; no publish
 - [ ] Complete adversarial verification of sensitive writes — blocked on isolated multi-user fixtures; this audit verified source ownership checks and live RLS metadata, not all writes
 - [x] Atomic journal posting: erp_post_journal_entry RPC (migration 0007) posts header+lines in one transaction with server-side ownership/balance validation; verified end-to-end in browser (entry_no 4, posted, 2 balanced lines) and unauthenticated calls rejected

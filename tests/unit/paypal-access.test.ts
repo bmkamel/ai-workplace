@@ -31,6 +31,11 @@ describe("PayPal server authorization", () => {
     rpc.mockResolvedValue({ data: true, error: { message: "unavailable" } });
     await expect(invoke(savePaypalPrices)).rejects.toThrow("Admin required");
   });
+  it("saves exactly the monthly, annual and currency values approved by an admin", async () => {
+    rpc.mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ error: null });
+    expect(await invoke(savePaypalPrices, { monthCents: 1999, yearCents: 18000, currency: "EUR", environment: "sandbox" })).toEqual({ ok: true });
+    expect(rpc).toHaveBeenLastCalledWith("paypal_save_prices", { p_month: 1999, p_year: 18000, p_currency: "EUR", p_environment: "sandbox" });
+  });
   it("scopes consent lookup to the authenticated owner and rejects missing rows", async () => {
     single.mockResolvedValue({ data: null, error: null });
     await expect(invoke(reconcileMyPaypal, { consentId: other, cancel: true })).rejects.toThrow("Subscription not owned");
