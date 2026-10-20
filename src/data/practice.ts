@@ -192,7 +192,7 @@ export const PRACTICE = {
     ar: "تدريب: إقفال نهاية الشهر", en: "Practice: Month-end close", article: "month-end-closing-checklist",
   },
   "procure-to-pay": {
-    ar: "تدريب: دورة الشراء إلى السداد", en: "Practice: Procure-to-pay cycle", article: null,
+    ar: "تدريب: دورة الشراء إلى السداد", en: "Practice: Procure-to-pay cycle", article: "procure-to-pay-cycle",
   },
 } as const;
 
