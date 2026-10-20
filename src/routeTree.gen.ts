@@ -151,6 +151,7 @@ import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminPageVisibilityRouteImport } from './routes/_authenticated/admin.page-visibility'
+import { Route as AuthenticatedAdminPaypalRouteImport } from './routes/_authenticated/admin.paypal'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
@@ -968,6 +969,12 @@ const AuthenticatedAdminPageVisibilityRoute =
     path: '/admin/page-visibility',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminPaypalRoute =
+  AuthenticatedAdminPaypalRouteImport.update({
+    id: '/admin/paypal',
+    path: '/admin/paypal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPermissionsRoute =
   AuthenticatedAdminPermissionsRouteImport.update({
     id: '/admin/permissions',
@@ -1376,6 +1383,7 @@ export interface FileRoutesByFullPath {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1562,6 +1570,7 @@ export interface FileRoutesByTo {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1753,6 +1762,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/_authenticated/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1944,6 +1954,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/page-visibility'
+    | '/admin/paypal'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -2130,6 +2141,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/page-visibility'
+    | '/admin/paypal'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -2320,6 +2332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/page-visibility'
+    | '/_authenticated/admin/paypal'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/seed-sectors'
@@ -3403,6 +3416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPageVisibilityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/paypal': {
+      id: '/_authenticated/admin/paypal'
+      path: '/admin/paypal'
+      fullPath: '/admin/paypal'
+      preLoaderRoute: typeof AuthenticatedAdminPaypalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/permissions': {
       id: '/_authenticated/admin/permissions'
       path: '/admin/permissions'
@@ -4049,6 +4069,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPageVisibilityRoute: typeof AuthenticatedAdminPageVisibilityRoute
+  AuthenticatedAdminPaypalRoute: typeof AuthenticatedAdminPaypalRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminSeedSectorsRoute: typeof AuthenticatedAdminSeedSectorsRoute
@@ -4179,6 +4200,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPageVisibilityRoute: AuthenticatedAdminPageVisibilityRoute,
+  AuthenticatedAdminPaypalRoute: AuthenticatedAdminPaypalRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminSeedSectorsRoute: AuthenticatedAdminSeedSectorsRoute,
