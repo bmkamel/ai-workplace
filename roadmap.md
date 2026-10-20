@@ -37,3 +37,11 @@
 - [x] BMK-008 /verify and /u safety tests; certificate row id removed from public verify
 - [ ] BMK-001 canonical project — BLOCKED: owner decision (see docs/phase1-stability-report.md)
 - [ ] BMK-003 certificate wording — BLOCKED: human review of claims
+
+## Phase 2 — integrations reliability (done in dev; see docs/phase2-integrations-report.md)
+- [x] BMK-010 price/plan matching (Stripe amount check, PayPal guard)
+- [x] BMK-017 mocked PayPal flow tests — sandbox BLOCKED (no credentials)
+- [x] BMK-005 AI cost null when unpriced — price table needs owner
+- [x] BMK-006 degraded-safe daily limit
+- [ ] BMK-007 gateway choice — owner decision
+- [ ] BMK-015 provider key storage — owner decision (env secrets or managed encryption)
