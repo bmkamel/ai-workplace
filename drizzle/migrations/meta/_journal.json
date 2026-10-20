@@ -64,6 +64,13 @@
       "when": 1792493393309,
       "tag": "0008_phase1_trust_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792494290301,
+      "tag": "0009_paypal_subscriptions",
+      "breakpoints": true
     }
   ]
 }

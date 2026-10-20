@@ -1,0 +1,159 @@
+/**
+ * Pure PayPal subscription rules (no network, no secrets) — shared by server
+ * functions, the webhook route and unit tests.
+ */
+import { z } from "zod";
+
+/** Bump whenever the checkout notice text changes; stored with every consent. */
+export const PAYPAL_TERMS_VERSION = "2026-10-20.v1";
+
+/** PayPal-supported currencies with two decimal places (SAR/AED/EGP are not supported by PayPal). */
+export const PAYPAL_CURRENCIES = [
+  "USD", "EUR", "GBP", "CAD", "AUD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK",
+  "SGD", "HKD", "NZD", "MXN", "BRL", "ILS", "MYR", "PHP", "THB",
+] as const;
+
+export const MAX_PRICE_CENTS = 10_000_000; // 100,000.00
+
+export const PricingInputSchema = z
+  .object({
+    monthCents: z.number().int().min(100).max(MAX_PRICE_CENTS),
+    yearCents: z.number().int().min(100).max(MAX_PRICE_CENTS),
+    currency: z.enum(PAYPAL_CURRENCIES),
+  })
+  .strict();
+export type PricingInput = z.infer<typeof PricingInputSchema>;
+
+/** Parse a user-typed amount ("19.99") into integer cents, or null when invalid. */
+export function amountToCents(raw: string): number | null {
+  const s = raw.trim();
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return null;
+  const [whole, frac = ""] = s.split(".");
+  return Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+}
+
+export function centsToAmount(cents: number): string {
+  return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+}
+
+export const ConsentSchema = z
+  .object({
+    billing: z.enum(["month", "year"]),
+    acceptedTerms: z.literal(true),
+    termsVersion: z.literal(PAYPAL_TERMS_VERSION),
+    origin: z.string().url().max(200),
+  })
+  .strict();
+export type ConsentInput = z.infer<typeof ConsentSchema>;
+
+export type PaypalSettingsRow = {
+  enabled: boolean;
+  plan_id_month: string | null;
+  plan_id_year: string | null;
+  synced_month_cents: number | null;
+  synced_year_cents: number | null;
+  synced_currency: string | null;
+};
+
+export type PlanPrices = { price_month_cents: number; price_year_cents: number; currency: string };
+
+export type ReadinessReason =
+  | "missing_credentials"
+  | "disabled"
+  | "not_synced"
+  | "price_changed"
+  | "ready";
+
+/**
+ * Checkout may start only when credentials exist, the admin enabled PayPal, and
+ * the PayPal billing plans were created for exactly the prices shown to users.
+ */
+export function paypalReadiness(
+  hasCredentials: boolean,
+  settings: PaypalSettingsRow | null,
+  plan: PlanPrices | null,
+): ReadinessReason {
+  if (!hasCredentials) return "missing_credentials";
+  if (!settings || !plan) return "not_synced";
+  if (!settings.plan_id_month || !settings.plan_id_year) return "not_synced";
+  if (
+    settings.synced_month_cents !== plan.price_month_cents ||
+    settings.synced_year_cents !== plan.price_year_cents ||
+    settings.synced_currency !== plan.currency
+  )
+    return "price_changed";
+  if (!settings.enabled) return "disabled";
+  return "ready";
+}
+
+/** custom_id sent to PayPal so webhooks can map the subscription to our user. */
+export function buildCustomId(userId: string, billing: "month" | "year", consentId: string) {
+  return `${userId}|${billing}|${consentId}`;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseCustomId(v: unknown): { userId: string; billing: "month" | "year"; consentId: string } | null {
+  if (typeof v !== "string") return null;
+  const [userId, billing, consentId] = v.split("|");
+  if (!UUID.test(userId ?? "") || !UUID.test(consentId ?? "")) return null;
+  if (billing !== "month" && billing !== "year") return null;
+  return { userId, billing, consentId };
+}
+
+export type PaypalAction =
+  | { kind: "activate"; eventId: string; subscriptionId: string }
+  | { kind: "payment"; eventId: string; subscriptionId: string; amountCents: number; currency: string }
+  | { kind: "cancel"; eventId: string; subscriptionId: string }
+  | { kind: "deactivate"; eventId: string; subscriptionId: string; status: "suspended" | "expired" }
+  | { kind: "ignore"; reason: string };
+
+type AnyObj = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : null);
+
+/**
+ * Map a *signature-verified* PayPal webhook event to an action. Activation is
+ * never trusted from the event alone: the handler re-reads the subscription
+ * from PayPal before granting anything.
+ */
+export function planPaypalEvent(event: unknown): PaypalAction {
+  const e = (event ?? {}) as AnyObj;
+  const eventId = str(e.id);
+  const type = str(e.event_type);
+  const r = (e.resource ?? {}) as AnyObj;
+  if (!eventId || !type) return { kind: "ignore", reason: "malformed" };
+
+  if (type.startsWith("BILLING.SUBSCRIPTION.")) {
+    const subscriptionId = str(r.id);
+    if (!subscriptionId) return { kind: "ignore", reason: "missing_subscription" };
+    if (type === "BILLING.SUBSCRIPTION.ACTIVATED") return { kind: "activate", eventId, subscriptionId };
+    if (type === "BILLING.SUBSCRIPTION.CANCELLED") return { kind: "cancel", eventId, subscriptionId };
+    if (type === "BILLING.SUBSCRIPTION.SUSPENDED") return { kind: "deactivate", eventId, subscriptionId, status: "suspended" };
+    if (type === "BILLING.SUBSCRIPTION.EXPIRED") return { kind: "deactivate", eventId, subscriptionId, status: "expired" };
+    return { kind: "ignore", reason: "unhandled_type" };
+  }
+
+  if (type === "PAYMENT.SALE.COMPLETED") {
+    const subscriptionId = str(r.billing_agreement_id);
+    const amount = (r.amount ?? {}) as AnyObj;
+    const cents = amountToCents(String(amount.total ?? ""));
+    const currency = str(amount.currency);
+    if (!subscriptionId || cents === null || !currency) return { kind: "ignore", reason: "missing_payment_fields" };
+    return { kind: "payment", eventId, subscriptionId, amountCents: cents, currency: currency.toUpperCase() };
+  }
+
+  return { kind: "ignore", reason: "unhandled_type" };
+}
+
+/** Verified subscription details from PayPal's API must match what we sold. */
+export function subscriptionMatches(
+  remote: { status?: unknown; plan_id?: unknown; custom_id?: unknown },
+  expectedPlanIds: { month: string | null; year: string | null },
+): { ok: true; userId: string; billing: "month" | "year"; consentId: string } | { ok: false; reason: string } {
+  if (remote.status !== "ACTIVE") return { ok: false, reason: "not_active" };
+  const custom = parseCustomId(remote.custom_id);
+  if (!custom) return { ok: false, reason: "bad_custom_id" };
+  const expected = custom.billing === "year" ? expectedPlanIds.year : expectedPlanIds.month;
+  if (!expected || remote.plan_id !== expected) return { ok: false, reason: "plan_mismatch" };
+  return { ok: true, ...custom };
+}
