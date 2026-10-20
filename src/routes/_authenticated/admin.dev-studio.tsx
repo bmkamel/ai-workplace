@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
@@ -86,11 +86,20 @@ function DevStudioPage() {
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [updates, setUpdates] = useState<StandardUpdate[]>([]);
+  const [repoInfo, setRepoInfo] = useState<RepoInfo | null>(null);
+  const [repoError, setRepoError] = useState<string | null>(null);
+  const repoFn = useServerFn(getStudioRepoInfo);
+
+  function refreshRepo() {
+    setRepoError(null);
+    repoFn().then((r) => { if (r.ok) setRepoInfo(r.info); else setRepoError(r.error); }).catch((e) => setRepoError((e as Error).message));
+  }
 
   useEffect(() => {
-    capsFn().then(setCaps).catch(() => setDenied(true));
+    capsFn().then((c) => { setCaps(c); if (c.applyPatch) refreshRepo(); }).catch(() => setDenied(true));
     setSessions(load<Session>(SESSIONS_KEY));
     setUpdates(load<StandardUpdate>(STANDARDS_KEY));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [capsFn]);
 
   const persist = (next: Session[]) => { setSessions(next); localStorage.setItem(SESSIONS_KEY, JSON.stringify(next.slice(0, 50))); };
