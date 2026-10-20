@@ -4,13 +4,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, type RepoInfo } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
   type StudioCapabilities,
   type StudioProposal,
+  type StudioReview,
   type StudioStatus,
+  type StandardsSummary,
 } from "@/lib/dev-studio";
 
 export const Route = createFileRoute("/_authenticated/admin/dev-studio")({
@@ -29,11 +31,13 @@ type Session = {
   injectionFlags: string[];
   error: string | null;
   audit: AuditEntry[];
+  grounded?: boolean;
   branch?: string;
   pr?: { number: number; url: string };
   headSha?: string;
   checks?: { state: string; runs: Array<{ name: string; conclusion: string | null; url: string }> };
   realDiff?: Array<{ filename: string; status: string; patch?: string }>;
+  aiReview?: { review: StudioReview; model: string; headSha: string };
   mergeSha?: string;
 };
 type StandardUpdate = {
@@ -44,6 +48,8 @@ type StandardUpdate = {
   publishedOn: string;
   effectiveOn: string;
   review: "new" | "under_review" | "approved_for_content" | "not_applicable";
+  notes?: string;
+  aiSummary?: StandardsSummary;
 };
 
 const SESSIONS_KEY = "bmk.devStudio.sessions.v1";
@@ -78,6 +84,9 @@ function DevStudioPage() {
   const applyFn = useServerFn(applyProposalToBranch);
   const statusFn = useServerFn(getBranchStatus);
   const mergeFn = useServerFn(approveAndMerge);
+  const reviewFn = useServerFn(reviewBranchWithAI);
+  const readFileFn = useServerFn(readRepoFile);
+  const [fileView, setFileView] = useState<{ path: string; content: string | null } | null>(null);
   const [caps, setCaps] = useState<StudioCapabilities | null>(null);
   const [denied, setDenied] = useState(false);
   const [tab, setTab] = useState<"studio" | "standards">("studio");
@@ -154,6 +163,27 @@ function DevStudioPage() {
     } finally { setBusy(false); }
   }
 
+  async function aiReview(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await reviewFn({ data: { branch: s.branch, lang } });
+      patch(s.id, (x) => r.ok
+        ? { ...x, aiReview: { review: r.review, model: r.model, headSha: r.headSha }, audit: [...x.audit, stamp(`AI advisory review (${r.model}): ${r.review.recommendation}`)] }
+        : { ...x, audit: [...x.audit, stamp(`AI review failed: ${r.error}`)] });
+      if (!r.ok) toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function viewFile(path: string) {
+    setBusy(true);
+    try {
+      const r = await readFileFn({ data: { path } });
+      if (r.ok) setFileView({ path, content: r.content });
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
   async function submit() {
     const id = crypto.randomUUID();
     const base: Session = { id, prompt, status: "draft", createdAt: new Date().toISOString(), proposal: null, blockedFiles: [], injectionFlags: [], error: null, audit: [stamp("request created")] };
@@ -162,7 +192,7 @@ function DevStudioPage() {
     try {
       const r = await proposeFn({ data: { prompt, lang } });
       const upd: Session = r.ok
-        ? { ...base, status: r.proposal.refused ? "failed" : "proposed", proposal: r.proposal, blockedFiles: r.blockedFiles, injectionFlags: r.injectionFlags, audit: [...base.audit, stamp(r.proposal.refused ? "AI refused request" : `AI proposal generated (${r.model})`), ...(r.blockedFiles.length ? [stamp(`blocked forbidden paths: ${r.blockedFiles.join(", ")}`)] : [])] }
+        ? { ...base, status: r.proposal.refused ? "failed" : "proposed", proposal: r.proposal, blockedFiles: r.blockedFiles, injectionFlags: r.injectionFlags, grounded: r.grounded, audit: [...base.audit, stamp(r.proposal.refused ? "AI refused request" : `AI proposal generated (${r.model}${r.grounded ? ", grounded in repo files" : ", ungrounded"})`), ...(r.blockedFiles.length ? [stamp(`blocked forbidden paths: ${r.blockedFiles.join(", ")}`)] : [])] }
         : { ...base, status: "failed", error: r.error, audit: [...base.audit, stamp(`failed: ${r.error}`)] };
       list = list.map((x) => (x.id === id ? upd : x));
       persist(list);
@@ -277,9 +307,22 @@ function DevStudioPage() {
                           <details key={f.path} className="mb-2 rounded border border-border/40">
                             <summary className="cursor-pointer p-2 text-sm"><code>{f.action}</code> {f.path} — {f.summary}</summary>
                             <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 whitespace-pre">{f.diff || (ar ? "(لا diff)" : "(no diff)")}</pre>
+                            {caps.repoRead && f.action !== "create" && (
+                              <div className="p-2 pt-0">
+                                <Button variant="ghost" size="sm" disabled={busy} onClick={() => viewFile(f.path)}>{ar ? "عرض الملف الحالي من المستودع" : "View current file from repo"}</Button>
+                              </div>
+                            )}
                           </details>
                         ))}
-                        <p className="text-xs text-muted-foreground">{ar ? "الـ diff مقترح دون قراءة المستودع وقد لا يطابق الملفات الحالية." : "Diffs are proposed without reading the repository and may not match current files."}</p>
+                        {fileView && (
+                          <details open className="mb-2 rounded border border-primary/40">
+                            <summary className="cursor-pointer p-2 text-sm font-semibold">{ar ? "الملف الحالي:" : "Current file:"} {fileView.path}</summary>
+                            <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 whitespace-pre max-h-96">{fileView.content ?? (ar ? "(الملف غير موجود في الفرع الافتراضي)" : "(file not found on default branch)")}</pre>
+                          </details>
+                        )}
+                        <p className="text-xs text-muted-foreground">{cur.grounded
+                          ? (ar ? "هذه المقترحات رُوجعت مقابل محتوى المستودع الفعلي (تمريرتان)." : "These proposals were refined against the actual repository contents (two passes).")
+                          : (ar ? "الـ diff مقترح دون قراءة المستودع وقد لا يطابق الملفات الحالية." : "Diffs are proposed without reading the repository and may not match current files.")}</p>
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div><h3 className="font-semibold text-sm mb-1">{ar ? "الاختبارات المقترحة" : "Suggested tests"}</h3><ul className="list-disc ps-5 text-sm">{cur.proposal.tests.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
@@ -293,6 +336,15 @@ function DevStudioPage() {
                       {cur.realDiff.map((f) => <details key={f.filename} className="mb-1 rounded border border-border/40"><summary className="p-2 text-sm cursor-pointer">{f.status} {f.filename}</summary><pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40">{f.patch ?? "(binary/large)"}</pre></details>)}
                     </div>
                   )}
+                  {cur.aiReview && (
+                    <div className="rounded border border-border/40 p-3 space-y-2">
+                      <h3 className="font-semibold text-sm">{ar ? "مراجعة الذكاء الاصطناعي (استشارية فقط — لا تعتمد ولا تدمج)" : "AI review (advisory only — never approves or merges)"} <code className="text-xs">@ {cur.aiReview.headSha.slice(0, 7)}</code></h3>
+                      <p className="text-sm">{cur.aiReview.review.summary}</p>
+                      <p className="text-sm"><span className="text-muted-foreground">{ar ? "التوصية:" : "Recommendation:"}</span> <span className="font-semibold">{cur.aiReview.review.recommendation}</span></p>
+                      {cur.aiReview.review.risks.length > 0 && <ul className="list-disc ps-5 text-sm">{cur.aiReview.review.risks.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+                      {cur.aiReview.review.notes.length > 0 && <ul className="list-disc ps-5 text-xs text-muted-foreground">{cur.aiReview.review.notes.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل الاختبارات" : "Test log"}</h3>
                     {cur.checks ? (
@@ -303,6 +355,7 @@ function DevStudioPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" disabled={busy || !caps.applyPatch || !cur.proposal || cur.status !== "proposed"} onClick={() => applyToBranch(cur)}>{caps.applyPatch ? (ar ? "طبّق على فرع وافتح PR" : "Apply to branch & open PR") : (ar ? "طبّق (GitHub غير متصل)" : "Apply (GitHub not connected)")}</Button>
                     <Button variant="outline" disabled={busy || !cur.branch} onClick={() => refreshStatus(cur)}>{ar ? "حدّث الاختبارات و diff" : "Refresh checks & diff"}</Button>
+                    <Button variant="outline" disabled={busy || !cur.branch || !caps.ai} onClick={() => aiReview(cur)}>{ar ? "مراجعة AI للـ diff الفعلي" : "AI review of real diff"}</Button>
                     <Button variant="outline" disabled={busy || cur.status !== "needs_approval" || !cur.headSha} onClick={() => approve(cur)}>{ar ? "اعتماد صريح ودمج" : "Explicit approve & merge"}</Button>
                     <Button variant="outline" disabled title={ar ? "لا توجد واجهة نشر متاحة للتطبيق" : "No deploy API available to the app"}>{ar ? "انشر (غير متاح)" : "Deploy (unavailable)"}</Button>
                     <Button variant="ghost" disabled={!canTransition(cur.status, "draft")} onClick={() => move(cur, "draft", "returned to draft")}>{ar ? "إرجاع لمسودة" : "Back to draft"}</Button>
@@ -325,33 +378,60 @@ function DevStudioPage() {
 }
 
 function StandardsMonitor({ ar, updates, onChange }: { ar: boolean; updates: StandardUpdate[]; onChange: (u: StandardUpdate[]) => void }) {
-  const [form, setForm] = useState<Omit<StandardUpdate, "id">>({ body: "IFRS", title: "", url: "", publishedOn: "", effectiveOn: "", review: "new" });
+  const [form, setForm] = useState<Omit<StandardUpdate, "id">>({ body: "IFRS", title: "", url: "", publishedOn: "", effectiveOn: "", review: "new", notes: "" });
+  const [summarizing, setSummarizing] = useState<string | null>(null);
+  const summariseFn = useServerFn(summariseStandardUpdate);
   const validUrl = /^https:\/\/(www\.)?(ifrs\.org|ipsasb\.org|ifac\.org)\//.test(form.url);
   const reviewLabel: Record<StandardUpdate["review"], [string, string]> = {
     new: ["جديد", "New"], under_review: ["قيد المراجعة", "Under review"], approved_for_content: ["معتمد لتحديث المحتوى", "Approved for content"], not_applicable: ["غير منطبق", "Not applicable"],
   };
+
+  async function summarise(u: StandardUpdate) {
+    if (!u.notes || u.notes.trim().length < 20) { toast.error(ar ? "أضف ملاحظاتك عن التحديث أولًا (20 حرفًا على الأقل) — الذكاء يلخّص ما تقدمه أنت فقط" : "Add your notes about the update first (20+ chars) — AI summarises only what you provide"); return; }
+    setSummarizing(u.id);
+    try {
+      const r = await summariseFn({ data: { body: u.body, title: u.title, url: u.url, notes: u.notes } });
+      if (r.ok) onChange(updates.map((x) => x.id === u.id ? { ...x, aiSummary: r.summary } : x));
+      else toast.error(r.error);
+    } finally { setSummarizing(null); }
+  }
+
   return (
     <section className="space-y-4">
       <div className="card-elevated p-4">
         <h2 className="font-semibold mb-2">{ar ? "المصادر الرسمية" : "Official sources"}</h2>
         <ul className="text-sm space-y-1">{OFFICIAL_SOURCES.map((s) => <li key={s.url}><span className="font-semibold">{s.body}</span> — <a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul>
-        <p className="text-xs text-muted-foreground mt-2">{ar ? "لا يوجد جلب تلقائي بعد. سجّل التحديثات يدويًا بعنوان ورابط فقط، دون نسخ نصوص محمية. لا يتغير أي منطق محاسبي دون اعتماد." : "No automatic fetching yet. Log updates manually with a title and link only, without copying protected text. No accounting logic changes without approval."}</p>
+        <p className="text-xs text-muted-foreground mt-2">{ar ? "لا يوجد جلب تلقائي. سجّل التحديثات يدويًا بعنوان ورابط وملاحظاتك؛ يمكن للذكاء الاصطناعي تلخيص ملاحظاتك فقط (بدون وصول للويب ودون اختراع أحكام). لا يتغير أي منطق محاسبي دون اعتماد." : "No automatic fetching. Log updates manually with a title, link and your notes; AI can summarise your notes only (no web access, no invented provisions). No accounting logic changes without approval."}</p>
       </div>
-      <form className="card-elevated p-4 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!validUrl || !form.title.trim()) { toast.error(ar ? "أدخل عنوانًا ورابطًا رسميًا" : "Enter a title and an official link"); return; } onChange([{ ...form, id: crypto.randomUUID() }, ...updates]); setForm({ ...form, title: "", url: "", publishedOn: "", effectiveOn: "" }); }}>
+      <form className="card-elevated p-4 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!validUrl || !form.title.trim()) { toast.error(ar ? "أدخل عنوانًا ورابطًا رسميًا" : "Enter a title and an official link"); return; } onChange([{ ...form, id: crypto.randomUUID() }, ...updates]); setForm({ ...form, title: "", url: "", publishedOn: "", effectiveOn: "", notes: "" }); }}>
         <select aria-label={ar ? "الجهة" : "Body"} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value as StandardUpdate["body"] })} className="rounded border border-border bg-background p-2 text-sm"><option>IFRS</option><option>IPSAS</option></select>
         <input aria-label={ar ? "العنوان" : "Title"} maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={ar ? "العنوان" : "Title"} className="rounded border border-border bg-background p-2 text-sm" />
         <input aria-label={ar ? "الرابط الرسمي" : "Official URL"} dir="ltr" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://www.ifrs.org/..." className="rounded border border-border bg-background p-2 text-sm" />
         <label className="text-xs">{ar ? "تاريخ النشر" : "Published"}<input type="date" value={form.publishedOn} onChange={(e) => setForm({ ...form, publishedOn: e.target.value })} className="block w-full rounded border border-border bg-background p-2 text-sm" /></label>
         <label className="text-xs">{ar ? "تاريخ النفاذ" : "Effective"}<input type="date" value={form.effectiveOn} onChange={(e) => setForm({ ...form, effectiveOn: e.target.value })} className="block w-full rounded border border-border bg-background p-2 text-sm" /></label>
+        <textarea aria-label={ar ? "ملاحظاتك عن التحديث" : "Your notes about the update"} maxLength={4000} value={form.notes ?? ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={ar ? "ملاحظاتك باختصار عن مضمون التحديث (تُستخدم لتلخيص AI لاحقًا)" : "Your short notes on what the update says (used later for AI summary)"} className="rounded border border-border bg-background p-2 text-sm sm:col-span-2" rows={3} />
         <Button type="submit" className="self-end">{ar ? "تسجيل التحديث" : "Log update"}</Button>
       </form>
       <div className="card-elevated p-4 overflow-x-auto">
         <h2 className="font-semibold mb-2">{ar ? "السجل (هذا المتصفح فقط)" : "Log (this browser only)"}</h2>
         {updates.length === 0 ? <p className="text-sm text-muted-foreground">{ar ? "لا تحديثات مسجلة." : "No updates logged."}</p> : (
-          <table className="w-full text-sm"><thead><tr className="text-start"><th className="text-start">{ar ? "الجهة" : "Body"}</th><th className="text-start">{ar ? "العنوان" : "Title"}</th><th className="text-start">{ar ? "النشر" : "Published"}</th><th className="text-start">{ar ? "النفاذ" : "Effective"}</th><th className="text-start">{ar ? "المراجعة" : "Review"}</th></tr></thead>
+          <table className="w-full text-sm"><thead><tr className="text-start"><th className="text-start">{ar ? "الجهة" : "Body"}</th><th className="text-start">{ar ? "العنوان" : "Title"}</th><th className="text-start">{ar ? "النشر" : "Published"}</th><th className="text-start">{ar ? "النفاذ" : "Effective"}</th><th className="text-start">{ar ? "المراجعة" : "Review"}</th><th className="text-start">{ar ? "ملخص AI" : "AI summary"}</th></tr></thead>
             <tbody>{updates.map((u) => (
               <tr key={u.id} className="border-t border-border/40"><td>{u.body}</td><td><a className="underline" href={u.url} target="_blank" rel="noopener noreferrer">{u.title}</a></td><td>{u.publishedOn || "—"}</td><td>{u.effectiveOn || "—"}</td>
-                <td><select aria-label={ar ? "حالة المراجعة" : "Review status"} value={u.review} onChange={(e) => onChange(updates.map((x) => x.id === u.id ? { ...x, review: e.target.value as StandardUpdate["review"] } : x))} className="rounded border border-border bg-background p-1 text-xs">{(Object.keys(reviewLabel) as StandardUpdate["review"][]).map((k) => <option key={k} value={k}>{ar ? reviewLabel[k][0] : reviewLabel[k][1]}</option>)}</select></td></tr>
+                <td><select aria-label={ar ? "حالة المراجعة" : "Review status"} value={u.review} onChange={(e) => onChange(updates.map((x) => x.id === u.id ? { ...x, review: e.target.value as StandardUpdate["review"] } : x))} className="rounded border border-border bg-background p-1 text-xs">{(Object.keys(reviewLabel) as StandardUpdate["review"][]).map((k) => <option key={k} value={k}>{ar ? reviewLabel[k][0] : reviewLabel[k][1]}</option>)}</select></td>
+                <td className="max-w-xs">
+                  {u.aiSummary ? (
+                    <details><summary className="cursor-pointer text-xs underline">{ar ? "عرض الملخص" : "View summary"}</summary>
+                      <div className="text-xs space-y-1 p-1">
+                        <p>{ar ? u.aiSummary.summaryAr : u.aiSummary.summaryEn}</p>
+                        {u.aiSummary.impactAreas.length > 0 && <p><span className="text-muted-foreground">{ar ? "مجالات التأثير: " : "Impact areas: "}</span>{u.aiSummary.impactAreas.join("، ")}</p>}
+                        {u.aiSummary.suggestedActions.length > 0 && <ul className="list-disc ps-4">{u.aiSummary.suggestedActions.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+                      </div>
+                    </details>
+                  ) : (
+                    <Button variant="ghost" size="sm" disabled={summarizing === u.id} onClick={() => summarise(u)}>{summarizing === u.id ? (ar ? "جارٍ التلخيص…" : "Summarising…") : (ar ? "لخّص ملاحظاتي" : "Summarise my notes")}</Button>
+                  )}
+                </td></tr>
             ))}</tbody></table>
         )}
       </div>

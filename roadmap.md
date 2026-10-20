@@ -54,4 +54,7 @@
 - [x] Full platform audit report docs/full-platform-audit.md (read-only)
 - [x] PayPal sandbox/live credential separation (sandbox test still BLOCKED on owner keys)
 - [x] AI Dev Studio: GitHub connection linked + STUDIO_GITHUB_REPO set (20 Oct 2026); live read-only path verified
-- [ ] AI Dev Studio: first real end-to-end cycle (proposal → branch/PR → green CI → approved merge) not yet run; durable audit tables BLOCKED on owner (docs/ai-development-studio-architecture.md)
+- [x] AI Dev Studio: first real cycle run — PR #1 (studio/docs-status-20261020) green CI (qa ✅, e2e skipped w/o secrets); awaiting owner review/approval, NOT merged
+- [x] AI Dev Studio capabilities (20 Oct 2026): repo-grounded two-pass proposals, view-current-file, advisory AI diff review, bilingual IFRS/IPSAS notes summariser; 199/199 unit tests
+- [ ] AI Dev Studio: durable session/audit/standards tables — db/proposed/0014_dev_studio_persistence.sql tested 15/15 on disposable local DB; BLOCKED on owner approval to apply
+- [ ] AI Dev Studio: approve/merge PR #1 from the studio page after owner reviews the diff; production publish stays manual
