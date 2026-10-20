@@ -84,8 +84,9 @@ export async function syncPaypalPlans(userId: string) {
   const seed = `bmk-${s.environment}-${s.updated_at}`;
   const product = s.product_id ? { id: s.product_id } : await paypalApi(s.environment, "/v1/catalogs/products", { name: "BMK Professional Subscription", type: "SERVICE", category: "EDUCATIONAL_AND_TEXTBOOKS" }, `${seed}-product`);
   const productId = z.string().min(1).parse(product.id);
+  const environment = s.environment;
   async function create(billing: "month" | "year", cents: number) {
-    const plan = await paypalApi(s.environment, "/v1/billing/plans", {
+    const plan = await paypalApi(environment, "/v1/billing/plans", {
       product_id: productId, name: `BMK ${billing} ${centsToAmount(cents)} ${p?.currency}`, status: "ACTIVE",
       billing_cycles: [{ frequency: { interval_unit: billing === "month" ? "MONTH" : "YEAR", interval_count: 1 }, tenure_type: "REGULAR", sequence: 1, total_cycles: 0, pricing_scheme: { fixed_price: { value: centsToAmount(cents), currency_code: p?.currency } } }],
       payment_preferences: { auto_bill_outstanding: false, payment_failure_threshold: 1 },
