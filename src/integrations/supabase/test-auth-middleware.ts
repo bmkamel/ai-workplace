@@ -25,6 +25,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { createClient, type User } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { isTestBypassAllowed } from "./test-bypass-guard";
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
@@ -64,12 +65,17 @@ export const requireAuthOrTest = createMiddleware({ type: "function" }).server(a
     throw new Error("Unauthorized: No request headers available");
   }
 
-  // ── Test Mode bypass ───────────────────────────────────────────────
-  const testToken = process.env.BMK_TEST_MODE_TOKEN;
+  // ── Test Mode bypass (never in production builds or on non-local hosts) ──
   const testUserId = process.env.BMK_TEST_USER_ID;
-  const presented = request.headers.get("x-bmk-test-token");
+  const bypass = isTestBypassAllowed({
+    nodeEnv: process.env.NODE_ENV,
+    requestUrl: request.url,
+    token: process.env.BMK_TEST_MODE_TOKEN,
+    userId: testUserId,
+    presented: request.headers.get("x-bmk-test-token"),
+  });
 
-  if (testToken && testUserId && presented && presented === testToken) {
+  if (bypass && testUserId) {
     const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!SERVICE_KEY) {
       throw new Error("Test mode requires SUPABASE_SERVICE_ROLE_KEY on the server");
