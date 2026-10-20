@@ -86,6 +86,8 @@ async def main():
             if err:
                 failures.append(row)
             print(("FAIL " if err else "PASS "), path, "—", err or "ok")
+            for ce in console_errors[:5]:
+                print("     console:", ce[:300])
             await page.close()
 
         await browser.close()
