@@ -26,7 +26,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: TypeScript typecheck
-        run: bunx tsgo --noEmit
+        run: bunx @typescript/native-preview --noEmit
 
       - name: Unit tests
         run: bun run test:unit
@@ -44,6 +44,10 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Start dev server
+        env:
+          # قيمتان علنيتان (publishable) تُشحنان للمتصفح أصلًا — ليستا سرًّا.
+          VITE_SUPABASE_URL: https://rzobfxuqxnqwlkbejtum.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_PJVD-r4K50_rFC7kakLqtQ_fU06s4ZI
         run: |
           bun run dev > /tmp/devserver.log 2>&1 &
           echo $! > /tmp/devserver.pid
