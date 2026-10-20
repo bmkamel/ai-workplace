@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStudioAdmin, buildGroundingContext, burstAllowed, canTransition, checkPrompt, isForbiddenPath, MAX_GROUND_FILE_CHARS, MAX_GROUND_TOTAL_CHARS, STANDARDS_URL_RE, validateProposal, validateReview, validateStandardsSummary } from "@/lib/dev-studio";
+import { assertStudioAdmin, buildGroundingContext, burstAllowed, canTransition, checkPrompt, isForbiddenPath, MAX_GROUND_FILE_CHARS, MAX_GROUND_TOTAL_CHARS, STANDARDS_URL_RE, validateProposal, validateReview, validateStandardsSummary, validateComment } from "@/lib/dev-studio";
 
 const rpc = (data: unknown, error: unknown = null) => ({ rpc: async () => ({ data, error }) });
 
@@ -79,4 +79,13 @@ describe("standards summary validation", () => {
     expect(STANDARDS_URL_RE.test("https://example.com/ifrs")).toBe(false);
     expect(STANDARDS_URL_RE.test("http://www.ifrs.org/x")).toBe(false);
   });
+});
+
+describe("dev studio PR comments", () => {
+  it("rejects empty and oversized comments", () => {
+    expect(validateComment(" ")).toEqual({ ok: false, error: "too_short" });
+    expect(validateComment("a".repeat(2001))).toEqual({ ok: false, error: "too_long" });
+    expect(validateComment(5)).toEqual({ ok: false, error: "not_text" });
+  });
+  it("strips control characters", () => { expect(validateComment("ok\u0000 fine")).toEqual({ ok: true, body: "ok fine" }); });
 });
