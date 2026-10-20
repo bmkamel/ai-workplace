@@ -73,8 +73,12 @@ async def main():
                         err = f"placeholder found: {needle}"
                 if console_errors:
                     err = (err + " | " if err else "") + f"console errors: {len(console_errors)}"
+                    for msg in console_errors[:3]:
+                        print(f"    console-error: {msg[:300]}")
                 if net_errors:
                     err = (err + " | " if err else "") + f"5xx: {len(net_errors)}"
+                    for msg in net_errors[:3]:
+                        print(f"    net-5xx: {msg[:300]}")
 
                 shot = OUT / f"{path.strip('/').replace('/', '_') or 'home'}.png"
                 await page.screenshot(path=str(shot))
