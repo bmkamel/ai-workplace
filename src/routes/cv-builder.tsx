@@ -60,7 +60,7 @@ export const Route = createFileRoute("/cv-builder")({
       },
       { property: "og:url", content: "/cv-builder" },
     ],
-    links: [{ rel: "canonical", href: "/cv-builder" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/cv-builder" }],
   }),
   component: CVBuilderPage,
 });

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/career-paths/")({
       },
       { property: "og:url", content: "/career-paths" },
     ],
-    links: [{ rel: "canonical", href: "/career-paths" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/career-paths" }],
   }),
   component: PathsPage,
 });

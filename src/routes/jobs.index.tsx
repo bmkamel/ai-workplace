@@ -22,7 +22,7 @@ export const Route = createFileRoute("/jobs/")({
       },
       { property: "og:url", content: "/jobs" },
     ],
-    links: [{ rel: "canonical", href: "/jobs" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/jobs" }],
   }),
   component: JobsPage,
 });

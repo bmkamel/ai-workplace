@@ -21,7 +21,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "نسعد بتلقي استفساراتك وطلبات التعاون." },
       { property: "og:url", content: "/contact" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/contact" }],
   }),
   component: ContactPage,
 });
