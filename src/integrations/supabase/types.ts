@@ -6124,6 +6124,54 @@ export type Database = {
         }
         Relationships: []
       }
+      paypal_settings: {
+        Row: {
+          enabled: boolean
+          environment: string
+          id: number
+          last_sync_error: string | null
+          plan_code: string
+          plan_id_month: string | null
+          plan_id_year: string | null
+          product_id: string | null
+          synced_currency: string | null
+          synced_month_cents: number | null
+          synced_year_cents: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          environment?: string
+          id?: number
+          last_sync_error?: string | null
+          plan_code?: string
+          plan_id_month?: string | null
+          plan_id_year?: string | null
+          product_id?: string | null
+          synced_currency?: string | null
+          synced_month_cents?: number | null
+          synced_year_cents?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          environment?: string
+          id?: number
+          last_sync_error?: string | null
+          plan_code?: string
+          plan_id_month?: string | null
+          plan_id_year?: string | null
+          product_id?: string | null
+          synced_currency?: string | null
+          synced_month_cents?: number | null
+          synced_year_cents?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       payroll_items: {
         Row: {
           allowances: number
@@ -7256,6 +7304,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscription_consents: {
+        Row: {
+          accepted_auto_renew: boolean
+          accepted_no_refund: boolean
+          billing: string
+          created_at: string
+          currency: string
+          gateway: string
+          gateway_subscription_id: string | null
+          id: string
+          plan_code: string
+          price_cents: number
+          terms_version: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          accepted_auto_renew: boolean
+          accepted_no_refund: boolean
+          billing: string
+          created_at?: string
+          currency: string
+          gateway?: string
+          gateway_subscription_id?: string | null
+          id?: string
+          plan_code: string
+          price_cents: number
+          terms_version: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          accepted_auto_renew?: boolean
+          accepted_no_refund?: boolean
+          billing?: string
+          created_at?: string
+          currency?: string
+          gateway?: string
+          gateway_subscription_id?: string | null
+          id?: string
+          plan_code?: string
+          price_cents?: number
+          terms_version?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       subscription_plans: {
         Row: {
