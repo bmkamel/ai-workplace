@@ -9,6 +9,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
+  mode: z.enum(["signin", "signup"]).optional(),
   redirect: z.string().startsWith("/").max(200).optional(),
 });
 
@@ -22,6 +23,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "تسجيل الدخول — BMK" },
       { name: "description", content: "سجّل الدخول أو أنشئ حسابك في منصة BMK." },
+      { property: "og:title", content: "تسجيل الدخول — BMK" },
+      { property: "og:description", content: "Sign in or create your BMK training account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -87,7 +92,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const router = useRouter();
   const search = Route.useSearch();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(search.mode ?? "signin");
   const [track, setTrack] = useState<"pro" | "teens">(search.track ?? "pro");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -268,6 +273,7 @@ function AuthPage() {
                 <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cream/50" />
                 <input
                   type="text"
+                  autoComplete="name"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -283,6 +289,7 @@ function AuthPage() {
               <Mail className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cream/50" />
               <input
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -297,6 +304,7 @@ function AuthPage() {
               <Lock className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cream/50" />
               <input
                 type="password"
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

@@ -26,3 +26,4 @@
 - Gateway webhooks grant access only when the paid amount/currency matches the plan price for the sold period; PayPal checkout uses `selectPaypalCheckout` as the single price/plan guard.
 - Sandbox admin prices use per-admin, expiring development-only server drafts with no shared billing writes; shared configuration drives Live only, and Sandbox sync/enable/checkout remain blocked until durable isolated storage exists, preventing trial settings from altering production prices or entitlements.
 - PayPal webhook GET/HEAD explicitly return 405 with Allow: POST; only POST verifies notifications, so HTML rendering cannot be mistaken for a delivery or signature check.
+- Onboarding navigation passes clicked selections explicitly and advances only after a successful save; local UX tests intercept persistence rather than write to the shared backend.

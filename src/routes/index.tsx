@@ -310,6 +310,7 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
               to="/auth"
+              search={{ mode: "signup", redirect: "/onboarding" }}
               className="btn-sheen group inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gold px-8 py-4 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] transition hover:-translate-y-0.5 hover:bg-gold-soft sm:w-auto"
             >
               <span className="btn-sheen-layer" aria-hidden />
@@ -559,6 +560,7 @@ function VirtualDay({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/auth"
+                search={{ mode: "signup", redirect: "/onboarding" }}
                 className="btn-sheen group inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-navy-deep transition hover:-translate-y-0.5 hover:bg-gold-soft"
               >
                 <span className="btn-sheen-layer" aria-hidden />
@@ -614,6 +616,7 @@ function FinalCta({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
       <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
         <Link
           to="/auth"
+          search={{ mode: "signup", redirect: "/onboarding" }}
           className="group inline-flex items-center gap-3 rounded-2xl bg-gold px-10 py-5 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
         >
           {t.ctaFree}

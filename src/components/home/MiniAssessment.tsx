@@ -336,6 +336,7 @@ export function MiniAssessment() {
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   to="/auth"
+                  search={{ mode: "signup", redirect: "/onboarding" }}
                   className="inline-flex items-center gap-2 rounded-2xl bg-gold px-8 py-3.5 text-base font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
                 >
                   {ar ? "احصل على خطتك الكاملة مجاناً" : "Get your full plan — free"}
