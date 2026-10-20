@@ -34,6 +34,8 @@ export const getStudioCapabilities = createServerFn({ method: "GET" })
       repoRead: gh,
       applyPatch: gh,
       sandboxTests: gh,
+      ciControl: gh,
+      rollbackPr: gh,
       deploy: false,
       rollback: false,
     };
@@ -304,7 +306,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
       m.assertStudioBranch(data.branch);
       const headSha = await gh.headSha(data.branch);
       const checks = await gh.checks(headSha);
-      const sha = await gh.merge(data.prNumber, { approvedBy: context.userId, headSha: data.approvedHeadSha }, headSha, checks.state);
+      const sha = await gh.merge(data.prNumber, { approvedBy: context.userId, headSha: data.approvedHeadSha }, headSha, checks.state, checks.realSuccess);
       console.info("dev-studio merge", { by: context.userId, pr: data.prNumber, sha });
       return { ok: true as const, mergeSha: sha };
     } catch (e) { return fail(e); }
