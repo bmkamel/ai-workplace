@@ -2,8 +2,39 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { amountToCents, centsToAmount, parseCustomId, paypalReadiness, type PaypalAction } from "./paypal";
 
-export function paypalCredentialsAvailable() {
-  return Boolean(process.env['PAYPAL_CLIENT_ID'] && process.env['PAYPAL_CLIENT_SECRET'] && process.env['PAYPAL_WEBHOOK_ID']);
+export type PaypalEnvironment = "sandbox" | "live";
+
+/** Each environment has its own variables and API host; there is no fallback between them. */
+const PAYPAL_ENVIRONMENTS = {
+  sandbox: { prefix: "PAYPAL_SANDBOX_", base: "https://api-m.sandbox.paypal.com" },
+  live: { prefix: "PAYPAL_LIVE_", base: "https://api-m.paypal.com" },
+} as const;
+
+export function parsePaypalEnvironment(environment: unknown): PaypalEnvironment {
+  if (environment === "sandbox" || environment === "live") return environment;
+  throw new Error("Unknown PayPal environment / بيئة PayPal غير معروفة");
+}
+
+export function paypalEnvironmentConfig(environment: unknown) {
+  const env = parsePaypalEnvironment(environment);
+  const { prefix, base } = PAYPAL_ENVIRONMENTS[env];
+  const clientId = process.env[`${prefix}CLIENT_ID`];
+  const clientSecret = process.env[`${prefix}CLIENT_SECRET`];
+  const webhookId = process.env[`${prefix}WEBHOOK_ID`];
+  if (!clientId || !clientSecret || !webhookId) return null;
+  return { environment: env, base, clientId, clientSecret, webhookId };
+}
+
+/** With an environment: that environment is fully configured. Without: at least one is (webhook pre-check only). */
+export function paypalCredentialsAvailable(environment?: unknown) {
+  if (environment === undefined) return paypalEnvironmentConfig("sandbox") !== null || paypalEnvironmentConfig("live") !== null;
+  try { return paypalEnvironmentConfig(environment) !== null; } catch { return false; }
+}
+
+function requirePaypalEnvironment(environment: unknown) {
+  const cfg = paypalEnvironmentConfig(environment);
+  if (!cfg) throw new Error("PayPal is not configured for the selected environment / PayPal غير مفعّل لهذه البيئة");
+  return cfg;
 }
 
 export async function paypalConfig() {
@@ -13,10 +44,7 @@ export async function paypalConfig() {
 }
 
 export async function paypalApi(environment: string, path: string, body?: unknown, requestId?: string): Promise<any> {
-  const client = process.env['PAYPAL_CLIENT_ID'];
-  const secret = process.env['PAYPAL_CLIENT_SECRET'];
-  if (!client || !secret || !paypalCredentialsAvailable()) throw new Error("PayPal is not configured / PayPal غير مفعّل");
-  const base = environment === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
+  const { base, clientId: client, clientSecret: secret } = requirePaypalEnvironment(environment);
   const tokenResponse = await fetch(`${base}/v1/oauth2/token`, {
     method: "POST", headers: { Authorization: `Basic ${btoa(`${client}:${secret}`)}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=client_credentials", signal: AbortSignal.timeout(15000),
@@ -44,7 +72,7 @@ export async function syncPaypalPlans(userId: string) {
   const { PricingInputSchema } = await import("./paypal");
   PricingInputSchema.parse({ monthCents: p.price_month_cents, yearCents: p.price_year_cents, currency: p.currency });
   // Check that the configured webhook really belongs to this REST app/environment.
-  const hook = await paypalApi(s.environment, `/v1/notifications/webhooks/${encodeURIComponent(process.env['PAYPAL_WEBHOOK_ID'] ?? "")}`);
+  const hook = await paypalApi(s.environment, `/v1/notifications/webhooks/${encodeURIComponent(requirePaypalEnvironment(s.environment).webhookId)}`);
   if (hook.url !== "https://careersimulation.org/api/public/webhooks/paypal") throw new Error("Webhook URL must be https://careersimulation.org/api/public/webhooks/paypal");
   const requiredEvents = ["BILLING.SUBSCRIPTION.ACTIVATED", "BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.SUSPENDED", "BILLING.SUBSCRIPTION.EXPIRED", "PAYMENT.SALE.COMPLETED"];
   const events = Array.isArray(hook.event_types) ? hook.event_types.map((e: any) => e.name) : [];
@@ -70,7 +98,7 @@ export async function syncPaypalPlans(userId: string) {
 export async function requirePaypalReady() {
   const settings = await paypalConfig();
   const { data: plan, error } = await supabaseAdmin.from("subscription_plans").select("*").eq("code", settings?.plan_code ?? "pro").eq("is_active", true).single();
-  if (error || !plan || !settings || paypalReadiness(paypalCredentialsAvailable(), settings, plan) !== "ready") throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
+  if (error || !plan || !settings || paypalReadiness(paypalCredentialsAvailable(settings.environment), settings, plan) !== "ready") throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
   return { settings, plan };
 }
 
@@ -79,7 +107,7 @@ export async function verifyPaypalWebhook(headers: Headers, event: unknown, envi
   if (names.some((name) => !headers.get(name))) return false;
   // We never fetch cert_url ourselves; only PayPal's verification endpoint receives it.
   const result = await paypalApi(environment, "/v1/notifications/verify-webhook-signature", {
-    auth_algo: headers.get(names[0]), cert_url: headers.get(names[1]), transmission_id: headers.get(names[2]), transmission_sig: headers.get(names[3]), transmission_time: headers.get(names[4]), webhook_id: process.env['PAYPAL_WEBHOOK_ID'], webhook_event: event,
+    auth_algo: headers.get(names[0]), cert_url: headers.get(names[1]), transmission_id: headers.get(names[2]), transmission_sig: headers.get(names[3]), transmission_time: headers.get(names[4]), webhook_id: requirePaypalEnvironment(environment).webhookId, webhook_event: event,
   });
   return result.verification_status === "SUCCESS";
 }

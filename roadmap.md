@@ -46,3 +46,4 @@
 - [ ] BMK-007 gateway choice — owner decision
 - [ ] BMK-015 provider key storage — owner decision (env secrets or managed encryption)
 - [x] Full platform audit report docs/full-platform-audit.md (read-only)
+- [x] PayPal sandbox/live credential separation (sandbox test still BLOCKED on owner keys)

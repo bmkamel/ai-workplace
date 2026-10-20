@@ -12,7 +12,7 @@ const action = { kind: "activate" as const, eventId: "evt-test", subscriptionId:
 
 beforeEach(() => {
   vi.restoreAllMocks(); rpc.mockReset(); single.mockReset();
-  vi.stubEnv("PAYPAL_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_CLIENT_SECRET", "test-only-secret"); vi.stubEnv("PAYPAL_WEBHOOK_ID", "test-hook");
+  vi.stubEnv("PAYPAL_SANDBOX_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_SANDBOX_CLIENT_SECRET", "test-only-secret"); vi.stubEnv("PAYPAL_SANDBOX_WEBHOOK_ID", "test-hook"); vi.stubEnv("PAYPAL_LIVE_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_LIVE_CLIENT_SECRET", "test-only"); vi.stubEnv("PAYPAL_LIVE_WEBHOOK_ID", "test-hook");
 });
 
 function api(remote: unknown, verification = "SUCCESS") {

@@ -35,7 +35,7 @@ beforeEach(() => {
   rpc.mockReset();
   verification = "SUCCESS"; remoteStatus = "ACTIVE";
   lastPayment = { time: new Date().toISOString(), amount: { value: "99.00", currency_code: "USD" } };
-  vi.stubEnv("PAYPAL_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_CLIENT_SECRET", "test-only"); vi.stubEnv("PAYPAL_WEBHOOK_ID", "test-hook");
+  vi.stubEnv("PAYPAL_SANDBOX_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_SANDBOX_CLIENT_SECRET", "test-only"); vi.stubEnv("PAYPAL_SANDBOX_WEBHOOK_ID", "test-hook"); vi.stubEnv("PAYPAL_LIVE_CLIENT_ID", "test-client"); vi.stubEnv("PAYPAL_LIVE_CLIENT_SECRET", "test-only"); vi.stubEnv("PAYPAL_LIVE_WEBHOOK_ID", "test-hook");
   tables.settings = { environment: "sandbox" };
   tables.consent = { billing: "month", paypal_plan_id: "P-PLAN1", paypal_environment: "sandbox", gateway_subscription_id: "I-SUB1", price_cents: 9900, currency: "USD" };
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {

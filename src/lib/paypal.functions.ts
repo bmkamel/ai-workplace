@@ -19,7 +19,7 @@ export const getPaypalStatus = createServerFn({ method: "GET" }).handler(async (
   if (error) throw new Error("Settings unavailable");
   const s = z.object({ planCode: z.string(), environment: z.string(), configured: z.boolean(), enabled: z.boolean(), synced: z.boolean() }).parse(data);
   const { paypalCredentialsAvailable } = await import("./paypal.server");
-  return { ...s, ready: paypalCredentialsAvailable() && s.enabled && s.synced, hasCredentials: paypalCredentialsAvailable() };
+  return { ...s, ready: paypalCredentialsAvailable(s.environment) && s.enabled && s.synced, hasCredentials: paypalCredentialsAvailable(s.environment) };
 });
 
 export const getPaypalAdmin = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -28,7 +28,7 @@ export const getPaypalAdmin = createServerFn({ method: "GET" }).middleware([requ
   const settings = await paypalConfig();
   const { data: plan, error } = await context.supabase.from("subscription_plans").select("price_month_cents,price_year_cents,currency").eq("code", "pro").single();
   if (error) throw new Error("Plan unavailable");
-  return { settings, plan, hasCredentials: paypalCredentialsAvailable(), reason: paypalReadiness(paypalCredentialsAvailable(), settings, plan) };
+  return { settings, plan, hasCredentials: paypalCredentialsAvailable(settings?.environment), reason: paypalReadiness(paypalCredentialsAvailable(settings?.environment), settings, plan) };
 });
 
 export const savePaypalPrices = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => PricingInputSchema.extend({ environment: z.enum(["sandbox", "live"]) }).parse(v)).handler(async ({ data, context }) => {
@@ -49,7 +49,7 @@ export const enablePaypal = createServerFn({ method: "POST" }).middleware([requi
   const { paypalConfig, paypalCredentialsAvailable } = await import("./paypal.server");
   const s = await paypalConfig();
   const { data: p } = await context.supabase.from("subscription_plans").select("*").eq("code", s?.plan_code ?? "pro").single();
-  if (!s || (data.enabled && paypalReadiness(paypalCredentialsAvailable(), { ...s, enabled: true }, p) !== "ready")) throw new Error("Sync and credentials required / يلزم إعداد المفاتيح والمزامنة");
+  if (!s || (data.enabled && paypalReadiness(paypalCredentialsAvailable(s.environment), { ...s, enabled: true }, p) !== "ready")) throw new Error("Sync and credentials required / يلزم إعداد المفاتيح والمزامنة");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: saved, error } = await supabaseAdmin.from("paypal_settings").update({ enabled: data.enabled, updated_by: context.userId }).eq("id", 1).eq("updated_at", s.updated_at).select("id").maybeSingle();
   if (error || !saved) throw new Error("Settings changed; retry");
@@ -60,7 +60,7 @@ export const startPaypalSubscription = createServerFn({ method: "POST" }).middle
   const origin = validPaypalOrigin(data.origin);
   const { requirePaypalReady, paypalApi, paypalCredentialsAvailable } = await import("./paypal.server");
   const { settings, plan } = await requirePaypalReady();
-  const { price, remotePlanId: remotePlan } = selectPaypalCheckout(paypalCredentialsAvailable(), settings, plan, data.billing, data.expectedPriceCents, data.expectedCurrency);
+  const { price, remotePlanId: remotePlan } = selectPaypalCheckout(paypalCredentialsAvailable(settings.environment), settings, plan, data.billing, data.expectedPriceCents, data.expectedCurrency);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const cleared: string[] = [];
   for (let offset = 0; ; offset += 1000) {
