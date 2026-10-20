@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, type RepoInfo } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, listRepoBranches, listBranchCommits, getBranchRunLogs, rerunFailedChecks, cancelBranchRun, closeStudioPr, commentOnPr, requestRollback, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
@@ -40,6 +40,8 @@ type Session = {
   aiReview?: { review: StudioReview; model: string; headSha: string };
   mergeSha?: string;
 };
+type RunLog = { id: number; name: string; status: string; conclusion: string | null; url: string; failedLogs: Array<{ job: string; url: string; excerpt: string | null }> };
+type CommitRow = { sha: string; message: string; author: string; date: string };
 type StandardUpdate = {
   id: string;
   body: "IFRS" | "IPSAS";
