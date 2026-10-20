@@ -180,7 +180,7 @@ function DevStudioPage() {
     <div className="mx-auto max-w-7xl p-6 text-foreground space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold">BMK AI Development Studio</h1>
-        <p className="text-sm text-muted-foreground">{ar ? "نموذج أولي: يقترح الذكاء الاصطناعي خطة وتعديلات فقط. لا يطبّق ملفات ولا يشغّل اختبارات ولا ينشر حتى تُربط البنية المطلوبة. ليست بديلًا كاملًا لـ Lovable." : "Prototype: AI only proposes a plan and changes. It does not apply files, run tests or deploy until the required infrastructure is connected. Not a full Lovable replacement."}</p>
+        <p className="text-sm text-muted-foreground">{ar ? "يقترح الذكاء الاصطناعي خطة وتعديلات. عند ربط GitHub يمكن تطبيقها على فرع معزول واختبارها عبر CI ودمجها بموافقة صريحة؛ النشر يبقى يدويًا من Lovable. ليست بديلًا كاملًا لـ Lovable." : "AI proposes a plan and changes. Once GitHub is linked, they can be applied to an isolated branch, tested via CI and merged with explicit approval; publishing stays manual in Lovable. Not a full Lovable replacement."}</p>
         <div className="flex gap-2">
           <Button variant={tab === "studio" ? "default" : "outline"} onClick={() => setTab("studio")}>{ar ? "طلبات التطوير" : "Dev requests"}</Button>
           <Button variant={tab === "standards" ? "default" : "outline"} onClick={() => setTab("standards")}>{ar ? "مراقبة IFRS / IPSAS" : "IFRS / IPSAS monitor"}</Button>
