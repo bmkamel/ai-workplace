@@ -7,7 +7,8 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null, getRequest: () => new Request("http://localhost:8080/admin/paypal") }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 const manage = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/paypal.server", () => ({ managePaypalConsent: manage, paypalCredentialsAvailable: () => false }));
+const sharedConfig = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/paypal.server", () => ({ managePaypalConsent: manage, paypalConfig: sharedConfig, paypalCredentialsAvailable: () => false }));
 import { getPaypalAdmin, savePaypalPrices, syncPaypal, enablePaypal, reconcileMyPaypal } from "@/lib/paypal.functions";
 
 const user = "39d0100a-8684-47bb-b7b0-1025d41c03d8";
@@ -48,6 +49,7 @@ describe("PayPal server authorization", () => {
     rpc.mockClear();
     const result = await invoke(getPaypalAdmin, { environment: "sandbox" });
     expect(result).toEqual({ settings: null, plan: { price_month_cents: 2500, price_year_cents: 22000, currency: "GBP" }, hasCredentials: false, reason: "not_synced", storage: "development_draft" });
+    expect(sharedConfig).not.toHaveBeenCalled();
     expect(rpc).toHaveBeenCalledExactlyOnceWith("am_i_admin");
     expect(single).not.toHaveBeenCalled();
   });
