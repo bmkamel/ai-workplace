@@ -39,10 +39,17 @@ INSERT INTO public.erp_accounts (id, user_id, code, name_en, name_ar, type) VALU
 SET request.jwt.sub = '11111111-1111-4111-8111-111111111111';
 SET ROLE authenticated;
 CREATE TEMP TABLE IF NOT EXISTS ids (k text, id uuid);
-RESET ROLE; GRANT ALL ON ids TO authenticated; SET ROLE authenticated;
+RESET ROLE; GRANT ALL ON ids TO authenticated, service_role, anon; SET ROLE authenticated;
 INSERT INTO ids SELECT 'old', id FROM public.erp_post_journal_entry('2026-01-05', 'Opening sale',
   '[{"account_id":"aaaaaaaa-0000-4000-8000-000000000001","debit":250,"credit":0},
     {"account_id":"aaaaaaaa-0000-4000-8000-000000000002","debit":0,"credit":250}]');
+RESET ROLE;
+-- Pre-existing live behaviour (not caused by 0012): deleting a user who has journal lines
+-- fails because erp_journal_lines.account_id is ON DELETE RESTRICT.
+SAVEPOINT pre;
+SELECT expect_error('baseline: user deletion with journal lines already fails (RESTRICT FK)',
+  $q$DELETE FROM auth.users WHERE id='11111111-1111-4111-8111-111111111111'$q$);
+SET ROLE authenticated;
 SELECT expect_ok('baseline: live schema lets owner edit a posted entry (the gap)',
   $q$UPDATE public.erp_journal_entries SET description = description WHERE id = (SELECT id FROM ids WHERE k='old')$q$);
 RESET ROLE;
@@ -151,7 +158,8 @@ SELECT expect_true('after rollback: audit rows kept, no new audit writes', $q$SE
 SET ROLE authenticated;
 SELECT expect_error('re-applied migration guards again', $q$DELETE FROM public.erp_journal_entries WHERE id=(SELECT id FROM ids WHERE k='old')$q$);
 RESET ROLE;
-SELECT expect_ok('account deletion cascade still works', $q$DELETE FROM auth.users WHERE id='11111111-1111-4111-8111-111111111111'$q$);
+SELECT expect_error('user deletion outcome unchanged by 0012 (still RESTRICT, pre-existing)', $q$DELETE FROM auth.users WHERE id='11111111-1111-4111-8111-111111111111'$q$);
+SELECT expect_ok('user without journal lines can still be deleted', $q$DELETE FROM auth.users WHERE id='22222222-2222-4222-8222-222222222222'$q$);
 
 SELECT CASE WHEN passed THEN 'PASS' ELSE 'FAIL' END AS r, name FROM results;
 DO $$ BEGIN
