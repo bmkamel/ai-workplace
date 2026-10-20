@@ -77,6 +77,8 @@ export interface AIChatOptions {
   agentCode?: string;
   operation?: string;
   metadata?: Record<string, unknown>;
+  /** Admin-configured credit rate for this call (e.g. ai_skills.cost_per_call_credits). Unknown → cost stays null. */
+  costPerCallCredits?: number | null;
 }
 
 export interface AIUsage {
@@ -111,6 +113,8 @@ export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; env
   huggingface: { url: "https://api-inference.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://huggingface.co/settings/tokens" },
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer", free: true },
 };
+
+import { estimateCostCredits } from "./ai-usage";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -160,6 +164,7 @@ async function logUsage(row: {
   status: "success" | "error";
   error_message?: string;
   metadata?: Record<string, unknown>;
+  cost_credits?: number | null;
 }): Promise<void> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -173,10 +178,11 @@ async function logUsage(row: {
       prompt_tokens: row.usage?.promptTokens ?? null,
       completion_tokens: row.usage?.completionTokens ?? null,
       total_tokens: row.usage?.totalTokens ?? null,
-      cost_credits: 0,
+      // No trusted price table exists: unknown cost is stored as null, never a fake 0.
+      cost_credits: row.cost_credits ?? null,
       status: row.status,
       error_message: row.error_message ?? null,
-      metadata: (row.metadata ?? {}) as never,
+      metadata: { ...(row.metadata ?? {}), cost_status: row.cost_credits == null ? "unpriced" : "per_call_rate" } as never,
     });
   } catch {
     // Logging failures must never break the AI call.
@@ -226,6 +232,7 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
         user_id: opts.userId, agent_code: opts.agentCode, provider: providerCode,
         model, operation: opts.operation, latency_ms: latencyMs, usage,
         status: "success", metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
+        cost_credits: estimateCostCredits(opts.costPerCallCredits),
       });
       return { content, provider: providerCode, model, attempts: attempt, usage, latencyMs };
     } catch (e) {
@@ -237,35 +244,35 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
   throw lastErr;
 }
 
-/** Default per-user daily call cap. Override with env AI_DAILY_CALL_LIMIT. */
-const DAILY_CALL_LIMIT = Number(process.env.AI_DAILY_CALL_LIMIT ?? 200);
+/** Degraded-mode counters (per server instance) used only when ai_usage_daily is unreachable. */
+const degradedUsage = new Map<string, number>();
 
 async function checkAndIncrementUsage(userId: string): Promise<void> {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const day = new Date().toISOString().slice(0, 10);
-    const { data: row } = await supabaseAdmin
-      .from("ai_usage_daily")
-      .select("call_count")
-      .eq("user_id", userId)
-      .eq("day", day)
-      .maybeSingle();
-    const current = (row as { call_count?: number } | null)?.call_count ?? 0;
-    if (current >= DAILY_CALL_LIMIT) {
-      throw new AIGatewayError({
-        code: "rate_limited",
-        message: `Daily AI limit reached (${DAILY_CALL_LIMIT}/day)`,
-        provider: "bmk-guard",
-        status: 429,
-      });
-    }
-    await supabaseAdmin
-      .from("ai_usage_daily")
-      .upsert({ user_id: userId, day, call_count: current + 1, updated_at: new Date().toISOString() },
-        { onConflict: "user_id,day" });
-  } catch (e) {
-    if (e instanceof AIGatewayError) throw e;
-    // If the counter table is unreachable, allow the call rather than block users.
+  const { checkDailyUsage, resolveDailyLimit } = await import("./ai-usage");
+  const limit = resolveDailyLimit(process.env.AI_DAILY_CALL_LIMIT);
+  const store = {
+    async read(uid: string, day: string) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data, error } = await supabaseAdmin.from("ai_usage_daily").select("call_count").eq("user_id", uid).eq("day", day).maybeSingle();
+      if (error) throw new Error("usage counter unavailable");
+      return (data as { call_count?: number } | null)?.call_count ?? 0;
+    },
+    async write(uid: string, day: string, count: number) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.from("ai_usage_daily")
+        .upsert({ user_id: uid, day, call_count: count, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
+      if (error) throw new Error("usage counter unavailable");
+    },
+  };
+  const decision = await checkDailyUsage(store, userId, limit, degradedUsage);
+  if (decision.mode === "degraded") console.warn("AI usage counter degraded; in-memory cap applied");
+  if (!decision.allowed) {
+    throw new AIGatewayError({
+      code: "rate_limited",
+      message: `Daily AI limit reached (${decision.limit}/day)`,
+      provider: "bmk-guard",
+      status: 429,
+    });
   }
 }
 

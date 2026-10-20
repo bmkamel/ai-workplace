@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ConsentSchema, PricingInputSchema, buildCustomId, paypalReadiness, validPaypalOrigin } from "./paypal";
+import { ConsentSchema, PricingInputSchema, buildCustomId, paypalReadiness, selectPaypalCheckout, validPaypalOrigin } from "./paypal";
 
 async function admin(context: { supabase: { rpc: (name: "am_i_admin") => PromiseLike<{ data: unknown; error: unknown }> } }) {
   const r = await context.supabase.rpc("am_i_admin");
@@ -48,7 +48,7 @@ export const enablePaypal = createServerFn({ method: "POST" }).middleware([requi
   await admin(context);
   const { paypalConfig, paypalCredentialsAvailable } = await import("./paypal.server");
   const s = await paypalConfig();
-  const { data: p } = await context.supabase.from("subscription_plans").select("*").eq("code", "pro").single();
+  const { data: p } = await context.supabase.from("subscription_plans").select("*").eq("code", s?.plan_code ?? "pro").single();
   if (!s || (data.enabled && paypalReadiness(paypalCredentialsAvailable(), { ...s, enabled: true }, p) !== "ready")) throw new Error("Sync and credentials required / يلزم إعداد المفاتيح والمزامنة");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: saved, error } = await supabaseAdmin.from("paypal_settings").update({ enabled: data.enabled, updated_by: context.userId }).eq("id", 1).eq("updated_at", s.updated_at).select("id").maybeSingle();
@@ -58,11 +58,9 @@ export const enablePaypal = createServerFn({ method: "POST" }).middleware([requi
 
 export const startPaypalSubscription = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => ConsentSchema.parse(v)).handler(async ({ data, context }) => {
   const origin = validPaypalOrigin(data.origin);
-  const { requirePaypalReady, paypalApi } = await import("./paypal.server");
+  const { requirePaypalReady, paypalApi, paypalCredentialsAvailable } = await import("./paypal.server");
   const { settings, plan } = await requirePaypalReady();
-  const price = data.billing === "year" ? plan.price_year_cents : plan.price_month_cents;
-  if (price !== data.expectedPriceCents || plan.currency !== data.expectedCurrency) throw new Error("Price changed; refresh and accept again / تغير السعر؛ حدّث الصفحة ووافق مجددًا");
-  const remotePlan = data.billing === "year" ? settings.plan_id_year : settings.plan_id_month;
+  const { price, remotePlanId: remotePlan } = selectPaypalCheckout(paypalCredentialsAvailable(), settings, plan, data.billing, data.expectedPriceCents, data.expectedCurrency);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const cleared: string[] = [];
   for (let offset = 0; ; offset += 1000) {

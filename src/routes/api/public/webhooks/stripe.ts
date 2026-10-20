@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
-import { planStripeEvent } from "@/lib/stripe-webhook";
+import { planStripeEvent, stripePaidMatchesPlan } from "@/lib/stripe-webhook";
 
 /**
  * Stripe webhook — fulfills and cancels subscriptions.
@@ -33,10 +33,11 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
         if (action.kind === "activate") {
           const { data: plan } = await supabaseAdmin
             .from("subscription_plans")
-            .select("id, features")
+            .select("id, features, price_month_cents, price_year_cents, currency")
             .eq("code", action.planCode)
             .maybeSingle();
           if (!plan) return new Response("plan_missing", { status: 200 });
+          const priceOk = stripePaidMatchesPlan(action, plan);
 
           // Claim the event first: a duplicate delivery hits the unique index and stops here.
           const { data: claim, error: claimErr } = await supabaseAdmin
@@ -47,8 +48,8 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
               gateway_txn_id: action.eventId,
               amount_cents: action.amountCents,
               currency: action.currency,
-              status: "processing",
-              metadata: { plan_code: action.planCode, event: "checkout.session.completed" },
+              status: priceOk ? "processing" : "failed",
+              metadata: { plan_code: action.planCode, billing: action.billing, event: "checkout.session.completed", ...(priceOk ? {} : { reason: "price_mismatch" }) },
             })
             .select("id")
             .single();
@@ -56,6 +57,8 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
             if ((claimErr as { code?: string }).code === "23505") return new Response("duplicate", { status: 200 });
             return new Response("db_error", { status: 500 });
           }
+          // Paid amount differs from the plan price: record it for review, grant nothing.
+          if (!priceOk) return new Response("price_mismatch", { status: 200 });
 
           const { data: existing } = await supabaseAdmin
             .from("user_subscriptions")

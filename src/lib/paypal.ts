@@ -88,6 +88,27 @@ export function paypalReadiness(
   return "ready";
 }
 
+/**
+ * Single checkout guard: the price the user accepted, the saved plan price and the
+ * PayPal plan synced for that price must all agree, otherwise no checkout starts.
+ */
+export function selectPaypalCheckout(
+  hasCredentials: boolean,
+  settings: PaypalSettingsRow | null,
+  plan: PlanPrices | null,
+  billing: "month" | "year",
+  expectedCents: number,
+  expectedCurrency: string,
+): { price: number; currency: string; remotePlanId: string } {
+  const reason = paypalReadiness(hasCredentials, settings, plan);
+  if (reason !== "ready" || !settings || !plan) throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
+  const price = billing === "year" ? plan.price_year_cents : plan.price_month_cents;
+  if (price !== expectedCents || plan.currency !== expectedCurrency) throw new Error("Price changed; refresh and accept again / تغير السعر؛ حدّث الصفحة ووافق مجددًا");
+  const remotePlanId = billing === "year" ? settings.plan_id_year : settings.plan_id_month;
+  if (!remotePlanId || !/^P-[A-Z0-9]+$/.test(remotePlanId)) throw new Error("Remote plan unavailable");
+  return { price, currency: plan.currency, remotePlanId };
+}
+
 /** custom_id sent to PayPal so webhooks can map the subscription to our user. */
 export function buildCustomId(userId: string, billing: "month" | "year", consentId: string) {
   return `${userId}|${billing}|${consentId}`;
