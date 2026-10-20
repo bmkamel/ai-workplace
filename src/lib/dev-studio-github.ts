@@ -122,6 +122,12 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
       return { number: r.body.number, url: r.body.html_url };
     },
 
+    /** Read-only overview of open pull requests (titles are untrusted data — render as text). */
+    async listOpenPrs(): Promise<Array<{ number: number; title: string; url: string; branch: string }>> {
+      const r = await call<Array<{ number: number; title: string; html_url: string; head: { ref: string } }>>(`/pulls?state=open&per_page=20`);
+      return r.body.map((p) => ({ number: p.number, title: p.title.slice(0, 200), url: p.html_url, branch: p.head.ref }));
+    },
+
     async compare(base: string, head: string): Promise<{ files: Array<{ filename: string; status: string; patch?: string }>; aheadBy: number }> {
       const r = await call<{ files?: Array<{ filename: string; status: string; patch?: string }>; ahead_by: number }>(`/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`);
       return { files: (r.body.files ?? []).map((f) => ({ filename: f.filename, status: f.status, patch: f.patch?.slice(0, 20000) })), aheadBy: r.body.ahead_by };
