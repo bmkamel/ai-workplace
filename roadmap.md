@@ -1,4 +1,5 @@
 # Roadmap — growth batch
+- [ ] Resume remaining PayPal Sandbox steps — owner requested continuation; credential names confirmed present and 142/142 unit tests passed; plan creation and subscription/cancellation test await a reachable verified webhook endpoint and approved saved prices; no publishing, live payments, shared-database changes or automatic enablement.
 - [x] PayPal code: admin prices, immutable consent, guarded checkout, signed webhook with atomic fulfillment/reservation, cancellation; tested disabled admin/pricing RTL/LTR/mobile, unit regression and 13 public smoke pages; no publish.
 - [ ] PayPal live verification — blocked: Business REST credentials/webhook ID absent; endpoint not published, pricing remains hidden to visitors; live save/checkout/payment/cancellation/concurrency were not exercised.
 - [x] Independent final verification of c4f573de: all 33 diffs reviewed; 50 tests rerun; 17 authenticated desktop/mobile page checks and cross-user conversation-read denial verified; three minimal fixes; no publish
