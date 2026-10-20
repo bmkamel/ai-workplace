@@ -14,7 +14,7 @@ GRANT SELECT ON public.paypal_sandbox_prices TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.paypal_sandbox_prices TO service_role;
 ALTER TABLE public.paypal_sandbox_prices ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sandbox_admin_reads_own ON public.paypal_sandbox_prices
-  FOR SELECT TO authenticated USING (admin_id = auth.uid() AND public.has_role(auth.uid(), 'admin'));
+  FOR SELECT TO authenticated USING (admin_id = auth.uid() AND bmk_internal.has_role(auth.uid(), 'admin'::public.app_role));
 
 CREATE TABLE public.paypal_sandbox_price_audit (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -28,7 +28,7 @@ GRANT SELECT, INSERT ON public.paypal_sandbox_price_audit TO service_role;
 GRANT USAGE, SELECT ON SEQUENCE public.paypal_sandbox_price_audit_id_seq TO service_role;
 ALTER TABLE public.paypal_sandbox_price_audit ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sandbox_admin_reads_own_audit ON public.paypal_sandbox_price_audit
-  FOR SELECT TO authenticated USING (admin_id = auth.uid() AND public.has_role(auth.uid(), 'admin'));
+  FOR SELECT TO authenticated USING (admin_id = auth.uid() AND bmk_internal.has_role(auth.uid(), 'admin'::public.app_role));
 
 CREATE FUNCTION public.record_paypal_sandbox_price_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -45,7 +45,7 @@ CREATE FUNCTION public.save_paypal_sandbox_prices(p_admin_id uuid, p_month integ
 RETURNS public.paypal_sandbox_prices LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE result public.paypal_sandbox_prices;
 BEGIN
-  IF NOT public.has_role(p_admin_id, 'admin') THEN
+  IF NOT bmk_internal.has_role(p_admin_id, 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'Administrator required' USING ERRCODE = '42501';
   END IF;
   INSERT INTO public.paypal_sandbox_prices(admin_id, month_cents, year_cents, currency)

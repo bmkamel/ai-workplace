@@ -8,9 +8,13 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
 GRANT USAGE ON SCHEMA auth, public TO authenticated, anon, service_role;
 CREATE TYPE public.app_role AS ENUM ('admin', 'user');
 CREATE TABLE public.user_roles(user_id uuid, role public.app_role);
-CREATE FUNCTION public.has_role(_u uuid, _r public.app_role) RETURNS boolean
+CREATE SCHEMA bmk_internal;
+GRANT USAGE ON SCHEMA bmk_internal TO authenticated, service_role;
+CREATE FUNCTION bmk_internal.has_role(_u uuid, _r public.app_role) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
   $$ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _u AND role = _r) $$;
+REVOKE ALL ON FUNCTION bmk_internal.has_role(uuid, public.app_role) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION bmk_internal.has_role(uuid, public.app_role) TO authenticated, service_role;
 INSERT INTO public.user_roles VALUES
  ('22222222-2222-4222-8222-222222222222','admin'),
  ('33333333-3333-4333-8333-333333333333','admin');
