@@ -2,11 +2,10 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+
+# ليس بوابة PR: بناء APK ثقيل ويتطلب بيئة Android؛ يعمل على الوسوم والتشغيل اليدوي فقط.
 
 permissions:
   contents: write
