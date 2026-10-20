@@ -66,6 +66,9 @@ export function scoreEntries(answers: Record<string, { debit: string; credit: st
 }
 
 export const PRACTICE = {
+  "general-accountant": {
+    ar: "مسار المحاسب العام: من القيد إلى التقرير", en: "General accountant: journal to report", article: "month-end-closing-checklist",
+  },
   "bank-reconciliation": {
     ar: "تدريب: التسوية البنكية", en: "Practice: Bank reconciliation", article: "bank-reconciliation-example",
   },

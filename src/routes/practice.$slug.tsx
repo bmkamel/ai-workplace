@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { AccountingCyclePractice } from "@/components/academy/AccountingCyclePractice";
 import { ShareButtons } from "@/components/ShareButtons";
 import {
   PRACTICE, type PracticeSlug, BANK_DRILL, adjustedBalances, type BankSide,
@@ -10,7 +11,7 @@ import {
 
 export const Route = createFileRoute("/practice/$slug")({
   loader: ({ params }) => {
-    if (!(params.slug in PRACTICE)) throw notFound();
+    if (!Object.hasOwn(PRACTICE, params.slug)) throw notFound();
     return { slug: params.slug as PracticeSlug };
   },
   head: ({ loaderData }) => {
@@ -44,7 +45,7 @@ function PracticePage() {
         {ar ? "← العودة إلى المقال" : "← Back to the article"}
       </Link>
       <h1 className="font-display text-3xl font-bold text-cream mt-3">{ar ? p.ar : p.en}</h1>
-      <div className="mt-6">{slug === "bank-reconciliation" ? <BankDrill ar={ar} /> : <CloseDrill ar={ar} />}</div>
+      <div className="mt-6">{slug === "general-accountant" ? <AccountingCyclePractice ar={ar} /> : slug === "bank-reconciliation" ? <BankDrill ar={ar} /> : <CloseDrill ar={ar} />}</div>
     </div>
   );
 }
@@ -124,7 +125,7 @@ function CloseDrill({ ar }: { ar: boolean }) {
   const [order, setOrder] = useState<string[]>(initial);
   const [answers, setAnswers] = useState<Record<string, { debit: string; credit: string }>>({});
   const [checked, setChecked] = useState(false);
-  const label = (id: string, list: { id: string; ar: string; en: string }[]) => { const x = list.find((l) => l.id === id)!; return ar ? x.ar : x.en; };
+  const label = (id: string, list: { id: string; ar: string; en: string }[]) => { const x = list.find((l) => l.id === id); return x ? (ar ? x.ar : x.en) : id; };
   const move = (i: number, d: -1 | 1) => {
     const j = i + d; if (j < 0 || j >= order.length) return;
     const n = [...order]; [n[i], n[j]] = [n[j], n[i]]; setOrder(n); setChecked(false);

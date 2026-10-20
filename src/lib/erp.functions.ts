@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { JournalInput } from "@/lib/journal-validation";
+import { requireOwnedAccounts } from "@/lib/record-ownership";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense";
@@ -153,32 +154,14 @@ export const seedChartOfAccounts = createServerFn({ method: "POST" })
     return { seeded: true, count: rows.length };
   });
 
-const LineSchema = z.object({
-  account_id: z.string().uuid(),
-  debit: z.number().nonnegative(),
-  credit: z.number().nonnegative(),
-  line_description: z.string().optional(),
-});
-
-const PostInput = z.object({
-  entry_date: z.string(),
-  description: z.string().min(2),
-  lines: z.array(LineSchema).min(2),
-});
-
 export const postJournalEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => PostInput.parse(input))
+  .inputValidator((input: unknown) => JournalInput.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    // Validate balance
-    const totalDebit = data.lines.reduce((s, l) => s + l.debit, 0);
-    const totalCredit = data.lines.reduce((s, l) => s + l.credit, 0);
-    if (Math.abs(totalDebit - totalCredit) > 0.001) {
-      throw new Error(`Unbalanced entry: debit ${totalDebit} ≠ credit ${totalCredit}`);
-    }
-    if (totalDebit === 0) throw new Error("Empty entry");
+    await requireOwnedAccounts(supabase, userId, data.lines.map((l) => l.account_id));
+    const totalDebit = data.lines.reduce((s, l) => s + Math.round(l.debit * 100), 0) / 100;
 
     const { data: entry, error: e1 } = await supabase
       .from("erp_journal_entries")
@@ -186,9 +169,8 @@ export const postJournalEntry = createServerFn({ method: "POST" })
         user_id: userId,
         entry_date: data.entry_date,
         description: data.description,
-        status: "posted",
+        status: "draft",
         total_amount: totalDebit,
-        posted_at: new Date().toISOString(),
       })
       .select()
       .single();
@@ -205,6 +187,12 @@ export const postJournalEntry = createServerFn({ method: "POST" })
     const { error: e2 } = await supabase.from("erp_journal_lines").insert(lines);
     if (e2) throw new Error(e2.message);
 
+    // A failed line insert leaves a draft, never a misleading posted header.
+    const { data: posted, error: postError } = await supabase.from("erp_journal_entries")
+      .update({ status: "posted", posted_at: new Date().toISOString() })
+      .eq("id", entry.id).eq("user_id", userId).eq("status", "draft").select("id").single();
+    if (postError || !posted) throw new Error(postError?.message ?? "Could not post entry");
+
     // Award points for posting a balanced entry (service-role only)
     const { awardPoints } = await import("@/lib/points.server");
     await awardPoints(userId, 10, "Posted balanced journal entry");
@@ -216,16 +204,19 @@ export const getTrialBalance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { data: accounts } = await supabase
+    const { data: accounts, error: accountError } = await supabase
       .from("erp_accounts")
       .select("id, code, name_en, name_ar, type")
       .eq("user_id", userId)
       .order("code");
-    const { data: lines } = await supabase
+    const { data: lines, error: lineError } = await supabase
       .from("erp_journal_lines")
       .select("account_id, debit, credit, entry_id, erp_journal_entries!inner(user_id, status)")
       .eq("erp_journal_entries.user_id", userId)
       .eq("erp_journal_entries.status", "posted");
+
+    if (accountError) throw new Error(accountError.message);
+    if (lineError) throw new Error(lineError.message);
 
     const totals = new Map<string, { debit: number; credit: number }>();
     for (const l of lines ?? []) {

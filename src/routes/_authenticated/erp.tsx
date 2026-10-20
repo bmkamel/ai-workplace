@@ -1,14 +1,21 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, Database, BookOpen, FileText, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { seedChartOfAccounts, postJournalEntry, getTrialBalance } from "@/lib/erp.functions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/erp")({
-  head: () => ({ meta: [{ title: "محاكي ERP — BMK" }] }),
+  head: () => ({ meta: [
+    { title: "BMK Accounting ERP Simulator | محاكي المحاسبة" },
+    { name: "description", content: "Practice user-owned journal entries, chart of accounts and trial balances in the BMK training simulator." },
+    { property: "og:title", content: "BMK Accounting ERP Simulator" },
+    { property: "og:description", content: "Journal entries and trial balances for accounting practice." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: ErpPage,
 });
 
@@ -24,6 +31,7 @@ function ErpPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tb, setTb] = useState<TBRow[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const seed = useServerFn(seedChartOfAccounts);
@@ -35,19 +43,21 @@ function ErpPage() {
     : { title: "ERP Simulator", subtitle: "Interactive accounting: chart of accounts, journal entries, trial balance.", coa: "Chart of Accounts", newEntry: "New Entry", journal: "Journal", tb: "Trial Balance", seed: "Seed default Chart of Accounts", code: "Code", name: "Name", type: "Type", noAccounts: "No accounts yet. Click to seed a standard chart.", date: "Date", desc: "Description", account: "Account", debit: "Debit", credit: "Credit", line: "Line", add: "Add line", post: "Post entry", balanced: "Balanced", unbalanced: "Unbalanced", entryNo: "Entry #", total: "Total", noEntries: "No posted entries yet.", balance: "Balance", noTb: "No data yet. Post entries first.", types: { asset: "Asset", liability: "Liability", equity: "Equity", revenue: "Revenue", expense: "Expense" } as Record<string, string> };
 
   async function refresh() {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
-    const [{ data: a }, { data: e }] = await Promise.all([
-      supabase.from("erp_accounts").select("id,code,name_en,name_ar,type").eq("user_id", u.user.id).order("code"),
-      supabase.from("erp_journal_entries").select("id,entry_no,entry_date,description,total_amount,posted_at").eq("user_id", u.user.id).eq("status", "posted").order("entry_no", { ascending: false }),
-    ]);
-    setAccounts((a ?? []) as Account[]);
-    setEntries((e ?? []) as Entry[]);
+    setLoading(true); setLoadError(false);
     try {
-      const res = await tbFn();
+      const { data: u, error: authError } = await supabase.auth.getUser();
+      if (authError || !u.user) throw new Error("Not signed in");
+      const [a, e, res] = await Promise.all([
+        supabase.from("erp_accounts").select("id,code,name_en,name_ar,type").eq("user_id", u.user.id).order("code"),
+        supabase.from("erp_journal_entries").select("id,entry_no,entry_date,description,total_amount,posted_at").eq("user_id", u.user.id).eq("status", "posted").order("entry_no", { ascending: false }),
+        tbFn(),
+      ]);
+      if (a.error) throw a.error;
+      if (e.error) throw e.error;
+      setAccounts((a.data ?? []) as Account[]);
+      setEntries((e.data ?? []) as Entry[]);
       setTb(res.rows as TBRow[]);
-    } catch { /* empty */ }
-    setLoading(false);
+    } catch { setLoadError(true); } finally { setLoading(false); }
   }
 
   useEffect(() => { refresh(); /* eslint-disable-next-line */ }, []);
@@ -89,7 +99,12 @@ function ErpPage() {
         ))}
       </div>
 
-      {loading ? (
+      <div className="mb-5 flex flex-wrap items-center gap-3 border-y border-border py-4">
+        <span className="text-sm text-muted-foreground">{ar ? "محاكاة تدريبية؛ بياناتك الخاصة فقط، وليست دفاتر شركة فعلية." : "Training simulation; your own data only, not a real company's books."}</span>
+        <Button asChild variant="outline" size="sm"><Link to="/practice/$slug" params={{ slug: "general-accountant" }}>{ar ? "مسار المحاسب العام" : "General accountant path"}</Link></Button>
+        <Button asChild variant="outline" size="sm"><Link to="/financial-reports">{ar ? "التقارير المالية" : "Financial reports"}</Link></Button>
+      </div>
+      {loadError ? <div role="alert" className="text-sm text-destructive">{ar ? "تعذر تحميل بيانات المحاكي." : "Could not load simulator data."}<Button variant="outline" className="ms-2" onClick={refresh}>{ar ? "إعادة المحاولة" : "Retry"}</Button></div> : loading ? (
         <p className="text-cream/60 text-sm">…</p>
       ) : tab === "coa" ? (
         <CoaTab accounts={accounts} t={t} ar={ar} onSeed={handleSeed} />

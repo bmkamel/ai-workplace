@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, Star, Target, ChevronRight, Trophy, Sparkles, Arr
 import { JOURNEY_QUESTS } from "@/data/journey-quests";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import { Button } from "@/components/ui/button";
 
 type StageStat = {
   key: string;
@@ -21,14 +22,17 @@ export function JourneyProgressPanel() {
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<StageStat[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true); setLoadError(false);
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id;
-      if (!uid) return;
-      const [{ data: progress }, { data: bonuses }] = await Promise.all([
+      if (!uid) throw new Error("Not signed in");
+      const [{ data: progress, error: progressError }, { data: bonuses, error: bonusError }] = await Promise.all([
         supabase.from("journey_quest_progress").select("stage_key, task_key").eq("user_id", uid),
         supabase
           .from("points_ledger")
@@ -37,10 +41,11 @@ export function JourneyProgressPanel() {
           .like("reason", "journey.%.bonus"),
       ]);
       if (cancelled) return;
+      if (progressError || bonusError) throw new Error("Could not load journey");
       const done = new Map<string, Set<string>>();
       (progress ?? []).forEach((r) => {
         if (!done.has(r.stage_key)) done.set(r.stage_key, new Set());
-        done.get(r.stage_key)!.add(r.task_key);
+        done.get(r.stage_key)?.add(r.task_key);
       });
       const bonusSet = new Set((bonuses ?? []).map((b) => b.reason.split(".")[1]));
       const computed: StageStat[] = JOURNEY_QUESTS.map((s) => {
@@ -61,11 +66,11 @@ export function JourneyProgressPanel() {
       });
       setStats(computed);
       setLoading(false);
-    })();
+    })().catch(() => { if (!cancelled) { setLoadError(true); setLoading(false); } });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retry]);
 
   const totalDone = stats.reduce((s, x) => s + x.done, 0);
   const totalTasks = stats.reduce((s, x) => s + x.total, 0);
@@ -77,13 +82,8 @@ export function JourneyProgressPanel() {
   const nextStageIdx = stats.findIndex((s) => !s.isComplete);
   const nextStage = nextStageIdx >= 0 ? JOURNEY_QUESTS[nextStageIdx] : null;
   const nextStageStat = nextStageIdx >= 0 ? stats[nextStageIdx] : null;
-  // Find next task within that stage
-  const nextTask = nextStage
-    ? (() => {
-        // re-derive completed keys for that stage
-        return null;
-      })()
-    : null;
+  if (loading) return <p role="status" className="py-5 text-sm text-muted-foreground">{ar ? "جارٍ تحميل مهام الرحلة…" : "Loading journey quests…"}</p>;
+  if (loadError) return <div role="alert" className="py-5 text-sm text-destructive">{ar ? "تعذر تحميل مهام الرحلة." : "Could not load journey quests."}<Button variant="outline" className="ms-2" onClick={() => setRetry((v) => v + 1)}>{ar ? "إعادة المحاولة" : "Retry"}</Button></div>;
 
   return (
     <div className="rounded-2xl border border-gold/30 bg-gradient-to-br from-navy/70 to-navy/30 p-5 md:p-6 backdrop-blur">

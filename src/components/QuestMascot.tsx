@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/i18n/LanguageProvider";
 import { awardQuestXP } from "@/lib/quests.functions";
+import { Button } from "@/components/ui/button";
 
 type Quest = {
   match: (path: string) => boolean;
@@ -142,7 +143,7 @@ export function QuestMascot() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const { streak } = useActivityStreak();
   const refreshStreak = useRefreshActivityStreak();
   const [tab, setTab] = useState<"tip" | "tasks">("tasks");
@@ -177,7 +178,6 @@ export function QuestMascot() {
     if (remaining <= 0) return;
     const t = window.setTimeout(() => {
       remindedRef.current = true;
-      setOpen(true);
       setTab("tasks");
       toast(ar ? "تذكير لطيف ✨" : "Gentle reminder ✨", {
         description: ar
@@ -254,7 +254,7 @@ export function QuestMascot() {
 
   if (!open) {
     return (
-      <button
+      <Button
         onClick={() => setOpen(true)}
         className="fixed bottom-5 end-5 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-gold to-amber-500 shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
         aria-label={ar ? "افتح المرشد" : "Open coach"}
@@ -265,12 +265,12 @@ export function QuestMascot() {
             {remaining}
           </span>
         )}
-      </button>
+      </Button>
     );
   }
 
   return (
-    <div className="fixed bottom-5 end-5 z-40 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl border border-gold/40 bg-navy/95 backdrop-blur shadow-2xl overflow-hidden">
+    <div className="fixed bottom-5 end-5 z-40 w-[340px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] rounded-2xl border border-gold/40 bg-navy/95 backdrop-blur shadow-2xl overflow-y-auto">
       <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-gold/20 to-amber-500/10 border-b border-gold/30">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-gold flex items-center justify-center">
@@ -290,7 +290,7 @@ export function QuestMascot() {
           <button
             onClick={() => setOpen(false)}
             className="text-cream/60 hover:text-cream"
-            aria-label="close"
+            aria-label={ar ? "إغلاق المرشد" : "Close coach"}
           >
             <X className="w-4 h-4" />
           </button>

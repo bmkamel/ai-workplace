@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { Flame, Award, ClipboardCheck, GraduationCap, Briefcase, Star, ArrowLeft, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
+import { LearnerNextStep } from "@/components/LearnerNextStep";
+import { lessonPassed, FINAL_TASK_STATUSES, OPEN_TASK_STATUSES } from "@/lib/learning-rules";
+import { Button } from "@/components/ui/button";
 import { useActivityStreak } from "@/hooks/use-activity-streak";
 
 export const Route = createFileRoute("/_authenticated/my-progress")({
@@ -10,6 +13,9 @@ export const Route = createFileRoute("/_authenticated/my-progress")({
     meta: [
       { title: "تقدّمي — BMK" },
       { name: "description", content: "Your assessment, training, tasks, certificates and next step in one place." },
+      { property: "og:title", content: "My Learning Progress — BMK" },
+      { property: "og:description", content: "Real learning results, assessed skills and certificates." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
   component: MyProgress,
@@ -31,49 +37,46 @@ function MyProgress() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [s, setS] = useState<Stats | null>(null);
   const { streak: sharedStreak } = useActivityStreak();
 
   useEffect(() => {
+    let cancelled = false;
+    setLoadError(false);
     (async () => {
       const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
+      if (!u.user) throw new Error("Not signed in");
       const uid = u.user.id;
       const [pts, tasks, lessons, certs, comps, ob] = await Promise.all([
         supabase.from("points_ledger").select("delta,created_at").eq("user_id", uid),
         supabase.from("work_tasks").select("status,score").eq("user_id", uid),
-        supabase.from("academy_progress").select("id", { count: "exact", head: true }).eq("user_id", uid),
+        supabase.from("academy_progress").select("score,total").eq("user_id", uid),
         supabase.from("certificates").select("id,title_en,title_ar,issued_at").eq("user_id", uid).order("issued_at", { ascending: false }),
         supabase.from("user_competency_scores").select("id", { count: "exact", head: true }).eq("user_id", uid),
         supabase.from("user_onboarding").select("completed").eq("user_id", uid).maybeSingle(),
       ]);
+      if (cancelled) return;
+      for (const result of [pts, tasks, lessons, certs, comps, ob]) if (result.error) throw new Error(result.error.message);
       const p = (pts.data ?? []) as { delta: number; created_at: string }[];
       const t = (tasks.data ?? []) as { status: string; score: number | null }[];
-      const done = t.filter((x) => ["completed", "reviewed", "submitted", "approved"].includes(x.status));
+      const done = t.filter((x) => FINAL_TASK_STATUSES.includes(x.status));
       const scored = done.filter((x) => typeof x.score === "number");
       setS({
         points: p.reduce((a, x) => a + x.delta, 0),
         streak: 0,
         tasksDone: done.length,
-        tasksOpen: t.length - done.length,
+        tasksOpen: t.filter((x) => OPEN_TASK_STATUSES.includes(x.status)).length,
         avgScore: scored.length ? Math.round(scored.reduce((a, x) => a + (x.score ?? 0), 0) / scored.length) : null,
-        lessons: lessons.count ?? 0,
+        lessons: (lessons.data ?? []).filter(lessonPassed).length,
         certificates: (certs.data ?? []) as Stats["certificates"],
         competencies: comps.count ?? 0,
         onboarded: !!ob.data?.completed,
       });
-    })();
-  }, []);
-
-  const next = !s
-    ? null
-    : !s.onboarded
-      ? { to: "/onboarding" as const, ar: "أكمل الإعداد الأولي", en: "Finish onboarding" }
-      : s.competencies === 0
-        ? { to: "/assessment" as const, ar: "قم بالتقييم لمعرفة مستواك", en: "Take the assessment to find your level" }
-        : s.lessons < 3
-          ? { to: "/academies" as const, ar: "تابع خطتك التدريبية في الأكاديميات", en: "Continue your training plan in the academies" }
-          : { to: "/workspace" as const, ar: "اعمل يومًا في الشركة الافتراضية", en: "Work a day in the virtual company" };
+    })().catch(() => { if (!cancelled) setLoadError(true); });
+    return () => { cancelled = true; };
+  }, [retry]);
 
   const cards = s
     ? [
@@ -95,18 +98,11 @@ function MyProgress() {
         </p>
       </div>
 
-      {next && (
-        <Link to={next.to} className="flex items-center justify-between gap-4 rounded-2xl border border-gold/40 bg-gold/10 p-5 hover:bg-gold/15">
-          <div>
-            <div className="text-xs text-gold">{ar ? "خطوتك التالية" : "Your next step"}</div>
-            <div className="text-lg font-semibold text-cream mt-1">{ar ? next.ar : next.en}</div>
-          </div>
-          <Arrow className="h-5 w-5 text-gold shrink-0" />
-        </Link>
-      )}
+      <LearnerNextStep />
+      {loadError && <div role="alert" className="text-sm text-destructive">{ar ? "تعذر تحميل تقدمك." : "Could not load your progress."} <Button variant="outline" onClick={() => setRetry((v) => v + 1)}>{ar ? "إعادة المحاولة" : "Retry"}</Button></div>}
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {!s
+        {!s && !loadError
           ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-24 rounded-xl bg-muted/30 animate-pulse" />)
           : cards.map((c) => (
               <div key={c.label} className="rounded-xl border border-border/40 bg-card/40 p-4">

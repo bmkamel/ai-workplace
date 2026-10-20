@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { gradeQuiz } from "@/lib/learning-rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const SubmitInput = z.object({
   lesson_id: z.string().uuid(),
-  answers: z.array(z.number().int()),
+  answers: z.array(z.number().int().nonnegative()).min(1).max(100),
 });
 
 /** Grades a lesson quiz on the server. Correct answers are never readable by learners directly. */
@@ -16,27 +17,22 @@ export const submitQuiz = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: quizzes, error } = await supabaseAdmin
       .from("academy_quizzes")
-      .select("id, position, correct_index, explanation_en, explanation_ar")
+      .select("id, position, correct_index, options, explanation_en, explanation_ar")
       .eq("lesson_id", data.lesson_id)
       .order("position");
     if (error) throw new Error("Could not grade quiz");
 
     const list = quizzes ?? [];
-    const total = list.length;
-    let score = 0;
-    list.forEach((q, i) => {
-      if (data.answers[i] === q.correct_index) score++;
-    });
-    const passed = total > 0 && score / total >= 0.7;
-
-    await supabase.from("academy_progress").upsert(
+    const { score, total, passed } = gradeQuiz(list, data.answers);
+    const { error: saveError } = await supabase.from("academy_progress").upsert(
       { user_id: userId, lesson_id: data.lesson_id, score, total },
       { onConflict: "user_id,lesson_id" },
     );
+    if (saveError) throw new Error("Could not save quiz result");
 
     if (passed) {
-      const { awardPoints } = await import("@/lib/points.server");
-      await awardPoints(userId, 25, "Completed academy lesson");
+      const { awardPointsOnce } = await import("@/lib/points.server");
+      await awardPointsOnce(userId, 25, `academy.lesson.${data.lesson_id}.passed`, { lesson_id: data.lesson_id });
     }
 
     return {

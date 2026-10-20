@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { TaskEvaluation, GeneratedTask } from "@/lib/workspace-validation";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 
 const POINTS_TASK_BASE = 30;
@@ -25,7 +26,7 @@ export const startWorkspaceSession = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
     virtualCompanyId: z.string().uuid(),
     jobLevelId: z.string().uuid(),
-    jobTitle: z.string().min(2),
+    jobTitle: z.string().trim().min(2).max(200),
     language: z.enum(["ar", "en"]).default("ar"),
   }).parse(d))
   .handler(async ({ data, context }) => {
@@ -128,10 +129,11 @@ Design ONE realistic work task as JSON with fields:
 No prose outside JSON.`;
 
   const out = await callAI([{ role: "system", content: sys }, { role: "user", content: user }], true);
-  const parsed = tryJson<{ title: string; description: string; category: string; difficulty: string }>(out);
-  if (!parsed?.title) throw new Error("AI failed to generate a task");
+  const result = GeneratedTask.safeParse(tryJson<unknown>(out));
+  if (!result.success) throw new Error("AI failed to generate a valid task");
+  const parsed = result.data;
 
-  await supabase.from("work_tasks").insert({
+  const { error: taskInsertError } = await supabase.from("work_tasks").insert({
     session_id: sessionId,
     user_id: userId,
     title: parsed.title.slice(0, 200),
@@ -140,6 +142,7 @@ No prose outside JSON.`;
     difficulty: ["easy", "medium", "hard"].includes(parsed.difficulty) ? parsed.difficulty : "medium",
     status: "pending",
   });
+  if (taskInsertError) throw new Error(taskInsertError.message);
 }
 
 export const generateNextTask = createServerFn({ method: "POST" })
@@ -198,7 +201,7 @@ export const submitTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     taskId: z.string().uuid(),
-    submission: z.string().min(5),
+    submission: z.string().trim().min(5).max(12000),
     language: z.enum(["ar", "en"]).default("ar"),
   }).parse(d))
   .handler(async ({ data, context }) => {
@@ -212,7 +215,9 @@ export const submitTask = createServerFn({ method: "POST" })
       .eq("user_id", userId)
       .maybeSingle();
     if (error || !task) throw new Error("Task not found");
-    if (task.status === "reviewed") throw new Error("Task already reviewed");
+    if (!["pending", "in_progress", "assigned", "todo", "submitted"].includes(task.status)) throw new Error("Task already reviewed or not open");
+    const { data: ownedSession, error: sessionError } = await supabase.from("workspace_sessions").select("id").eq("id", task.session_id).eq("user_id", userId).maybeSingle();
+    if (sessionError || !ownedSession) throw new Error("Session not found");
 
     // AI evaluation
     const sys =
@@ -222,12 +227,14 @@ export const submitTask = createServerFn({ method: "POST" })
       : `Task: ${task.title}\nBrief: ${task.description}\n\nEmployee submission:\n${data.submission}\n\nEvaluate and return JSON ONLY:\n{ "score": 0-100, "feedback": "Short constructive feedback in English" }`;
 
     const out = await callAI([{ role: "system", content: sys }, { role: "user", content: prompt }], true);
-    const parsed = tryJson<{ score: number; feedback: string }>(out) ?? { score: 60, feedback: out.slice(0, 500) };
+    const evaluation = TaskEvaluation.safeParse(tryJson<unknown>(out));
+    if (!evaluation.success) throw new Error(ar ? "تعذر الحصول على تقييم صالح؛ لم تتغير المهمة." : "No valid evaluation received; your task is unchanged.");
+    const parsed = evaluation.data;
     const score = Math.max(0, Math.min(100, Math.round(parsed.score)));
     const diffMul = task.difficulty === "hard" ? 1.5 : task.difficulty === "easy" ? 0.8 : 1;
     const points = Math.round(POINTS_TASK_BASE * diffMul * (score / 100));
 
-    await supabase.from("work_tasks").update({
+    const { data: savedTask, error: saveError } = await supabase.from("work_tasks").update({
       submission: data.submission,
       ai_feedback: parsed.feedback,
       score,
@@ -235,13 +242,16 @@ export const submitTask = createServerFn({ method: "POST" })
       status: "reviewed",
       submitted_at: new Date().toISOString(),
       reviewed_at: new Date().toISOString(),
-    }).eq("id", task.id);
+    }).eq("id", task.id).eq("user_id", userId).eq("status", task.status).select("id").maybeSingle();
+    if (saveError) throw new Error(saveError.message);
+    if (!savedTask) throw new Error("Task changed or already reviewed");
 
     // Increment session counters
     const { data: sess } = await supabase
       .from("workspace_sessions")
       .select("tasks_completed,performance_score")
       .eq("id", task.session_id)
+      .eq("user_id", userId)
       .maybeSingle();
     const completed = (sess?.tasks_completed ?? 0) + 1;
     const newAvg = sess?.performance_score
@@ -250,7 +260,7 @@ export const submitTask = createServerFn({ method: "POST" })
     await supabase.from("workspace_sessions").update({
       tasks_completed: completed,
       performance_score: newAvg,
-    }).eq("id", task.session_id);
+    }).eq("id", task.session_id).eq("user_id", userId);
 
     // Manager email reply
     await supabase.from("internal_emails").insert({
@@ -267,11 +277,11 @@ export const submitTask = createServerFn({ method: "POST" })
 
     // Points ledger (service-role only)
     if (points > 0) {
-      const { awardPoints } = await import("@/lib/points.server");
-      await awardPoints(
+      const { awardPointsOnce } = await import("@/lib/points.server");
+      await awardPointsOnce(
         userId,
         points,
-        ar ? `إنجاز مهمة: ${task.title}` : `Task completed: ${task.title}`,
+        `workspace.task.${task.id}.reviewed`,
         { task_id: task.id, score },
       );
     }
@@ -299,15 +309,18 @@ export const sendManagerMessage = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!sess) throw new Error("Session not found");
 
-    await supabase.from("manager_messages").insert({
+    const { error: userMessageError } = await supabase.from("manager_messages").insert({
       session_id: data.sessionId, user_id: userId, role: "user", content: data.content,
     });
 
-    const { data: history } = await supabase
+    if (userMessageError) throw new Error(userMessageError.message);
+
+    const { data: history, error: historyError } = await supabase
       .from("manager_messages")
       .select("role,content")
       .eq("session_id", data.sessionId)
-      .order("created_at", { ascending: true })
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
       .limit(30);
 
     type Co = { name_ar: string; name_en: string };
@@ -315,21 +328,23 @@ export const sendManagerMessage = createServerFn({ method: "POST" })
     const company = Array.isArray(co) ? co[0] : co;
     const companyName = company ? (ar ? company.name_ar : company.name_en) : "the company";
 
+    if (historyError) throw new Error(historyError.message);
     const sys = ar
       ? `أنت "خالد المنصور"، مدير مالي مباشر للموظف في شركة ${companyName}. الموظف يعمل بصفة ${sess.job_title}. كن داعماً، مهنياً، مختصراً، واطرح أسئلة موجِّهة عند الحاجة. أجب بالعربية فقط.`
       : `You are "Khaled Al-Mansour", direct finance manager at ${companyName}. The employee works as ${sess.job_title}. Be supportive, professional, concise, ask guiding questions when needed. Reply in English only.`;
 
     const msgs: Msg[] = [
       { role: "system", content: sys },
-      ...((history ?? []) as { role: string; content: string }[]).map((m) => ({
+      ...((history ?? []) as { role: string; content: string }[]).reverse().filter((m) => m.role === "manager" || m.role === "user").map((m) => ({
         role: (m.role === "manager" ? "assistant" : m.role === "user" ? "user" : "system") as Msg["role"],
         content: m.content,
       })),
     ];
 
     const reply = await callAI(msgs);
-    await supabase.from("manager_messages").insert({
+    const { error: replySaveError } = await supabase.from("manager_messages").insert({
       session_id: data.sessionId, user_id: userId, role: "manager", content: reply,
     });
+    if (replySaveError) throw new Error(replySaveError.message);
     return { reply };
   });
