@@ -7,9 +7,18 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { analyzeCv } from "@/lib/onboarding.functions";
 import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "ابدأ رحلتك — BMK" }] }),
+  head: () => ({ meta: [
+    { title: "ابدأ رحلتك — BMK" },
+    { name: "description", content: "اختر سياق تدريبك المحاسبي وتابع رحلتك الافتراضية في BMK." },
+    { property: "og:title", content: "ابدأ رحلتك — BMK" },
+    { property: "og:description", content: "Set up your BMK accounting training journey." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: OnboardingPage,
 });
 
@@ -48,6 +57,7 @@ function OnboardingPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<CvAnalysis | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const t = ar
     ? {
@@ -139,7 +149,7 @@ function OnboardingPage() {
         setIndustryId(u.industry_id);
         setLevelId(u.job_level_id);
         if (u.completed) {
-          navigate({ to: "/virtual-jobs" });
+          navigate({ to: "/journey", replace: true });
           return;
         }
         setStep(Math.min(Math.max((u.current_step ?? 1) - 1, 0), steps.length - 1));
@@ -147,21 +157,40 @@ function OnboardingPage() {
     })();
   }, [navigate]);
 
-  async function persistStep(stepIndex: number, completed = false) {
+  async function persistStep(stepIndex: number, selection: OnboardingSelection) {
     const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
-    await supabase.from("user_onboarding").upsert(
+    if (!u.user) throw new Error("Session unavailable");
+    const userId = u.user.id;
+    return saveOnboardingStep(selection, stepIndex, async (selected, nextStep) => supabase.from("user_onboarding").upsert(
       {
-        user_id: u.user.id,
-        country_id: countryId,
-        industry_id: industryId,
-        job_level_id: levelId,
-        current_step: stepIndex + 1,
-        completed,
-        completed_at: completed ? new Date().toISOString() : null,
+        user_id: userId,
+        country_id: selected.countryId,
+        industry_id: selected.industryId,
+        job_level_id: selected.levelId,
+        current_step: nextStep + 1,
+        completed: false,
+        completed_at: null,
       },
       { onConflict: "user_id" },
-    );
+    ));
+  }
+
+  async function advanceTo(next: number, overrides: Partial<OnboardingSelection> = {}) {
+    if (saving) return;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      const selected = { countryId, industryId, levelId, ...overrides };
+      await persistStep(next, selected);
+      setCountryId(selected.countryId);
+      setIndustryId(selected.industryId);
+      setLevelId(selected.levelId);
+      setStep(next);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function runAnalysis() {
@@ -218,11 +247,15 @@ function OnboardingPage() {
   }
 
   async function finish() {
+    if (saving) return;
     setSaving(true);
+    setSaveError(false);
     try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Session unavailable");
       const { error: upErr } = await supabase.from("user_onboarding").upsert(
         {
-          user_id: (await supabase.auth.getUser()).data.user!.id,
+          user_id: auth.user.id,
           country_id: countryId,
           industry_id: industryId,
           job_level_id: levelId,
@@ -233,8 +266,7 @@ function OnboardingPage() {
         { onConflict: "user_id" },
       );
       if (upErr) {
-        console.error("onboarding upsert error", upErr);
-        toast.error(ar ? "تعذّر حفظ الإعداد" : "Failed to save onboarding");
+        setSaveError(true);
         return;
       }
       // Best-effort idempotent XP award via server fn (service-role)
@@ -247,11 +279,10 @@ function OnboardingPage() {
       } catch (err) {
         console.warn("points award skipped", (err as Error).message);
       }
-      toast.success(ar ? "+100 نقطة 🎉" : "+100 points 🎉");
+      toast.success(ar ? "تم حفظ الإعداد" : "Setup saved");
       navigate({ to: "/journey" });
     } catch (e) {
-      console.error(e);
-      toast.error((e as Error).message);
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -259,21 +290,13 @@ function OnboardingPage() {
 
   async function goNext() {
     const next = Math.min(step + 1, steps.length - 1);
-    await persistStep(next);
-    setStep(next);
+    await advanceTo(next);
   }
 
   function goBack() {
+    setSaveError(false);
     setStep(Math.max(step - 1, 0));
   }
-
-  // Auto-finish & navigate as soon as user lands on the "Done" step with all required selections.
-  useEffect(() => {
-    if (step === 4 && countryId && industryId && levelId && !saving) {
-      finish();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
 
   const canNext =
     (step === 0 && !!countryId) ||
@@ -314,23 +337,24 @@ function OnboardingPage() {
         })}
       </ol>
 
-      <div className="rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
+      {saveError && <p role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذّر حفظ هذه الخطوة. بقيت اختياراتك؛ حاول مرة أخرى." : "This step could not be saved. Your choices remain; please try again."}</p>}
+      <fieldset disabled={saving} aria-busy={saving} className="min-w-0 rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
         {step === 0 && (
           <div>
             <div className="flex items-center gap-2 text-gold mb-2"><Globe2 className="h-5 w-5" /><h2 className="font-display text-xl">{t.chooseCountry}</h2></div>
             <p className="text-cream/65 text-sm mb-6">{t.chooseCountryHint}</p>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
               {countries.map((c) => (
-                <button
+                <Button variant="outline"
                   key={c.id}
-                  onClick={async () => { setCountryId(c.id); await persistStep(1); setStep(1); }}
-                  className={`text-start rounded-xl border p-4 transition-all ${
+                  onClick={() => { setCountryId(c.id); void advanceTo(1, { countryId: c.id }); }}
+                  className={`h-auto block whitespace-normal text-start rounded-xl border p-4 transition-all ${
                     countryId === c.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
                 >
                   <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
                   <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}</div>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -400,16 +424,16 @@ function OnboardingPage() {
             <p className="text-cream/65 text-sm mb-6">{t.industryHint}</p>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
               {industries.map((i) => (
-                <button
+                <Button variant="outline"
                   key={i.id}
-                  onClick={async () => { setIndustryId(i.id); await persistStep(3); setStep(3); }}
-                  className={`text-start rounded-xl border p-4 transition-all ${
+                  onClick={() => { setIndustryId(i.id); void advanceTo(3, { industryId: i.id }); }}
+                  className={`h-auto block whitespace-normal text-start rounded-xl border p-4 transition-all ${
                     industryId === i.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
                 >
                   <div className="text-cream font-semibold">{ar ? i.name_ar : i.name_en}</div>
                   <div className="text-cream/60 text-xs mt-1">{ar ? i.description_ar : i.description_en}</div>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -421,10 +445,10 @@ function OnboardingPage() {
             <p className="text-cream/65 text-sm mb-6">{t.levelHint}</p>
             <div className="grid sm:grid-cols-2 gap-3">
               {levels.map((l) => (
-                <button
+                <Button variant="outline"
                   key={l.id}
-                  onClick={async () => { setLevelId(l.id); setStep(4); await new Promise(r => setTimeout(r, 50)); }}
-                  className={`text-start rounded-xl border p-4 transition-all ${
+                  onClick={() => { setLevelId(l.id); void advanceTo(4, { levelId: l.id }); }}
+                  className={`h-auto block whitespace-normal text-start rounded-xl border p-4 transition-all ${
                     levelId === l.id ? "border-gold bg-gold/10" : "border-border/40 hover:border-gold/60"
                   }`}
                 >
@@ -435,7 +459,7 @@ function OnboardingPage() {
                     )}
                   </div>
                   <div className="text-cream/60 text-xs mt-1">{ar ? l.description_ar : l.description_en}</div>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -444,41 +468,40 @@ function OnboardingPage() {
         {step === 4 && (
           <div className="text-center py-6">
             <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold text-navy-deep"><Check className="h-7 w-7" /></div>
-            <h2 className="font-display text-2xl text-cream">{t.doneTitle}</h2>
-            <p className="text-cream/70 mt-2 max-w-lg mx-auto">{t.doneText}</p>
-            <button
+            <h2 className="font-display text-2xl text-cream">{ar ? "راجع اختياراتك" : "Review your choices"}</h2>
+            <Button
               onClick={finish}
               disabled={saving}
               className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep disabled:opacity-50"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              {saving ? t.finishing : t.goJobs}
-            </button>
+              {saving ? t.finishing : (ar ? "حفظ ومتابعة الرحلة" : "Save and continue journey")}
+            </Button>
           </div>
         )}
 
         {/* nav */}
         {step < 4 && (
           <div className="mt-8 flex items-center justify-between border-t border-border/30 pt-5">
-            <button
+            <Button variant="ghost"
               onClick={goBack}
               disabled={step === 0}
               className="inline-flex items-center gap-1.5 text-sm text-cream/70 hover:text-gold disabled:opacity-30"
             >
               {ar ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
               {t.back}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={goNext}
-              disabled={!canNext}
+              disabled={!canNext || saving}
               className="inline-flex items-center gap-1.5 rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep disabled:opacity-40"
             >
-              {step === 1 && !analysis ? t.skip : t.next}
+              {saving ? t.finishing : step === 1 && !analysis ? t.skip : t.next}
               {ar ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            </button>
+            </Button>
           </div>
         )}
-      </div>
+      </fieldset>
     </div>
   );
 }
