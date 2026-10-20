@@ -531,7 +531,7 @@ function DevStudioPage() {
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل التدقيق" : "Audit log"}</h3>
                     <ul className="text-xs space-y-1" dir="ltr">{cur.audit.map((a, i) => <li key={i}><time>{a.at}</time> — {a.event}</li>)}</ul>
-                    <p className="text-xs text-muted-foreground mt-1">{ar ? "طلبات الذكاء الاصطناعي تُسجّل أيضًا في سجل بوابة AI على الخادم." : "AI calls are also recorded server-side in the AI gateway log."}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{ar ? "طلبات الذكاء الاصطناعي تُسجّل أيضًا في سجل بوابة AI على الخادم. هذا السجل مؤقت (متصفحك فقط) — التخزين الدائم ينتظر موافقتك على ترحيل قاعدة البيانات المقترح (db/proposed/0014)." : "AI calls are also recorded server-side in the AI gateway log. This log is temporary (your browser only) — durable storage awaits your approval of the proposed DB migration (db/proposed/0014)."}</p>
                   </div>
                 </section>
               )}
