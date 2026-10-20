@@ -117,6 +117,75 @@ function DevStudioPage() {
   function refreshRepo() {
     setRepoError(null);
     repoFn().then((r) => { if (r.ok) setRepoInfo(r.info); else setRepoError(r.error); }).catch((e) => setRepoError((e as Error).message));
+    branchesFn().then((r) => { if (r.ok) setBranches(r.branches); }).catch(() => {});
+  }
+
+  async function loadHistory(branch: string) {
+    setHistBranch(branch); setCommits(null);
+    const r = await commitsFn({ data: { branch } });
+    if (r.ok) setCommits(r.commits); else toast.error(r.error);
+  }
+
+  async function loadRunLogs(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await logsFn({ data: { branch: s.branch } });
+      if (r.ok) setRunLogs((prev) => ({ ...prev, [s.id]: r.runs }));
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function rerunFailed(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await rerunFn({ data: { branch: s.branch } });
+      if (r.ok) { toast.success(ar ? `أُعيد تشغيل الوظائف الفاشلة في ${r.name}` : `Re-ran failed jobs in ${r.name}`); patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`rerun failed jobs: ${r.name}`)] })); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function cancelRun(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await cancelFn({ data: { branch: s.branch } });
+      if (r.ok) { toast.success(ar ? "أُلغي التشغيل الجاري" : "Cancelled the running job"); patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`cancelled run: ${r.name}`)] })); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function closePr(s: Session) {
+    if (!s.pr) return;
+    setBusy(true);
+    try {
+      const r = await closePrFn({ data: { prNumber: s.pr.number } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, status: canTransition(x.status, "draft") ? "draft" : x.status, audit: [...x.audit, stamp(`PR #${s.pr!.number} closed (branch kept)`)] })); toast.success(ar ? "أُغلق الـ PR وبقي الفرع" : "PR closed, branch kept"); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function sendComment(s: Session) {
+    if (!s.pr || commentText.trim().length < 2) return;
+    setBusy(true);
+    try {
+      const r = await commentFn({ data: { prNumber: s.pr.number, body: commentText } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`review comment posted on PR #${s.pr!.number}`)] })); setCommentText(""); toast.success(ar ? "نُشر التعليق على الـ PR" : "Comment posted on the PR"); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function rollback(s: Session) {
+    if (!s.pr) return;
+    const typed = window.prompt(ar ? `اكتب REVERT لإنشاء PR تراجع عن الدمج #${s.pr.number}` : `Type REVERT to create a rollback PR for merge #${s.pr.number}`);
+    if (typed !== "REVERT") return;
+    setBusy(true);
+    try {
+      const r = await rollbackFn({ data: { prNumber: s.pr.number } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`rollback PR #${r.pr.number} created (needs checks + approval)`)] })); toast.success(ar ? `أُنشئ PR التراجع #${r.pr.number} — يحتاج فحوصات واعتمادًا مثل أي تغيير` : `Rollback PR #${r.pr.number} created — needs checks + approval like any change`); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
   }
 
   useEffect(() => {
