@@ -42,6 +42,8 @@ export const ConsentSchema = z
     acceptedTerms: z.literal(true),
     termsVersion: z.literal(PAYPAL_TERMS_VERSION),
     origin: z.string().url().max(200),
+    expectedPriceCents: z.number().int().min(100).max(MAX_PRICE_CENTS),
+    expectedCurrency: z.enum(PAYPAL_CURRENCIES),
   })
   .strict();
 export type ConsentInput = z.infer<typeof ConsentSchema>;
@@ -95,6 +97,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function parseCustomId(v: unknown): { userId: string; billing: "month" | "year"; consentId: string } | null {
   if (typeof v !== "string") return null;
+  if (v.split("|").length !== 3) return null;
   const [userId, billing, consentId] = v.split("|");
   if (!UUID.test(userId ?? "") || !UUID.test(consentId ?? "")) return null;
   if (billing !== "month" && billing !== "year") return null;
@@ -156,4 +159,28 @@ export function subscriptionMatches(
   const expected = custom.billing === "year" ? expectedPlanIds.year : expectedPlanIds.month;
   if (!expected || remote.plan_id !== expected) return { ok: false, reason: "plan_mismatch" };
   return { ok: true, ...custom };
+}
+
+/** Only paid access, never ACTIVE status alone or an unverified browser return. */
+export function verifiedPaidPeriod(remote: any, cents: number, currency: string, billing: "month" | "year", now = Date.now()): string | null {
+  const payment = remote.billing_info?.last_payment;
+  if (amountToCents(String(payment?.amount?.value ?? "")) !== cents || payment?.amount?.currency_code !== currency) return null;
+  const start = Date.parse(payment?.time ?? "");
+  if (!Number.isFinite(start) || start > now + 300000) return null;
+  const end = new Date(start);
+  // Calendar period with end-of-month clamping, not a fixed 30/365 day guess.
+  const day = end.getUTCDate();
+  end.setUTCDate(1);
+  end.setUTCMonth(end.getUTCMonth() + (billing === "year" ? 12 : 1));
+  const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate();
+  end.setUTCDate(Math.min(day, last));
+  return end.getTime() > now ? end.toISOString() : null;
+}
+
+export function validPaypalOrigin(origin: string) {
+  const u = new URL(origin);
+  if (u.username || u.password || u.pathname !== "/" || u.search || u.hash) throw new Error("Invalid return origin");
+  if (u.origin === "http://localhost:8080") return u.origin;
+  if (u.protocol !== "https:" || !["careersimulation.org", "www.careersimulation.org", "ai-workplace.lovable.app", "id-preview--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app"].includes(u.hostname)) throw new Error("Invalid return origin");
+  return u.origin;
 }

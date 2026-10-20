@@ -151,6 +151,7 @@ import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminJobGradesRouteImport } from './routes/_authenticated/admin.job-grades'
 import { Route as AuthenticatedAdminModulesRouteImport } from './routes/_authenticated/admin.modules'
 import { Route as AuthenticatedAdminPageVisibilityRouteImport } from './routes/_authenticated/admin.page-visibility'
+import { Route as AuthenticatedAdminPaypalRouteImport } from './routes/_authenticated/admin.paypal'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin.permissions'
 import { Route as AuthenticatedAdminScenariosRouteImport } from './routes/_authenticated/admin.scenarios'
 import { Route as AuthenticatedAdminSeedSectorsRouteImport } from './routes/_authenticated/admin.seed-sectors'
@@ -195,6 +196,7 @@ import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/pu
 import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
 import { Route as ApiPublicCronWeeklyReviewRouteImport } from './routes/api/public/cron/weekly-review'
 import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
+import { Route as ApiPublicWebhooksPaypalRouteImport } from './routes/api/public/webhooks/paypal'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -967,6 +969,12 @@ const AuthenticatedAdminPageVisibilityRoute =
     path: '/admin/page-visibility',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminPaypalRoute =
+  AuthenticatedAdminPaypalRouteImport.update({
+    id: '/admin/paypal',
+    path: '/admin/paypal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPermissionsRoute =
   AuthenticatedAdminPermissionsRouteImport.update({
     id: '/admin/permissions',
@@ -1222,6 +1230,11 @@ const ApiPublicHooksDailyTasksRoute =
     path: '/api/public/hooks/daily-tasks',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPaypalRoute = ApiPublicWebhooksPaypalRouteImport.update({
+  id: '/api/public/webhooks/paypal',
+  path: '/api/public/webhooks/paypal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -1370,6 +1383,7 @@ export interface FileRoutesByFullPath {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1414,6 +1428,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -1555,6 +1570,7 @@ export interface FileRoutesByTo {
   '/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1599,6 +1615,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -1745,6 +1762,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/job-grades': typeof AuthenticatedAdminJobGradesRoute
   '/_authenticated/admin/modules': typeof AuthenticatedAdminModulesRoute
   '/_authenticated/admin/page-visibility': typeof AuthenticatedAdminPageVisibilityRoute
+  '/_authenticated/admin/paypal': typeof AuthenticatedAdminPaypalRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/scenarios': typeof AuthenticatedAdminScenariosRoute
   '/_authenticated/admin/seed-sectors': typeof AuthenticatedAdminSeedSectorsRoute
@@ -1789,6 +1807,7 @@ export interface FileRoutesById {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -1935,6 +1954,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/page-visibility'
+    | '/admin/paypal'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -1979,6 +1999,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2120,6 +2141,7 @@ export interface FileRouteTypes {
     | '/admin/job-grades'
     | '/admin/modules'
     | '/admin/page-visibility'
+    | '/admin/paypal'
     | '/admin/permissions'
     | '/admin/scenarios'
     | '/admin/seed-sectors'
@@ -2164,6 +2186,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -2309,6 +2332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/job-grades'
     | '/_authenticated/admin/modules'
     | '/_authenticated/admin/page-visibility'
+    | '/_authenticated/admin/paypal'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/scenarios'
     | '/_authenticated/admin/seed-sectors'
@@ -2353,6 +2377,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -2391,6 +2416,7 @@ export interface RootRouteChildren {
   ApiPublicCronPerformanceReviewsRoute: typeof ApiPublicCronPerformanceReviewsRoute
   ApiPublicCronWeeklyReviewRoute: typeof ApiPublicCronWeeklyReviewRoute
   ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
+  ApiPublicWebhooksPaypalRoute: typeof ApiPublicWebhooksPaypalRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -3390,6 +3416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPageVisibilityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/paypal': {
+      id: '/_authenticated/admin/paypal'
+      path: '/admin/paypal'
+      fullPath: '/admin/paypal'
+      preLoaderRoute: typeof AuthenticatedAdminPaypalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/permissions': {
       id: '/_authenticated/admin/permissions'
       path: '/admin/permissions'
@@ -3696,6 +3729,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/daily-tasks'
       fullPath: '/api/public/hooks/daily-tasks'
       preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/webhooks/paypal': {
+      id: '/api/public/webhooks/paypal'
+      path: '/api/public/webhooks/paypal'
+      fullPath: '/api/public/webhooks/paypal'
+      preLoaderRoute: typeof ApiPublicWebhooksPaypalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/webhooks/stripe': {
@@ -4029,6 +4069,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminJobGradesRoute: typeof AuthenticatedAdminJobGradesRoute
   AuthenticatedAdminModulesRoute: typeof AuthenticatedAdminModulesRoute
   AuthenticatedAdminPageVisibilityRoute: typeof AuthenticatedAdminPageVisibilityRoute
+  AuthenticatedAdminPaypalRoute: typeof AuthenticatedAdminPaypalRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminScenariosRoute: typeof AuthenticatedAdminScenariosRoute
   AuthenticatedAdminSeedSectorsRoute: typeof AuthenticatedAdminSeedSectorsRoute
@@ -4159,6 +4200,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminJobGradesRoute: AuthenticatedAdminJobGradesRoute,
   AuthenticatedAdminModulesRoute: AuthenticatedAdminModulesRoute,
   AuthenticatedAdminPageVisibilityRoute: AuthenticatedAdminPageVisibilityRoute,
+  AuthenticatedAdminPaypalRoute: AuthenticatedAdminPaypalRoute,
   AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
   AuthenticatedAdminScenariosRoute: AuthenticatedAdminScenariosRoute,
   AuthenticatedAdminSeedSectorsRoute: AuthenticatedAdminSeedSectorsRoute,
@@ -4255,6 +4297,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronPerformanceReviewsRoute: ApiPublicCronPerformanceReviewsRoute,
   ApiPublicCronWeeklyReviewRoute: ApiPublicCronWeeklyReviewRoute,
   ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
+  ApiPublicWebhooksPaypalRoute: ApiPublicWebhooksPaypalRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport

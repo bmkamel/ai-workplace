@@ -7315,6 +7315,8 @@ export type Database = {
           gateway: string
           gateway_subscription_id: string | null
           id: string
+          paypal_environment: string | null
+          paypal_plan_id: string | null
           plan_code: string
           price_cents: number
           terms_version: string
@@ -7330,6 +7332,8 @@ export type Database = {
           gateway?: string
           gateway_subscription_id?: string | null
           id?: string
+          paypal_environment?: string | null
+          paypal_plan_id?: string | null
           plan_code: string
           price_cents: number
           terms_version: string
@@ -7345,6 +7349,8 @@ export type Database = {
           gateway?: string
           gateway_subscription_id?: string | null
           id?: string
+          paypal_environment?: string | null
+          paypal_plan_id?: string | null
           plan_code?: string
           price_cents?: number
           terms_version?: string
@@ -8510,6 +8516,45 @@ export type Database = {
           source: string
           title: string
         }[]
+      }
+      paypal_apply_event: {
+        Args: {
+          p_amount: number
+          p_consent: string
+          p_currency: string
+          p_environment: string
+          p_event: string
+          p_kind: string
+          p_paid_end: string
+          p_remote_plan: string
+          p_status: string
+          p_subscription: string
+        }
+        Returns: string
+      }
+      paypal_public_status: { Args: never; Returns: Json }
+      paypal_reserve_consent: {
+        Args: {
+          p_agent: string
+          p_billing: string
+          p_cleared: string[]
+          p_currency: string
+          p_environment: string
+          p_plan: string
+          p_price: number
+          p_terms: string
+          p_user: string
+        }
+        Returns: string
+      }
+      paypal_save_prices: {
+        Args: {
+          p_currency: string
+          p_environment: string
+          p_month: number
+          p_year: number
+        }
+        Returns: undefined
       }
       purchase_shop_item_atomic: { Args: { _item_id: string }; Returns: Json }
     }
