@@ -7,7 +7,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => null, getRequest: () => new Request("http://localhost:8080/admin/paypal") }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 const manage = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/paypal.server", () => ({ managePaypalConsent: manage }));
+vi.mock("@/lib/paypal.server", () => ({ managePaypalConsent: manage, paypalCredentialsAvailable: () => false }));
 import { getPaypalAdmin, savePaypalPrices, syncPaypal, enablePaypal, reconcileMyPaypal } from "@/lib/paypal.functions";
 
 const user = "39d0100a-8684-47bb-b7b0-1025d41c03d8";
@@ -39,6 +39,15 @@ describe("PayPal server authorization", () => {
   it("saves Sandbox draft values without calling the shared price RPC", async () => {
     rpc.mockResolvedValue({ data: true, error: null });
     expect(await invoke(savePaypalPrices, { monthCents: 1999, yearCents: 18000, currency: "EUR", environment: "sandbox" })).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("am_i_admin");
+    expect(single).not.toHaveBeenCalled();
+  });
+  it("reads back the Sandbox draft without reading Live prices or settings", async () => {
+    rpc.mockResolvedValue({ data: true, error: null });
+    await invoke(savePaypalPrices, { monthCents: 2500, yearCents: 22000, currency: "GBP", environment: "sandbox" });
+    rpc.mockClear();
+    const result = await invoke(getPaypalAdmin, { environment: "sandbox" });
+    expect(result).toEqual({ settings: null, plan: { price_month_cents: 2500, price_year_cents: 22000, currency: "GBP" }, hasCredentials: false, reason: "not_synced", storage: "development_draft" });
     expect(rpc).toHaveBeenCalledExactlyOnceWith("am_i_admin");
     expect(single).not.toHaveBeenCalled();
   });
