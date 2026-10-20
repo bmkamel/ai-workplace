@@ -336,6 +336,15 @@ function DevStudioPage() {
                       {cur.realDiff.map((f) => <details key={f.filename} className="mb-1 rounded border border-border/40"><summary className="p-2 text-sm cursor-pointer">{f.status} {f.filename}</summary><pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40">{f.patch ?? "(binary/large)"}</pre></details>)}
                     </div>
                   )}
+                  {cur.aiReview && (
+                    <div className="rounded border border-border/40 p-3 space-y-2">
+                      <h3 className="font-semibold text-sm">{ar ? "مراجعة الذكاء الاصطناعي (استشارية فقط — لا تعتمد ولا تدمج)" : "AI review (advisory only — never approves or merges)"} <code className="text-xs">@ {cur.aiReview.headSha.slice(0, 7)}</code></h3>
+                      <p className="text-sm">{cur.aiReview.review.summary}</p>
+                      <p className="text-sm"><span className="text-muted-foreground">{ar ? "التوصية:" : "Recommendation:"}</span> <span className="font-semibold">{cur.aiReview.review.recommendation}</span></p>
+                      {cur.aiReview.review.risks.length > 0 && <ul className="list-disc ps-5 text-sm">{cur.aiReview.review.risks.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+                      {cur.aiReview.review.notes.length > 0 && <ul className="list-disc ps-5 text-xs text-muted-foreground">{cur.aiReview.review.notes.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل الاختبارات" : "Test log"}</h3>
                     {cur.checks ? (
@@ -346,6 +355,7 @@ function DevStudioPage() {
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" disabled={busy || !caps.applyPatch || !cur.proposal || cur.status !== "proposed"} onClick={() => applyToBranch(cur)}>{caps.applyPatch ? (ar ? "طبّق على فرع وافتح PR" : "Apply to branch & open PR") : (ar ? "طبّق (GitHub غير متصل)" : "Apply (GitHub not connected)")}</Button>
                     <Button variant="outline" disabled={busy || !cur.branch} onClick={() => refreshStatus(cur)}>{ar ? "حدّث الاختبارات و diff" : "Refresh checks & diff"}</Button>
+                    <Button variant="outline" disabled={busy || !cur.branch || !caps.ai} onClick={() => aiReview(cur)}>{ar ? "مراجعة AI للـ diff الفعلي" : "AI review of real diff"}</Button>
                     <Button variant="outline" disabled={busy || cur.status !== "needs_approval" || !cur.headSha} onClick={() => approve(cur)}>{ar ? "اعتماد صريح ودمج" : "Explicit approve & merge"}</Button>
                     <Button variant="outline" disabled title={ar ? "لا توجد واجهة نشر متاحة للتطبيق" : "No deploy API available to the app"}>{ar ? "انشر (غير متاح)" : "Deploy (unavailable)"}</Button>
                     <Button variant="ghost" disabled={!canTransition(cur.status, "draft")} onClick={() => move(cur, "draft", "returned to draft")}>{ar ? "إرجاع لمسودة" : "Back to draft"}</Button>
