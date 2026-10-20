@@ -1,9 +1,12 @@
 # Roadmap — growth batch
 - [x] Independent final verification of c4f573de: all 33 diffs reviewed; 50 tests rerun; 17 authenticated desktop/mobile page checks and cross-user conversation-read denial verified; three minimal fixes; no publish
 - [ ] Complete adversarial verification of sensitive writes — blocked on isolated multi-user fixtures; this audit verified source ownership checks and live RLS metadata, not all writes
-- [ ] Atomic journal posting and concurrent AI usage/points limits — requires separately scoped database work; not changed during this read-mostly audit
+- [x] Atomic journal posting: erp_post_journal_entry RPC (migration 0007) posts header+lines in one transaction with server-side ownership/balance validation; verified end-to-end in browser (entry_no 4, posted, 2 balanced lines) and unauthenticated calls rejected
+- [ ] Concurrent AI usage/points limits — requires separately scoped database work; not changed
+- [x] Procure-to-pay training cycle (/practice/procure-to-pay): 5-stage fictional drill, bilingual, explicit simulation disclaimer, verified 5/5 in browser; linked from new library article procure-to-pay-cycle + sitemap
+- [x] Career readiness report (/readiness): transparent 0-100 score from real activity only (assessment 20 / lessons 30 / tasks 30 / certificates 20), print-to-PDF, linked from /my-progress; verified in browser (score 43 rendered)
 - [x] Current journey: real-data next step, task, progress and linked general-accountant simulation
-- [x] Current quality: 50 unit tests passed; authenticated journey and accounting drill verified on desktop/mobile; no production publish
+- [x] Current quality: 57 unit tests passed; tsgo clean; QA suite (typecheck + build + 13 smoke pages) green; authenticated journey and accounting drills verified on desktop/mobile; no production publish
 - [x] Free public calculators (/tools)
 - [x] Opt-in public profile (/u/:id) + LinkedIn share
 - [x] Referral link (100 pts both sides)

@@ -29,3 +29,27 @@ export const getLearnerSummary = createServerFn({ method: "GET" })
       step: nextLearnerStep({ onboarded: onboarding.data?.completed === true, assessed, hasPlan, hasTask: !!task, tasksDone, lessonsPassed: passed }),
     };
   });
+
+/** Raw aggregates for the career-readiness report; scoring happens client-side via computeReadiness. */
+export const getReadinessData = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const [onboarding, cv, skills, lessons, tasks, certificates] = await Promise.all([
+      supabase.from("user_onboarding").select("target_role").eq("user_id", userId).maybeSingle(),
+      supabase.from("cv_analyses").select("id").eq("user_id", userId).limit(1),
+      supabase.from("user_competency_scores").select("id").eq("user_id", userId),
+      supabase.from("academy_progress").select("score,total").eq("user_id", userId),
+      supabase.from("work_tasks").select("status").eq("user_id", userId),
+      supabase.from("certificates").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    ]);
+    for (const r of [onboarding, cv, skills, lessons, tasks, certificates]) if (r.error) throw new Error(r.error.message);
+    return {
+      target: onboarding.data?.target_role ?? null,
+      lessons: lessons.data ?? [],
+      tasks: tasks.data ?? [],
+      certificates: certificates.count ?? 0,
+      hasCvAnalysis: (cv.data?.length ?? 0) > 0,
+      competencyCount: skills.data?.length ?? 0,
+    };
+  });

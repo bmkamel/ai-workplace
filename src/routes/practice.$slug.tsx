@@ -7,6 +7,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import {
   PRACTICE, type PracticeSlug, BANK_DRILL, adjustedBalances, type BankSide,
   CLOSE_STEPS, CLOSE_ACCOUNTS, CLOSE_ENTRIES, scoreOrder, scoreEntries,
+  P2P_STAGES, P2P_CASE, scoreP2p,
 } from "@/data/practice";
 
 export const Route = createFileRoute("/practice/$slug")({
@@ -41,11 +42,17 @@ function PracticePage() {
   const p = PRACTICE[slug];
   return (
     <div className="mx-auto max-w-3xl px-4 py-10" dir={ar ? "rtl" : "ltr"}>
-      <Link to="/library/$slug" params={{ slug: p.article }} className="text-sm text-gold hover:underline">
-        {ar ? "← العودة إلى المقال" : "← Back to the article"}
-      </Link>
+      {p.article ? (
+        <Link to="/library/$slug" params={{ slug: p.article }} className="text-sm text-gold hover:underline">
+          {ar ? "← العودة إلى المقال" : "← Back to the article"}
+        </Link>
+      ) : (
+        <Link to="/library" className="text-sm text-gold hover:underline">
+          {ar ? "← المكتبة" : "← Library"}
+        </Link>
+      )}
       <h1 className="font-display text-3xl font-bold text-cream mt-3">{ar ? p.ar : p.en}</h1>
-      <div className="mt-6">{slug === "general-accountant" ? <AccountingCyclePractice ar={ar} /> : slug === "bank-reconciliation" ? <BankDrill ar={ar} /> : <CloseDrill ar={ar} />}</div>
+      <div className="mt-6">{slug === "general-accountant" ? <AccountingCyclePractice ar={ar} /> : slug === "bank-reconciliation" ? <BankDrill ar={ar} /> : slug === "procure-to-pay" ? <P2pDrill ar={ar} /> : <CloseDrill ar={ar} />}</div>
     </div>
   );
 }
@@ -191,6 +198,111 @@ function CloseDrill({ ar }: { ar: boolean }) {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+function P2pDrill({ ar }: { ar: boolean }) {
+  const [stage, setStage] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState(false);
+  const current = P2P_STAGES[stage];
+  const score = scoreP2p(answers);
+  const fmt = (n: number) => n.toLocaleString("en-US");
+  return (
+    <div className="space-y-5">
+      <p className="text-cream/70 text-sm">
+        {ar
+          ? "حالة تدريبية افتراضية فقط: لا تُنشأ مستندات ولا قيود حقيقية ولا تُحفظ أي معاملة مالية. جميع المبالغ بوحدة نقدية واحدة."
+          : "Fictional training case only: no documents or journal entries are created and no financial transaction is saved. All amounts use one currency unit."}
+      </p>
+      <ol className="flex flex-wrap gap-2 text-xs">
+        {P2P_STAGES.map((s, i) => (
+          <li key={s.id} className={`rounded-full border px-3 py-1 ${i === stage ? "border-gold text-gold" : i < stage ? "border-border/40 text-cream/70" : "border-border/40 text-cream/40"}`}>
+            {i + 1}. {ar ? s.titleAr : s.titleEn}
+          </li>
+        ))}
+      </ol>
+      {current ? (
+        <div className="rounded-xl border border-border/40 bg-card/40 p-5 space-y-4">
+          <h2 className="font-semibold text-cream">{ar ? current.titleAr : current.titleEn}</h2>
+          <p className="text-sm text-cream/80">{ar ? current.scenarioAr : current.scenarioEn}</p>
+          <p className="text-sm font-medium text-cream">{ar ? current.questionAr : current.questionEn}</p>
+          <div className="space-y-2" role="radiogroup" aria-label={ar ? current.questionAr : current.questionEn}>
+            {current.options.map((o) => {
+              const selected = answers[current.id] === o.id;
+              const isAnswer = o.id === current.answer;
+              return (
+                <label key={o.id} className={`flex items-start gap-2 rounded-lg border p-3 text-sm cursor-pointer text-cream ${checked && isAnswer ? "border-gold/60" : checked && selected ? "border-destructive/60" : "border-border/40"} bg-background/40`}>
+                  <input
+                    type="radio"
+                    name={current.id}
+                    value={o.id}
+                    checked={selected}
+                    onChange={() => { setAnswers({ ...answers, [current.id]: o.id }); setChecked(false); }}
+                    className="mt-1"
+                  />
+                  <span>{ar ? o.ar : o.en}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={() => setChecked(true)} disabled={!answers[current.id]} className="rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep disabled:opacity-50">
+              {ar ? "تحقق" : "Check"}
+            </button>
+            {checked && answers[current.id] === current.answer && stage < P2P_STAGES.length - 1 && (
+              <button onClick={() => { setStage(stage + 1); setChecked(false); }} className="rounded-xl border border-border/60 px-5 py-2.5 text-sm text-cream hover:border-gold">
+                {ar ? "المرحلة التالية" : "Next stage"}
+              </button>
+            )}
+            {checked && answers[current.id] === current.answer && stage === P2P_STAGES.length - 1 && (
+              <button onClick={() => { setStage(P2P_STAGES.length); setChecked(false); }} className="rounded-xl border border-border/60 px-5 py-2.5 text-sm text-cream hover:border-gold">
+                {ar ? "عرض الملخص" : "View summary"}
+              </button>
+            )}
+          </div>
+          {checked && (
+            <p role="status" className={`text-sm ${answers[current.id] === current.answer ? "text-gold" : "text-destructive"}`}>
+              {answers[current.id] === current.answer ? (ar ? current.explainAr : current.explainEn) : (ar ? "غير صحيح — راجع تسلسل المستندات والمطابقة قبل التسجيل." : "Not correct — review the document flow and matching before recording.")}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <h2 className="font-semibold text-cream">{ar ? "ملخص الدورة" : "Cycle summary"}</h2>
+          <div className="overflow-x-auto rounded-xl border border-border/40">
+            <table className="w-full text-sm text-cream">
+              <thead className="bg-card/60 text-cream/70">
+                <tr>
+                  <th className="p-2 text-start">{ar ? "المستند" : "Document"}</th>
+                  <th className="p-2 text-start">{ar ? "الأثر المحاسبي" : "Accounting effect"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-border/30"><td className="p-2">{ar ? "طلب شراء" : "Requisition"}</td><td className="p-2 text-cream/70">{ar ? "لا قيد — طلب داخلي" : "No entry — internal request"}</td></tr>
+                <tr className="border-t border-border/30"><td className="p-2">{ar ? "أمر شراء" : "Purchase order"}</td><td className="p-2 text-cream/70">{ar ? "لا قيد — التزام تعاقدي" : "No entry — commitment"}</td></tr>
+                <tr className="border-t border-border/30"><td className="p-2">{ar ? "محضر استلام" : "Goods receipt"}</td><td className="p-2 text-cream/70">{ar ? "توثيق الكمية للمطابقة" : "Quantity evidence for matching"}</td></tr>
+                <tr className="border-t border-border/30"><td className="p-2">{ar ? "فاتورة المورد" : "Vendor invoice"}</td><td className="p-2 text-cream/70">{ar ? `مدين معدات ${fmt(P2P_CASE.net)} + ضريبة مدخلات ${fmt(P2P_CASE.vat)} / دائن ذمم دائنة ${fmt(P2P_CASE.gross)}` : `Dr equipment ${fmt(P2P_CASE.net)} + input VAT ${fmt(P2P_CASE.vat)} / Cr payables ${fmt(P2P_CASE.gross)}`}</td></tr>
+                <tr className="border-t border-border/30"><td className="p-2">{ar ? "سند السداد" : "Payment"}</td><td className="p-2 text-cream/70">{ar ? `مدين ذمم دائنة ${fmt(P2P_CASE.gross)} / دائن البنك ${fmt(P2P_CASE.gross)}` : `Dr payables ${fmt(P2P_CASE.gross)} / Cr bank ${fmt(P2P_CASE.gross)}`}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p role="status" className="text-sm text-cream">
+            {ar ? `النتيجة: ${score}/${P2P_STAGES.length}` : `Score: ${score}/${P2P_STAGES.length}`}
+            {score === P2P_STAGES.length && (ar ? " — دورة مكتملة بإتقان!" : " — a flawless cycle!")}
+          </p>
+          <div className="flex flex-wrap gap-3 items-center">
+            <button onClick={() => { setStage(0); setAnswers({}); setChecked(false); }} className="inline-flex items-center gap-1 text-sm text-cream/70 hover:text-gold">
+              <RotateCcw className="h-4 w-4" />{ar ? "إعادة التدريب" : "Restart"}
+            </button>
+            <ShareButtons
+              url="https://careersimulation.org/practice/procure-to-pay"
+              text={ar ? `أنجزت تدريب دورة الشراء إلى السداد على BMK (${score}/${P2P_STAGES.length}) — جرّبه:` : `I completed the procure-to-pay drill on BMK (${score}/${P2P_STAGES.length}) — try it:`}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

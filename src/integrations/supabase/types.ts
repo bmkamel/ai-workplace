@@ -8387,6 +8387,13 @@ export type Database = {
     Functions: {
       am_i_admin: { Args: never; Returns: boolean }
       can_manage_gov_entity: { Args: { _entity_id: string }; Returns: boolean }
+      erp_post_journal_entry: {
+        Args: { p_description: string; p_entry_date: string; p_lines: Json }
+        Returns: {
+          entry_no: number
+          id: string
+        }[]
+      }
       fl_accept_invite_by_code: { Args: { _code: string }; Returns: string }
       gov_entity_role: {
         Args: { _entity_id: string }

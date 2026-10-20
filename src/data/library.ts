@@ -24,7 +24,7 @@ export type LibraryArticle = {
   cta: { to: "/assessment" | "/academies" | "/simulation" | "/coa-templates"; ar: string; en: string };
   related: string[];
   /** Dedicated hands-on drill at /practice/$slug, overrides cta.to. */
-  practice?: "bank-reconciliation" | "month-end-close";
+  practice?: "bank-reconciliation" | "month-end-close" | "procure-to-pay";
 };
 
 export const LIBRARY: LibraryArticle[] = [
@@ -1133,6 +1133,80 @@ export const LIBRARY: LibraryArticle[] = [
     },
     cta: { to: "/academies", ar: "ادرس IFRS 9 في أكاديمية IFRS", en: "Study IFRS 9 in the IFRS academy" },
     related: ["ifrs-15-revenue-recognition-example", "ifrs-16-lease-accounting-example"],
+  },
+  {
+    slug: "procure-to-pay-cycle",
+    updated: "2026-10-20",
+    category: { ar: "العمليات المحاسبية", en: "Accounting operations" },
+    title: {
+      ar: "دورة الشراء إلى السداد: المستندات والقيود والمطابقة الثلاثية",
+      en: "The Procure-to-Pay Cycle: Documents, Entries and the Three-Way Match",
+    },
+    description: {
+      ar: "من طلب الشراء حتى سداد المورد: ما المستندات المتسلسلة، ومتى يُسجل القيد، وكيف تعمل المطابقة الثلاثية كرقابة داخلية.",
+      en: "From purchase requisition to vendor payment: the document chain, when entries are recorded, and how the three-way match works as an internal control.",
+    },
+    intro: {
+      ar: "دورة الشراء إلى السداد هي أكثر دورات العمل تكرارًا في أي قسم حسابات. فهم تسلسل مستنداتها — ومتى يُسجل القيد ومتى لا يُسجل — هو الفرق بين محاسب ينفذ ومحاسب يفهم.",
+      en: "The procure-to-pay cycle is the most repeated workflow in any finance department. Understanding its document chain — and when an entry is recorded and when it is not — is the difference between an accountant who executes and one who understands.",
+    },
+    blocks: {
+      ar: [
+        { h: "١. تسلسل المستندات", list: [
+          "طلب الشراء: مستند داخلي من القسم الطالب يوثق الحاجة ويمر على الاعتماد. لا قيد محاسبي.",
+          "أمر الشراء: التزام تعاقدي مع المورد يحدد الأصناف والكميات والأسعار. لا قيد محاسبي.",
+          "محضر الاستلام: يوثق الكمية والحالة الفعلية عند وصول البضاعة، ويُطابق مع أمر الشراء.",
+          "فاتورة المورد: تُسجل بعد المطابقة الثلاثية فقط.",
+          "سند السداد: يغلق الذمة الدائنة عند الدفع.",
+        ] },
+        { h: "٢. مثال عددي (شراء 20 جهاز حاسب × 1,500)", table: { head: ["المرحلة", "القيد", "المبلغ"], rows: [
+          ["عند الفاتورة", "مدين معدات حاسب", "30,000"],
+          ["عند الفاتورة", "مدين ضريبة قيمة مضافة - مدخلات (15%)", "4,500"],
+          ["عند الفاتورة", "دائن ذمم دائنة - موردون", "34,500"],
+          ["عند السداد", "مدين ذمم دائنة - موردون", "34,500"],
+          ["عند السداد", "دائن البنك", "34,500"],
+        ] } },
+        { h: "٣. المطابقة الثلاثية كرقابة داخلية", list: [
+          "مقارنة أمر الشراء ومحضر الاستلام والفاتورة قبل تسجيل الالتزام.",
+          "تمنع دفع فواتير عن بضاعة لم تُستلم أو بأسعار أعلى من المتفق عليه.",
+          "الفصل بين المهام: من يطلب غير من يستلم غير من يسجل غير من يسدد.",
+        ] },
+      ],
+      en: [
+        { h: "1. The document chain", list: [
+          "Purchase requisition: an internal document from the requesting department; goes through approval. No journal entry.",
+          "Purchase order: a contractual commitment to the vendor stating items, quantities and prices. No journal entry.",
+          "Goods receipt note: evidences actual quantity and condition on arrival; matched to the purchase order.",
+          "Vendor invoice: recorded only after the three-way match.",
+          "Payment voucher: settles the payable when paid.",
+        ] },
+        { h: "2. Worked example (20 laptops × 1,500)", table: { head: ["Stage", "Entry", "Amount"], rows: [
+          ["At invoice", "Dr Computer equipment", "30,000"],
+          ["At invoice", "Dr Input VAT (15%)", "4,500"],
+          ["At invoice", "Cr Accounts payable", "34,500"],
+          ["At payment", "Dr Accounts payable", "34,500"],
+          ["At payment", "Cr Bank", "34,500"],
+        ] } },
+        { h: "3. The three-way match as internal control", list: [
+          "Compare the purchase order, receipt note and invoice before recording the liability.",
+          "Prevents paying for goods never received or prices above agreement.",
+          "Segregation of duties: requester, receiver, recorder and payer are different people.",
+        ] },
+      ],
+    },
+    faq: {
+      ar: [
+        { q: "لماذا لا يُسجل قيد عند أمر الشراء؟", a: "لأنه التزام تعاقدي فقط؛ لم تتحرك الأصول أو الالتزامات محاسبيًا بعد. الاعتراف يتم عند الاستلام/الفاتورة." },
+        { q: "ماذا لو اختلفت الفاتورة عن أمر الشراء؟", a: "تُوقف الفاتورة ويُحقق في الفرق قبل التسجيل؛ هذا جوهر المطابقة الثلاثية." },
+      ],
+      en: [
+        { q: "Why is no entry recorded at the purchase order?", a: "It is only a contractual commitment; no asset or liability has moved yet. Recognition happens at receipt/invoice." },
+        { q: "What if the invoice differs from the purchase order?", a: "The invoice is blocked and the difference investigated before recording — that is the point of the three-way match." },
+      ],
+    },
+    cta: { to: "/simulation", ar: "ابدأ تدريب دورة الشراء إلى السداد", en: "Start the procure-to-pay drill" },
+    practice: "procure-to-pay",
+    related: ["month-end-closing-checklist", "bank-reconciliation-example"],
   },
 ];
 

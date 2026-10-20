@@ -162,37 +162,21 @@ export const postJournalEntry = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
 
     await requireOwnedAccounts(supabase, userId, data.lines.map((l) => l.account_id));
-    const totalDebit = data.lines.reduce((s, l) => s + Math.round(l.debit * 100), 0) / 100;
 
-    const { data: entry, error: e1 } = await supabase
-      .from("erp_journal_entries")
-      .insert({
-        user_id: userId,
-        entry_date: data.entry_date,
-        description: data.description,
-        status: "draft",
-        total_amount: totalDebit,
-      })
-      .select()
-      .single();
-    if (e1 || !entry) throw new Error(e1?.message ?? "Failed to create entry");
-
-    const lines = data.lines.map((l, i) => ({
-      entry_id: entry.id,
-      account_id: l.account_id,
-      debit: l.debit,
-      credit: l.credit,
-      line_description: l.line_description ?? null,
-      position: i,
-    }));
-    const { error: e2 } = await supabase.from("erp_journal_lines").insert(lines);
-    if (e2) throw new Error(e2.message);
-
-    // A failed line insert leaves a draft, never a misleading posted header.
-    const { data: posted, error: postError } = await supabase.from("erp_journal_entries")
-      .update({ status: "posted", posted_at: new Date().toISOString() })
-      .eq("id", entry.id).eq("user_id", userId).eq("status", "draft").select("id").single();
-    if (postError || !posted) throw new Error(postError?.message ?? "Could not post entry");
+    // Atomic posting: one database transaction inserts header + lines as posted,
+    // so a failure can never leave a partial entry behind.
+    const { data: postedRows, error: postError } = await supabase.rpc("erp_post_journal_entry", {
+      p_entry_date: data.entry_date,
+      p_description: data.description,
+      p_lines: data.lines.map((l) => ({
+        account_id: l.account_id,
+        debit: l.debit,
+        credit: l.credit,
+        line_description: l.line_description ?? null,
+      })),
+    });
+    const entry = postedRows?.[0];
+    if (postError || !entry) throw new Error(postError?.message ?? "Could not post entry");
 
     // Award points for posting a balanced entry (service-role only)
     const { awardPoints } = await import("@/lib/points.server");
