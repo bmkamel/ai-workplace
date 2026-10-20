@@ -219,6 +219,8 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
       const preMerge = await call<{ tree: { sha: string } }>(`/git/commits/${preMergeSha}`);
       const base = await this.defaultBranch();
       const baseSha = await this.headSha(base);
+      // Restoring a whole tree is only exact when nothing landed after the merge; otherwise refuse instead of silently undoing later work.
+      if (baseSha !== pr.body.merge_commit_sha) throw new StudioGithubError("upstream", `main moved after PR #${prNumber} was merged — revert manually on GitHub ("Revert" button on the PR)`);
       const branch = `studio/revert-${prNumber}-${Date.now().toString(36)}`;
       await this.ensureBranch(branch, baseSha);
       const commit = await call<{ sha: string }>(`/git/commits`, {
