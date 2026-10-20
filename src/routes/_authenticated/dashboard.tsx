@@ -343,6 +343,7 @@ const ADMIN_GROUP: ModuleGroup = {
     { to: "/admin/page-visibility", ar: "إدارة ظهور الصفحات", en: "Page Visibility", Icon: Eye, highlight: true },
     { to: "/admin/content-control", ar: "مركز التحكم بالمحتوى", en: "Content Control", Icon: Database, highlight: true },
     { to: "/admin/seo", ar: "لوحة SEO", en: "SEO Center", Icon: Database, highlight: true },
+    { to: "/admin/dev-studio", ar: "استوديو تطوير AI", en: "AI Dev Studio", Icon: Database, highlight: true },
     { to: "/admin/ai-content", ar: "استوديو المحتوى الذكي", en: "AI Content Studio", Icon: Database, highlight: true },
     { to: "/admin/growth", ar: "التحليلات والنمو", en: "Analytics & Growth", Icon: Database, highlight: true },
     { to: "/admin/contact-submissions", ar: "رسائل تواصل معنا", en: "Contact Messages", Icon: Mail },

@@ -145,6 +145,7 @@ import { Route as AuthenticatedAdminContactSubmissionsRouteImport } from './rout
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminContentControlRouteImport } from './routes/_authenticated/admin.content-control'
 import { Route as AuthenticatedAdminDepartmentsRouteImport } from './routes/_authenticated/admin.departments'
+import { Route as AuthenticatedAdminDevStudioRouteImport } from './routes/_authenticated/admin.dev-studio'
 import { Route as AuthenticatedAdminGrowthRouteImport } from './routes/_authenticated/admin.growth'
 import { Route as AuthenticatedAdminIndustryCoaRouteImport } from './routes/_authenticated/admin.industry-coa'
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
@@ -933,6 +934,12 @@ const AuthenticatedAdminDepartmentsRoute =
     path: '/admin/departments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminDevStudioRoute =
+  AuthenticatedAdminDevStudioRouteImport.update({
+    id: '/admin/dev-studio',
+    path: '/admin/dev-studio',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminGrowthRoute =
   AuthenticatedAdminGrowthRouteImport.update({
     id: '/admin/growth',
@@ -1377,6 +1384,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/dev-studio': typeof AuthenticatedAdminDevStudioRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1564,6 +1572,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/admin/dev-studio': typeof AuthenticatedAdminDevStudioRoute
   '/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1756,6 +1765,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/content-control': typeof AuthenticatedAdminContentControlRoute
   '/_authenticated/admin/departments': typeof AuthenticatedAdminDepartmentsRoute
+  '/_authenticated/admin/dev-studio': typeof AuthenticatedAdminDevStudioRoute
   '/_authenticated/admin/growth': typeof AuthenticatedAdminGrowthRoute
   '/_authenticated/admin/industry-coa': typeof AuthenticatedAdminIndustryCoaRoute
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -1948,6 +1958,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
+    | '/admin/dev-studio'
     | '/admin/growth'
     | '/admin/industry-coa'
     | '/admin/integrations'
@@ -2135,6 +2146,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-control'
     | '/admin/departments'
+    | '/admin/dev-studio'
     | '/admin/growth'
     | '/admin/industry-coa'
     | '/admin/integrations'
@@ -2326,6 +2338,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/content-control'
     | '/_authenticated/admin/departments'
+    | '/_authenticated/admin/dev-studio'
     | '/_authenticated/admin/growth'
     | '/_authenticated/admin/industry-coa'
     | '/_authenticated/admin/integrations'
@@ -3374,6 +3387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDepartmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/dev-studio': {
+      id: '/_authenticated/admin/dev-studio'
+      path: '/admin/dev-studio'
+      fullPath: '/admin/dev-studio'
+      preLoaderRoute: typeof AuthenticatedAdminDevStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/growth': {
       id: '/_authenticated/admin/growth'
       path: '/admin/growth'
@@ -4063,6 +4083,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminContentControlRoute: typeof AuthenticatedAdminContentControlRoute
   AuthenticatedAdminDepartmentsRoute: typeof AuthenticatedAdminDepartmentsRoute
+  AuthenticatedAdminDevStudioRoute: typeof AuthenticatedAdminDevStudioRoute
   AuthenticatedAdminGrowthRoute: typeof AuthenticatedAdminGrowthRoute
   AuthenticatedAdminIndustryCoaRoute: typeof AuthenticatedAdminIndustryCoaRoute
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
@@ -4194,6 +4215,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminContentControlRoute: AuthenticatedAdminContentControlRoute,
   AuthenticatedAdminDepartmentsRoute: AuthenticatedAdminDepartmentsRoute,
+  AuthenticatedAdminDevStudioRoute: AuthenticatedAdminDevStudioRoute,
   AuthenticatedAdminGrowthRoute: AuthenticatedAdminGrowthRoute,
   AuthenticatedAdminIndustryCoaRoute: AuthenticatedAdminIndustryCoaRoute,
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
