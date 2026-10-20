@@ -1,4 +1,5 @@
 # Roadmap — growth batch
+- [ ] Prepare durable Sandbox price storage proposal and isolated database regression tests; do not apply or activate on the shared database. Runtime connection remains blocked pending an approved isolated backend.
 - [x] Development Sandbox settings isolation — per-admin expiring drafts, no shared price/settings writes; regression tests added. Sandbox remote sync/enable/checkout deliberately blocked until durable isolated storage is approved; no secrets, prices, remote plans, database changes, transactions or publishing in this task.
 - [ ] Resume remaining PayPal Sandbox steps — owner requested continuation; credential names confirmed present and 142/142 unit tests passed; plan creation and subscription/cancellation test await a reachable verified webhook endpoint and approved saved prices; no publishing, live payments, shared-database changes or automatic enablement.
 - [x] PayPal code: admin prices, immutable consent, guarded checkout, signed webhook with atomic fulfillment/reservation, cancellation; tested disabled admin/pricing RTL/LTR/mobile, unit regression and 13 public smoke pages; no publish.
