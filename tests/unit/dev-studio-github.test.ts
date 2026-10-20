@@ -60,6 +60,11 @@ describe("github adapter behaviour", () => {
     expect(await createGithubAdapter(cfg, fetcher).openPullRequest("studio/abc-123", "main", "t", "b")).toEqual({ number: 7, url: "u" });
     expect(calls).toHaveLength(1);
   });
+  it("lists open pull requests read-only", async () => {
+    const { fetcher, calls } = fake([[200, [{ number: 3, title: "t", html_url: "u", head: { ref: "studio/x-1" } }]]]);
+    expect(await createGithubAdapter(cfg, fetcher).listOpenPrs()).toEqual([{ number: 3, title: "t", url: "u", branch: "studio/x-1" }]);
+    expect(calls[0].init?.method ?? "GET").toBe("GET");
+  });
   it("surfaces upstream failures instead of claiming success", async () => {
     const { fetcher } = fake([[403, { message: "Resource not accessible" }]]);
     await expect(createGithubAdapter(cfg, fetcher).defaultBranch()).rejects.toMatchObject({ code: "upstream", status: 403 });

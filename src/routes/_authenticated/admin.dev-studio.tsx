@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
@@ -86,11 +86,20 @@ function DevStudioPage() {
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [updates, setUpdates] = useState<StandardUpdate[]>([]);
+  const [repoInfo, setRepoInfo] = useState<RepoInfo | null>(null);
+  const [repoError, setRepoError] = useState<string | null>(null);
+  const repoFn = useServerFn(getStudioRepoInfo);
+
+  function refreshRepo() {
+    setRepoError(null);
+    repoFn().then((r) => { if (r.ok) setRepoInfo(r.info); else setRepoError(r.error); }).catch((e) => setRepoError((e as Error).message));
+  }
 
   useEffect(() => {
-    capsFn().then(setCaps).catch(() => setDenied(true));
+    capsFn().then((c) => { setCaps(c); if (c.applyPatch) refreshRepo(); }).catch(() => setDenied(true));
     setSessions(load<Session>(SESSIONS_KEY));
     setUpdates(load<StandardUpdate>(STANDARDS_KEY));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [capsFn]);
 
   const persist = (next: Session[]) => { setSessions(next); localStorage.setItem(SESSIONS_KEY, JSON.stringify(next.slice(0, 50))); };
@@ -199,6 +208,32 @@ function DevStudioPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-3 rounded border border-border/40 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-sm">GitHub</h3>
+                {caps.applyPatch ? (
+                  <Button variant="outline" size="sm" disabled={busy} onClick={refreshRepo}>{ar ? "تحديث" : "Refresh"}</Button>
+                ) : (
+                  <Button size="sm" asChild><a href="https://lovable.dev/connectors/github" target="_blank" rel="noopener noreferrer">{ar ? "ربط GitHub بالمشروع" : "Connect GitHub to the project"}</a></Button>
+                )}
+              </div>
+              {caps.applyPatch ? (
+                repoInfo ? (
+                  <div className="text-sm space-y-1">
+                    <p><span className="text-muted-foreground">{ar ? "المستودع:" : "Repository:"}</span> <code dir="ltr">{repoInfo.fullName}</code></p>
+                    <p><span className="text-muted-foreground">{ar ? "الفرع الافتراضي:" : "Default branch:"}</span> <code dir="ltr">{repoInfo.defaultBranch}</code> @ <code dir="ltr">{repoInfo.headSha.slice(0, 7)}</code></p>
+                    <div>
+                      <p className="text-muted-foreground">{ar ? "طلبات الدمج المفتوحة:" : "Open pull requests:"}</p>
+                      {repoInfo.openPrs.length === 0 ? <p className="text-xs text-muted-foreground">{ar ? "لا يوجد." : "None."}</p> : (
+                        <ul className="text-xs space-y-1">{repoInfo.openPrs.map((p) => <li key={p.number}><a className="underline" href={p.url} target="_blank" rel="noopener noreferrer">PR #{p.number}</a> <code dir="ltr">{p.branch}</code> — {p.title}</li>)}</ul>
+                      )}
+                    </div>
+                  </div>
+                ) : <p className="text-sm text-muted-foreground">{repoError ? (ar ? `تعذر القراءة: ${repoError}` : `Read failed: ${repoError}`) : (ar ? "جارٍ القراءة…" : "Reading…")}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">{ar ? "الربط يتم من إعدادات الاتصالات في Lovable (يختار المالك اتصال GitHub ويربطه بهذا المشروع)، ثم يُضاف STUDIO_GITHUB_REPO=owner/repo في أسرار المشروع. لا تُطلب أي مفاتيح داخل المنصة." : "Linking is done from Lovable connector settings (the owner picks a GitHub connection and links it to this project), then STUDIO_GITHUB_REPO=owner/repo is added to project secrets. No keys are ever entered inside the app."}</p>
+              )}
+            </div>
           </section>
 
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">

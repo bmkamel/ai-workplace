@@ -120,6 +120,23 @@ export const getBranchStatus = createServerFn({ method: "POST" })
     } catch (e) { return fail(e); }
   });
 
+export type RepoInfo = { fullName: string; defaultBranch: string; headSha: string; openPrs: Array<{ number: number; title: string; url: string; branch: string }> };
+
+/** Live repository overview for the Studio connection panel. Read-only; fails closed when unconfigured. */
+export const getStudioRepoInfo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    try {
+      const { gh } = await github();
+      const base = await gh.defaultBranch();
+      const headSha = await gh.headSha(base);
+      const r = await gh.listOpenPrs();
+      const fullName = `${(process.env.STUDIO_GITHUB_REPO ?? "").trim()}`;
+      return { ok: true as const, info: { fullName, defaultBranch: base, headSha, openPrs: r } satisfies RepoInfo };
+    } catch (e) { return fail(e); }
+  });
+
 /** Explicit admin approval of an exact commit, then merge. Refuses unless checks are green. */
 export const approveAndMerge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
