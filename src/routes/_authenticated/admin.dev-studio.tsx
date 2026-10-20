@@ -483,6 +483,27 @@ function DevStudioPage() {
                       <ul className="text-sm">{cur.checks.runs.map((r) => <li key={r.url}><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> — {r.conclusion ?? (ar ? "قيد التشغيل" : "running")}</li>)}</ul>
                     ) : <p className="text-sm text-muted-foreground">{caps.sandboxTests ? (ar ? "لم تُجلب نتائج بعد." : "No results fetched yet.") : (ar ? "لم تُشغّل أي اختبارات: مستودع GitHub غير متصل." : "No tests run: GitHub repository not connected.")}</p>}
                     {cur.pr && <a className="text-xs underline" href={cur.pr.url} target="_blank" rel="noopener noreferrer">PR #{cur.pr.number}</a>}
+                    {cur.branch && caps.ciControl && (
+                      <div className="mt-2 space-y-2">
+                        <Button variant="ghost" size="sm" disabled={busy} onClick={() => loadRunLogs(cur)}>{ar ? "عرض سجلات CI الحقيقية" : "View real CI logs"}</Button>
+                        {runLogs[cur.id]?.map((r) => (
+                          <div key={r.id} className="rounded border border-border/40 p-2 text-sm">
+                            <p><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> — {r.conclusion ?? r.status}</p>
+                            {r.failedLogs.map((j) => (
+                              <details key={j.url} className="mt-1">
+                                <summary className="cursor-pointer text-xs text-destructive">{ar ? "وظيفة فاشلة:" : "Failed job:"} {j.job}</summary>
+                                {j.excerpt ? (
+                                  <div className="relative">
+                                    <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 max-h-64 whitespace-pre-wrap">{j.excerpt}</pre>
+                                    <Button variant="ghost" size="sm" onClick={() => { navigator.clipboard.writeText(j.excerpt ?? ""); toast.success(ar ? "نُسخ السجل" : "Log copied"); }}>{ar ? "نسخ السجل" : "Copy log"}</Button>
+                                  </div>
+                                ) : <a className="text-xs underline" href={j.url} target="_blank" rel="noopener noreferrer">{ar ? "افتح السجل على GitHub" : "Open log on GitHub"}</a>}
+                              </details>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" disabled={busy || !caps.applyPatch || !cur.proposal || cur.status !== "proposed"} onClick={() => applyToBranch(cur)}>{caps.applyPatch ? (ar ? "طبّق على فرع وافتح PR" : "Apply to branch & open PR") : (ar ? "طبّق (GitHub غير متصل)" : "Apply (GitHub not connected)")}</Button>
