@@ -133,19 +133,103 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
       return { files: (r.body.files ?? []).map((f) => ({ filename: f.filename, status: f.status, patch: f.patch?.slice(0, 20000) })), aheadBy: r.body.ahead_by };
     },
 
-    /** Summarise CI from the isolated runner (GitHub Actions). */
-    async checks(sha: string): Promise<{ state: "pending" | "success" | "failure"; runs: Array<{ name: string; conclusion: string | null; url: string }> }> {
+    /** Summarise CI from the isolated runner (GitHub Actions). realSuccess counts checks that actually ran and passed (skipped/neutral do not count). */
+    async checks(sha: string): Promise<{ state: "pending" | "success" | "failure"; realSuccess: number; runs: Array<{ name: string; conclusion: string | null; url: string }> }> {
       const r = await call<{ check_runs: Array<{ name: string; status: string; conclusion: string | null; html_url: string }> }>(`/commits/${sha}/check-runs`);
       const runs = r.body.check_runs.map((c) => ({ name: c.name, conclusion: c.status === "completed" ? c.conclusion : null, url: c.html_url }));
-      return { state: summariseChecks(runs.map((x) => x.conclusion)), runs };
+      return { state: summariseChecks(runs.map((x) => x.conclusion)), realSuccess: runs.filter((x) => x.conclusion === "success").length, runs };
     },
 
-    /** Release = merge after explicit approval of the exact head SHA and green checks. */
-    async merge(prNumber: number, approval: { approvedBy: string; headSha: string } | null, currentHeadSha: string, checkState: string): Promise<string> {
+    /** Release = merge after explicit approval of the exact head SHA and green checks (at least one check must have really run and passed). */
+    async merge(prNumber: number, approval: { approvedBy: string; headSha: string } | null, currentHeadSha: string, checkState: string, realSuccess: number): Promise<string> {
       if (!approval || approval.headSha !== currentHeadSha) throw new StudioGithubError("not_approved", "Approval missing or for a different commit");
-      if (checkState !== "success") throw new StudioGithubError("checks_not_green", "Checks must pass before merge");
+      if (checkState !== "success" || realSuccess < 1) throw new StudioGithubError("checks_not_green", "Checks must pass before merge");
       const r = await call<{ sha: string }>(`/pulls/${prNumber}/merge`, { method: "PUT", body: JSON.stringify({ sha: currentHeadSha, merge_method: "squash" }) });
       return r.body.sha;
+    },
+
+    /** Branch names for the studio branch picker (read-only). */
+    async listBranches(): Promise<string[]> {
+      const r = await call<Array<{ name: string }>>(`/branches?per_page=100`);
+      return r.body.map((b) => b.name.slice(0, 100));
+    },
+
+    /** Recent commits on a branch (read-only; messages are untrusted data — render as text). */
+    async listCommits(branch: string): Promise<Array<{ sha: string; message: string; author: string; date: string }>> {
+      const r = await call<Array<{ sha: string; commit: { message: string; author: { name: string; date: string } } }>>(`/commits?sha=${encodeURIComponent(branch)}&per_page=10`);
+      return r.body.map((c) => ({ sha: c.sha, message: c.commit.message.split("\n")[0].slice(0, 200), author: c.commit.author.name.slice(0, 100), date: c.commit.author.date }));
+    },
+
+    /** Latest workflow runs for a branch (the isolated runner's real state). */
+    async workflowRuns(branch: string): Promise<Array<{ id: number; name: string; status: string; conclusion: string | null; url: string }>> {
+      const r = await call<{ workflow_runs: Array<{ id: number; name: string; status: string; conclusion: string | null; html_url: string }> }>(`/actions/runs?branch=${encodeURIComponent(branch)}&per_page=10`);
+      return r.body.workflow_runs.map((w) => ({ id: w.id, name: w.name, status: w.status, conclusion: w.conclusion, url: w.html_url }));
+    },
+
+    /** Real log excerpts of failed jobs in a workflow run. Falls back to job links when log download is unavailable. */
+    async failedJobLogs(runId: number): Promise<Array<{ job: string; url: string; excerpt: string | null }>> {
+      const jobs = await call<{ jobs: Array<{ id: number; name: string; conclusion: string | null; html_url: string }> }>(`/actions/runs/${runId}/jobs?per_page=30`);
+      const failed = jobs.body.jobs.filter((j) => j.conclusion && !["success", "skipped", "neutral"].includes(j.conclusion)).slice(0, 3);
+      const out: Array<{ job: string; url: string; excerpt: string | null }> = [];
+      for (const j of failed) {
+        let excerpt: string | null = null;
+        try {
+          const res = await fetcher(`${base}/actions/jobs/${j.id}/logs`, {
+            headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.lovableKey}`, "X-Connection-Api-Key": cfg.connectionKey },
+            redirect: "follow",
+          });
+          if (res.ok) excerpt = (await res.text()).slice(-4000);
+        } catch { /* log download unavailable: keep the link */ }
+        out.push({ job: j.name.slice(0, 100), url: j.html_url, excerpt });
+      }
+      return out;
+    },
+
+    /** Safe retry: re-run only the failed jobs of a workflow run. */
+    async rerunFailedJobs(runId: number): Promise<void> {
+      await call(`/actions/runs/${runId}/rerun-failed-jobs`, { method: "POST", body: "{}" }, [201]);
+    },
+
+    /** Cancel an in-progress workflow run. */
+    async cancelRun(runId: number): Promise<void> {
+      await call(`/actions/runs/${runId}/cancel`, { method: "POST", body: "{}" }, [202]);
+    },
+
+    /** Return a PR to draft state by closing it (branch and commits are kept). */
+    async closePullRequest(prNumber: number): Promise<void> {
+      await call(`/pulls/${prNumber}`, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
+    },
+
+    /** Post an admin review comment on a PR (body is validated server-side). */
+    async addPrComment(prNumber: number, body: string): Promise<string> {
+      const r = await call<{ html_url: string }>(`/issues/${prNumber}/comments`, { method: "POST", body: JSON.stringify({ body: body.slice(0, 2000) }) });
+      return r.body.html_url;
+    },
+
+    /**
+     * Rollback of a merged PR: a NEW commit on a studio/* branch restoring the pre-merge tree,
+     * opened as a PR. Never a force-push; the revert PR still needs green checks + explicit approval.
+     */
+    async createRevertPr(prNumber: number, byUser: string): Promise<{ number: number; url: string; branch: string }> {
+      const pr = await call<{ merged: boolean; merge_commit_sha: string | null; title: string }>(`/pulls/${prNumber}`);
+      if (!pr.body.merged || !pr.body.merge_commit_sha) throw new StudioGithubError("upstream", `PR #${prNumber} is not merged — nothing to roll back`);
+      const mc = await call<{ parents: Array<{ sha: string }> }>(`/git/commits/${pr.body.merge_commit_sha}`);
+      const preMergeSha = mc.body.parents[0]?.sha;
+      if (!preMergeSha) throw new StudioGithubError("upstream", "Merge commit has no parent to restore");
+      const preMerge = await call<{ tree: { sha: string } }>(`/git/commits/${preMergeSha}`);
+      const base = await this.defaultBranch();
+      const baseSha = await this.headSha(base);
+      // Restoring a whole tree is only exact when nothing landed after the merge; otherwise refuse instead of silently undoing later work.
+      if (baseSha !== pr.body.merge_commit_sha) throw new StudioGithubError("upstream", `main moved after PR #${prNumber} was merged — revert manually on GitHub ("Revert" button on the PR)`);
+      const branch = `studio/revert-${prNumber}-${Date.now().toString(36)}`;
+      await this.ensureBranch(branch, baseSha);
+      const commit = await call<{ sha: string }>(`/git/commits`, {
+        method: "POST",
+        body: JSON.stringify({ message: `Revert PR #${prNumber} (requested by ${byUser})`.slice(0, 200), tree: preMerge.body.tree.sha, parents: [baseSha] }),
+      });
+      await call(`/git/refs/heads/${encodeURIComponent(branch)}`, { method: "PATCH", body: JSON.stringify({ sha: commit.body.sha }) });
+      const created = await this.openPullRequest(branch, base, `[AI Studio] Revert PR #${prNumber}`, `Rollback of PR #${prNumber}, requested by admin ${byUser}. Restores the pre-merge tree. Requires green checks and explicit approval like any other change.`);
+      return { ...created, branch };
     },
   };
 }

@@ -34,12 +34,12 @@ describe("github adapter safety", () => {
   it("refuses merge without approval of the exact commit", async () => {
     const { fetcher } = fake([]);
     const gh = createGithubAdapter(cfg, fetcher);
-    await expect(gh.merge(1, null, "abc", "success")).rejects.toMatchObject({ code: "not_approved" });
-    await expect(gh.merge(1, { approvedBy: "u", headSha: "old" }, "abc", "success")).rejects.toMatchObject({ code: "not_approved" });
+    await expect(gh.merge(1, null, "abc", "success", 1)).rejects.toMatchObject({ code: "not_approved" });
+    await expect(gh.merge(1, { approvedBy: "u", headSha: "old" }, "abc", "success", 1)).rejects.toMatchObject({ code: "not_approved" });
   });
   it("refuses merge when checks are not green", async () => {
     const { fetcher } = fake([]);
-    await expect(createGithubAdapter(cfg, fetcher).merge(1, { approvedBy: "u", headSha: "abc" }, "abc", "pending")).rejects.toMatchObject({ code: "checks_not_green" });
+    await expect(createGithubAdapter(cfg, fetcher).merge(1, { approvedBy: "u", headSha: "abc" }, "abc", "pending", 0)).rejects.toMatchObject({ code: "checks_not_green" });
   });
 });
 
@@ -76,4 +76,47 @@ describe("github adapter behaviour", () => {
     expect(summariseChecks(["success", "skipped"])).toBe("success");
   });
   it("builds safe branch names", () => { expect(studioBranchName("AB/../c d-1")).toBe("studio/abcd-1"); });
+});
+
+describe("studio CI, comments and rollback", () => {
+  it("refuses merge when every check was skipped (nothing really ran)", async () => {
+    const { fetcher, calls } = fake([]);
+    await expect(createGithubAdapter(cfg, fetcher).merge(1, { approvedBy: "u", headSha: "abc" }, "abc", "success", 0)).rejects.toMatchObject({ code: "checks_not_green" });
+    expect(calls).toHaveLength(0);
+  });
+  it("merges only the approved SHA when a check really passed", async () => {
+    const { fetcher, calls } = fake([[200, { sha: "m1" }]]);
+    expect(await createGithubAdapter(cfg, fetcher).merge(4, { approvedBy: "u", headSha: "abc" }, "abc", "success", 1)).toBe("m1");
+    expect(JSON.parse(String(calls[0].init?.body)).sha).toBe("abc");
+  });
+  it("counts only real successes", async () => {
+    const { fetcher } = fake([[200, { check_runs: [
+      { name: "qa", status: "completed", conclusion: "success", html_url: "a" },
+      { name: "e2e", status: "completed", conclusion: "skipped", html_url: "b" },
+    ] }]]);
+    const r = await createGithubAdapter(cfg, fetcher).checks("abc");
+    expect(r.state).toBe("success");
+    expect(r.realSuccess).toBe(1);
+  });
+  it("re-runs only failed jobs", async () => {
+    const { fetcher, calls } = fake([[201, null]]);
+    await createGithubAdapter(cfg, fetcher).rerunFailedJobs(99);
+    expect(calls[0].url).toMatch(/\/actions\/runs\/99\/rerun-failed-jobs$/);
+    expect(calls[0].init?.method).toBe("POST");
+  });
+  it("refuses rollback of an unmerged PR", async () => {
+    const { fetcher } = fake([[200, { merged: false, merge_commit_sha: null, title: "t" }]]);
+    await expect(createGithubAdapter(cfg, fetcher).createRevertPr(5, "u")).rejects.toMatchObject({ code: "upstream" });
+  });
+  it("refuses rollback when main moved after the merge (no silent undo of later work)", async () => {
+    const { fetcher, calls } = fake([
+      [200, { merged: true, merge_commit_sha: "m1", title: "t" }],
+      [200, { parents: [{ sha: "p0" }] }],
+      [200, { tree: { sha: "t0" } }],
+      [200, { default_branch: "main" }],
+      [200, { object: { sha: "later" } }],
+    ]);
+    await expect(createGithubAdapter(cfg, fetcher).createRevertPr(5, "u")).rejects.toMatchObject({ code: "upstream" });
+    expect(calls.every((c) => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
 });

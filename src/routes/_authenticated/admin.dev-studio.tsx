@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, type RepoInfo } from "@/lib/dev-studio.functions";
+import { getStudioCapabilities, generateDevProposal, applyProposalToBranch, getBranchStatus, approveAndMerge, getStudioRepoInfo, reviewBranchWithAI, readRepoFile, summariseStandardUpdate, listRepoBranches, listBranchCommits, getBranchRunLogs, rerunFailedChecks, cancelBranchRun, closeStudioPr, commentOnPr, requestRollback, type RepoInfo } from "@/lib/dev-studio.functions";
 import {
   canTransition,
   MAX_PROMPT_CHARS,
@@ -40,6 +40,8 @@ type Session = {
   aiReview?: { review: StudioReview; model: string; headSha: string };
   mergeSha?: string;
 };
+type RunLog = { id: number; name: string; status: string; conclusion: string | null; url: string; failedLogs: Array<{ job: string; url: string; excerpt: string | null }> };
+type CommitRow = { sha: string; message: string; author: string; date: string };
 type StandardUpdate = {
   id: string;
   body: "IFRS" | "IPSAS";
@@ -98,10 +100,92 @@ function DevStudioPage() {
   const [repoInfo, setRepoInfo] = useState<RepoInfo | null>(null);
   const [repoError, setRepoError] = useState<string | null>(null);
   const repoFn = useServerFn(getStudioRepoInfo);
+  const branchesFn = useServerFn(listRepoBranches);
+  const commitsFn = useServerFn(listBranchCommits);
+  const logsFn = useServerFn(getBranchRunLogs);
+  const rerunFn = useServerFn(rerunFailedChecks);
+  const cancelFn = useServerFn(cancelBranchRun);
+  const closePrFn = useServerFn(closeStudioPr);
+  const commentFn = useServerFn(commentOnPr);
+  const rollbackFn = useServerFn(requestRollback);
+  const [branches, setBranches] = useState<string[]>([]);
+  const [histBranch, setHistBranch] = useState<string>("");
+  const [commits, setCommits] = useState<CommitRow[] | null>(null);
+  const [runLogs, setRunLogs] = useState<Record<string, RunLog[]>>({});
+  const [commentText, setCommentText] = useState("");
 
   function refreshRepo() {
     setRepoError(null);
     repoFn().then((r) => { if (r.ok) setRepoInfo(r.info); else setRepoError(r.error); }).catch((e) => setRepoError((e as Error).message));
+    branchesFn().then((r) => { if (r.ok) setBranches(r.branches); }).catch(() => {});
+  }
+
+  async function loadHistory(branch: string) {
+    setHistBranch(branch); setCommits(null);
+    const r = await commitsFn({ data: { branch } });
+    if (r.ok) setCommits(r.commits); else toast.error(r.error);
+  }
+
+  async function loadRunLogs(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await logsFn({ data: { branch: s.branch } });
+      if (r.ok) setRunLogs((prev) => ({ ...prev, [s.id]: r.runs }));
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function rerunFailed(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await rerunFn({ data: { branch: s.branch } });
+      if (r.ok) { toast.success(ar ? `أُعيد تشغيل الوظائف الفاشلة في ${r.name}` : `Re-ran failed jobs in ${r.name}`); patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`rerun failed jobs: ${r.name}`)] })); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function cancelRun(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await cancelFn({ data: { branch: s.branch } });
+      if (r.ok) { toast.success(ar ? "أُلغي التشغيل الجاري" : "Cancelled the running job"); patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`cancelled run: ${r.name}`)] })); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function closePr(s: Session) {
+    if (!s.pr) return;
+    setBusy(true);
+    try {
+      const r = await closePrFn({ data: { prNumber: s.pr.number } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, status: canTransition(x.status, "draft") ? "draft" : x.status, audit: [...x.audit, stamp(`PR #${s.pr!.number} closed (branch kept)`)] })); toast.success(ar ? "أُغلق الـ PR وبقي الفرع" : "PR closed, branch kept"); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function sendComment(s: Session) {
+    if (!s.pr || commentText.trim().length < 2) return;
+    setBusy(true);
+    try {
+      const r = await commentFn({ data: { prNumber: s.pr.number, body: commentText } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`review comment posted on PR #${s.pr!.number}`)] })); setCommentText(""); toast.success(ar ? "نُشر التعليق على الـ PR" : "Comment posted on the PR"); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function rollback(s: Session) {
+    if (!s.pr) return;
+    const typed = window.prompt(ar ? `اكتب REVERT لإنشاء PR تراجع عن الدمج #${s.pr.number}` : `Type REVERT to create a rollback PR for merge #${s.pr.number}`);
+    if (typed !== "REVERT") return;
+    setBusy(true);
+    try {
+      const r = await rollbackFn({ data: { prNumber: s.pr.number } });
+      if (r.ok) { patch(s.id, (x) => ({ ...x, audit: [...x.audit, stamp(`rollback PR #${r.pr.number} created (needs checks + approval)`)] })); toast.success(ar ? `أُنشئ PR التراجع #${r.pr.number} — يحتاج فحوصات واعتمادًا مثل أي تغيير` : `Rollback PR #${r.pr.number} created — needs checks + approval like any change`); }
+      else toast.error(r.error);
+    } finally { setBusy(false); }
   }
 
   useEffect(() => {
@@ -211,8 +295,10 @@ function DevStudioPage() {
     ["repoRead", "قراءة المستودع (Git)", "Repository read (Git)"],
     ["applyPatch", "تطبيق التعديل في فرع معزول", "Apply patch on isolated branch"],
     ["sandboxTests", "اختبارات وتحليل ثابت في بيئة معزولة", "Isolated sandbox tests & static analysis"],
+    ["ciControl", "إعادة تشغيل/إلغاء فحوصات CI وسجلاتها", "CI rerun/cancel & real logs"],
+    ["rollbackPr", "التراجع عبر PR عكسي (يحتاج اعتمادًا)", "Rollback via revert PR (needs approval)"],
     ["deploy", "نشر الإنتاج (لا واجهة متاحة)", "Production deploy (no API available)"],
-    ["rollback", "التراجع", "Rollback"],
+    ["rollback", "تراجع فوري آلي (غير مدعوم — اليدوي فقط)", "Instant auto-rollback (unsupported — manual only)"],
   ];
 
   return (
@@ -266,6 +352,35 @@ function DevStudioPage() {
             </div>
           </section>
 
+          <section className="card-elevated p-4 space-y-2">
+            <h2 className="font-semibold">{ar ? "سجل الفروع والإصدارات" : "Branch & release history"}</h2>
+            {caps.repoRead ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="branch-pick" className="text-sm text-muted-foreground">{ar ? "الفرع:" : "Branch:"}</label>
+                  <select id="branch-pick" dir="ltr" value={histBranch} onChange={(e) => loadHistory(e.target.value)} className="rounded border border-border bg-background p-1.5 text-sm">
+                    <option value="">{ar ? "اختر فرعًا…" : "Pick a branch…"}</option>
+                    {branches.map((b) => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+                {histBranch && (commits ? (
+                  <ul className="text-sm space-y-1" dir="ltr">
+                    {commits.map((c) => <li key={c.sha} className="border-b border-border/40 py-1"><code>{c.sha.slice(0, 7)}</code> — {c.message} <span className="text-xs text-muted-foreground">({c.author}, {c.date.slice(0, 10)})</span></li>)}
+                  </ul>
+                ) : <p className="text-sm text-muted-foreground">{ar ? "جارٍ القراءة…" : "Loading…"}</p>)}
+              </>
+            ) : <p className="text-sm text-muted-foreground">{ar ? "يتطلب ربط GitHub." : "Requires the GitHub link."}</p>}
+          </section>
+
+          <section className="card-elevated p-4 space-y-1">
+            <h2 className="font-semibold">{ar ? "حالة المعاينة" : "Preview status"}</h2>
+            <p className="text-sm text-muted-foreground">{ar
+              ? "لا توفر Lovable واجهة برمجية لمعاينة فروع GitHub منفصلة. المعاينة الحية الوحيدة هي معاينة المشروع الرئيسية وتعكس حالة العمل الحالية في Lovable (وليس فرع studio):"
+              : "Lovable exposes no API for per-branch previews. The only live preview is the main project preview, reflecting the current Lovable workspace (not a studio branch):"}</p>
+            <a className="text-sm underline" href="https://id-preview--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app" target="_blank" rel="noopener noreferrer" dir="ltr">id-preview--3156d2e7-b276-4e7c-9a08-a71e3aa9c49b.lovable.app</a>
+            <p className="text-xs text-muted-foreground">{ar ? "بعد دمج PR في main تصل التغييرات إلى Lovable عبر مزامنة Git ثم تظهر في المعاينة. النشر للإنتاج يبقى يدويًا." : "After a PR merges into main, changes reach Lovable via Git sync and appear in the preview. Production publish stays manual."}</p>
+          </section>
+
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <aside className="card-elevated p-3 space-y-2">
               <h2 className="font-semibold">{ar ? "الجلسات (محفوظة في هذا المتصفح)" : "Sessions (this browser only)"}</h2>
@@ -299,7 +414,24 @@ function DevStudioPage() {
                   {cur.proposal?.refused && <p className="text-sm">{ar ? "رفض المساعد: " : "AI refused: "}{cur.proposal.refusalReason}</p>}
                   {cur.proposal && (
                     <>
-                      <div><h3 className="font-semibold text-sm mb-1">{ar ? "الخطة" : "Plan"}</h3><ol className="list-decimal ps-5 text-sm space-y-1">{cur.proposal.plan.map((p, i) => <li key={i}>{p}</li>)}</ol></div>
+                      <div>
+                        <h3 className="font-semibold text-sm mb-1">{ar ? "الخطة (قابلة للتحرير قبل التطبيق)" : "Plan (editable before applying)"}</h3>
+                        <ol className="list-decimal ps-5 text-sm space-y-1">
+                          {cur.proposal.plan.map((p, i) => (
+                            <li key={i}>
+                              {cur.status === "proposed" || cur.status === "draft" ? (
+                                <input
+                                  aria-label={`${ar ? "خطوة" : "Step"} ${i + 1}`}
+                                  value={p}
+                                  maxLength={500}
+                                  onChange={(e) => patch(cur.id, (x) => x.proposal ? { ...x, proposal: { ...x.proposal, plan: x.proposal.plan.map((q, j) => (j === i ? e.target.value : q)) } } : x)}
+                                  className="w-full rounded border border-border/40 bg-background p-1 text-sm"
+                                />
+                              ) : p}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
                       <div>
                         <h3 className="font-semibold text-sm mb-1">{ar ? "الملفات المقترحة و diff" : "Proposed files & diff"}</h3>
                         {cur.blockedFiles.length > 0 && <p className="text-xs text-destructive mb-2">{ar ? "مسارات محظورة حُذفت: " : "Forbidden paths removed: "}{cur.blockedFiles.join(", ")}</p>}
@@ -351,6 +483,27 @@ function DevStudioPage() {
                       <ul className="text-sm">{cur.checks.runs.map((r) => <li key={r.url}><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> — {r.conclusion ?? (ar ? "قيد التشغيل" : "running")}</li>)}</ul>
                     ) : <p className="text-sm text-muted-foreground">{caps.sandboxTests ? (ar ? "لم تُجلب نتائج بعد." : "No results fetched yet.") : (ar ? "لم تُشغّل أي اختبارات: مستودع GitHub غير متصل." : "No tests run: GitHub repository not connected.")}</p>}
                     {cur.pr && <a className="text-xs underline" href={cur.pr.url} target="_blank" rel="noopener noreferrer">PR #{cur.pr.number}</a>}
+                    {cur.branch && caps.ciControl && (
+                      <div className="mt-2 space-y-2">
+                        <Button variant="ghost" size="sm" disabled={busy} onClick={() => loadRunLogs(cur)}>{ar ? "عرض سجلات CI الحقيقية" : "View real CI logs"}</Button>
+                        {runLogs[cur.id]?.map((r) => (
+                          <div key={r.id} className="rounded border border-border/40 p-2 text-sm">
+                            <p><a className="underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> — {r.conclusion ?? r.status}</p>
+                            {r.failedLogs.map((j) => (
+                              <details key={j.url} className="mt-1">
+                                <summary className="cursor-pointer text-xs text-destructive">{ar ? "وظيفة فاشلة:" : "Failed job:"} {j.job}</summary>
+                                {j.excerpt ? (
+                                  <div className="relative">
+                                    <pre dir="ltr" className="overflow-x-auto p-2 text-xs bg-muted/40 max-h-64 whitespace-pre-wrap">{j.excerpt}</pre>
+                                    <Button variant="ghost" size="sm" onClick={() => { navigator.clipboard.writeText(j.excerpt ?? ""); toast.success(ar ? "نُسخ السجل" : "Log copied"); }}>{ar ? "نسخ السجل" : "Copy log"}</Button>
+                                  </div>
+                                ) : <a className="text-xs underline" href={j.url} target="_blank" rel="noopener noreferrer">{ar ? "افتح السجل على GitHub" : "Open log on GitHub"}</a>}
+                              </details>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" disabled={busy || !caps.applyPatch || !cur.proposal || cur.status !== "proposed"} onClick={() => applyToBranch(cur)}>{caps.applyPatch ? (ar ? "طبّق على فرع وافتح PR" : "Apply to branch & open PR") : (ar ? "طبّق (GitHub غير متصل)" : "Apply (GitHub not connected)")}</Button>
@@ -359,11 +512,26 @@ function DevStudioPage() {
                     <Button variant="outline" disabled={busy || cur.status !== "needs_approval" || !cur.headSha} onClick={() => approve(cur)}>{ar ? "اعتماد صريح ودمج" : "Explicit approve & merge"}</Button>
                     <Button variant="outline" disabled title={ar ? "لا توجد واجهة نشر متاحة للتطبيق" : "No deploy API available to the app"}>{ar ? "انشر (غير متاح)" : "Deploy (unavailable)"}</Button>
                     <Button variant="ghost" disabled={!canTransition(cur.status, "draft")} onClick={() => move(cur, "draft", "returned to draft")}>{ar ? "إرجاع لمسودة" : "Back to draft"}</Button>
+                    {cur.branch && caps.ciControl && (
+                      <>
+                        <Button variant="outline" disabled={busy} onClick={() => rerunFailed(cur)}>{ar ? "إعادة تشغيل الفاشل" : "Re-run failed"}</Button>
+                        <Button variant="outline" disabled={busy} onClick={() => cancelRun(cur)}>{ar ? "إلغاء تشغيل جارٍ" : "Cancel running"}</Button>
+                      </>
+                    )}
+                    {cur.pr && !cur.mergeSha && <Button variant="ghost" disabled={busy} onClick={() => closePr(cur)}>{ar ? "إغلاق الـ PR (يبقى الفرع)" : "Close PR (branch kept)"}</Button>}
+                    {cur.mergeSha && caps.rollbackPr && <Button variant="outline" disabled={busy} onClick={() => rollback(cur)}>{ar ? "تراجع: إنشاء PR عكسي" : "Rollback: create revert PR"}</Button>}
                   </div>
+                  {cur.pr && !cur.mergeSha && (
+                    <div className="space-y-1">
+                      <label htmlFor="pr-comment" className="font-semibold text-sm block">{ar ? "تعليق مراجعة على الـ PR" : "Review comment on the PR"}</label>
+                      <textarea id="pr-comment" value={commentText} maxLength={2000} onChange={(e) => setCommentText(e.target.value)} rows={2} className="w-full rounded border border-border bg-background p-2 text-sm" placeholder={ar ? "ملاحظاتك للمراجعين…" : "Your notes for reviewers…"} />
+                      <Button variant="outline" size="sm" disabled={busy || commentText.trim().length < 2} onClick={() => sendComment(cur)}>{ar ? "نشر التعليق" : "Post comment"}</Button>
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل التدقيق" : "Audit log"}</h3>
                     <ul className="text-xs space-y-1" dir="ltr">{cur.audit.map((a, i) => <li key={i}><time>{a.at}</time> — {a.event}</li>)}</ul>
-                    <p className="text-xs text-muted-foreground mt-1">{ar ? "طلبات الذكاء الاصطناعي تُسجّل أيضًا في سجل بوابة AI على الخادم." : "AI calls are also recorded server-side in the AI gateway log."}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{ar ? "طلبات الذكاء الاصطناعي تُسجّل أيضًا في سجل بوابة AI على الخادم. هذا السجل مؤقت (متصفحك فقط) — التخزين الدائم ينتظر موافقتك على ترحيل قاعدة البيانات المقترح (db/proposed/0014)." : "AI calls are also recorded server-side in the AI gateway log. This log is temporary (your browser only) — durable storage awaits your approval of the proposed DB migration (db/proposed/0014)."}</p>
                   </div>
                 </section>
               )}

@@ -147,9 +147,24 @@ export type StudioCapabilities = {
   repoRead: boolean;
   applyPatch: boolean;
   sandboxTests: boolean;
+  /** Re-run failed CI jobs / cancel running ones via the real GitHub Actions API. */
+  ciControl: boolean;
+  /** Rollback = a revert PR on a studio/* branch; still needs green checks + explicit approval. Never a force-push. */
+  rollbackPr: boolean;
   deploy: false;
   rollback: false;
 };
+
+export const MAX_COMMENT_CHARS = 2000;
+
+/** Validate an admin's PR review comment. Plain text, bounded, no control chars. */
+export function validateComment(input: unknown): { ok: true; body: string } | { ok: false; error: "not_text" | "too_short" | "too_long" } {
+  if (typeof input !== "string") return { ok: false, error: "not_text" };
+  const body = input.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+  if (body.length < 2) return { ok: false, error: "too_short" };
+  if (body.length > MAX_COMMENT_CHARS) return { ok: false, error: "too_long" };
+  return { ok: true, body };
+}
 
 export const STUDIO_SYSTEM_PROMPT = `You are the BMK AI Development Studio planner for a TanStack Start + React + Tailwind + Lovable Cloud app (bilingual Arabic/English, RTL).
 You ONLY propose changes. You cannot run commands, read secrets, access the database, or deploy.
