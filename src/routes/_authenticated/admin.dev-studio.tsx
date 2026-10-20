@@ -414,7 +414,24 @@ function DevStudioPage() {
                   {cur.proposal?.refused && <p className="text-sm">{ar ? "رفض المساعد: " : "AI refused: "}{cur.proposal.refusalReason}</p>}
                   {cur.proposal && (
                     <>
-                      <div><h3 className="font-semibold text-sm mb-1">{ar ? "الخطة" : "Plan"}</h3><ol className="list-decimal ps-5 text-sm space-y-1">{cur.proposal.plan.map((p, i) => <li key={i}>{p}</li>)}</ol></div>
+                      <div>
+                        <h3 className="font-semibold text-sm mb-1">{ar ? "الخطة (قابلة للتحرير قبل التطبيق)" : "Plan (editable before applying)"}</h3>
+                        <ol className="list-decimal ps-5 text-sm space-y-1">
+                          {cur.proposal.plan.map((p, i) => (
+                            <li key={i}>
+                              {cur.status === "proposed" || cur.status === "draft" ? (
+                                <input
+                                  aria-label={`${ar ? "خطوة" : "Step"} ${i + 1}`}
+                                  value={p}
+                                  maxLength={500}
+                                  onChange={(e) => patch(cur.id, (x) => x.proposal ? { ...x, proposal: { ...x.proposal, plan: x.proposal.plan.map((q, j) => (j === i ? e.target.value : q)) } } : x)}
+                                  className="w-full rounded border border-border/40 bg-background p-1 text-sm"
+                                />
+                              ) : p}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
                       <div>
                         <h3 className="font-semibold text-sm mb-1">{ar ? "الملفات المقترحة و diff" : "Proposed files & diff"}</h3>
                         {cur.blockedFiles.length > 0 && <p className="text-xs text-destructive mb-2">{ar ? "مسارات محظورة حُذفت: " : "Forbidden paths removed: "}{cur.blockedFiles.join(", ")}</p>}
