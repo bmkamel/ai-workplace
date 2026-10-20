@@ -295,8 +295,10 @@ function DevStudioPage() {
     ["repoRead", "قراءة المستودع (Git)", "Repository read (Git)"],
     ["applyPatch", "تطبيق التعديل في فرع معزول", "Apply patch on isolated branch"],
     ["sandboxTests", "اختبارات وتحليل ثابت في بيئة معزولة", "Isolated sandbox tests & static analysis"],
+    ["ciControl", "إعادة تشغيل/إلغاء فحوصات CI وسجلاتها", "CI rerun/cancel & real logs"],
+    ["rollbackPr", "التراجع عبر PR عكسي (يحتاج اعتمادًا)", "Rollback via revert PR (needs approval)"],
     ["deploy", "نشر الإنتاج (لا واجهة متاحة)", "Production deploy (no API available)"],
-    ["rollback", "التراجع", "Rollback"],
+    ["rollback", "تراجع فوري آلي (غير مدعوم — اليدوي فقط)", "Instant auto-rollback (unsupported — manual only)"],
   ];
 
   return (
