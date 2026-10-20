@@ -134,6 +134,16 @@ function MyProgress() {
           {ar ? "كل الشهادات" : "All certificates"}
         </Link>
       </section>
+
+      <section className="rounded-xl border border-gold/40 bg-card/40 p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="font-semibold text-cream">{ar ? "تقرير الجاهزية المهنية" : "Career readiness report"}</h2>
+          <p className="text-sm text-cream/70">{ar ? "درجة شفافة من نشاطك الفعلي، قابلة للطباعة كملف PDF." : "A transparent score from your real activity, printable as a PDF."}</p>
+        </div>
+        <Link to="/readiness" className="rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep">
+          {ar ? "عرض التقرير" : "View report"}
+        </Link>
+      </section>
     </div>
   );
 }

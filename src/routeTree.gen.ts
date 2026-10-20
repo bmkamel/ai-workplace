@@ -104,6 +104,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProfitCentersRouteImport } from './routes/_authenticated/profit-centers'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
 import { Route as AuthenticatedQuickInterviewRouteImport } from './routes/_authenticated/quick-interview'
+import { Route as AuthenticatedReadinessRouteImport } from './routes/_authenticated/readiness'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
@@ -707,6 +708,11 @@ const AuthenticatedQuickInterviewRoute =
     path: '/quick-interview',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReadinessRoute = AuthenticatedReadinessRouteImport.update({
+  id: '/readiness',
+  path: '/readiness',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
   id: '/risk',
   path: '/risk',
@@ -1317,6 +1323,7 @@ export interface FileRoutesByFullPath {
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/quick-interview': typeof AuthenticatedQuickInterviewRoute
+  '/readiness': typeof AuthenticatedReadinessRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
@@ -1501,6 +1508,7 @@ export interface FileRoutesByTo {
   '/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/quick-interview': typeof AuthenticatedQuickInterviewRoute
+  '/readiness': typeof AuthenticatedReadinessRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
@@ -1690,6 +1698,7 @@ export interface FileRoutesById {
   '/_authenticated/profit-centers': typeof AuthenticatedProfitCentersRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/quick-interview': typeof AuthenticatedQuickInterviewRoute
+  '/_authenticated/readiness': typeof AuthenticatedReadinessRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
@@ -1879,6 +1888,7 @@ export interface FileRouteTypes {
     | '/profit-centers'
     | '/projects'
     | '/quick-interview'
+    | '/readiness'
     | '/risk'
     | '/sales'
     | '/security'
@@ -2063,6 +2073,7 @@ export interface FileRouteTypes {
     | '/profit-centers'
     | '/projects'
     | '/quick-interview'
+    | '/readiness'
     | '/risk'
     | '/sales'
     | '/security'
@@ -2251,6 +2262,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profit-centers'
     | '/_authenticated/projects'
     | '/_authenticated/quick-interview'
+    | '/_authenticated/readiness'
     | '/_authenticated/risk'
     | '/_authenticated/sales'
     | '/_authenticated/security'
@@ -3047,6 +3059,13 @@ declare module '@tanstack/react-router' {
       path: '/quick-interview'
       fullPath: '/quick-interview'
       preLoaderRoute: typeof AuthenticatedQuickInterviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/readiness': {
+      id: '/_authenticated/readiness'
+      path: '/readiness'
+      fullPath: '/readiness'
+      preLoaderRoute: typeof AuthenticatedReadinessRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/risk': {
@@ -3975,6 +3994,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfitCentersRoute: typeof AuthenticatedProfitCentersRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
   AuthenticatedQuickInterviewRoute: typeof AuthenticatedQuickInterviewRoute
+  AuthenticatedReadinessRoute: typeof AuthenticatedReadinessRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
@@ -4103,6 +4123,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfitCentersRoute: AuthenticatedProfitCentersRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedQuickInterviewRoute: AuthenticatedQuickInterviewRoute,
+  AuthenticatedReadinessRoute: AuthenticatedReadinessRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
