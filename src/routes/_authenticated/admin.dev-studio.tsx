@@ -512,7 +512,22 @@ function DevStudioPage() {
                     <Button variant="outline" disabled={busy || cur.status !== "needs_approval" || !cur.headSha} onClick={() => approve(cur)}>{ar ? "اعتماد صريح ودمج" : "Explicit approve & merge"}</Button>
                     <Button variant="outline" disabled title={ar ? "لا توجد واجهة نشر متاحة للتطبيق" : "No deploy API available to the app"}>{ar ? "انشر (غير متاح)" : "Deploy (unavailable)"}</Button>
                     <Button variant="ghost" disabled={!canTransition(cur.status, "draft")} onClick={() => move(cur, "draft", "returned to draft")}>{ar ? "إرجاع لمسودة" : "Back to draft"}</Button>
+                    {cur.branch && caps.ciControl && (
+                      <>
+                        <Button variant="outline" disabled={busy} onClick={() => rerunFailed(cur)}>{ar ? "إعادة تشغيل الفاشل" : "Re-run failed"}</Button>
+                        <Button variant="outline" disabled={busy} onClick={() => cancelRun(cur)}>{ar ? "إلغاء تشغيل جارٍ" : "Cancel running"}</Button>
+                      </>
+                    )}
+                    {cur.pr && !cur.mergeSha && <Button variant="ghost" disabled={busy} onClick={() => closePr(cur)}>{ar ? "إغلاق الـ PR (يبقى الفرع)" : "Close PR (branch kept)"}</Button>}
+                    {cur.mergeSha && caps.rollbackPr && <Button variant="outline" disabled={busy} onClick={() => rollback(cur)}>{ar ? "تراجع: إنشاء PR عكسي" : "Rollback: create revert PR"}</Button>}
                   </div>
+                  {cur.pr && !cur.mergeSha && (
+                    <div className="space-y-1">
+                      <label htmlFor="pr-comment" className="font-semibold text-sm block">{ar ? "تعليق مراجعة على الـ PR" : "Review comment on the PR"}</label>
+                      <textarea id="pr-comment" value={commentText} maxLength={2000} onChange={(e) => setCommentText(e.target.value)} rows={2} className="w-full rounded border border-border bg-background p-2 text-sm" placeholder={ar ? "ملاحظاتك للمراجعين…" : "Your notes for reviewers…"} />
+                      <Button variant="outline" size="sm" disabled={busy || commentText.trim().length < 2} onClick={() => sendComment(cur)}>{ar ? "نشر التعليق" : "Post comment"}</Button>
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-semibold text-sm mb-1">{ar ? "سجل التدقيق" : "Audit log"}</h3>
                     <ul className="text-xs space-y-1" dir="ltr">{cur.audit.map((a, i) => <li key={i}><time>{a.at}</time> — {a.event}</li>)}</ul>
