@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { amountToCents, centsToAmount, parseCustomId, paypalReadiness, type PaypalAction } from "./paypal";
+import { requireLivePaypalSettings } from "./paypal-sandbox-settings.server";
 
 export type PaypalEnvironment = "sandbox" | "live";
 
@@ -40,6 +41,8 @@ function requirePaypalEnvironment(environment: unknown) {
 export async function paypalConfig() {
   const { data, error } = await supabaseAdmin.from("paypal_settings").select("*").eq("id", 1).maybeSingle();
   if (error) throw new Error("PayPal settings unavailable");
+  // Legacy shared Sandbox rows must never drive admin sync or public checkout.
+  if (data && data.environment !== "live") return null;
   return data;
 }
 
@@ -66,6 +69,7 @@ export async function paypalApi(environment: string, path: string, body?: unknow
 
 export async function syncPaypalPlans(userId: string) {
   const s = await paypalConfig();
+  requireLivePaypalSettings(s?.environment);
   if (!s?.updated_by) throw new Error("Save prices first / احفظ الأسعار أولاً");
   const { data: p, error } = await supabaseAdmin.from("subscription_plans").select("*").eq("code", s.plan_code).single();
   if (error || !p) throw new Error("Plan unavailable");
@@ -80,8 +84,9 @@ export async function syncPaypalPlans(userId: string) {
   const seed = `bmk-${s.environment}-${s.updated_at}`;
   const product = s.product_id ? { id: s.product_id } : await paypalApi(s.environment, "/v1/catalogs/products", { name: "BMK Professional Subscription", type: "SERVICE", category: "EDUCATIONAL_AND_TEXTBOOKS" }, `${seed}-product`);
   const productId = z.string().min(1).parse(product.id);
+  const environment = s.environment;
   async function create(billing: "month" | "year", cents: number) {
-    const plan = await paypalApi(s?.environment ?? "sandbox", "/v1/billing/plans", {
+    const plan = await paypalApi(environment, "/v1/billing/plans", {
       product_id: productId, name: `BMK ${billing} ${centsToAmount(cents)} ${p?.currency}`, status: "ACTIVE",
       billing_cycles: [{ frequency: { interval_unit: billing === "month" ? "MONTH" : "YEAR", interval_count: 1 }, tenure_type: "REGULAR", sequence: 1, total_cycles: 0, pricing_scheme: { fixed_price: { value: centsToAmount(cents), currency_code: p?.currency } } }],
       payment_preferences: { auto_bill_outstanding: false, payment_failure_threshold: 1 },
@@ -90,13 +95,14 @@ export async function syncPaypalPlans(userId: string) {
   }
   const month = await create("month", p.price_month_cents);
   const year = await create("year", p.price_year_cents);
-  const { data: saved, error: saveError } = await supabaseAdmin.from("paypal_settings").update({ product_id: productId, plan_id_month: month, plan_id_year: year, synced_month_cents: p.price_month_cents, synced_year_cents: p.price_year_cents, synced_currency: p.currency, last_sync_error: null, enabled: false, updated_by: userId }).eq("id", 1).eq("updated_at", s.updated_at).select("id").maybeSingle();
+  const { data: saved, error: saveError } = await supabaseAdmin.from("paypal_settings").update({ product_id: productId, plan_id_month: month, plan_id_year: year, synced_month_cents: p.price_month_cents, synced_year_cents: p.price_year_cents, synced_currency: p.currency, last_sync_error: null, enabled: false, updated_by: userId }).eq("id", 1).eq("environment", "live").eq("updated_at", s.updated_at).select("id").maybeSingle();
   if (saveError || !saved) throw new Error("Prices changed during sync. Retry / تغيرت الأسعار؛ أعد المزامنة");
   return { ok: true };
 }
 
 export async function requirePaypalReady() {
   const settings = await paypalConfig();
+  requireLivePaypalSettings(settings?.environment);
   const { data: plan, error } = await supabaseAdmin.from("subscription_plans").select("*").eq("code", settings?.plan_code ?? "pro").eq("is_active", true).single();
   if (error || !plan || !settings || paypalReadiness(paypalCredentialsAvailable(settings.environment), settings, plan) !== "ready") throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
   return { settings, plan };

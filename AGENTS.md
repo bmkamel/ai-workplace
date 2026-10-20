@@ -23,3 +23,4 @@
 - Database changes that need owner approval are staged in `db/proposed/` with a throwaway-Postgres test in `tests/db/`, because preview and the published site share one database.
 - AI daily limits use `src/lib/ai-usage.ts`: counter failures fall back to a bounded per-user in-memory cap (never unlimited, never global lockout); AI cost is null when no trusted rate exists, never a fabricated 0.
 - Gateway webhooks grant access only when the paid amount/currency matches the plan price for the sold period; PayPal checkout uses `selectPaypalCheckout` as the single price/plan guard.
+- Sandbox admin prices use per-admin, expiring development-only server drafts with no shared billing writes; shared configuration drives Live only, and Sandbox sync/enable/checkout remain blocked until durable isolated storage exists, preventing trial settings from altering production prices or entitlements.
