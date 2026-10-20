@@ -195,6 +195,7 @@ import { Route as ApiPublicCronDailyCaseStudyRouteImport } from './routes/api/pu
 import { Route as ApiPublicCronPerformanceReviewsRouteImport } from './routes/api/public/cron/performance-reviews'
 import { Route as ApiPublicCronWeeklyReviewRouteImport } from './routes/api/public/cron/weekly-review'
 import { Route as ApiPublicHooksDailyTasksRouteImport } from './routes/api/public/hooks/daily-tasks'
+import { Route as ApiPublicWebhooksPaypalRouteImport } from './routes/api/public/webhooks/paypal'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -1222,6 +1223,11 @@ const ApiPublicHooksDailyTasksRoute =
     path: '/api/public/hooks/daily-tasks',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksPaypalRoute = ApiPublicWebhooksPaypalRouteImport.update({
+  id: '/api/public/webhooks/paypal',
+  path: '/api/public/webhooks/paypal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -1414,6 +1420,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -1599,6 +1606,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -1789,6 +1797,7 @@ export interface FileRoutesById {
   '/api/public/cron/performance-reviews': typeof ApiPublicCronPerformanceReviewsRoute
   '/api/public/cron/weekly-review': typeof ApiPublicCronWeeklyReviewRoute
   '/api/public/hooks/daily-tasks': typeof ApiPublicHooksDailyTasksRoute
+  '/api/public/webhooks/paypal': typeof ApiPublicWebhooksPaypalRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -1979,6 +1988,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2164,6 +2174,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -2353,6 +2364,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/performance-reviews'
     | '/api/public/cron/weekly-review'
     | '/api/public/hooks/daily-tasks'
+    | '/api/public/webhooks/paypal'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -2391,6 +2403,7 @@ export interface RootRouteChildren {
   ApiPublicCronPerformanceReviewsRoute: typeof ApiPublicCronPerformanceReviewsRoute
   ApiPublicCronWeeklyReviewRoute: typeof ApiPublicCronWeeklyReviewRoute
   ApiPublicHooksDailyTasksRoute: typeof ApiPublicHooksDailyTasksRoute
+  ApiPublicWebhooksPaypalRoute: typeof ApiPublicWebhooksPaypalRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -3698,6 +3711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksDailyTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/paypal': {
+      id: '/api/public/webhooks/paypal'
+      path: '/api/public/webhooks/paypal'
+      fullPath: '/api/public/webhooks/paypal'
+      preLoaderRoute: typeof ApiPublicWebhooksPaypalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -4255,6 +4275,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronPerformanceReviewsRoute: ApiPublicCronPerformanceReviewsRoute,
   ApiPublicCronWeeklyReviewRoute: ApiPublicCronWeeklyReviewRoute,
   ApiPublicHooksDailyTasksRoute: ApiPublicHooksDailyTasksRoute,
+  ApiPublicWebhooksPaypalRoute: ApiPublicWebhooksPaypalRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
