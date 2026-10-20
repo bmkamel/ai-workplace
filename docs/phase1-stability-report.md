@@ -30,3 +30,12 @@ These phrases describe BMK's own certificates as "accredited/approved" (معتم
 - `src/routes/api/public/stats.ts` — lists IFRS/IAS/IPSAS/ISA/COSO/GAAP as "standards" (training coverage, not certification)
 Owner action: provide evidence of accreditation, or approve neutral wording such as "verifiable BMK certificate".
 Uses of "معتمد" meaning "approved" inside simulations (procurement, policies, budgets) are fine.
+
+## BMK-009 — completion (2026-10-20)
+
+- Local copy of the live journal schema (`tests/db/fixtures/journal_live_schema.sql`), taken with read-only catalog queries: real columns, defaults, FKs, RLS policies, table grants and `erp_post_journal_entry` verbatim.
+- Migration `db/proposed/0012_journal_posted_immutability.sql` now also writes `audit_logs` rows (`journal.posted`, `journal.reversed`) via a SECURITY DEFINER trigger; learners still cannot read or write audit rows.
+- Non-destructive rollback: `db/proposed/0012_journal_posted_immutability.rollback.sql` (keeps `reverses_entry_id` data and audit rows).
+- Test: `tests/db/run_journal_live_schema.sh` — 40/40 PASS (baseline gap, migration on existing data, immutability, RLS for other learner and anon, reversal, audit, drafts, service role, rollback, re-apply). Earlier test 14/14 PASS, ai_access PASS.
+- Finding (pre-existing, not caused by 0012): deleting a user who has journal lines fails because `erp_journal_lines.account_id` is ON DELETE RESTRICT. Needs owner decision; unchanged.
+- BLOCKED: applying to the shared preview/production database (owner approval); verification against real production data volumes, the real `bmk_internal.has_role` and other triggers outside the journal tables; reversal button in the UI (depends on applying the migration).
