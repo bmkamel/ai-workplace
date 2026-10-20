@@ -20,7 +20,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  preflight:
+    # يتحقق من توفر الأسرار دون كشف قيمها، ويمرّر قرار التشغيل فقط.
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      secrets_ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LOVABLE_API_KEY: ${{ secrets.LOVABLE_API_KEY }}
+        run: |
+          missing=()
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LOVABLE_API_KEY; do
+            if [ -z "${!v}" ]; then missing+=("$v"); fi
+          done
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::notice::E2E will be SKIPPED — GitHub secrets not configured: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
+    needs: preflight
+    # يُتخطى بوضوح (skipped) عند غياب الأسرار بدل الفشل؛ لا تُمرَّر أي أسرار إنتاج.
+    if: needs.preflight.outputs.secrets_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -35,18 +63,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Verify required secrets
-        run: |
-          missing=()
-          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SUPABASE_SERVICE_ROLE_KEY LOVABLE_API_KEY; do
-            if [ -z "${!v}" ]; then missing+=("$v"); fi
-          done
-          if [ ${#missing[@]} -ne 0 ]; then
-            echo "::error::Missing required GitHub secrets: ${missing[*]}"
-            exit 1
-          fi
-          echo "All required secrets are configured."
 
       - uses: oven-sh/setup-bun@v2
         with:
