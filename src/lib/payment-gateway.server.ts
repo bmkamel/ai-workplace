@@ -29,6 +29,7 @@ async function stripeCheckout(input: CheckoutInput): Promise<CheckoutResult> {
     "line_items[0][quantity]": "1",
     "metadata[user_id]": input.userId,
     "metadata[plan_code]": input.planCode,
+    "metadata[billing]": input.billing,
   });
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

@@ -1,6 +1,6 @@
 /** Pure mapping from a verified Stripe event to the action the app should take. */
 export type StripeAction =
-  | { kind: "activate"; eventId: string; userId: string; planCode: string; customerId: string | null; subscriptionId: string | null; amountCents: number; currency: string }
+  | { kind: "activate"; eventId: string; userId: string; planCode: string; billing: "month" | "year" | null; customerId: string | null; subscriptionId: string | null; amountCents: number; currency: string }
   | { kind: "cancel"; eventId: string; subscriptionId: string }
   | { kind: "ignore"; reason: string };
 
@@ -26,6 +26,7 @@ export function planStripeEvent(event: unknown): StripeAction {
       eventId,
       userId,
       planCode,
+      billing: meta.billing === "month" || meta.billing === "year" ? meta.billing : null,
       customerId: str(obj.customer),
       subscriptionId: str(obj.subscription),
       amountCents: typeof obj.amount_total === "number" ? Math.max(0, Math.round(obj.amount_total)) : 0,
@@ -40,4 +41,19 @@ export function planStripeEvent(event: unknown): StripeAction {
   }
 
   return { kind: "ignore", reason: "unhandled_type" };
+}
+
+/**
+ * The paid amount/currency must equal the plan's current price for the billing
+ * period that was sold. Unknown billing (older sessions) must match one of the two.
+ */
+export function stripePaidMatchesPlan(
+  action: { amountCents: number; currency: string; billing: "month" | "year" | null },
+  plan: { price_month_cents: number; price_year_cents: number; currency: string },
+): boolean {
+  if (action.currency.toUpperCase() !== String(plan.currency).toUpperCase()) return false;
+  const allowed = action.billing === "month" ? [plan.price_month_cents]
+    : action.billing === "year" ? [plan.price_year_cents]
+    : [plan.price_month_cents, plan.price_year_cents];
+  return action.amountCents > 0 && allowed.includes(action.amountCents);
 }

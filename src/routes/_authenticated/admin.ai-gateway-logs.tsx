@@ -68,7 +68,7 @@ function AIGatewayLogsPage() {
                 <td className="p-2 text-xs">{l.agent_code ?? "—"}</td>
                 <td className="p-2 text-end">{l.total_tokens ?? "—"}</td>
                 <td className="p-2 text-end">{l.latency_ms ?? "—"}</td>
-                <td className="p-2 text-end">{Number(l.cost_credits ?? 0).toFixed(3)}</td>
+                <td className="p-2 text-end">{l.cost_credits == null ? "—" : Number(l.cost_credits).toFixed(3)}</td>
                 <td className="p-2 text-center">
                   <span className={`px-2 py-0.5 rounded text-xs ${l.status === "success" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}`}>{l.status}</span>
                 </td>
