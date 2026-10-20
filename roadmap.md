@@ -45,3 +45,4 @@
 - [x] BMK-006 degraded-safe daily limit
 - [ ] BMK-007 gateway choice — owner decision
 - [ ] BMK-015 provider key storage — owner decision (env secrets or managed encryption)
+- [ ] Full platform audit report docs/full-platform-audit.md (read-only)
