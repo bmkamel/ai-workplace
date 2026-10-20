@@ -58,3 +58,5 @@
 - [x] AI Dev Studio capabilities (20 Oct 2026): repo-grounded two-pass proposals, view-current-file, advisory AI diff review, bilingual IFRS/IPSAS notes summariser; 199/199 unit tests
 - [ ] AI Dev Studio: durable session/audit/standards tables — db/proposed/0014_dev_studio_persistence.sql tested 15/15 on disposable local DB; BLOCKED on owner approval to apply
 - [ ] AI Dev Studio: approve/merge PR #1 from the studio page after owner reviews the diff; production publish stays manual
+- [ ] Studio cycle 2026-10-20 (round 2) — DONE up to approval: grounded proposal (gemini-3-flash-preview, grounded in repo files), view-current-file, branch studio/10d51435 + PR #3 (docs-only +1/-0), advisory AI review = approve, approve button correctly disabled. CI all red for environmental reasons: main still runs pre-fix workflows because PR #1 was closed unmerged (tsgo 404, e2e secrets preflight, android sdkmanager). Documented in PR #3 body. Stopped before approve/merge.
+- [ ] Re-open/merge PR #1 (studio/docs-status-20261020) to land CI fixes on main — owner decision; without it every studio PR shows red checks.
