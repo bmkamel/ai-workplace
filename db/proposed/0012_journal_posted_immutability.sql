@@ -144,3 +144,28 @@ REVOKE ALL ON FUNCTION public.erp_reverse_journal_entry(uuid, text) FROM PUBLIC,
 GRANT EXECUTE ON FUNCTION public.erp_reverse_journal_entry(uuid, text) TO authenticated;
 
 COMMENT ON COLUMN public.erp_journal_entries.reverses_entry_id IS 'Original posted entry that this entry reverses (audit link).';
+
+-- Audit trail: every posted entry and every reversal writes an audit_logs row.
+-- SECURITY DEFINER so learners never need INSERT rights on audit_logs (they still
+-- cannot write or read audit rows directly; reads stay admin-only).
+CREATE OR REPLACE FUNCTION public.erp_audit_journal_posting()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NEW.status = 'posted' THEN
+    INSERT INTO public.audit_logs (actor_id, action, entity, entity_id, metadata)
+    VALUES (auth.uid(),
+            CASE WHEN NEW.reverses_entry_id IS NULL THEN 'journal.posted' ELSE 'journal.reversed' END,
+            'erp_journal_entries', NEW.id::text,
+            jsonb_build_object('entry_no', NEW.entry_no, 'owner_id', NEW.user_id,
+                               'total_amount', NEW.total_amount,
+                               'reverses_entry_id', NEW.reverses_entry_id));
+  END IF;
+  RETURN NULL;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.erp_audit_journal_posting() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS erp_journal_entries_audit ON public.erp_journal_entries;
+CREATE TRIGGER erp_journal_entries_audit
+  AFTER INSERT ON public.erp_journal_entries
+  FOR EACH ROW EXECUTE FUNCTION public.erp_audit_journal_posting();
