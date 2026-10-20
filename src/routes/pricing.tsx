@@ -23,7 +23,7 @@ export const Route = createFileRoute("/pricing")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "/pricing" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/pricing" }],
   }),
   component: PricingPage,
 });
@@ -187,6 +187,18 @@ function PricingPage() {
             <Loader2 className="h-6 w-6 animate-spin inline" />
           </div>
         )}
+        <section aria-labelledby="free-vs-paid" className="mt-10 card-elevated p-6 text-foreground">
+          <h2 id="free-vs-paid" className="text-xl font-bold mb-3">{ar ? "ماذا تحصل مجانًا؟ ومتى تحتاج الترقية؟" : "What is free, and when should you upgrade?"}</h2>
+          <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed">
+            <li>{ar ? "المجاني: المرحلة الأولى من التدريب، تمارين عملية عامة (تسوية بنكية، إقفال شهري، شراء إلى سداد)، المكتبة وأدوات المحاسب، وحد يومي من طلبات المساعد الذكي." : "Free: stage 1 training, public practice drills (bank reconciliation, month-end close, procure-to-pay), the library and accountant tools, plus a daily AI assistant limit."}</li>
+            <li>{ar ? "الاحترافي: يضيف ما يظهر في بطاقة الخطة أعلاه فقط. التمارين محاكاة تدريبية وليست شهادة مهنية معتمدة أو قيودًا في دفاتر حقيقية." : "Pro adds only what its plan card lists above. Drills are training simulations, not accredited professional certificates or real ledger postings."}</li>
+            <li>{ar ? "ابدأ مجانًا وجرّب تمرينًا كاملًا قبل أن تقرر؛ لا يلزم بطاقة دفع للخطة المجانية." : "Start free and finish a full drill before deciding; no card is needed for the free plan."}</li>
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button asChild><a href="/practice/bank-reconciliation">{ar ? "جرّب تمرينًا مجانيًا الآن" : "Try a free drill now"}</a></Button>
+            <Button asChild variant="outline"><a href="/auth?mode=signup&redirect=/onboarding">{ar ? "أنشئ حسابًا مجانيًا" : "Create a free account"}</a></Button>
+          </div>
+        </section>
         <section className="mt-8 space-y-4 border-t border-border pt-6 text-foreground">
           <h2 className="text-xl font-bold">{ar ? "شروط اشتراك PayPal" : "PayPal subscription terms"}</h2>
           <p role="status">{!paypal?.ready ? (ar ? "الدفع عبر PayPal غير مفعّل حاليًا. الخطة المجانية والتواصل مع المؤسسات متاحان." : "PayPal payment is currently disabled. Free access and enterprise enquiries remain available.") : paypal.environment === "sandbox" ? (ar ? "بيئة تجريبية: لا تُمنح صلاحيات مدفوعة." : "Sandbox: no paid entitlements are granted.") : (ar ? "التفعيل بعد تحقق الخادم من دفع PayPal، وليس بمجرد الرجوع لهذه الصفحة." : "Activation follows server verification of PayPal payment, not merely returning to this page.")}</p>

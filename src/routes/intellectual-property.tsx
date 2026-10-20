@@ -15,7 +15,7 @@ export const Route = createFileRoute("/intellectual-property")({
       { property: "og:description", content: "Protection of intellectual property, content rights, and brand." },
       { property: "og:url", content: "/intellectual-property" },
     ],
-    links: [{ rel: "canonical", href: "/intellectual-property" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/intellectual-property" }],
   }),
   component: IntellectualPropertyPage,
 });

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/status")({
       { property: "og:description", content: "Track service availability, known issues, and recent updates." },
       { property: "og:url", content: "/status" },
     ],
-    links: [{ rel: "canonical", href: "/status" }],
+    links: [{ rel: "canonical", href: "https://careersimulation.org/status" }],
   }),
   component: StatusPage,
 });
