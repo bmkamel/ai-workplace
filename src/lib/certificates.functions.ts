@@ -326,13 +326,16 @@ export const autoIssueEligibleCertificates = createServerFn({ method: "POST" })
   });
 
 // Public certificate verification — safe columns only, callable by anonymous visitors.
+/** Columns safe to show on the public verification page: no row id, user id, email or metadata. */
+export const PUBLIC_CERTIFICATE_COLUMNS = "reference_no, kind, title_en, title_ar, recipient_name, issued_at" as const;
+
 export const verifyCertificateByRef = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ ref: z.string().min(3).max(64) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cert } = await supabaseAdmin
       .from("certificates")
-      .select("id, reference_no, kind, title_en, title_ar, recipient_name, issued_at")
+      .select(PUBLIC_CERTIFICATE_COLUMNS)
       .eq("reference_no", data.ref)
       .maybeSingle();
     return cert;

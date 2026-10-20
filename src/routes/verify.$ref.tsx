@@ -20,7 +20,7 @@ export const Route = createFileRoute("/verify/$ref")({
   component: VerifyPage,
 });
 
-type Cert = { id: string; reference_no: string; kind: string; title_en: string; title_ar: string; recipient_name: string; issued_at: string };
+type Cert = { reference_no: string; kind: string; title_en: string; title_ar: string; recipient_name: string; issued_at: string };
 
 function VerifyPage() {
   const { ref } = Route.useParams();
