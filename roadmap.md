@@ -1,7 +1,7 @@
 # Roadmap — growth batch
-- [ ] Current audit: secure conversation ownership and sensitive server actions without widening RLS
-- [ ] Current journey: real-data next step, task, progress and linked accounting practice
-- [ ] Current quality: regression tests and desktop/mobile flow verification (no production publish)
+- [x] Current audit: conversation/account ownership checks, live admin-role UI, validated quizzes and task reviews; no RLS widening
+- [x] Current journey: real-data next step, task, progress and linked general-accountant simulation
+- [x] Current quality: 50 unit tests passed; authenticated journey and accounting drill verified on desktop/mobile; no production publish
 - [x] Free public calculators (/tools)
 - [x] Opt-in public profile (/u/:id) + LinkedIn share
 - [x] Referral link (100 pts both sides)

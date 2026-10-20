@@ -13,3 +13,5 @@
 - Learning completion uses shared rules in `src/lib/learning-rules.ts`; enrollment and submitted-but-unreviewed work are not earned completion.
 - Journal input uses `src/lib/journal-validation.ts` with cents-based balancing and account ownership checks before persistence.
 - Dashboard next-step summaries read only authenticated user-owned records; public accounting drills remain explicitly labeled simulations, not credentials or ledger postings.
+- Workspace AI task briefs and evaluations use shared validated schemas; invalid output must not create a task or invent a grade.
+- The floating coach starts collapsed and remains viewport-bounded so it does not obstruct mobile workflows.
