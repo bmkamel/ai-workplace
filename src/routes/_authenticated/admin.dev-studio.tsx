@@ -100,6 +100,19 @@ function DevStudioPage() {
   const [repoInfo, setRepoInfo] = useState<RepoInfo | null>(null);
   const [repoError, setRepoError] = useState<string | null>(null);
   const repoFn = useServerFn(getStudioRepoInfo);
+  const branchesFn = useServerFn(listRepoBranches);
+  const commitsFn = useServerFn(listBranchCommits);
+  const logsFn = useServerFn(getBranchRunLogs);
+  const rerunFn = useServerFn(rerunFailedChecks);
+  const cancelFn = useServerFn(cancelBranchRun);
+  const closePrFn = useServerFn(closeStudioPr);
+  const commentFn = useServerFn(commentOnPr);
+  const rollbackFn = useServerFn(requestRollback);
+  const [branches, setBranches] = useState<string[]>([]);
+  const [histBranch, setHistBranch] = useState<string>("");
+  const [commits, setCommits] = useState<CommitRow[] | null>(null);
+  const [runLogs, setRunLogs] = useState<Record<string, RunLog[]>>({});
+  const [commentText, setCommentText] = useState("");
 
   function refreshRepo() {
     setRepoError(null);
