@@ -378,24 +378,38 @@ function DevStudioPage() {
 }
 
 function StandardsMonitor({ ar, updates, onChange }: { ar: boolean; updates: StandardUpdate[]; onChange: (u: StandardUpdate[]) => void }) {
-  const [form, setForm] = useState<Omit<StandardUpdate, "id">>({ body: "IFRS", title: "", url: "", publishedOn: "", effectiveOn: "", review: "new" });
+  const [form, setForm] = useState<Omit<StandardUpdate, "id">>({ body: "IFRS", title: "", url: "", publishedOn: "", effectiveOn: "", review: "new", notes: "" });
+  const [summarizing, setSummarizing] = useState<string | null>(null);
+  const summariseFn = useServerFn(summariseStandardUpdate);
   const validUrl = /^https:\/\/(www\.)?(ifrs\.org|ipsasb\.org|ifac\.org)\//.test(form.url);
   const reviewLabel: Record<StandardUpdate["review"], [string, string]> = {
     new: ["جديد", "New"], under_review: ["قيد المراجعة", "Under review"], approved_for_content: ["معتمد لتحديث المحتوى", "Approved for content"], not_applicable: ["غير منطبق", "Not applicable"],
   };
+
+  async function summarise(u: StandardUpdate) {
+    if (!u.notes || u.notes.trim().length < 20) { toast.error(ar ? "أضف ملاحظاتك عن التحديث أولًا (20 حرفًا على الأقل) — الذكاء يلخّص ما تقدمه أنت فقط" : "Add your notes about the update first (20+ chars) — AI summarises only what you provide"); return; }
+    setSummarizing(u.id);
+    try {
+      const r = await summariseFn({ data: { body: u.body, title: u.title, url: u.url, notes: u.notes } });
+      if (r.ok) onChange(updates.map((x) => x.id === u.id ? { ...x, aiSummary: r.summary } : x));
+      else toast.error(r.error);
+    } finally { setSummarizing(null); }
+  }
+
   return (
     <section className="space-y-4">
       <div className="card-elevated p-4">
         <h2 className="font-semibold mb-2">{ar ? "المصادر الرسمية" : "Official sources"}</h2>
         <ul className="text-sm space-y-1">{OFFICIAL_SOURCES.map((s) => <li key={s.url}><span className="font-semibold">{s.body}</span> — <a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul>
-        <p className="text-xs text-muted-foreground mt-2">{ar ? "لا يوجد جلب تلقائي بعد. سجّل التحديثات يدويًا بعنوان ورابط فقط، دون نسخ نصوص محمية. لا يتغير أي منطق محاسبي دون اعتماد." : "No automatic fetching yet. Log updates manually with a title and link only, without copying protected text. No accounting logic changes without approval."}</p>
+        <p className="text-xs text-muted-foreground mt-2">{ar ? "لا يوجد جلب تلقائي. سجّل التحديثات يدويًا بعنوان ورابط وملاحظاتك؛ يمكن للذكاء الاصطناعي تلخيص ملاحظاتك فقط (بدون وصول للويب ودون اختراع أحكام). لا يتغير أي منطق محاسبي دون اعتماد." : "No automatic fetching. Log updates manually with a title, link and your notes; AI can summarise your notes only (no web access, no invented provisions). No accounting logic changes without approval."}</p>
       </div>
-      <form className="card-elevated p-4 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!validUrl || !form.title.trim()) { toast.error(ar ? "أدخل عنوانًا ورابطًا رسميًا" : "Enter a title and an official link"); return; } onChange([{ ...form, id: crypto.randomUUID() }, ...updates]); setForm({ ...form, title: "", url: "", publishedOn: "", effectiveOn: "" }); }}>
+      <form className="card-elevated p-4 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (!validUrl || !form.title.trim()) { toast.error(ar ? "أدخل عنوانًا ورابطًا رسميًا" : "Enter a title and an official link"); return; } onChange([{ ...form, id: crypto.randomUUID() }, ...updates]); setForm({ ...form, title: "", url: "", publishedOn: "", effectiveOn: "", notes: "" }); }}>
         <select aria-label={ar ? "الجهة" : "Body"} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value as StandardUpdate["body"] })} className="rounded border border-border bg-background p-2 text-sm"><option>IFRS</option><option>IPSAS</option></select>
         <input aria-label={ar ? "العنوان" : "Title"} maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={ar ? "العنوان" : "Title"} className="rounded border border-border bg-background p-2 text-sm" />
         <input aria-label={ar ? "الرابط الرسمي" : "Official URL"} dir="ltr" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://www.ifrs.org/..." className="rounded border border-border bg-background p-2 text-sm" />
         <label className="text-xs">{ar ? "تاريخ النشر" : "Published"}<input type="date" value={form.publishedOn} onChange={(e) => setForm({ ...form, publishedOn: e.target.value })} className="block w-full rounded border border-border bg-background p-2 text-sm" /></label>
         <label className="text-xs">{ar ? "تاريخ النفاذ" : "Effective"}<input type="date" value={form.effectiveOn} onChange={(e) => setForm({ ...form, effectiveOn: e.target.value })} className="block w-full rounded border border-border bg-background p-2 text-sm" /></label>
+        <textarea aria-label={ar ? "ملاحظاتك عن التحديث" : "Your notes about the update"} maxLength={4000} value={form.notes ?? ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={ar ? "ملاحظاتك باختصار عن مضمون التحديث (تُستخدم لتلخيص AI لاحقًا)" : "Your short notes on what the update says (used later for AI summary)"} className="rounded border border-border bg-background p-2 text-sm sm:col-span-2" rows={3} />
         <Button type="submit" className="self-end">{ar ? "تسجيل التحديث" : "Log update"}</Button>
       </form>
       <div className="card-elevated p-4 overflow-x-auto">
