@@ -84,6 +84,9 @@ function DevStudioPage() {
   const applyFn = useServerFn(applyProposalToBranch);
   const statusFn = useServerFn(getBranchStatus);
   const mergeFn = useServerFn(approveAndMerge);
+  const reviewFn = useServerFn(reviewBranchWithAI);
+  const readFileFn = useServerFn(readRepoFile);
+  const [fileView, setFileView] = useState<{ path: string; content: string | null } | null>(null);
   const [caps, setCaps] = useState<StudioCapabilities | null>(null);
   const [denied, setDenied] = useState(false);
   const [tab, setTab] = useState<"studio" | "standards">("studio");
@@ -157,6 +160,27 @@ function DevStudioPage() {
         ? { ...x, status: "approved", mergeSha: r.mergeSha, audit: [...x.audit, stamp(`approved & merged → ${r.mergeSha.slice(0, 7)}`)] }
         : { ...x, audit: [...x.audit, stamp(`merge refused: ${r.error}`)] });
       if (!r.ok) toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function aiReview(s: Session) {
+    if (!s.branch) return;
+    setBusy(true);
+    try {
+      const r = await reviewFn({ data: { branch: s.branch, lang } });
+      patch(s.id, (x) => r.ok
+        ? { ...x, aiReview: { review: r.review, model: r.model, headSha: r.headSha }, audit: [...x.audit, stamp(`AI advisory review (${r.model}): ${r.review.recommendation}`)] }
+        : { ...x, audit: [...x.audit, stamp(`AI review failed: ${r.error}`)] });
+      if (!r.ok) toast.error(r.error);
+    } finally { setBusy(false); }
+  }
+
+  async function viewFile(path: string) {
+    setBusy(true);
+    try {
+      const r = await readFileFn({ data: { path } });
+      if (r.ok) setFileView({ path, content: r.content });
+      else toast.error(r.error);
     } finally { setBusy(false); }
   }
 
