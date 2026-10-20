@@ -8,7 +8,7 @@ import { listIntegrations, upsertIntegration } from "@/lib/integrations.function
 import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_authenticated/admin/integrations")({
-  head: () => ({ meta: [{ title: "مفاتيح التكاملات — BMK Admin" }] }),
+  head: () => ({ meta: [{ title: "مفاتيح التكاملات — BMK Admin" }, { name: "description", content: "إدارة تكاملات BMK وإعدادات الخدمات والاشتراكات." }, { property: "og:title", content: "BMK — Integration Administration" }, { property: "og:description", content: "Manage BMK service integrations and subscription setup." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: AdminIntegrations,
 });
 
