@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, ArrowUp, ArrowDown, RotateCcw } from "lucide-rea
 import { useLang } from "@/i18n/LanguageProvider";
 import { AccountingCyclePractice } from "@/components/academy/AccountingCyclePractice";
 import { ShareButtons } from "@/components/ShareButtons";
+import { Button } from "@/components/ui/button";
 import {
   PRACTICE, type PracticeSlug, BANK_DRILL, adjustedBalances, type BankSide,
   CLOSE_STEPS, CLOSE_ACCOUNTS, CLOSE_ENTRIES, scoreOrder, scoreEntries,
@@ -53,6 +54,10 @@ function PracticePage() {
       )}
       <h1 className="font-display text-3xl font-bold text-cream mt-3">{ar ? p.ar : p.en}</h1>
       <div className="mt-6">{slug === "general-accountant" ? <AccountingCyclePractice ar={ar} /> : slug === "bank-reconciliation" ? <BankDrill ar={ar} /> : slug === "procure-to-pay" ? <P2pDrill ar={ar} /> : <CloseDrill ar={ar} />}</div>
+      <nav aria-label={ar ? "متابعة التدريب" : "Continue training"} className="mt-8 flex flex-wrap gap-3 border-t border-border pt-5">
+        <Button asChild variant="outline"><Link to="/">{ar ? "الرئيسية" : "Home"}</Link></Button>
+        <Button asChild><Link to="/auth" search={{ redirect: "/journey" }}>{ar ? "متابعة رحلتي" : "Continue my journey"}</Link></Button>
+      </nav>
     </div>
   );
 }
