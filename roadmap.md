@@ -1,6 +1,7 @@
 # Roadmap — growth batch
-- [ ] Independent final verification of c4f573de: inspect all 33 diffs, rerun tests and authenticated browser flows, verify RLS, fix concrete regressions; no publish
-- [x] Current audit: conversation/account ownership checks, live admin-role UI, validated quizzes and task reviews; no RLS widening
+- [x] Independent final verification of c4f573de: all 33 diffs reviewed; 50 tests rerun; 17 authenticated desktop/mobile page checks and cross-user conversation-read denial verified; three minimal fixes; no publish
+- [ ] Complete adversarial verification of sensitive writes — blocked on isolated multi-user fixtures; this audit verified source ownership checks and live RLS metadata, not all writes
+- [ ] Atomic journal posting and concurrent AI usage/points limits — requires separately scoped database work; not changed during this read-mostly audit
 - [x] Current journey: real-data next step, task, progress and linked general-accountant simulation
 - [x] Current quality: 50 unit tests passed; authenticated journey and accounting drill verified on desktop/mobile; no production publish
 - [x] Free public calculators (/tools)
