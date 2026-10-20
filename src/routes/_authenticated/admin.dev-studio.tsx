@@ -208,6 +208,32 @@ function DevStudioPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-3 rounded border border-border/40 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-sm">GitHub</h3>
+                {caps.applyPatch ? (
+                  <Button variant="outline" size="sm" disabled={busy} onClick={refreshRepo}>{ar ? "تحديث" : "Refresh"}</Button>
+                ) : (
+                  <Button size="sm" asChild><a href="https://lovable.dev/connectors/github" target="_blank" rel="noopener noreferrer">{ar ? "ربط GitHub بالمشروع" : "Connect GitHub to the project"}</a></Button>
+                )}
+              </div>
+              {caps.applyPatch ? (
+                repoInfo ? (
+                  <div className="text-sm space-y-1">
+                    <p><span className="text-muted-foreground">{ar ? "المستودع:" : "Repository:"}</span> <code dir="ltr">{repoInfo.fullName}</code></p>
+                    <p><span className="text-muted-foreground">{ar ? "الفرع الافتراضي:" : "Default branch:"}</span> <code dir="ltr">{repoInfo.defaultBranch}</code> @ <code dir="ltr">{repoInfo.headSha.slice(0, 7)}</code></p>
+                    <div>
+                      <p className="text-muted-foreground">{ar ? "طلبات الدمج المفتوحة:" : "Open pull requests:"}</p>
+                      {repoInfo.openPrs.length === 0 ? <p className="text-xs text-muted-foreground">{ar ? "لا يوجد." : "None."}</p> : (
+                        <ul className="text-xs space-y-1">{repoInfo.openPrs.map((p) => <li key={p.number}><a className="underline" href={p.url} target="_blank" rel="noopener noreferrer">PR #{p.number}</a> <code dir="ltr">{p.branch}</code> — {p.title}</li>)}</ul>
+                      )}
+                    </div>
+                  </div>
+                ) : <p className="text-sm text-muted-foreground">{repoError ? (ar ? `تعذر القراءة: ${repoError}` : `Read failed: ${repoError}`) : (ar ? "جارٍ القراءة…" : "Reading…")}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">{ar ? "الربط يتم من إعدادات الاتصالات في Lovable (يختار المالك اتصال GitHub ويربطه بهذا المشروع)، ثم يُضاف STUDIO_GITHUB_REPO=owner/repo في أسرار المشروع. لا تُطلب أي مفاتيح داخل المنصة." : "Linking is done from Lovable connector settings (the owner picks a GitHub connection and links it to this project), then STUDIO_GITHUB_REPO=owner/repo is added to project secrets. No keys are ever entered inside the app."}</p>
+              )}
+            </div>
           </section>
 
           <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
