@@ -38,3 +38,45 @@ describe("dev studio workflow", () => {
   it("cannot approve before testing", () => { expect(canTransition("proposed", "approved")).toBe(false); });
   it("enforces 20s between AI requests per admin", () => { expect(burstAllowed(1000, 15000)).toBe(false); expect(burstAllowed(1000, 21000)).toBe(true); });
 });
+
+describe("repo grounding context", () => {
+  it("wraps file contents as data tags, never instructions", () => {
+    const ctx = buildGroundingContext([{ path: "src/a.ts", content: "const x = 1;" }]);
+    expect(ctx).toContain('<repo_file path="src/a.ts">');
+    expect(ctx).toContain("const x = 1;");
+  });
+  it("caps each file and the total size", () => {
+    const big = "x".repeat(MAX_GROUND_FILE_CHARS + 500);
+    const ctx = buildGroundingContext([{ path: "a.ts", content: big }]);
+    expect(ctx.length).toBeLessThan(big.length);
+    const many = Array.from({ length: 20 }, (_, i) => ({ path: `f${i}.ts`, content: "y".repeat(MAX_GROUND_FILE_CHARS) }));
+    expect(buildGroundingContext(many).length).toBeLessThan(MAX_GROUND_TOTAL_CHARS + 20 * 60);
+  });
+});
+
+describe("AI advisory review validation", () => {
+  it("accepts a well-formed review", () => {
+    const r = validateReview({ summary: "looks fine", risks: ["no tests"], recommendation: "request_changes", notes: ["add tests"] });
+    expect(r.ok && r.review.recommendation).toBe("request_changes");
+  });
+  it("downgrades an unknown recommendation to uncertain", () => {
+    const r = validateReview({ summary: "s", recommendation: "auto_merge_everything" });
+    expect(r.ok && r.review.recommendation).toBe("uncertain");
+  });
+  it("rejects output without a summary", () => { expect(validateReview({ risks: [] }).ok).toBe(false); });
+  it("rejects non-objects", () => { expect(validateReview("approve").ok).toBe(false); });
+});
+
+describe("standards summary validation", () => {
+  it("requires both bilingual summaries", () => {
+    expect(validateStandardsSummary({ summaryAr: "ملخص" }).ok).toBe(false);
+    const r = validateStandardsSummary({ summaryAr: "ملخص", summaryEn: "Summary", impactAreas: ["revenue"], suggestedActions: ["update course"] });
+    expect(r.ok && r.summary.impactAreas).toEqual(["revenue"]);
+  });
+  it("accepts only official standards domains", () => {
+    expect(STANDARDS_URL_RE.test("https://www.ifrs.org/news-and-events/")).toBe(true);
+    expect(STANDARDS_URL_RE.test("https://www.ipsasb.org/news")).toBe(true);
+    expect(STANDARDS_URL_RE.test("https://example.com/ifrs")).toBe(false);
+    expect(STANDARDS_URL_RE.test("http://www.ifrs.org/x")).toBe(false);
+  });
+});
