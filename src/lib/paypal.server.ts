@@ -72,7 +72,7 @@ export async function syncPaypalPlans(userId: string) {
   const { PricingInputSchema } = await import("./paypal");
   PricingInputSchema.parse({ monthCents: p.price_month_cents, yearCents: p.price_year_cents, currency: p.currency });
   // Check that the configured webhook really belongs to this REST app/environment.
-  const hook = await paypalApi(s.environment, `/v1/notifications/webhooks/${encodeURIComponent(process.env['PAYPAL_WEBHOOK_ID'] ?? "")}`);
+  const hook = await paypalApi(s.environment, `/v1/notifications/webhooks/${encodeURIComponent(requirePaypalEnvironment(s.environment).webhookId)}`);
   if (hook.url !== "https://careersimulation.org/api/public/webhooks/paypal") throw new Error("Webhook URL must be https://careersimulation.org/api/public/webhooks/paypal");
   const requiredEvents = ["BILLING.SUBSCRIPTION.ACTIVATED", "BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.SUSPENDED", "BILLING.SUBSCRIPTION.EXPIRED", "PAYMENT.SALE.COMPLETED"];
   const events = Array.isArray(hook.event_types) ? hook.event_types.map((e: any) => e.name) : [];
@@ -98,7 +98,7 @@ export async function syncPaypalPlans(userId: string) {
 export async function requirePaypalReady() {
   const settings = await paypalConfig();
   const { data: plan, error } = await supabaseAdmin.from("subscription_plans").select("*").eq("code", settings?.plan_code ?? "pro").eq("is_active", true).single();
-  if (error || !plan || !settings || paypalReadiness(paypalCredentialsAvailable(), settings, plan) !== "ready") throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
+  if (error || !plan || !settings || paypalReadiness(paypalCredentialsAvailable(settings.environment), settings, plan) !== "ready") throw new Error("PayPal payment is disabled / الدفع عبر PayPal غير مفعّل");
   return { settings, plan };
 }
 
@@ -107,7 +107,7 @@ export async function verifyPaypalWebhook(headers: Headers, event: unknown, envi
   if (names.some((name) => !headers.get(name))) return false;
   // We never fetch cert_url ourselves; only PayPal's verification endpoint receives it.
   const result = await paypalApi(environment, "/v1/notifications/verify-webhook-signature", {
-    auth_algo: headers.get(names[0]), cert_url: headers.get(names[1]), transmission_id: headers.get(names[2]), transmission_sig: headers.get(names[3]), transmission_time: headers.get(names[4]), webhook_id: process.env['PAYPAL_WEBHOOK_ID'], webhook_event: event,
+    auth_algo: headers.get(names[0]), cert_url: headers.get(names[1]), transmission_id: headers.get(names[2]), transmission_sig: headers.get(names[3]), transmission_time: headers.get(names[4]), webhook_id: requirePaypalEnvironment(environment).webhookId, webhook_event: event,
   });
   return result.verification_status === "SUCCESS";
 }
