@@ -415,10 +415,23 @@ function StandardsMonitor({ ar, updates, onChange }: { ar: boolean; updates: Sta
       <div className="card-elevated p-4 overflow-x-auto">
         <h2 className="font-semibold mb-2">{ar ? "السجل (هذا المتصفح فقط)" : "Log (this browser only)"}</h2>
         {updates.length === 0 ? <p className="text-sm text-muted-foreground">{ar ? "لا تحديثات مسجلة." : "No updates logged."}</p> : (
-          <table className="w-full text-sm"><thead><tr className="text-start"><th className="text-start">{ar ? "الجهة" : "Body"}</th><th className="text-start">{ar ? "العنوان" : "Title"}</th><th className="text-start">{ar ? "النشر" : "Published"}</th><th className="text-start">{ar ? "النفاذ" : "Effective"}</th><th className="text-start">{ar ? "المراجعة" : "Review"}</th></tr></thead>
+          <table className="w-full text-sm"><thead><tr className="text-start"><th className="text-start">{ar ? "الجهة" : "Body"}</th><th className="text-start">{ar ? "العنوان" : "Title"}</th><th className="text-start">{ar ? "النشر" : "Published"}</th><th className="text-start">{ar ? "النفاذ" : "Effective"}</th><th className="text-start">{ar ? "المراجعة" : "Review"}</th><th className="text-start">{ar ? "ملخص AI" : "AI summary"}</th></tr></thead>
             <tbody>{updates.map((u) => (
               <tr key={u.id} className="border-t border-border/40"><td>{u.body}</td><td><a className="underline" href={u.url} target="_blank" rel="noopener noreferrer">{u.title}</a></td><td>{u.publishedOn || "—"}</td><td>{u.effectiveOn || "—"}</td>
-                <td><select aria-label={ar ? "حالة المراجعة" : "Review status"} value={u.review} onChange={(e) => onChange(updates.map((x) => x.id === u.id ? { ...x, review: e.target.value as StandardUpdate["review"] } : x))} className="rounded border border-border bg-background p-1 text-xs">{(Object.keys(reviewLabel) as StandardUpdate["review"][]).map((k) => <option key={k} value={k}>{ar ? reviewLabel[k][0] : reviewLabel[k][1]}</option>)}</select></td></tr>
+                <td><select aria-label={ar ? "حالة المراجعة" : "Review status"} value={u.review} onChange={(e) => onChange(updates.map((x) => x.id === u.id ? { ...x, review: e.target.value as StandardUpdate["review"] } : x))} className="rounded border border-border bg-background p-1 text-xs">{(Object.keys(reviewLabel) as StandardUpdate["review"][]).map((k) => <option key={k} value={k}>{ar ? reviewLabel[k][0] : reviewLabel[k][1]}</option>)}</select></td>
+                <td className="max-w-xs">
+                  {u.aiSummary ? (
+                    <details><summary className="cursor-pointer text-xs underline">{ar ? "عرض الملخص" : "View summary"}</summary>
+                      <div className="text-xs space-y-1 p-1">
+                        <p>{ar ? u.aiSummary.summaryAr : u.aiSummary.summaryEn}</p>
+                        {u.aiSummary.impactAreas.length > 0 && <p><span className="text-muted-foreground">{ar ? "مجالات التأثير: " : "Impact areas: "}</span>{u.aiSummary.impactAreas.join("، ")}</p>}
+                        {u.aiSummary.suggestedActions.length > 0 && <ul className="list-disc ps-4">{u.aiSummary.suggestedActions.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+                      </div>
+                    </details>
+                  ) : (
+                    <Button variant="ghost" size="sm" disabled={summarizing === u.id} onClick={() => summarise(u)}>{summarizing === u.id ? (ar ? "جارٍ التلخيص…" : "Summarising…") : (ar ? "لخّص ملاحظاتي" : "Summarise my notes")}</Button>
+                  )}
+                </td></tr>
             ))}</tbody></table>
         )}
       </div>
