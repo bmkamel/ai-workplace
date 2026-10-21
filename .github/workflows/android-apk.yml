@@ -1,11 +1,10 @@
 name: Build Android APK
 
+# لا يعمل على PRs: بيئة Android (sdkmanager) غير مستقرة والبناء ثقيل.
+# يعمل على وسوم الإصدار ويدويًا فقط.
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

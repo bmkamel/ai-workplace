@@ -10,6 +10,7 @@ import {
   STANDARDS_SYSTEM_PROMPT,
   STANDARDS_URL_RE,
   STUDIO_SYSTEM_PROMPT,
+  validateComment,
   validateProposal,
   validateReview,
   validateStandardsSummary,
@@ -34,6 +35,8 @@ export const getStudioCapabilities = createServerFn({ method: "GET" })
       repoRead: gh,
       applyPatch: gh,
       sandboxTests: gh,
+      ciControl: gh,
+      rollbackPr: gh,
       deploy: false,
       rollback: false,
     };
@@ -304,8 +307,142 @@ export const approveAndMerge = createServerFn({ method: "POST" })
       m.assertStudioBranch(data.branch);
       const headSha = await gh.headSha(data.branch);
       const checks = await gh.checks(headSha);
-      const sha = await gh.merge(data.prNumber, { approvedBy: context.userId, headSha: data.approvedHeadSha }, headSha, checks.state);
+      const sha = await gh.merge(data.prNumber, { approvedBy: context.userId, headSha: data.approvedHeadSha }, headSha, checks.state, checks.realSuccess);
       console.info("dev-studio merge", { by: context.userId, pr: data.prNumber, sha });
       return { ok: true as const, mergeSha: sha };
+    } catch (e) { return fail(e); }
+  });
+
+/* ── Repository browsing, CI control, comments and rollback ────────────── */
+
+/** Branch names for the studio branch picker. Read-only. */
+export const listRepoBranches = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    try {
+      const { gh } = await github();
+      return { ok: true as const, branches: await gh.listBranches() };
+    } catch (e) { return fail(e); }
+  });
+
+/** Recent commits on a branch (history view). Read-only. */
+export const listBranchCommits = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { branch: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    try {
+      const { gh } = await github();
+      return { ok: true as const, commits: await gh.listCommits(data.branch) };
+    } catch (e) { return fail(e); }
+  });
+
+/** Real CI state per branch: workflow runs + log excerpts of failed jobs. Read-only. */
+export const getBranchRunLogs = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { branch: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    try {
+      const { gh } = await github();
+      const runs = await gh.workflowRuns(data.branch);
+      const withLogs = await Promise.all(runs.slice(0, 3).map(async (r) => ({
+        ...r,
+        failedLogs: r.conclusion && !["success", "skipped", "neutral"].includes(r.conclusion) ? await gh.failedJobLogs(r.id) : [],
+      })));
+      return { ok: true as const, runs: withLogs };
+    } catch (e) { return fail(e); }
+  });
+
+const lastCiControl = new Map<string, number>();
+
+/** Safe retry: re-run only failed jobs of the latest failed run on a branch. Rate-limited. */
+export const rerunFailedChecks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { branch: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    const now = Date.now();
+    if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
+    lastCiControl.set(context.userId, now);
+    try {
+      const { gh } = await github();
+      const runs = await gh.workflowRuns(data.branch);
+      const target = runs.find((r) => r.conclusion && !["success", "skipped", "neutral"].includes(r.conclusion));
+      if (!target) return { ok: false as const, error: "no_failed_run" };
+      await gh.rerunFailedJobs(target.id);
+      return { ok: true as const, runId: target.id, name: target.name };
+    } catch (e) { return fail(e); }
+  });
+
+/** Cancel the newest in-progress run on a branch. Rate-limited. */
+export const cancelBranchRun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { branch: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    const now = Date.now();
+    if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
+    lastCiControl.set(context.userId, now);
+    try {
+      const { gh } = await github();
+      const runs = await gh.workflowRuns(data.branch);
+      const target = runs.find((r) => r.status !== "completed");
+      if (!target) return { ok: false as const, error: "no_running_run" };
+      await gh.cancelRun(target.id);
+      return { ok: true as const, runId: target.id, name: target.name };
+    } catch (e) { return fail(e); }
+  });
+
+/** Close a studio PR (return to draft; branch and commits are kept). */
+export const closeStudioPr = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { prNumber: number }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
+    try {
+      const { gh } = await github();
+      await gh.closePullRequest(data.prNumber);
+      return { ok: true as const };
+    } catch (e) { return fail(e); }
+  });
+
+/** Post an admin review comment on a PR. Body is validated (bounded plain text). */
+export const commentOnPr = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { prNumber: number; body: unknown }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
+    const v = validateComment(data.body);
+    if (!v.ok) return { ok: false as const, error: v.error };
+    try {
+      const { gh } = await github();
+      const url = await gh.addPrComment(data.prNumber, v.body);
+      return { ok: true as const, url };
+    } catch (e) { return fail(e); }
+  });
+
+/**
+ * Rollback a merged PR: creates a revert PR on a studio/* branch restoring the pre-merge tree.
+ * Only exact when main has not moved since the merge; otherwise refuses with guidance.
+ * The revert PR still needs green checks and explicit approval — never a force-push.
+ */
+export const requestRollback = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { prNumber: number }) => d)
+  .handler(async ({ data, context }) => {
+    await assertStudioAdmin(context.supabase as never);
+    if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
+    const now = Date.now();
+    if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
+    lastCiControl.set(context.userId, now);
+    try {
+      const { gh } = await github();
+      const pr = await gh.createRevertPr(data.prNumber, context.userId);
+      console.info("dev-studio rollback PR", { by: context.userId, reverts: data.prNumber, pr: pr.number });
+      return { ok: true as const, pr };
     } catch (e) { return fail(e); }
   });
