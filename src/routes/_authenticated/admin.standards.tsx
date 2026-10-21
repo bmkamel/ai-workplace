@@ -1,325 +1,105 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { RefreshCw, ExternalLink, BookOpen } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
-import { toast } from "sonner";
-import { validateEntry, type JournalEntry } from "@/lib/standards-validator";
+import { Button } from "@/components/ui/button";
+import { listStandards } from "@/lib/standards-admin.functions";
+import { filterStandards, officialStandardUrl, REGISTRY_STATUSES } from "@/lib/standards-registry";
+
+const registryQuery = queryOptions({ queryKey: ["admin", "standards-registry"], queryFn: () => listStandards(), staleTime: 0 });
 
 export const Route = createFileRoute("/_authenticated/admin/standards")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q.slice(0, 200) : "",
+    status: REGISTRY_STATUSES.some((status) => status === search.status) ? String(search.status) : "all",
+    framework: typeof search.framework === "string" ? search.framework : "all",
+  }),
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData(registryQuery); },
+  head: () => ({ meta: [
+    { title: "BMK — Accounting Standards Registry | سجل المعايير" },
+    { name: "description", content: "BMK IFRS and IPSAS registry: official sources, effective dates, superseded and future standards." },
+    { property: "og:title", content: "BMK Accounting Standards Registry" },
+    { property: "og:description", content: "Updated IFRS and IPSAS reference registry with effective dates and status." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: AdminStandardsPage,
+  errorComponent: RegistryError,
+  notFoundComponent: () => <RegistryError />,
 });
 
-type Std = {
-  id: string;
-  standard_code: string;
-  standard_name_en: string;
-  standard_name_ar: string;
-  framework: "IFRS" | "IPSAS" | string;
-  rule_json: Record<string, unknown>;
-  is_active: boolean;
-};
-
-// --- Per-standard schema hints (required keys + allowed value shapes) ---
-type FieldSpec = {
-  key: string;
-  type: "string" | "number" | "boolean" | "enum" | "array";
-  required?: boolean;
-  options?: string[];
-  hint_en?: string;
-  hint_ar?: string;
-};
-
-const SCHEMAS: Record<string, FieldSpec[]> = {
-  "IFRS-15": [
-    { key: "recognize", type: "enum", required: true, options: ["performance_obligation", "point_in_time", "over_time"] },
-    { key: "disclose_disaggregation", type: "boolean", required: true },
-  ],
-  "IAS-2": [
-    { key: "measure", type: "enum", required: true, options: ["lower_of_cost_or_NRV", "cost", "NRV"] },
-    { key: "methods", type: "array", required: true, hint_en: "Allowed costing methods (FIFO, Weighted Average...)" },
-  ],
-  "IAS-16": [
-    { key: "componentization", type: "boolean", required: true },
-    { key: "depreciation_methods", type: "array", required: true, hint_en: "e.g. SL, DDB, UOP" },
-  ],
-  "IAS-36": [
-    { key: "test", type: "string", required: true, hint_en: "Impairment trigger expression" },
-  ],
-  "IFRS-9": [
-    { key: "ecl_model", type: "enum", required: true, options: ["3_stage", "simplified"] },
-  ],
-  "IPSAS-1": [
-    { key: "basis", type: "enum", options: ["accrual", "cash"] },
-    { key: "require_posting_date", type: "boolean" },
-  ],
-};
-
-function specFor(code: string): FieldSpec[] {
-  return SCHEMAS[code.toUpperCase()] ?? [];
+function RegistryError() {
+  const { lang } = useLang();
+  const router = useRouter();
+  return <div role="alert" className="mx-auto max-w-3xl p-6 text-foreground">
+    <h1 className="text-xl font-semibold">{lang === "ar" ? "تعذّر تحميل سجل المعايير" : "Standards registry unavailable"}</h1>
+    <p className="my-3 text-muted-foreground">{lang === "ar" ? "يلزم حساب إدارة واتصال متاح لقراءة السجل." : "An admin account and an available connection are required."}</p>
+    <Button variant="outline" onClick={() => { void router.invalidate(); }}><RefreshCw />{lang === "ar" ? "إعادة المحاولة" : "Retry"}</Button>
+  </div>;
 }
-
-type LintIssue = { level: "error" | "warning"; msg_en: string; msg_ar: string };
-
-function lintRule(code: string, raw: string): { parsed?: Record<string, unknown>; issues: LintIssue[] } {
-  const issues: LintIssue[] = [];
-  let parsed: Record<string, unknown> | undefined;
-  try {
-    const v = JSON.parse(raw);
-    if (v === null || typeof v !== "object" || Array.isArray(v)) {
-      issues.push({ level: "error", msg_en: "Rule must be a JSON object.", msg_ar: "يجب أن تكون القاعدة كائن JSON." });
-      return { issues };
-    }
-    parsed = v as Record<string, unknown>;
-  } catch (e) {
-    issues.push({ level: "error", msg_en: `Invalid JSON: ${(e as Error).message}`, msg_ar: `JSON غير صالح: ${(e as Error).message}` });
-    return { issues };
-  }
-  const spec = specFor(code);
-  for (const f of spec) {
-    const val = parsed[f.key];
-    if (val === undefined) {
-      if (f.required) issues.push({ level: "error", msg_en: `Missing required key "${f.key}".`, msg_ar: `المفتاح المطلوب "${f.key}" مفقود.` });
-      continue;
-    }
-    if (f.type === "boolean" && typeof val !== "boolean")
-      issues.push({ level: "error", msg_en: `"${f.key}" must be boolean.`, msg_ar: `"${f.key}" يجب أن يكون قيمة منطقية.` });
-    if (f.type === "number" && typeof val !== "number")
-      issues.push({ level: "error", msg_en: `"${f.key}" must be a number.`, msg_ar: `"${f.key}" يجب أن يكون رقمًا.` });
-    if (f.type === "string" && typeof val !== "string")
-      issues.push({ level: "error", msg_en: `"${f.key}" must be a string.`, msg_ar: `"${f.key}" يجب أن يكون نصًا.` });
-    if (f.type === "array" && !Array.isArray(val))
-      issues.push({ level: "error", msg_en: `"${f.key}" must be an array.`, msg_ar: `"${f.key}" يجب أن يكون مصفوفة.` });
-    if (f.type === "enum") {
-      if (typeof val !== "string" || !(f.options ?? []).includes(val))
-        issues.push({ level: "error", msg_en: `"${f.key}" must be one of: ${(f.options ?? []).join(", ")}.`, msg_ar: `"${f.key}" يجب أن يكون أحد: ${(f.options ?? []).join("، ")}.` });
-    }
-  }
-  // Warn on unknown keys when a schema exists
-  if (spec.length) {
-    const known = new Set(spec.map((s) => s.key));
-    for (const k of Object.keys(parsed)) {
-      if (!known.has(k)) issues.push({ level: "warning", msg_en: `Unknown key "${k}" (not part of the recognised schema).`, msg_ar: `مفتاح غير معروف "${k}" (خارج المخطط المعتمد).` });
-    }
-  }
-  return { parsed, issues };
-}
-
-const SAMPLE_JOURNAL: JournalEntry = {
-  doc_date: "2026-01-15",
-  posting_date: "2026-01-15",
-  reference: "INV-1001",
-  framework: "IFRS",
-  lines: [
-    { account_code: "1100", account_type: "asset", debit: 1000 },
-    { account_code: "4000", account_type: "revenue", credit: 1000 },
-  ],
-};
 
 function AdminStandardsPage() {
-  const { lang } = useLang();
+  const { lang, dir } = useLang();
   const ar = lang === "ar";
-  const [rows, setRows] = useState<Std[]>([]);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [sampleJson, setSampleJson] = useState<string>(JSON.stringify(SAMPLE_JOURNAL, null, 2));
-
-  async function load() {
-    const { data } = await supabase.from("standards_config").select("*").order("framework").order("standard_code");
-    const arr = (data ?? []) as Std[];
-    setRows(arr);
-    setDrafts(Object.fromEntries(arr.map((r) => [r.id, JSON.stringify(r.rule_json ?? {}, null, 2)])));
+  const { data: rows, refetch, isFetching } = useSuspenseQuery(registryQuery);
+  const filters = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const displayed = filterStandards(rows, filters);
+  const labels: Record<string, string> = {
+    active: ar ? "ساري" : "Active",
+    superseded: ar ? "مستبدَل" : "Superseded",
+    not_yet_effective: ar ? "لم يسرِ بعد" : "Not yet effective",
+  };
+  const date = (value: string | null) => value ? new Intl.DateTimeFormat(ar ? "ar-EG" : "en-GB", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`)) : (ar ? "غير محدد" : "Not specified");
+  function update(key: "q" | "status" | "framework", value: string) {
+    void navigate({ search: (previous) => ({ ...previous, [key]: value }), replace: true });
   }
-  useEffect(() => { load(); }, []);
-
-  async function toggle(id: string, active: boolean) {
-    const { error } = await supabase.from("standards_config").update({ is_active: active }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("✓"); load(); }
-  }
-
-  async function saveRule(r: Std) {
-    const raw = drafts[r.id] ?? "{}";
-    const { parsed, issues } = lintRule(r.standard_code, raw);
-    if (!parsed || issues.some((i) => i.level === "error")) {
-      toast.error(ar ? "لا يمكن الحفظ — صحّح الأخطاء أولاً." : "Cannot save — fix validation errors first.");
-      return;
-    }
-    const { error } = await supabase.from("standards_config").update({ rule_json: parsed as never }).eq("id", r.id);
-    if (error) toast.error(error.message);
-    else { toast.success(ar ? "حُفظت القاعدة" : "Rule saved"); load(); }
-  }
-
-  function applyTemplate(r: Std) {
-    const spec = specFor(r.standard_code);
-    if (!spec.length) { toast.message(ar ? "لا يوجد قالب لهذا المعيار" : "No template for this code"); return; }
-    const tpl: Record<string, unknown> = {};
-    for (const f of spec) {
-      if (f.type === "boolean") tpl[f.key] = true;
-      else if (f.type === "number") tpl[f.key] = 0;
-      else if (f.type === "array") tpl[f.key] = [];
-      else if (f.type === "enum") tpl[f.key] = f.options?.[0] ?? "";
-      else tpl[f.key] = "";
-    }
-    setDrafts((d) => ({ ...d, [r.id]: JSON.stringify(tpl, null, 2) }));
-  }
-
-  // Live findings against sample journal — re-runs whenever sample/drafts change
-  const sampleFindings = useMemo(() => {
-    try {
-      const entry = JSON.parse(sampleJson) as JournalEntry;
-      return validateEntry(entry);
-    } catch {
-      return [];
-    }
-  }, [sampleJson]);
-
-  return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl text-cream mb-1">
-        {ar ? "إعدادات المعايير المحاسبية" : "Accounting Standards Configuration"}
-      </h1>
-      <p className="text-cream/60 text-sm mb-6">
-        {ar
-          ? "إدارة قواعد IFRS وIPSAS مع تحقّق لحظي يمنع إدخال قواعد غير صحيحة."
-          : "Manage IFRS / IPSAS rules with live validation that blocks malformed entries."}
-      </p>
-
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Rules list */}
-        <div className="lg:col-span-2 space-y-3">
-          {rows.map((r) => {
-            const draft = drafts[r.id] ?? "{}";
-            const { issues } = lintRule(r.standard_code, draft);
-            const hasErr = issues.some((i) => i.level === "error");
-            const hasWarn = issues.some((i) => i.level === "warning");
-            const spec = specFor(r.standard_code);
-            const open = openId === r.id;
-            return (
-              <div key={r.id} className="rounded-xl border border-gold/30 bg-card/40 p-4">
-                <div className="flex justify-between items-center gap-3">
-                  <button onClick={() => setOpenId(open ? null : r.id)} className="text-start flex-1">
-                    <span className="text-gold font-mono text-sm">{r.standard_code}</span>{" "}
-                    <span className="text-cream">{ar ? r.standard_name_ar : r.standard_name_en}</span>
-                    <span className="ms-2 text-xs text-cream/50">{r.framework}</span>
-                  </button>
-                  <span
-                    className={`text-xs px-2 py-0.5 rounded-full border ${
-                      hasErr
-                        ? "bg-red-500/15 border-red-500/40 text-red-300"
-                        : hasWarn
-                        ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
-                        : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                    }`}
-                  >
-                    {hasErr ? (ar ? "خطأ" : "Error") : hasWarn ? (ar ? "تحذير" : "Warn") : ar ? "صالح" : "Valid"}
-                  </span>
-                  <label className="flex items-center gap-2 text-sm text-cream/80">
-                    <input type="checkbox" checked={r.is_active} onChange={(e) => toggle(r.id, e.target.checked)} />
-                    {ar ? "مفعل" : "Active"}
-                  </label>
-                </div>
-
-                {open && (
-                  <div className="mt-4 space-y-3">
-                    {spec.length > 0 && (
-                      <div className="text-xs text-cream/70 bg-card/30 border border-border/40 rounded p-2">
-                        <div className="text-cream/90 font-semibold mb-1">{ar ? "المخطط المتوقع" : "Expected schema"}</div>
-                        <ul className="space-y-0.5">
-                          {spec.map((f) => (
-                            <li key={f.key} className="font-mono">
-                              <span className="text-gold">{f.key}</span>
-                              <span className="text-cream/60">: {f.type}{f.options ? ` (${f.options.join("|")})` : ""}</span>
-                              {f.required && <span className="ms-1 text-red-300">*</span>}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="block text-xs text-cream/60 mb-1">{ar ? "قاعدة JSON" : "Rule JSON"}</label>
-                      <textarea
-                        value={draft}
-                        rows={8}
-                        spellCheck={false}
-                        className={`w-full font-mono text-xs rounded bg-card/30 border p-2 text-cream ${
-                          hasErr ? "border-red-500/50" : hasWarn ? "border-amber-500/40" : "border-emerald-500/40"
-                        }`}
-                        onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
-                      />
-                    </div>
-
-                    {issues.length > 0 && (
-                      <ul className="text-xs space-y-1">
-                        {issues.map((i, idx) => (
-                          <li key={idx} className={i.level === "error" ? "text-red-300" : "text-amber-300"}>
-                            • {ar ? i.msg_ar : i.msg_en}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => saveRule(r)}
-                        disabled={hasErr}
-                        className="px-3 py-1.5 rounded bg-gold text-navy text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        {ar ? "حفظ" : "Save"}
-                      </button>
-                      <button
-                        onClick={() => setDrafts((d) => ({ ...d, [r.id]: JSON.stringify(r.rule_json ?? {}, null, 2) }))}
-                        className="px-3 py-1.5 rounded border border-border/50 text-cream/80 text-sm"
-                      >
-                        {ar ? "إلغاء التغييرات" : "Reset"}
-                      </button>
-                      {spec.length > 0 && (
-                        <button onClick={() => applyTemplate(r)} className="px-3 py-1.5 rounded border border-gold/40 text-gold text-sm">
-                          {ar ? "قالب افتراضي" : "Apply template"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          {rows.length === 0 && <div className="text-cream/50 text-sm">—</div>}
-        </div>
-
-        {/* Live test playground */}
-        <aside className="rounded-xl border border-gold/30 bg-card/40 p-4 h-fit sticky top-4">
-          <h2 className="font-display text-lg text-cream mb-2">{ar ? "اختبار لحظي للقيد" : "Live journal test"}</h2>
-          <p className="text-xs text-cream/60 mb-2">
-            {ar ? "ألصق قيدًا تجريبيًا لرؤية نتائج التحقق ضد المعايير المفعّلة." : "Paste a sample journal to see validator output against active standards."}
-          </p>
-          <textarea
-            value={sampleJson}
-            onChange={(e) => setSampleJson(e.target.value)}
-            rows={14}
-            spellCheck={false}
-            className="w-full font-mono text-xs rounded bg-card/30 border border-border/40 p-2 text-cream"
-          />
-          <div className="mt-3">
-            <div className="text-xs text-cream/70 mb-1">{ar ? "النتائج" : "Findings"}</div>
-            {sampleFindings.length === 0 ? (
-              <div className="text-emerald-300 text-xs">✓ {ar ? "لا توجد مخالفات" : "No findings"}</div>
-            ) : (
-              <ul className="text-xs space-y-1">
-                {sampleFindings.map((f, i) => (
-                  <li
-                    key={i}
-                    className={
-                      f.severity === "error" ? "text-red-300" : f.severity === "warning" ? "text-amber-300" : "text-cream/70"
-                    }
-                  >
-                    <span className="font-mono">[{f.standard}]</span> {ar ? f.message_ar : f.message_en}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </aside>
+  return <div dir={dir} className="mx-auto max-w-6xl px-4 py-8 text-foreground">
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+      <div className="min-w-0">
+        <h1 className="flex items-center gap-2 font-display text-2xl"><BookOpen className="size-6 shrink-0 text-primary" />{ar ? "سجل المعايير المحاسبية" : "Accounting Standards Registry"}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">IFRS · IAS · IPSAS · ISSB</p>
       </div>
+      <Button variant="outline" disabled={isFetching} onClick={() => { void refetch(); }}><RefreshCw className={isFetching ? "animate-spin" : ""} />{ar ? "تحديث" : "Refresh"}</Button>
+    </header>
+    <dl className="mb-6 grid grid-cols-2 gap-4 border-b border-border pb-5 md:grid-cols-4">
+      {["all", ...REGISTRY_STATUSES].map((status) => <div key={status}>
+        <dt className="text-sm text-muted-foreground">{status === "all" ? (ar ? "إجمالي المعايير" : "Total standards") : labels[status]}</dt>
+        <dd className="mt-1 text-2xl font-semibold tabular-nums">{status === "all" ? rows.length : rows.filter((row) => row.status === status).length}</dd>
+      </div>)}
+    </dl>
+    <div className="mb-5 grid gap-3 md:grid-cols-3">
+      <label className="text-sm">{ar ? "بحث" : "Search"}<input value={filters.q} onChange={(event) => update("q", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" /></label>
+      <label className="text-sm">{ar ? "الحالة" : "Status"}<select value={filters.status} onChange={(event) => update("status", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
+        <option value="all">{ar ? "جميع الحالات" : "All statuses"}</option>{REGISTRY_STATUSES.map((status) => <option key={status} value={status}>{labels[status]}</option>)}
+      </select></label>
+      <label className="text-sm">{ar ? "الإطار" : "Framework"}<select value={filters.framework} onChange={(event) => update("framework", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
+        <option value="all">{ar ? "جميع الأطر" : "All frameworks"}</option>{Array.from(new Set(rows.map((row) => row.framework))).sort().map((framework) => <option key={framework}>{framework}</option>)}
+      </select></label>
     </div>
-  );
+    <p role="status" className="mb-4 text-sm text-muted-foreground">{ar ? `عرض ${displayed.length} من ${rows.length}` : `Showing ${displayed.length} of ${rows.length}`}</p>
+    {displayed.length === 0 && <p className="py-8 text-muted-foreground">{ar ? "لا توجد معايير مطابقة." : "No matching standards."}</p>}
+    <div className="grid gap-4 md:grid-cols-2">
+      {displayed.map((row) => {
+        const source = officialStandardUrl(row.official_source_url);
+        return <article key={row.id} data-standard-code={row.standard_code} className="min-w-0 rounded-lg border border-border bg-card p-4 text-card-foreground">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span dir="ltr" className="font-mono text-sm font-semibold text-primary">{row.standard_code}</span>
+            <span data-standard-status={row.status} className={`rounded border px-2 py-1 text-xs font-semibold ${row.status === "superseded" ? "border-destructive/40 bg-destructive/10 text-foreground" : row.status === "not_yet_effective" ? "border-primary/40 bg-primary/10 text-foreground" : "border-border bg-muted text-foreground"}`}>{labels[row.status] ?? row.status}</span>
+          </div>
+          <h2 className="break-words font-semibold">{ar ? row.name_ar : row.name_en}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">{row.framework} · {ar ? "الإصدار" : "Version"}: {row.current_version}</p>
+          <dl className="my-3 grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="text-muted-foreground">{ar ? "تاريخ النشر" : "Published"}</dt><dd className="mt-1">{date(row.published_date)}</dd></div>
+            <div><dt className="text-muted-foreground">{row.status === "superseded" ? (ar ? "السريان التاريخي" : "Historical effective date") : (ar ? "تاريخ السريان" : "Effective date")}</dt><dd className="mt-1">{date(row.effective_date)}</dd></div>
+          </dl>
+          {row.status === "superseded" && <p className="mb-2 text-sm font-medium">{ar ? "معيار مستبدَل — مرجع تاريخي، وليس معيارًا ساريًا." : "Superseded standard — historical reference, not currently active."}</p>}
+          {row.status === "not_yet_effective" && <p className="mb-2 text-sm font-medium">{ar ? "سريان مستقبلي — لا يُعرض كمعيار ساري حاليًا." : "Future effective date — not listed as currently active."}</p>}
+          {(ar ? row.summary_ar : row.summary_en) && <p className="break-words text-sm leading-relaxed text-muted-foreground">{ar ? row.summary_ar : row.summary_en}</p>}
+          {source && <Button asChild variant="link" className="mt-2 h-auto px-0"><a href={source} target="_blank" rel="noopener noreferrer"><ExternalLink />{ar ? "المصدر الرسمي" : "Official source"}</a></Button>}
+        </article>;
+      })}
+    </div>
+  </div>;
 }
