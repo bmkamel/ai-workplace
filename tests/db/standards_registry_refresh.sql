@@ -82,6 +82,12 @@ SELECT public.assert_true('IPSAS 43 Leases effective 2025-01-01',
 SELECT public.assert_true('IPSAS 17 marked superseded',
   EXISTS (SELECT 1 FROM public.standards_registry
           WHERE standard_code='IPSAS 17' AND status='superseded'));
+SELECT public.assert_true('IPSAS 13 marked superseded (replaced by IPSAS 43 from 2025)',
+  EXISTS (SELECT 1 FROM public.standards_registry
+          WHERE standard_code='IPSAS 13' AND status='superseded'));
+SELECT public.assert_true('IPSAS 18 Segment Reporting still active (not withdrawn)',
+  EXISTS (SELECT 1 FROM public.standards_registry
+          WHERE standard_code='IPSAS 18' AND status='active'));
 SELECT public.assert_true('IPSAS 23 marked superseded (replaced by IPSAS 47)',
   EXISTS (SELECT 1 FROM public.standards_registry
           WHERE standard_code='IPSAS 23' AND status='superseded'));
@@ -91,6 +97,13 @@ SELECT public.assert_true('IPSAS 9 marked superseded (replaced by IPSAS 47)',
 SELECT public.assert_true('IFRS 4 marked superseded (replaced by IFRS 17)',
   EXISTS (SELECT 1 FROM public.standards_registry
           WHERE standard_code='IFRS 4' AND status='superseded'));
+SELECT public.assert_true('IPSASB SRS 1 approved Dec 2025, effective 2028-01-01, not yet effective',
+  EXISTS (SELECT 1 FROM public.standards_registry
+          WHERE standard_code='IPSASB-SRS1' AND status='not_yet_effective'
+            AND effective_date='2028-01-01' AND published_date='2025-12-01'));
+SELECT public.assert_true('IPSAS 49 published 2023-11-07',
+  EXISTS (SELECT 1 FROM public.standards_registry
+          WHERE standard_code='IPSAS 49' AND published_date='2023-11-07'));
 
 -- 4. Idempotency: no duplicate codes, pre-existing rows upgraded not duplicated.
 SELECT public.assert_true('no duplicate standard_code values',
