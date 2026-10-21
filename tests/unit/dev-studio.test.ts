@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertStudioAdmin, buildGroundingContext, burstAllowed, canTransition, checkPrompt, isForbiddenPath, MAX_GROUND_FILE_CHARS, MAX_GROUND_TOTAL_CHARS, STANDARDS_URL_RE, validateProposal, validateReview, validateStandardsSummary, validateComment } from "@/lib/dev-studio";
+import { aiConfigured, assertStudioAdmin, buildGroundingContext, burstAllowed, canTransition, checkPrompt, isForbiddenPath, MAX_GROUND_FILE_CHARS, MAX_GROUND_TOTAL_CHARS, STANDARDS_URL_RE, studioProvider, validateProposal, validateReview, validateStandardsSummary, validateComment } from "@/lib/dev-studio";
 
 const rpc = (data: unknown, error: unknown = null) => ({ rpc: async () => ({ data, error }) });
 
@@ -88,4 +88,20 @@ describe("dev studio PR comments", () => {
     expect(validateComment(5)).toEqual({ ok: false, error: "not_text" });
   });
   it("strips control characters", () => { expect(validateComment("ok\u0000 fine")).toEqual({ ok: true, body: "ok fine" }); });
+});
+
+describe("studio AI provider independence", () => {
+  it("returns undefined (use global chain) when STUDIO_AI_PROVIDER is unset", () => {
+    expect(studioProvider({})).toBeUndefined();
+    expect(studioProvider({ STUDIO_AI_PROVIDER: "   " })).toBeUndefined();
+  });
+  it("pins the provider when STUDIO_AI_PROVIDER is set", () => {
+    expect(studioProvider({ STUDIO_AI_PROVIDER: "groq" })).toBe("groq");
+  });
+  it("is provider-agnostic: true when any provider key is configured, not just Lovable", () => {
+    const defaults = { lovable: { envKey: "LOVABLE_API_KEY" }, groq: { envKey: "GROQ_API_KEY" }, ollama: {} };
+    expect(aiConfigured(defaults, {})).toBe(false);
+    expect(aiConfigured(defaults, { GROQ_API_KEY: "x" })).toBe(true);
+    expect(aiConfigured(defaults, { LOVABLE_API_KEY: "x" })).toBe(true);
+  });
 });
