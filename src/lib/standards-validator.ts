@@ -11,10 +11,15 @@ export type JournalLine = {
   description?: string;
   // IPSAS extensions
   revenue_class?: "exchange" | "non_exchange";
-  transfer_conditions_met?: boolean; // IPSAS 23
-  cofog_code?: string; // IPSAS 18 segment/functional classification
-  program_code?: string; // IPSAS 18 program classification
+  transfer_conditions_met?: boolean; // IPSAS 23 (superseded by IPSAS 47 from 2026)
+  cofog_code?: string; // IPSAS segment/functional classification
+  program_code?: string; // IPSAS program classification
   inter_entity?: boolean; // IPSAS 35 intra-group flag
+  // IPSAS 47/48 extensions (effective 1 Jan 2026)
+  binding_arrangement?: boolean; // IPSAS 47: revenue arises from a binding arrangement
+  transfer_expense?: boolean; // IPSAS 48: non-exchange transfer expense
+  // IFRS 18 extension (effective 1 Jan 2027)
+  ifrs18_category?: "operating" | "investing" | "financing" | "income_taxes" | "discontinued";
 };
 
 export type JournalEntry = {
