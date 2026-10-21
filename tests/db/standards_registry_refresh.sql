@@ -108,9 +108,9 @@ SELECT public.assert_true('all IFRS 1-19 codes present',
 SELECT public.assert_true('IAS standards present (24 expected)',
   (SELECT count(*) FROM public.standards_registry
     WHERE standard_code ~ '^IAS [0-9]+$') = 24);
-SELECT public.assert_true('IPSAS numbered standards present (45 expected)',
+SELECT public.assert_true('IPSAS numbered standards present (49 expected: 40 in force + 9 superseded)',
   (SELECT count(*) FROM public.standards_registry
-    WHERE standard_code ~ '^IPSAS [0-9]+$') = 45);
+    WHERE standard_code ~ '^IPSAS [0-9]+$') = 49);
 SELECT public.assert_true('every row has an official source URL',
   NOT EXISTS (SELECT 1 FROM public.standards_registry WHERE official_source_url IS NULL));
 SELECT public.assert_true('every row has Arabic and English names',
