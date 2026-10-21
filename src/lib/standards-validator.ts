@@ -203,6 +203,83 @@ function checkIPSAS35(entry: JournalEntry): ValidationFinding[] {
   return [];
 }
 
+// ---- IFRS 18 — Presentation and Disclosures (effective 1 Jan 2027) ----
+// Income/expense lines must carry one of the five new categories once the
+// standard applies (posting date on or after 2027-01-01).
+function checkIFRS18(entry: JournalEntry): ValidationFinding[] {
+  if (entry.framework !== "IFRS") return [];
+  const d = entry.posting_date ?? entry.doc_date ?? "";
+  if (d < "2027-01-01") return [];
+  const missing = entry.lines.some(
+    (l) =>
+      (l.account_type === "revenue" || l.account_type === "expense") &&
+      (num(l.debit) > 0 || num(l.credit) > 0) &&
+      !l.ifrs18_category,
+  );
+  if (missing) {
+    return [{
+      severity: "warning",
+      code: "IFRS18_CATEGORY",
+      standard: "IFRS 18",
+      message_en: "IFRS 18 applies from 2027: income and expense lines must be classified into operating, investing, financing, income taxes or discontinued operations.",
+      message_ar: "يسري IFRS 18 من 2027: يجب تصنيف بنود الإيرادات والمصروفات إلى تشغيلية أو استثمارية أو تمويلية أو ضرائب دخل أو عمليات متوقفة.",
+    }];
+  }
+  return [];
+}
+
+// ---- IPSAS 47 — Revenue (effective 1 Jan 2026, replaces IPSAS 9/23) ----
+// Revenue must arise from a binding arrangement; the old exchange/non-exchange
+// split is replaced by the binding-arrangement model.
+function checkIPSAS47(entry: JournalEntry): ValidationFinding[] {
+  if (entry.framework !== "IPSAS") return [];
+  const d = entry.posting_date ?? entry.doc_date ?? "";
+  if (d < "2026-01-01") return [];
+  const out: ValidationFinding[] = [];
+  entry.lines.forEach((l) => {
+    if (l.account_type === "revenue" && num(l.credit) > 0) {
+      if (l.binding_arrangement === false) {
+        out.push({
+          severity: "error",
+          code: "IPSAS47_NO_BINDING",
+          standard: "IPSAS 47",
+          message_en: "IPSAS 47: revenue cannot be recognised without a binding arrangement.",
+          message_ar: "IPSAS 47: لا يجوز الاعتراف بالإيراد دون ترتيب ملزم.",
+        });
+      } else if (l.binding_arrangement === undefined) {
+        out.push({
+          severity: "warning",
+          code: "IPSAS47_BINDING",
+          standard: "IPSAS 47",
+          message_en: "IPSAS 47 applies from 2026: confirm the revenue line arises from a binding arrangement.",
+          message_ar: "يسري IPSAS 47 من 2026: تأكد أن بند الإيراد ناشئ عن ترتيب ملزم.",
+        });
+      }
+    }
+  });
+  return out;
+}
+
+// ---- IPSAS 48 — Transfer Expenses (effective 1 Jan 2026, replaces IPSAS 11) ----
+function checkIPSAS48(entry: JournalEntry): ValidationFinding[] {
+  if (entry.framework !== "IPSAS") return [];
+  const d = entry.posting_date ?? entry.doc_date ?? "";
+  if (d < "2026-01-01") return [];
+  const out: ValidationFinding[] = [];
+  entry.lines.forEach((l) => {
+    if (l.account_type === "expense" && num(l.debit) > 0 && l.transfer_expense === true && l.binding_arrangement === undefined) {
+      out.push({
+        severity: "warning",
+        code: "IPSAS48_TRANSFER",
+        standard: "IPSAS 48",
+        message_en: "IPSAS 48 applies from 2026: state whether the transfer expense arises from a binding arrangement to determine the recognition pattern.",
+        message_ar: "يسري IPSAS 48 من 2026: حدد ما إذا كان مصروف التحويل ناشئًا عن ترتيب ملزم لتحديد نمط الاعتراف.",
+      });
+    }
+  });
+  return out;
+}
+
 // ---- Entry point ----
 export function validateEntry(entry: JournalEntry): ValidationFinding[] {
   const out: ValidationFinding[] = [];
@@ -210,11 +287,14 @@ export function validateEntry(entry: JournalEntry): ValidationFinding[] {
   out.push(...checkIAS1(entry));
   out.push(...checkIAS2(entry));
   out.push(...checkIFRS15(entry));
+  out.push(...checkIFRS18(entry));
   out.push(...checkIPSAS1(entry));
   out.push(...checkIPSAS18(entry));
   out.push(...checkIPSAS23(entry));
   out.push(...checkIPSAS24(entry));
   out.push(...checkIPSAS35(entry));
+  out.push(...checkIPSAS47(entry));
+  out.push(...checkIPSAS48(entry));
   return out;
 }
 
