@@ -70,11 +70,11 @@ function AdminStandardsPage() {
       </div>)}
     </dl>
     <div className="mb-5 grid gap-3 md:grid-cols-3">
-      <label className="text-sm">{ar ? "بحث" : "Search"}<input value={filters.q} onChange={(event) => update("q", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" /></label>
-      <label className="text-sm">{ar ? "الحالة" : "Status"}<select value={filters.status} onChange={(event) => update("status", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
+      <label className="text-sm">{ar ? "بحث" : "Search"}<input aria-label={ar ? "بحث" : "Search"} value={filters.q} onChange={(event) => update("q", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" /></label>
+      <label className="text-sm">{ar ? "الحالة" : "Status"}<select aria-label={ar ? "الحالة" : "Status"} value={filters.status} onChange={(event) => update("status", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
         <option value="all">{ar ? "جميع الحالات" : "All statuses"}</option>{REGISTRY_STATUSES.map((status) => <option key={status} value={status}>{labels[status]}</option>)}
       </select></label>
-      <label className="text-sm">{ar ? "الإطار" : "Framework"}<select value={filters.framework} onChange={(event) => update("framework", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
+      <label className="text-sm">{ar ? "الإطار" : "Framework"}<select aria-label={ar ? "الإطار" : "Framework"} value={filters.framework} onChange={(event) => update("framework", event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-foreground">
         <option value="all">{ar ? "جميع الأطر" : "All frameworks"}</option>{Array.from(new Set(rows.map((row) => row.framework))).sort().map((framework) => <option key={framework}>{framework}</option>)}
       </select></label>
     </div>
