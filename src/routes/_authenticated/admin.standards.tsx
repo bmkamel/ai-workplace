@@ -1,8 +1,9 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { RefreshCw, ExternalLink, BookOpen } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
+import { StandardsRegistryError } from "@/components/StandardsRegistryError";
 import { listStandards } from "@/lib/standards-admin.functions";
 import { filterStandards, officialStandardUrl, REGISTRY_STATUSES } from "@/lib/standards-registry";
 
@@ -25,19 +26,9 @@ export const Route = createFileRoute("/_authenticated/admin/standards")({
     { name: "robots", content: "noindex, nofollow" },
   ] }),
   component: AdminStandardsPage,
-  errorComponent: RegistryError,
-  notFoundComponent: () => <RegistryError />,
+  errorComponent: StandardsRegistryError,
+  notFoundComponent: () => <StandardsRegistryError />,
 });
-
-function RegistryError() {
-  const { lang } = useLang();
-  const router = useRouter();
-  return <div role="alert" className="mx-auto max-w-3xl p-6 text-foreground">
-    <h1 className="text-xl font-semibold">{lang === "ar" ? "تعذّر تحميل سجل المعايير" : "Standards registry unavailable"}</h1>
-    <p className="my-3 text-muted-foreground">{lang === "ar" ? "يلزم حساب إدارة واتصال متاح لقراءة السجل." : "An admin account and an available connection are required."}</p>
-    <Button variant="outline" onClick={() => { void router.invalidate(); }}><RefreshCw />{lang === "ar" ? "إعادة المحاولة" : "Retry"}</Button>
-  </div>;
-}
 
 function AdminStandardsPage() {
   const { lang, dir } = useLang();
