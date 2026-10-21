@@ -141,6 +141,25 @@ export function burstAllowed(last: number | undefined, now: number): boolean {
   return last === undefined || now - last >= STUDIO_MIN_INTERVAL_MS;
 }
 
+/**
+ * Optional Studio-specific AI provider override. When unset, AI calls cascade
+ * through the globally enabled provider chain (Groq, etc.) configured in
+ * /admin/ai-providers — so the Studio no longer depends on Lovable's gateway.
+ * Set STUDIO_AI_PROVIDER=groq (for example) to pin one free provider.
+ */
+export function studioProvider(env: Record<string, string | undefined> = process.env): string | undefined {
+  const p = env.STUDIO_AI_PROVIDER?.trim();
+  return p ? p : undefined;
+}
+
+/** True when at least one AI provider key is configured in the environment. Provider-agnostic. */
+export function aiConfigured(
+  defaults: Record<string, { envKey?: string }>,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return Object.values(defaults).some((p) => (p.envKey ? Boolean(env[p.envKey]) : false));
+}
+
 /** Infrastructure adapters. Each is disabled until the owner configures it server-side. */
 export type StudioCapabilities = {
   ai: boolean;

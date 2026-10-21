@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  aiConfigured,
   assertStudioAdmin,
   buildGroundingContext,
   burstAllowed,
   checkPrompt,
+  studioProvider,
   GROUNDING_SYSTEM_SUFFIX,
   REVIEW_SYSTEM_PROMPT,
   STANDARDS_SYSTEM_PROMPT,
@@ -23,15 +25,16 @@ import {
 
 const lastCall = new Map<string, number>();
 
-/** Which adapters are really connected. Only AI planning can be live today. */
+/** Which adapters are really connected. AI planning runs via any configured provider. */
 export const getStudioCapabilities = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<StudioCapabilities> => {
     await assertStudioAdmin(context.supabase as never);
     const { readGithubConfig } = await import("./dev-studio-github");
+    const { PROVIDER_DEFAULTS } = await import("./ai-gateway.server");
     const gh = readGithubConfig(process.env) !== null;
     return {
-      ai: Boolean(process.env.LOVABLE_API_KEY),
+      ai: aiConfigured(PROVIDER_DEFAULTS),
       repoRead: gh,
       applyPatch: gh,
       sandboxTests: gh,
@@ -79,7 +82,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
-        provider: "lovable",
+        provider: studioProvider(),
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_proposal",
@@ -100,7 +103,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
         return { ok: true, proposal: v.proposal, blockedFiles: v.blockedFiles, injectionFlags: check.injectionFlags, model: result.model, grounded: false };
       }
       const { data: raw2, result: result2 } = await aiJSON({
-        provider: "lovable",
+        provider: studioProvider(),
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_proposal_grounded",
@@ -148,7 +151,7 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
       const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
       try {
         const { data: raw, result } = await aiJSON({
-          provider: "lovable",
+          provider: studioProvider(),
           userId: context.userId,
           agentCode: "dev_studio",
           operation: "dev_studio_review",
@@ -206,7 +209,7 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
-        provider: "lovable",
+        provider: studioProvider(),
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_standards_summary",
