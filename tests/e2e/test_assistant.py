@@ -1,4 +1,7 @@
 """Auto-sign-in BMK Assistant flow: sign in via Supabase REST → inject session → send a message → verify persisted."""
+# Fail closed before importing Playwright, reading secrets or making network requests.
+raise SystemExit('Legacy E2E quarantined: isolated restore and rewritten tests required')
+
 import asyncio, json, os, sys
 from pathlib import Path
 import urllib.request
