@@ -1,0 +1,137 @@
+id	name	owner	gate	status	evidence	commit_pr
+ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	UNVERIFIED		
+ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	UNVERIFIED		
+ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	UNVERIFIED		
+ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	UNVERIFIED		
+ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	UNVERIFIED		
+ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	UNVERIFIED		
+ECS-S02-01	حماية الكود والخوارزميات	02	G2	UNVERIFIED		
+ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	UNVERIFIED		
+ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	UNVERIFIED		
+ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	UNVERIFIED		
+ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	UNVERIFIED		
+ECS-S02-06	حماية API والملفات والمرفقات	02	G2	UNVERIFIED		
+ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	UNVERIFIED		
+ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
+ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
+ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	UNVERIFIED		
+ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	UNVERIFIED		
+ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
+ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
+ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
+ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
+ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
+ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
+ECS-S03-10	إدارة التكاليف والحصص	03	G3	UNVERIFIED		
+ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	UNVERIFIED		
+ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	UNVERIFIED		
+ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
+ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
+ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
+ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED		
+ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
+ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
+ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	UNVERIFIED		
+ECS-S04-10	القوائم المالية والإقفال	04	G4	UNVERIFIED		
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	UNVERIFIED		
+ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	UNVERIFIED		
+ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	UNVERIFIED		
+ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
+ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
+ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
+ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	UNVERIFIED		
+ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	UNVERIFIED		
+ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	UNVERIFIED		
+ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	UNVERIFIED		
+ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	UNVERIFIED		
+ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVERIFIED		
+ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
+ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	UNVERIFIED		
+ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	UNVERIFIED		
+ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
+ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
+ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
+ECS-S06-02	المرفقات والمستندات التجارية	03	G6	UNVERIFIED		
+ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	UNVERIFIED		
+ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	UNVERIFIED		
+ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	UNVERIFIED		
+ECS-S06-06	محاكي Excel والجداول المالية	03	G6	UNVERIFIED		
+ECS-S06-07	محاكي Word والتقارير	03	G6	UNVERIFIED		
+ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	UNVERIFIED		
+ECS-S06-09	إدارة الملفات والأرشفة	03	G6	UNVERIFIED		
+ECS-S06-10	تقويم العمل والمواعيد	03	G6	UNVERIFIED		
+ECS-S06-11	إدارة المهام والمشروعات	03	G6	UNVERIFIED		
+ECS-S06-12	تصدير المستندات والتقارير	03	G6	UNVERIFIED		
+ECS-S07-01	Accounting for Non-Accountants	04	G7	UNVERIFIED		
+ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	UNVERIFIED		
+ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	UNVERIFIED		
+ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	UNVERIFIED		
+ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	UNVERIFIED		
+ECS-S07-06	أكاديمية ERP وOffice	04	G7	UNVERIFIED		
+ECS-S07-07	أكاديمية الإدارة والموارد البشرية	04	G7	UNVERIFIED		
+ECS-S07-08	أكاديمية المشتريات والعمليات	04	G7	UNVERIFIED		
+ECS-S07-09	التشخيص الذكي لمستوى المتعلم	04	G7	UNVERIFIED		
+ECS-S07-10	التعليم بالصوت والنص والرسوم	04	G7	UNVERIFIED		
+ECS-S07-11	التدريب داخل الشركة الافتراضية	04	G7	UNVERIFIED		
+ECS-S07-12	شرح أسباب الأخطاء وإعادة التدريب	04	G7	UNVERIFIED		
+ECS-S07-13	اختبارات تكيفية بحالات جديدة	04	G7	UNVERIFIED		
+ECS-S07-14	مصنع المحتوى التعليمي مع مراجعة الجودة	04	G7	UNVERIFIED		
+ECS-S08-01	تحليل السيرة الذاتية	05	G8	UNVERIFIED		
+ECS-S08-02	المقابلات الوظيفية الذكية	05	G8	UNVERIFIED		
+ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNVERIFIED		
+ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
+ECS-S08-05	تقييم الأداء المستمر	05	G8	UNVERIFIED		
+ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
+ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
+ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
+ECS-S08-09	شهادات قابلة للتحقق	05	G8	UNVERIFIED		
+ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	UNVERIFIED		
+ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	UNVERIFIED		
+ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	UNVERIFIED		
+ECS-S09-02	إعداد دراسات الجدوى	05	G9	UNVERIFIED		
+ECS-S09-03	إعداد خطط الأعمال	05	G9	UNVERIFIED		
+ECS-S09-04	التسعير وتحليل الربحية	05	G9	UNVERIFIED		
+ECS-S09-05	إدارة السيولة والتمويل	05	G9	UNVERIFIED		
+ECS-S09-06	محاكاة القرارات الاستثمارية	05	G9	UNVERIFIED		
+ECS-S09-07	إدارة المخاطر والأزمات	05	G9	UNVERIFIED		
+ECS-S09-08	التوسع والنمو التجاري	05	G9	UNVERIFIED		
+ECS-S09-09	محاكاة الإدارة التنفيذية	05	G9	UNVERIFIED		
+ECS-S09-10	اجتماعات مجلس الإدارة	05	G9	UNVERIFIED		
+ECS-S09-11	مسار القيادة المالية لأصحاب الأعمال	05	G9	UNVERIFIED		
+ECS-S10-01	بوابة الجامعات والكليات	05	G10	UNVERIFIED		
+ECS-S10-02	بوابة المؤسسات والشركات	05	G10	UNVERIFIED		
+ECS-S10-03	بوابة الجهات الحكومية والاقتصادية	05	G10	UNVERIFIED		
+ECS-S10-04	إدارة مجموعات الطلاب والمتدربين	05	G10	UNVERIFIED		
+ECS-S10-05	تخصيص البرامج التدريبية	05	G10	UNVERIFIED		
+ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	UNVERIFIED		
+ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	UNVERIFIED		
+ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	UNVERIFIED		
+ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	UNVERIFIED		
+ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	UNVERIFIED		
+ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	UNVERIFIED		
+ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED		
+ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	UNVERIFIED		
+ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	UNVERIFIED		
+ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	UNVERIFIED		
+ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	UNVERIFIED		
+ECS-S11-06	تحسين SEO	02	G11	UNVERIFIED		
+ECS-S11-07	برنامج الإحالات والدعوات	02	G11	UNVERIFIED		
+ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	UNVERIFIED		
+ECS-S11-09	تحسين تجربة الهاتف	02	G11	UNVERIFIED		
+ECS-S11-10	العربية والإنجليزية بالكامل	02	G11	UNVERIFIED		
+ECS-S11-11	هوية بصرية احترافية	02	G11	UNVERIFIED		
+ECS-S11-12	إشعارات التفاعل والمتابعة	02	G11	UNVERIFIED		
+ECS-S12-01	مركز قيادة موحد لإدارة تجربة المستخدم	01/02	G12 + domain gate	UNVERIFIED		
+ECS-S12-02	توأم رقمي للمؤسسة الافتراضية	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-03	محاكي الأزمات الاقتصادية والمالية	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-04	بطولات وتحديات مهنية تطبيقية	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-05	محاكي العمل الحر والاستشارات	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-06	محاكي التفاوض والعقود	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-07	محاكي المراجعة والتحقيق المالي	04	G12 + domain gate	UNVERIFIED		
+ECS-S12-08	مختبر القرارات الإدارية	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-09	مساعد مهني شخصي مستمر	03	G12 + domain gate	UNVERIFIED		
+ECS-S12-10	متجر السيناريوهات المهنية المستقبلية	02	G12 + domain gate	UNVERIFIED		
+ECS-S12-11	مؤشر الجاهزية لسوق العمل	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-12	خريطة الكفاءات والمهارات المفقودة	05	G12 + domain gate	UNVERIFIED		
+ECS-S12-13	نظام تطوير المحتوى بمساعدة AI	04	G12 + domain gate	UNVERIFIED		
