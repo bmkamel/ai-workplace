@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   ArrowLeft,
   ArrowRight,
   Play,
-  X,
   Sparkles,
   Brain,
   Briefcase,
@@ -22,11 +21,9 @@ import {
   TrendingUp,
   Coffee,
   Mail,
-  Video,
   ListChecks,
   BookOpen,
   BarChart3,
-  MessageCircle,
   CheckCircle2,
 
 } from "lucide-react";
@@ -34,9 +31,9 @@ import {
 
 import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 import { useLang } from "@/i18n/LanguageProvider";
-import { PlatformExplainer } from "@/components/explainer/PlatformExplainer";
+
 import { MiniAssessment } from "@/components/home/MiniAssessment";
-import { SocialProof } from "@/components/home/SocialProof";
+
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -46,7 +43,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "AI-powered enterprise career simulation: join virtual companies, work on real projects, and gain hands-on experience before entering the job market.",
+          "AI-powered enterprise career simulation: join virtual companies, work on simulated projects, and gain hands-on experience before entering the job market.",
       },
       { property: "og:title", content: "BMK — Live your career before your first job" },
       { property: "og:description", content: "AI-driven virtual companies for real professional training." },
@@ -64,7 +61,7 @@ const COPY = {
     heroTitle1: "عِش مسيرتك المهنية",
     heroTitle2: "قبل أول وظيفة",
     heroDesc:
-      "انضم إلى شركات افتراضية تعمل بالذكاء الاصطناعي — مهام حقيقية، أنظمة ERP فعلية، وإرشاد مهني قبل دخول سوق العمل.",
+      "انضم إلى شركات افتراضية تعمل بالذكاء الاصطناعي — مهام محاكاة مهنية، وبيئات تدريب على أنظمة ERP، وإرشاد مهني قبل دخول سوق العمل.",
     ctaStart: "ابدأ مسيرتك المهنية",
     ctaDemo: "شاهد الفيديو",
     journeyEyebrow: "رحلة مهنية تفاعلية",
@@ -83,7 +80,7 @@ const COPY = {
       "شهادة رقمية",
     ],
     softwareEyebrow: "أنظمة المؤسسات",
-    softwareTitle: "تدرّب على البرامج التي تعمل بها الشركات فعلياً",
+    softwareTitle: "استكشف سيناريوهات التدريب على أنظمة المؤسسات",
     dayEyebrow: "يوم افتراضي داخل الشركة",
     dayTitle: "عِش يوم عمل كامل قبل التسجيل",
     dayHint: "اضغط على أي مرحلة لاكتشاف ما ستفعله",
@@ -91,16 +88,16 @@ const COPY = {
     day: [
       { time: "08:30", title: "بداية اليوم", desc: "سجّل الحضور، راجع أهداف اليوم وأولويات مديرك المباشر داخل لوحة الموظف.", tag: "Check-in" },
       { time: "09:00", title: "البريد والاجتماعات", desc: "افتح صندوق الوارد، ردّ على العملاء، وشارك في اجتماع الفريق الصباحي بالذكاء الاصطناعي.", tag: "Inbox" },
-      { time: "10:30", title: "مهام على ERP فعلي", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
+      { time: "10:30", title: "مهام محاكاة ERP", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
       { time: "12:00", title: "ورشة تدريب قصيرة", desc: "حضور ورشة IFRS أو ضريبة القيمة المضافة مع اختبار عملي فوري.", tag: "Workshop" },
-      { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل حقيقي.", tag: "Project" },
+      { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل افتراضي.", tag: "Project" },
       { time: "16:00", title: "تقييم الأداء", desc: "يقيّم مديرك الافتراضي أداءك اليومي ويمنحك ملاحظات ونقاط خبرة (XP).", tag: "Review" },
       { time: "17:00", title: "شهادة وتقدّم", desc: "بعد استيفاء المعايير احصل على شهادة رقمية موثّقة قابلة للتحقق.", tag: "Certificate" },
     ],
     ctaTitle1: "مسيرتك المهنية لا تبدأ",
     ctaTitle2: "بعد التخرج.",
     ctaTitle3: "تبدأ هنا.",
-    ctaFree: "ابدأ مجاناً اليوم",
+    ctaFree: "ابدأ الآن",
     ctaStory: "تعرّف على القصة →",
     videoTitle: "عرض تعريفي عن BMK",
     close: "إغلاق",
@@ -110,7 +107,7 @@ const COPY = {
     heroTitle1: "Live your career",
     heroTitle2: "before your first job",
     heroDesc:
-      "Join AI-powered virtual companies — real tasks, real ERP systems, and career mentorship before entering the job market.",
+      "Join AI-powered virtual companies — simulated workplace tasks, ERP training environments, and career mentorship before entering the job market.",
     ctaStart: "Start your career",
     ctaDemo: "Watch the video",
     journeyEyebrow: "Interactive career journey",
@@ -129,7 +126,7 @@ const COPY = {
       "Digital Certificate",
     ],
     softwareEyebrow: "Enterprise systems",
-    softwareTitle: "Train on the software real companies actually use",
+    softwareTitle: "Explore enterprise software training scenarios",
     dayEyebrow: "A virtual day inside the company",
     dayTitle: "Experience a full workday before you sign up",
     dayHint: "Click any stage to see what you'll do",
@@ -137,16 +134,16 @@ const COPY = {
     day: [
       { time: "08:30", title: "Start of day", desc: "Clock in, review daily goals and your manager's priorities on the employee dashboard.", tag: "Check-in" },
       { time: "09:00", title: "Email & standup", desc: "Open your inbox, reply to clients, and join the AI-moderated morning team meeting.", tag: "Inbox" },
-      { time: "10:30", title: "Real ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
+      { time: "10:30", title: "Simulated ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
       { time: "12:00", title: "Micro workshop", desc: "Attend an IFRS or VAT workshop with an instant practical quiz.", tag: "Workshop" },
-      { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a client financial analysis.", tag: "Project" },
+      { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a simulated client financial analysis.", tag: "Project" },
       { time: "16:00", title: "Performance review", desc: "Your virtual manager evaluates your day and awards feedback and XP points.", tag: "Review" },
       { time: "17:00", title: "Certificate & progress", desc: "Meet the criteria and earn a verifiable digital certificate.", tag: "Certificate" },
     ],
     ctaTitle1: "Your career doesn't start",
     ctaTitle2: "after graduation.",
     ctaTitle3: "It starts here.",
-    ctaFree: "Start free today",
+    ctaFree: "Get started",
     ctaStory: "Read our story →",
     videoTitle: "BMK platform demo",
     close: "Close",
@@ -190,19 +187,20 @@ function HomePage() {
   const { lang, dir } = useLang();
   const t = COPY[lang];
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
-  const [videoOpen, setVideoOpen] = useState(false);
+
 
   return (
     <div dir={dir} className="relative min-h-screen overflow-x-hidden bg-navy-deep text-cream selection:bg-gold/30">
       <AmbientBackground />
-      <Hero t={t} Arrow={Arrow} onPlayVideo={() => setVideoOpen(true)} />
+      <Hero t={t} Arrow={Arrow} onPlayVideo={() => document.getElementById("platform-introduction")?.scrollIntoView({ behavior: "smooth" })} />
+      <EnglishIntroduction ar={lang === "ar"} />
       <JourneyRoadmap t={t} />
       <MiniAssessment />
       <VirtualDay t={t} Arrow={Arrow} />
       <EnterpriseSoftware t={t} />
-      <SocialProof />
+
       <FinalCta t={t} Arrow={Arrow} />
-      {videoOpen && <ExplainerModal title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
+
     </div>
   );
 }
@@ -658,34 +656,6 @@ function LibraryTeaser() {
 
 /* ────────────────────── VIDEO MODAL ────────────────────── */
 
-function ExplainerModal({ title, closeLabel, onClose }: { title: string; closeLabel: string; onClose: () => void }) {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/85 p-4 backdrop-blur-md"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-5xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={closeLabel}
-          className="absolute end-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full border border-gold/40 bg-navy-deep/70 text-gold hover:bg-gold hover:text-navy-deep"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <PlatformExplainer />
-      </div>
-    </div>
-  );
-}
-
-
 /* ────────────────────── SECTION SHELL ────────────────────── */
 
 function Section({
@@ -715,6 +685,25 @@ function Section({
           </h2>
         </motion.div>
         {children}
+      </div>
+    </section>
+  );
+}
+
+function EnglishIntroduction({ ar }: { ar: boolean }) {
+  return (
+    <section id="platform-introduction" className="scroll-mt-24 px-5 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-3xl border border-gold/25 bg-navy/50 p-5 md:grid-cols-[1fr_1.5fr] md:p-10">
+        <div>
+          <p className="text-sm font-bold text-gold">{ar ? "تعرّف على المنصة" : "Discover BMK"}</p>
+          <h2 className="mt-3 text-3xl font-extrabold">{ar ? "تدرّب في بيئة عمل افتراضية" : "Practice in a virtual workplace"}</h2>
+          <p className="mt-4 leading-7 text-cream/80">{ar ? "استكشف رحلة المحاكاة المهنية، من تقييم المهارات إلى التدريب والمهام اليومية. المحاكاة ليست وظيفة فعلية ولا تضمن التوظيف." : "Explore career simulation, from skills assessment to training and daily tasks. Simulation is not employment and does not guarantee a job."}</p>
+          <p className="mt-4 text-sm text-gold">{ar ? "عرض تعريفي باللغة الإنجليزية" : "English platform introduction"}</p>
+        </div>
+        <div lang="en" dir="ltr">
+          <video controls playsInline preload="none" className="aspect-video w-full rounded-2xl bg-navy-deep" aria-label="BMK platform introduction" src={heroMarketing.url} />
+          <p className="mt-2 text-xs text-cream/70">Platform overview — illustrative simulation.</p>
+        </div>
       </div>
     </section>
   );
