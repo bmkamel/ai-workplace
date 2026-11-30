@@ -4,6 +4,10 @@ Date: 20 Oct 2026 (third update: CI fixed on main, studio expanded to the practi
 
 **Status:** not a Lovable replacement — see the honest limits table below. What is live is real: repo read/write, branches, PRs, real CI logs, safe rerun/cancel, advisory AI review, SHA-bound approved merge, and rollback via revert PR. Deploy/publish has no API and stays manual.
 
+## Published verification — 21 October 2026
+
+Live checks on careersimulation.org confirmed owner-admin Studio access in Arabic/English, real GitHub history at `main @ 97ef9f5`, signed-out redirects and three credential-free Studio read denials. The registry contains 97 owner-visible rows (83 active rows readable anonymously under the existing policy), but `/admin/standards` displays seven legacy configuration entries, **not the updated registry**; the Studio standards monitor remains manual and browser-local. Authenticated non-admin access was not live-tested. Full results and blockers: [post-publish verification](post-publish-verification-2026-10-21.md). No secrets, payments, shared data or publishing changed.
+
 ## Capability matrix (implemented + tested live / unit-only / blocked)
 
 | Capability | Implemented | Tested | Status / limit vs Lovable |
