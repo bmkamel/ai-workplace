@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
           "AI-powered enterprise career simulation: join virtual companies, work on simulated projects, and gain hands-on experience before entering the job market.",
       },
       { property: "og:title", content: "BMK — Live your career before your first job" },
-      { property: "og:description", content: "AI-driven virtual companies for real professional training." },
+      { property: "og:description", content: "AI-driven virtual companies for simulated professional training." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -698,7 +698,7 @@ function EnglishIntroduction({ ar }: { ar: boolean }) {
           <p className="text-sm font-bold text-gold">{ar ? "تعرّف على المنصة" : "Discover BMK"}</p>
           <h2 className="mt-3 text-3xl font-extrabold">{ar ? "تدرّب في بيئة عمل افتراضية" : "Practice in a virtual workplace"}</h2>
           <p className="mt-4 leading-7 text-cream/80">{ar ? "استكشف رحلة المحاكاة المهنية، من تقييم المهارات إلى التدريب والمهام اليومية. المحاكاة ليست وظيفة فعلية ولا تضمن التوظيف." : "Explore career simulation, from skills assessment to training and daily tasks. Simulation is not employment and does not guarantee a job."}</p>
-          <p className="mt-4 text-sm text-gold">{ar ? "عرض تعريفي باللغة الإنجليزية" : "English platform introduction"}</p>
+          <p className="mt-4 text-sm text-gold">{ar ? "عرض مرئي للمنصة" : "Platform video preview"}</p>
         </div>
         <div lang="en" dir="ltr">
           <video controls playsInline preload="none" className="aspect-video w-full rounded-2xl bg-navy-deep" aria-label="BMK platform introduction" src={heroMarketing.url} />
