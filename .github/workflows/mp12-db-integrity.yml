@@ -59,6 +59,8 @@ jobs:
       - name: Schema fingerprint
         run: |
           docker exec -i ecs-db psql -U supabase_admin -d postgres -At < scripts/recovery/schema-fingerprint.sql | tee out/fingerprint.txt
+          docker exec -i ecs-db psql -U supabase_admin -d postgres -At < scripts/recovery/object-inventory.sql > out/object-inventory.txt
+          wc -l out/object-inventory.txt
           {
             echo 'reference_prod_2026-12-01|public_tables=191 public_policies=308 public_functions=143 public_triggers=74 public_indexes=327 public_enums=4 tables_with_user_id=113'
           } >> out/fingerprint.txt
