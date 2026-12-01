@@ -22,6 +22,7 @@ jobs:
           mkdir -p artifact/meta
           base='https://apt.postgresql.org/pub/repos/apt/pool/main'
           curl --fail --location --retry 3 "$base/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb" -o artifact/postgresql-client-18.deb
+          curl --fail --location --retry 3 "$base/p/postgresql-18/libpq5_18.7-1.pgdg13+2_amd64.deb" -o artifact/libpq5.deb
           curl --fail --location --retry 3 "$base/p/postgresql-18/postgresql-18_18.7-1.pgdg13+5_amd64.deb" -o artifact/postgresql-18.deb
           curl --fail --location --retry 3 "$base/p/pgvector/postgresql-18-pgvector_0.8.7-2.pgdg13+1_amd64.deb" -o artifact/postgresql-18-pgvector.deb
           curl --fail --location --retry 3 "$base/p/pg-cron/postgresql-18-cron_1.6.8-1.pgdg13+3_amd64.deb" -o artifact/postgresql-18-cron.deb
