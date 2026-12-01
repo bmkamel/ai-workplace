@@ -2,7 +2,7 @@
  * BMK AI Gateway — unified server-side service layer for all AI calls.
  *
  * Responsibilities:
- *  - Single point of provider routing (lovable/openai/groq/openrouter/deepseek/ollama)
+ *  - Single point of provider routing (openai/groq/openrouter/deepseek/ollama and other independent providers)
  *  - Typed errors (AIGatewayError) for 429 / 402 / missing-key / upstream / network
  *  - Bounded retry with exponential backoff for transient failures (429, 5xx)
  *  - Reusable experience presets (system prompt + temperature + jsonMode defaults)
@@ -97,7 +97,6 @@ export interface AIChatResult {
 }
 
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
-  lovable: { url: "https://ai.gateway.lovable.dev/v1/chat/completions", model: "google/gemini-3-flash-preview", envKey: "LOVABLE_API_KEY", authPrefix: "Bearer", free: true },
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
   openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.1-70b-instruct", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
@@ -337,12 +336,17 @@ async function getProviderChain(): Promise<string[]> {
     const chain = (data ?? [])
       .map((r: { code: string }) => r.code)
       .filter((c: string) => PROVIDER_DEFAULTS[c]);
-    // Fallback to lovable if no rows / DB unavailable
-    if (chain.length === 0) chain.push("lovable");
+    if (chain.length === 0) {
+      chain.push(...Object.entries(PROVIDER_DEFAULTS)
+        .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
+        .map(([code]) => code));
+    }
     _chainCache = { chain, at: Date.now() };
     return chain;
   } catch {
-    return ["lovable"];
+    return Object.entries(PROVIDER_DEFAULTS)
+      .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
+      .map(([code]) => code);
   }
 }
 
