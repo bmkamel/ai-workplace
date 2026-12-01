@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateScope } from './check-scope.mjs';
+const ids = Array.from({length: 136}, (_, i) => `ECS-S${String(Math.floor(i / 20)+1).padStart(2,'0')}-${String(i%20+1).padStart(2,'0')}`);
+const scope = ids.map(id => `- ${id} — name ${id}`).join('\n');
+const ledger = ['id\tname\towner\tgate\tstatus\tevidence\tcommit_pr', ...ids.map(id => `${id}\tname ${id}\t01\tG1\tUNVERIFIED\t\t`)].join('\n');
+test('valid complete scope', () => assert.equal(validateScope(scope, ledger), 136));
+test('missing scope row rejected', () => assert.throws(() => validateScope(scope, ledger.split('\n').slice(0,-1).join('\n'))));
+test('duplicate ledger ID rejected', () => assert.throws(() => validateScope(scope, ledger.replaceAll(ids[1],ids[0]))));
+test('renamed requirement rejected', () => assert.throws(() => validateScope(scope, ledger.replace('name ', 'changed '))));
+test('unsupported acceptance rejected', () => assert.throws(() => validateScope(scope, ledger.replace('UNVERIFIED','ACCEPTED'))));
+test('duplicate approved ID rejected', () => assert.throws(() => validateScope(scope.replaceAll(ids[1],ids[0]), ledger)));

@@ -5,8 +5,8 @@ import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware"
 /**
  * BMK Text-to-Speech server function.
  *
- * Uses Lovable AI Gateway (openai/gpt-4o-mini-tts) to produce real human
- * voices. Builds an `instructions` string that matches the country dialect
+ * Uses a server-side independent speech provider to produce AI-generated
+ * voices. The model is environment-configurable for provider migrations. Builds an `instructions` string that matches the country dialect
  * (Egyptian, Emirati, Saudi, …) so the interviewer sounds local to the
  * candidate's virtual company.
  *
@@ -81,7 +81,7 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       throw new Error("TTS unavailable: server is not configured.");
     }
@@ -93,14 +93,14 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
       persona: data.persona,
     });
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
+    const res = await fetch("https://api.openai.com/v1/audio/speech", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "openai/gpt-4o-mini-tts",
+        model: process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts-2025-12-15",
         input: data.text,
         voice: data.voice as Voice,
         instructions,

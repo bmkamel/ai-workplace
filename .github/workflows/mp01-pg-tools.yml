@@ -1,0 +1,40 @@
+name: MP-01 PostgreSQL restore tools
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-pg18-tools:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - name: Verify runner PostgreSQL client
+        run: pg_restore --version
+
+      - name: Fetch Debian 13 PostgreSQL 18.7 runtime packages
+        run: |
+          set -euo pipefail
+          mkdir -p artifact/meta
+          base='https://apt.postgresql.org/pub/repos/apt/pool/main'
+          curl --fail --location --retry 3 "$base/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb" -o artifact/postgresql-client-18.deb
+          curl --fail --location --retry 3 "$base/p/postgresql-18/libpq5_18.7-1.pgdg13+2_amd64.deb" -o artifact/libpq5.deb
+          curl --fail --location --retry 3 "$base/p/postgresql-18/postgresql-18_18.7-1.pgdg13+5_amd64.deb" -o artifact/postgresql-18.deb
+          curl --fail --location --retry 3 "$base/p/pgvector/postgresql-18-pgvector_0.8.7-2.pgdg13+1_amd64.deb" -o artifact/postgresql-18-pgvector.deb
+          curl --fail --location --retry 3 "$base/p/pg-cron/postgresql-18-cron_1.6.8-1.pgdg13+3_amd64.deb" -o artifact/postgresql-18-cron.deb
+          curl --fail --location --retry 3 "https://deb.debian.org/debian/pool/main/libu/liburing/liburing2_2.9-1_amd64.deb" -o artifact/liburing2.deb
+          sha256sum artifact/*.deb | sort > artifact/meta/sha256.txt
+          for f in artifact/*.deb; do
+            echo "### $f" >> artifact/meta/packages.txt
+            dpkg-deb --info "$f" | grep -E ' Package:| Version:| Depends:' >> artifact/meta/packages.txt
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecs-postgresql-18-runtime
+          path: artifact/**
+          retention-days: 7

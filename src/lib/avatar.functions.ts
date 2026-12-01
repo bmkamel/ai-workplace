@@ -18,27 +18,29 @@ export const generateAvatar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => GenInput.parse(d))
   .handler(async ({ data, context }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("Missing LOVABLE_API_KEY");
+    const key = process.env.OPENAI_API_KEY;
+    if (!key) throw new Error("AI avatar generation is not configured");
 
     const basePrompt = data.prompt?.trim() || STYLE_PROMPTS[data.style];
     const fullPrompt = `${basePrompt}. Square 1:1 aspect ratio, centered face, high quality photorealistic portrait, suitable for a professional profile avatar.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+    const res = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3.1-flash-image",
-        messages: [{ role: "user", content: fullPrompt }],
-        modalities: ["image", "text"],
+        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare",
+        prompt: fullPrompt,
+        n: 1,
+        size: "1024x1024",
+        output_format: "png",
+        moderation: "auto",
       }),
     });
 
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
       if (res.status === 429) throw new Error("تم تجاوز حد الاستخدام، حاول لاحقاً.");
-      if (res.status === 402) throw new Error("نفدت الأرصدة. أضف رصيداً من إعدادات المنصة.");
-      throw new Error(`AI gateway error: ${res.status} ${txt.slice(0, 200)}`);
+      throw new Error(`Image provider error: ${res.status} ${txt.slice(0, 200)}`);
     }
 
     const json = await res.json();
@@ -66,6 +68,51 @@ export const generateAvatar = createServerFn({ method: "POST" })
     if (updErr) throw new Error(`فشل حفظ الملف: ${updErr.message}`);
 
     return { avatar_url: signed.signedUrl, path };
+  });
+
+const UploadInput = z.object({
+  contentType: z.enum(["image/png", "image/jpeg", "image/webp"]),
+  base64: z.string().min(4).max(7_500_000),
+});
+
+function validatedAvatarBytes(contentType: "image/png" | "image/jpeg" | "image/webp", base64: string) {
+  const bytes = Buffer.from(base64, "base64");
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw new Error("Invalid avatar size");
+
+  const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const webp = bytes.length >= 12 && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP";
+  const matches = contentType === "image/png" ? png : contentType === "image/jpeg" ? jpeg : webp;
+  if (!matches) throw new Error("Avatar content does not match declared image type");
+  return bytes;
+}
+
+export const uploadAvatar = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => UploadInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const bytes = validatedAvatarBytes(data.contentType, data.base64);
+    const ext = data.contentType === "image/png" ? "png" : data.contentType === "image/jpeg" ? "jpg" : "webp";
+    const path = `${context.userId}/upload-${Date.now()}.${ext}`;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: upErr } = await supabaseAdmin.storage
+      .from("avatars")
+      .upload(path, bytes, { contentType: data.contentType, upsert: false });
+    if (upErr) throw new Error(`Avatar upload failed: ${upErr.message}`);
+
+    const { data: signed, error: signErr } = await supabaseAdmin.storage
+      .from("avatars")
+      .createSignedUrl(path, 60 * 60 * 24);
+    if (signErr || !signed) throw new Error(`Avatar signing failed: ${signErr?.message}`);
+
+    const { error: updErr } = await context.supabase
+      .from("profiles")
+      .update({ avatar_url: signed.signedUrl })
+      .eq("id", context.userId);
+    if (updErr) throw new Error(`Profile update failed: ${updErr.message}`);
+
+    return { avatar_url: signed.signedUrl };
   });
 
 const SaveInput = z.object({ path: z.string().min(1) });

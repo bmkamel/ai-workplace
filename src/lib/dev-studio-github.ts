@@ -1,5 +1,5 @@
 /**
- * Server-side GitHub adapter for the AI Dev Studio (via Lovable connector gateway).
+ * Server-side GitHub adapter for the AI Dev Studio using the GitHub REST API directly.
  * Pure module: fetch and config are injected, so it is unit-testable without network.
  * Safety rules enforced here, not in the UI:
  *  - only paths that pass isForbiddenPath() can be read or written;
@@ -11,10 +11,10 @@
  */
 import { isForbiddenPath } from "./dev-studio";
 
-export const GATEWAY_URL = "https://connector-gateway.lovable.dev/github";
+export const GATEWAY_URL = "https://api.github.com";
 export const STUDIO_BRANCH_PREFIX = "studio/";
 
-export type GithubConfig = { lovableKey: string; connectionKey: string; owner: string; repo: string };
+export type GithubConfig = { token: string; owner: string; repo: string };
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
 export class StudioGithubError extends Error {
@@ -27,13 +27,12 @@ const SAFE_SEGMENT = /^[A-Za-z0-9._-]{1,100}$/;
 
 /** Read config from server env. Returns null (adapter disabled) when anything is missing. */
 export function readGithubConfig(env: Record<string, string | undefined>): GithubConfig | null {
-  const lovableKey = env.LOVABLE_API_KEY;
-  const connectionKey = env.GITHUB_API_KEY;
+  const token = env.STUDIO_GITHUB_TOKEN ?? env.GITHUB_TOKEN;
   const parts = (env.STUDIO_GITHUB_REPO ?? "").split("/");
   const [owner, repo] = parts;
   if (parts.length !== 2 || parts.some((p) => p === "." || p === "..")) return null;
-  if (!lovableKey || !connectionKey || !owner || !repo || !SAFE_SEGMENT.test(owner) || !SAFE_SEGMENT.test(repo)) return null;
-  return { lovableKey, connectionKey, owner, repo };
+  if (!token || !owner || !repo || !SAFE_SEGMENT.test(owner) || !SAFE_SEGMENT.test(repo)) return null;
+  return { token, owner, repo };
 }
 
 export function assertStudioBranch(branch: string): void {
@@ -67,8 +66,8 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
       headers: {
         Accept: "application/vnd.github+json",
         "Content-Type": "application/json",
-        Authorization: `Bearer ${cfg.lovableKey}`,
-        "X-Connection-Api-Key": cfg.connectionKey,
+        Authorization: `Bearer ${cfg.token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
       },
     });
     const text = await res.text();
@@ -175,7 +174,7 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
         let excerpt: string | null = null;
         try {
           const res = await fetcher(`${base}/actions/jobs/${j.id}/logs`, {
-            headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.lovableKey}`, "X-Connection-Api-Key": cfg.connectionKey },
+            headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${cfg.token}`, "X-GitHub-Api-Version": "2022-11-28" },
             redirect: "follow",
           });
           if (res.ok) excerpt = (await res.text()).slice(-4000);

@@ -20,7 +20,7 @@ export const getPaypalStatus = createServerFn({ method: "GET" }).handler(async (
   const s = z.object({ planCode: z.string(), environment: z.string(), configured: z.boolean(), enabled: z.boolean(), synced: z.boolean() }).parse(data);
   const { paypalCredentialsAvailable } = await import("./paypal.server");
   const live = s.environment === "live";
-  return { ...s, configured: live && s.configured, enabled: live && s.enabled, synced: live && s.synced, ready: live && paypalCredentialsAvailable("live") && s.enabled && s.synced, hasCredentials: live && paypalCredentialsAvailable("live") };
+  return { ...s, configured: live && s.configured, enabled: live && s.enabled, synced: live && s.synced, ready: false, hasCredentials: live && paypalCredentialsAvailable("live") };
 });
 
 const AdminEnvironmentSchema = z.object({ environment: z.enum(["sandbox", "live"]) }).strict();
@@ -76,6 +76,8 @@ export const enablePaypal = createServerFn({ method: "POST" }).middleware([requi
 });
 
 export const startPaypalSubscription = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => ConsentSchema.parse(v)).handler(async ({ data, context }) => {
+  const { assertPaidLaunchApproved } = await import("./paid-launch-policy.server");
+  assertPaidLaunchApproved();
   const origin = validPaypalOrigin(data.origin);
   const { requirePaypalReady, paypalApi, paypalCredentialsAvailable } = await import("./paypal.server");
   const { settings, plan } = await requirePaypalReady();

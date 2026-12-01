@@ -1,0 +1,47 @@
+name: MP-01 Supabase restore extensions
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-vault:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Install PostgreSQL 18 development toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --allow-downgrades -y \
+            postgresql-client-18=18.6-0ubuntu0.26.04.1 \
+            postgresql-server-dev-18=18.6-0ubuntu0.26.04.1 \
+            libsodium-dev build-essential git
+          /usr/lib/postgresql/18/bin/pg_config --version
+
+      - name: Build Supabase Vault v0.3.1
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v0.3.1 https://github.com/supabase/vault.git /tmp/vault
+          cd /tmp/vault
+          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
+          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config install DESTDIR="$GITHUB_WORKSPACE/artifact/root"
+          mkdir -p "$GITHUB_WORKSPACE/artifact/meta"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/artifact/meta/source-commit.txt"
+          printf 'v0.3.1\n' > "$GITHUB_WORKSPACE/artifact/meta/source-tag.txt"
+          find "$GITHUB_WORKSPACE/artifact/root" -type f -print0 | sort -z | xargs -0 sha256sum > "$GITHUB_WORKSPACE/artifact/meta/sha256.txt"
+
+      - name: Verify extension files
+        run: |
+          find artifact/root -type f -maxdepth 8 -print
+          test -n "$(find artifact/root -type f -name 'supabase_vault*.control' -o -name 'supabase_vault*.sql' | head -1)"
+          test -n "$(find artifact/root -type f -name 'supabase_vault*.so' -o -name 'vault*.so' | head -1)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecs-supabase-vault-0.3.1-pg18
+          path: artifact/**
+          retention-days: 7
