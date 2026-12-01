@@ -22,13 +22,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifact/meta /tmp/pg18
-          url='https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb'
-          curl --fail --location --retry 3 "$url" -o artifact/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb
+          client_url='https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb'
+          server_url='https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg13+5_amd64.deb'
+          curl --fail --location --retry 3 "$client_url" -o artifact/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb
+          curl --fail --location --retry 3 "$server_url" -o artifact/postgresql-18_18.7-1.pgdg13+5_amd64.deb
           sha256sum artifact/*.deb > artifact/meta/sha256.txt
-          dpkg-deb -x artifact/*.deb /tmp/pg18
+          dpkg-deb -x artifact/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb /tmp/pg18
+          dpkg-deb -x artifact/postgresql-18_18.7-1.pgdg13+5_amd64.deb /tmp/pg18
           /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore --version > artifact/meta/versions.txt
           /tmp/pg18/usr/lib/postgresql/18/bin/psql --version >> artifact/meta/versions.txt
+          /tmp/pg18/usr/lib/postgresql/18/bin/postgres --version >> artifact/meta/versions.txt
+          /tmp/pg18/usr/lib/postgresql/18/bin/initdb --version >> artifact/meta/versions.txt
           file /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore > artifact/meta/file.txt
+          file /tmp/pg18/usr/lib/postgresql/18/bin/postgres >> artifact/meta/file.txt
           ldd /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore > artifact/meta/pg_restore-ldd.txt || true
 
       - uses: actions/upload-artifact@v4
