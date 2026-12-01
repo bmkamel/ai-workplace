@@ -20,9 +20,10 @@ jobs:
           git clone --depth 1 --branch v0.19.5 https://github.com/supabase/pg_net.git /tmp/pg_net
           cd /tmp/pg_net
           # Disable libcurl GCC typecheck macros, incompatible with this header ordering.
-          export CPPFLAGS="-DCURL_DISABLE_TYPECHECK"
-          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config PG_CPPFLAGS="-DCURL_DISABLE_TYPECHECK"
-          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config PG_CPPFLAGS="-DCURL_DISABLE_TYPECHECK" install DESTDIR="$GITHUB_WORKSPACE/artifact/root"
+          test "$(git rev-parse HEAD)" = a7792bfd913c7859e14025d606624982706c2a7f
+          printf '\nPG_CPPFLAGS += -DCURL_DISABLE_TYPECHECK\n' >> Makefile
+          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
+          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config install DESTDIR="$GITHUB_WORKSPACE/artifact/root"
           mkdir -p "$GITHUB_WORKSPACE/artifact/meta"
           git rev-parse HEAD > "$GITHUB_WORKSPACE/artifact/meta/source-commit.txt"
           cd "$GITHUB_WORKSPACE/artifact"
