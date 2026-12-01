@@ -14,7 +14,13 @@ CREATE SCHEMA IF NOT EXISTS storage AUTHORIZATION supabase_storage_admin;
 GRANT USAGE ON SCHEMA storage TO postgres, anon, authenticated, service_role;
 SQL
 ok=0; fail=0; : > "$OUT/storage-migrations.txt"
+GUARDED="$(mktemp -d)"
 for f in $(ls "$STORAGE_SRC"/migrations/tenant/*.sql | sort -V); do
+  # The storage service skips role creation when roles already exist; mirror that by guarding
+  # CREATE ROLE only. No other statement is modified.
+  sed -E "s/^([[:space:]]*)create role ([a-z_]+)([^;]*);/\\1DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '\\2') THEN CREATE ROLE \\2\\3; END IF; END \$\$;/I" "$f" > "$GUARDED/$(basename "$f")"
+done
+for f in $(ls "$GUARDED"/*.sql | sort -V); do
   if docker exec -i "$NAME" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -1 -q -c "SET ROLE supabase_storage_admin" \
        -c 'SET search_path = storage, public' -f - < "$f" > "$OUT/last-storage.log" 2>&1; then
     ok=$((ok+1)); echo "ok|$(basename "$f")" >> "$OUT/storage-migrations.txt"

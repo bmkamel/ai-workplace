@@ -53,7 +53,9 @@ jobs:
           ECS_OUT=out bash scripts/recovery/replay-migrations.sh ecs-db \
             db/proposed/0012_journal_posted_immutability.sql \
             db/proposed/0016_academy_quiz_answer_column_guard.sql \
-            db/proposed/0017_ai_atomic_usage_reservation.sql
+            db/proposed/0017_ai_atomic_usage_reservation.sql \
+            db/proposed/0018_erp_trial_balance.sql \
+            db/proposed/0019_grade_integrity_guards.sql
           grep '^FAIL' out/migrations.txt || true
 
       - name: Schema fingerprint
