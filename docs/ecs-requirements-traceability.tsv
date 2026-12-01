@@ -2,7 +2,7 @@ id	name	owner	gate	status	evidence	commit_pr
 ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	CI_VERIFIED	docs/ecs-evidence/ECS-INT-20261201-lovable-independence.md; CI run 46646843568	PR #7
 ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	CI_VERIFIED	docs/ecs-evidence/ECS-INT-20261130-source-integration.md; CI run 46646843568	PR #7
 ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	IN_PROGRESS	deny-egress CI browser runtime verified; persistent test deployment not yet provisioned	PR #7
-ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	ISOLATED_VERIFIED	PostgreSQL 18.7 isolated restore rc=0; Vault 0.3.1; migration content reconciliation 82/82; Storage binary recovery still open	PR #7
+ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	ISOLATED_VERIFIED	PostgreSQL 18.7 isolated restore rc=0; Vault 0.3.1; migration content reconciliation 82/82; Storage binary recovery still open; docs/ecs-evidence/ECS-INT-20261201-pg17-restore-env.md (PG17 Supabase image, network=none, pg_net egress blocked; CI run 46768135311); operator restore of private backup pending	PR #7; branch ecs/mp-01/pg17-restore-20261201 d2da896,050d283
 ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	CI_VERIFIED	CI run 46646843568; release manifest + artifact digest; deployment/rollback gate open	PR #7
 ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	IN_PROGRESS	/status browser smoke passed in isolated CI; operational health semantics/monitoring not yet accepted	PR #7
 ECS-S02-01	حماية الكود والخوارزميات	02	G2	IN_PROGRESS	SBOM/asset inventory pipeline and source security gates; broader code/IP review open	PR #7
@@ -22,9 +22,9 @@ ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVER
 ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
 ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
 ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
-ECS-S03-10	إدارة التكاليف والحصص	03	G3	UNVERIFIED		
-ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	UNVERIFIED		
-ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	UNVERIFIED		
+ECS-S03-10	إدارة التكاليف والحصص	03	G3	IN_PROGRESS	docs/ecs-evidence/ECS-AI-20261201-atomic-usage.md (1000 concurrent/limit 200 -> 200 allowed, isolated PG; global budget); cost measurement open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
+ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	IN_PROGRESS	TTS/STT now reserve AI budget (ECS-AI-20261201-atomic-usage); live voice tests open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
+ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	IN_PROGRESS	docs/ecs-evidence/ECS-ACC-20261201-unified-posting.md (0012 immutability applied+live-verified in prod; unified atomic posting engine); independent cycle verification open	branch ecs/mp-04/atomic-posting-20261201 575d381; prod migration mp04_0012_journal_posted_immutability
 ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
 ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
 ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
@@ -32,11 +32,11 @@ ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED
 ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
 ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
 ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	UNVERIFIED		
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050 instead of 2100 loans; integer-cent tax (ECS-ACC-20261201-unified-posting); multi-currency open	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-10	القوائم المالية والإقفال	04	G4	UNVERIFIED		
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	UNVERIFIED		
-ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	UNVERIFIED		
-ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	UNVERIFIED		
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger live in prod (ECS-ACC-20261201-unified-posting)	prod migration mp04_0012_journal_posted_immutability
+ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	IN_PROGRESS	SAP FB60/FB70/MIGO, Oracle, Dynamics postings atomic + correct accounts (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
+ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	IN_PROGRESS	Odoo/QuickBooks/NetSuite/Workday postings atomic; AR no longer posted to Inventory (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
 ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
 ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
@@ -114,7 +114,7 @@ ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED
 ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	UNVERIFIED		
 ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	UNVERIFIED		
 ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	UNVERIFIED		
-ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	UNVERIFIED		
+ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	IN_PROGRESS	prod paypal_settings.enabled=false (live env kept, existing subscription unaffected); docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md	prod data change 2026-12-01
 ECS-S11-06	تحسين SEO	02	G11	UNVERIFIED		
 ECS-S11-07	برنامج الإحالات والدعوات	02	G11	UNVERIFIED		
 ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	UNVERIFIED		
