@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { generateAvatar, saveUploadedAvatar } from "@/lib/avatar.functions";
+import { generateAvatar, uploadAvatar } from "@/lib/avatar.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -63,7 +63,7 @@ function ProfilePage() {
   const c = COPY[lang];
   const router = useRouter();
   const genFn = useServerFn(generateAvatar);
-  const saveFn = useServerFn(saveUploadedAvatar);
+  const uploadFn = useServerFn(uploadAvatar);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
@@ -102,11 +102,14 @@ function ProfilePage() {
     if (file.size > 5 * 1024 * 1024) { toast.error(c.tooBig); return; }
     setBusy("upload");
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const path = `${profile.id}/upload-${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true });
-      if (upErr) throw new Error(upErr.message);
-      const r = await saveFn({ data: { path } });
+      const allowed = ["image/png", "image/jpeg", "image/webp"] as const;
+      if (!allowed.includes(file.type as (typeof allowed)[number])) throw new Error(c.notImg);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      const r = await uploadFn({ data: { contentType: file.type as (typeof allowed)[number], base64: btoa(binary) } });
       setProfile((p) => (p ? { ...p, avatar_url: r.avatar_url } : p));
       toast.success(c.upOk);
       router.invalidate();
