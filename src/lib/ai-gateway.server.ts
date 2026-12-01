@@ -189,20 +189,10 @@ async function logUsage(row: {
   }
 }
 
-async function resolveApiKey(providerCode: string, envKey: string | undefined): Promise<string | undefined> {
-  const fromEnv = envKey ? process.env[envKey] : undefined;
-  if (fromEnv) return fromEnv;
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
-      .from("ai_provider_keys")
-      .select("api_key")
-      .eq("code", providerCode)
-      .maybeSingle();
-    return (data as { api_key?: string } | null)?.api_key ?? undefined;
-  } catch {
-    return undefined;
-  }
+async function resolveApiKey(_providerCode: string, envKey: string | undefined): Promise<string | undefined> {
+  // Secrets are supplied only by the server runtime/secret store.
+  // Database plaintext API-key fallback is intentionally disabled.
+  return envKey ? process.env[envKey] : undefined;
 }
 
 async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
