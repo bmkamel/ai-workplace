@@ -35,6 +35,18 @@ jobs:
           docker pull -q "$PG_IMAGE"
           bash scripts/recovery/start-isolated.sh ecs-db
 
+      - name: Fetch official Supabase storage schema migrations (pinned)
+        run: |
+          git clone --quiet --depth 1 --branch v1.33.0 https://github.com/supabase/storage.git /tmp/storage || \
+            git clone --quiet --depth 1 https://github.com/supabase/storage.git /tmp/storage
+          git -C /tmp/storage rev-parse HEAD | tee out-storage-commit.txt
+
+      - name: Prepare platform schemas (pg_cron disabled jobs, official storage schema)
+        run: |
+          mkdir -p out
+          ECS_OUT=out bash scripts/recovery/prepare-platform-schemas.sh ecs-db /tmp/storage | tee out/platform.txt
+          grep '^FAIL' out/storage-migrations.txt || true
+
       - name: Replay repository migrations (+ staged proposals applied in production)
         run: |
           mkdir -p out
@@ -59,6 +71,7 @@ jobs:
         if: always()
         run: |
           {
+            echo '### Platform'; echo '```'; cat out/platform.txt out-storage-commit.txt 2>/dev/null; echo '```'
             echo '### Migration replay'; echo '```'; grep -E '^(migrations_|FAIL)' out/migrations.txt || true; echo '```'
             echo '### Fingerprint'; echo '```'; cat out/fingerprint.txt 2>/dev/null; echo '```'
             echo '### RLS matrix summary'; echo '```'; grep -E '\|' out/rls-matrix.txt | grep -E '^ ?(tables_with_user_id|seeded|write_leak|cross_user_read|anon_read)' || true; echo '```'
