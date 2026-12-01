@@ -56,6 +56,8 @@ manifest = {
     "output_file_count": file_count,
     "output_total_bytes": total_bytes,
     "isolated_browser_smoke_sha256": sha256_file(smoke) if smoke.is_file() else None,
+    "sbom_sha256": sha256_file(ROOT / "artifacts" / "sbom.cdx.json") if (ROOT / "artifacts" / "sbom.cdx.json").is_file() else None,
+    "asset_registry_sha256": sha256_file(ROOT / "artifacts" / "asset-registry.tsv") if (ROOT / "artifacts" / "asset-registry.tsv").is_file() else None,
     "production_deployed": False,
 }
 
