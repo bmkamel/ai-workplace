@@ -21,9 +21,10 @@ jobs:
           cd /tmp/pg_net
           # Disable libcurl GCC typecheck macros, incompatible with this header ordering.
           test "$(git rev-parse HEAD)" = a7792bfd913c7859e14025d606624982706c2a7f
-          printf '\nPG_CPPFLAGS += -DCURL_DISABLE_TYPECHECK\n' >> Makefile
-          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
-          make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config install DESTDIR="$GITHUB_WORKSPACE/artifact/root"
+          printf '\nPG_CFLAGS += -DCURL_DISABLE_TYPECHECK\n' >> Makefile
+          export CC='gcc -DCURL_DISABLE_TYPECHECK'
+          make CC="gcc -DCURL_DISABLE_TYPECHECK" PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
+          make CC="gcc -DCURL_DISABLE_TYPECHECK" PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config install DESTDIR="$GITHUB_WORKSPACE/artifact/root"
           mkdir -p "$GITHUB_WORKSPACE/artifact/meta"
           git rev-parse HEAD > "$GITHUB_WORKSPACE/artifact/meta/source-commit.txt"
           cd "$GITHUB_WORKSPACE/artifact"
