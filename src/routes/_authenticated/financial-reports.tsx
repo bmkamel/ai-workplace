@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getFinancialStatements } from "@/lib/erp.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { FileBarChart2 } from "lucide-react";
 
@@ -9,28 +11,21 @@ export const Route = createFileRoute("/_authenticated/financial-reports")({
   component: ReportsPage,
 });
 
-type Line = { account_id: string; debit: number; credit: number; erp_accounts: { code: string; name: string; type: string } };
+type Row = { id: string; code: string; name_en: string; name_ar: string; balance: number };
+type Statements = { balanced: boolean; assets: Row[]; liabilities: Row[]; equity: Row[]; revenue: Row[]; expenses: Row[]; netIncome: number; differenceCents: number };
 
 function ReportsPage() {
   const { lang } = useLang();
   const ar = lang === "ar";
-  const [lines, setLines] = useState<Line[]>([]);
+  const [st, setSt] = useState<Statements | null>(null);
+  const fetchStatements = useServerFn(getFinancialStatements);
   const [sales, setSales] = useState(0);
   const [cash, setCash] = useState({ in: 0, out: 0 });
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
-        .from("erp_journal_lines")
-        .select("account_id, debit, credit, erp_accounts(code, name_en, name_ar, type)");
-      setLines(
-        ((data ?? []) as any[]).map((l) => ({
-          ...l,
-          erp_accounts: l.erp_accounts
-            ? { code: l.erp_accounts.code, type: l.erp_accounts.type, name: (ar ? l.erp_accounts.name_ar : l.erp_accounts.name_en) || l.erp_accounts.name_en }
-            : null,
-        })) as Line[],
-      );
+      // Posted entries only, aggregated exactly on the server (no drafts, no row cap, no float drift).
+      setSt((await fetchStatements()) as Statements);
       const { data: s } = await supabase.from("sales_invoices").select("total");
       setSales((s ?? []).reduce((a: number, r: { total: number }) => a + Number(r.total), 0));
       const { data: tx } = await supabase.from("treasury_transactions").select("direction, amount");
@@ -40,23 +35,12 @@ function ReportsPage() {
     })();
   }, []);
 
-  const byType = (type: string) => {
-    const grouped = new Map<string, { code: string; name: string; balance: number }>();
-    for (const l of lines) {
-      if (!l.erp_accounts || l.erp_accounts.type !== type) continue;
-      const k = l.account_id;
-      const sign = ["asset", "expense"].includes(type) ? 1 : -1;
-      const bal = (Number(l.debit) - Number(l.credit)) * sign;
-      const prev = grouped.get(k);
-      if (prev) prev.balance += bal;
-      else grouped.set(k, { code: l.erp_accounts.code, name: l.erp_accounts.name, balance: bal });
-    }
-    return [...grouped.values()].sort((a, b) => a.code.localeCompare(b.code));
-  };
-
+  const named = (rows: Row[] = []) =>
+    rows.map((r) => ({ code: r.code, name: (ar ? r.name_ar : r.name_en) || r.name_en, balance: r.balance }));
+  const lines = st ? [...st.assets, ...st.liabilities, ...st.equity, ...st.revenue, ...st.expenses] : [];
   const sum = (a: { balance: number }[]) => a.reduce((s, r) => s + r.balance, 0);
-  const assets = byType("asset"), liab = byType("liability"), eq = byType("equity"), rev = byType("revenue"), exp = byType("expense");
-  const netIncome = sum(rev) - sum(exp);
+  const assets = named(st?.assets), liab = named(st?.liabilities), eq = named(st?.equity), rev = named(st?.revenue), exp = named(st?.expenses);
+  const netIncome = st?.netIncome ?? sum(rev) - sum(exp);
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10 space-y-8">
