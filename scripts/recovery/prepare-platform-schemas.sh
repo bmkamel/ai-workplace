@@ -16,7 +16,7 @@ SQL
 ok=0; fail=0; : > "$OUT/storage-migrations.txt"
 # Official upstream switch: roles already exist in the Supabase image, so do not install them.
 for f in $(ls "$STORAGE_SRC"/migrations/tenant/*.sql | sort -V); do
-  if docker exec -i "$NAME" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -1 -q -c "SET storage.install_roles = 'false'" -c "SET ROLE supabase_storage_admin" \
+  if docker exec -i "$NAME" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q -c "SET storage.install_roles = 'false'" -c "SET ROLE supabase_storage_admin" \
        -c 'SET search_path = storage, public' -f - < "$f" > "$OUT/last-storage.log" 2>&1; then
     ok=$((ok+1)); echo "ok|$(basename "$f")" >> "$OUT/storage-migrations.txt"
   else
