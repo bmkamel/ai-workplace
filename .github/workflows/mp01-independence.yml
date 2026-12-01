@@ -53,6 +53,15 @@ jobs:
       - name: Frozen dependency install
         run: bun install --frozen-lockfile
 
+      - name: Generate dependency SBOM
+        run: |
+          mkdir -p artifacts
+          npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --output-format JSON --output-file artifacts/sbom.cdx.json
+          test -s artifacts/sbom.cdx.json
+
+      - name: Generate source asset registry
+        run: python validation/mp02/create_asset_registry.py
+
       - name: TypeScript typecheck
         run: bunx tsc --noEmit
 
