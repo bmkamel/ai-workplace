@@ -41,6 +41,8 @@ const forbiddenRuntimeTokens = [
   "ai.gateway.lovable.dev",
   "brokeredPreviewStorage",
   "integrations/lovable",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
 ];
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
