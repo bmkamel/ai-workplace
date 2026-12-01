@@ -80,11 +80,15 @@ function buildInstructions(opts: { lang: "ar" | "en"; countryCode?: string; coun
 export const synthesizeSpeech = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       throw new Error("TTS unavailable: server is not configured.");
     }
+
+    // Voice calls consume the same atomic user/global AI budget as text calls.
+    const { reserveAiCall } = await import("@/lib/ai-gateway.server");
+    await reserveAiCall((context as { userId?: string }).userId ?? null);
 
     const instructions = buildInstructions({
       lang: data.language,
