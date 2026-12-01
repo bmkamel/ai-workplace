@@ -18,27 +18,29 @@ export const generateAvatar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => GenInput.parse(d))
   .handler(async ({ data, context }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("Missing LOVABLE_API_KEY");
+    const key = process.env.OPENAI_API_KEY;
+    if (!key) throw new Error("AI avatar generation is not configured");
 
     const basePrompt = data.prompt?.trim() || STYLE_PROMPTS[data.style];
     const fullPrompt = `${basePrompt}. Square 1:1 aspect ratio, centered face, high quality photorealistic portrait, suitable for a professional profile avatar.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+    const res = await fetch("https://api.openai.com/v1/images/generations", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3.1-flash-image",
-        messages: [{ role: "user", content: fullPrompt }],
-        modalities: ["image", "text"],
+        model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-flare",
+        prompt: fullPrompt,
+        n: 1,
+        size: "1024x1024",
+        output_format: "png",
+        moderation: "auto",
       }),
     });
 
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
       if (res.status === 429) throw new Error("تم تجاوز حد الاستخدام، حاول لاحقاً.");
-      if (res.status === 402) throw new Error("نفدت الأرصدة. أضف رصيداً من إعدادات المنصة.");
-      throw new Error(`AI gateway error: ${res.status} ${txt.slice(0, 200)}`);
+      throw new Error(`Image provider error: ${res.status} ${txt.slice(0, 200)}`);
     }
 
     const json = await res.json();
