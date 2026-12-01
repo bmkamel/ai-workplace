@@ -59,6 +59,17 @@ jobs:
       - name: Paid launch regression tests
         run: bunx vitest run tests/unit/paid-launch-policy.test.ts
 
+      - name: Prepare isolated build environment
+        run: |
+          cat > .env <<'EOF'
+          SUPABASE_PROJECT_ID=isolated-ci
+          VITE_SUPABASE_PROJECT_ID=isolated-ci
+          SUPABASE_URL=http://127.0.0.1:54321
+          VITE_SUPABASE_URL=http://127.0.0.1:54321
+          SUPABASE_PUBLISHABLE_KEY=synthetic_publishable_key_for_isolated_ci
+          VITE_SUPABASE_PUBLISHABLE_KEY=synthetic_publishable_key_for_isolated_ci
+          EOF
+
       - name: Production build
         env:
           NITRO_PRESET: cloudflare_module
@@ -72,6 +83,8 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check playwright
           python -m playwright install --with-deps chromium
+          npm install --global wrangler@4.170.0
+          wrangler --version
           command -v iptables >/dev/null
           command -v iptables-save >/dev/null
           command -v iptables-restore >/dev/null
@@ -87,11 +100,13 @@ jobs:
           set -euo pipefail
           python validation/mp01/supabase_stub.py >/tmp/ecs-supabase-stub.log 2>&1 &
           STUB_PID=$!
-          bun run preview -- --host 127.0.0.1 --port 8080 >/tmp/ecs-preview.log 2>&1 &
+          wrangler dev --config .output/server/wrangler.json --ip 127.0.0.1 --port 8080 >/tmp/ecs-preview.log 2>&1 &
           APP_PID=$!
 
           cleanup() {
-            sudo iptables-restore </tmp/ecs-iptables.before 2>/dev/null || true
+            if [ -f /tmp/ecs-iptables.before ]; then
+              sudo iptables-restore </tmp/ecs-iptables.before 2>/dev/null || true
+            fi
             kill "$APP_PID" "$STUB_PID" 2>/dev/null || true
           }
           trap cleanup EXIT
