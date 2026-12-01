@@ -34,6 +34,28 @@ for (const removed of ["src/integrations/lovable/index.ts", "src/integrations/su
   if (fs.existsSync(path.join(root, removed))) failures.push(`obsolete file still present: ${removed}`);
 }
 
+
+const forbiddenRuntimeTokens = [
+  "@lovable.dev/",
+  "LOVABLE_API_KEY",
+  "ai.gateway.lovable.dev",
+  "brokeredPreviewStorage",
+  "integrations/lovable",
+];
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return walk(full);
+    return entry.isFile() && /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(entry.name) ? [full] : [];
+  });
+}
+for (const file of walk(path.join(root, "src"))) {
+  const content = fs.readFileSync(file, "utf8");
+  for (const token of forbiddenRuntimeTokens) {
+    if (content.includes(token)) failures.push(`${path.relative(root, file)} still contains forbidden runtime dependency: ${token}`);
+  }
+}
+
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
