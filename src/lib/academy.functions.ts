@@ -3,6 +3,29 @@ import { z } from "zod";
 import { gradeQuiz } from "@/lib/learning-rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+const LessonInput = z.object({ lesson_id: z.string().uuid() });
+
+/** Returns learner-safe quiz fields through authenticated server code. */
+export const getQuizQuestions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => LessonInput.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: quizzes, error } = await supabaseAdmin
+      .from("academy_quizzes")
+      .select("id, position, question_en, question_ar, options")
+      .eq("lesson_id", data.lesson_id)
+      .order("position");
+    if (error) throw new Error("Could not load quiz");
+    return (quizzes ?? []).map((q) => ({
+      id: q.id,
+      position: q.position,
+      question_en: q.question_en,
+      question_ar: q.question_ar,
+      options: Array.isArray(q.options) ? q.options : [],
+    }));
+  });
+
 const SubmitInput = z.object({
   lesson_id: z.string().uuid(),
   answers: z.array(z.number().int().nonnegative()).min(1).max(100),
