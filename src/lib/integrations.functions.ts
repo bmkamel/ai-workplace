@@ -18,12 +18,13 @@ export const listIntegrations = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("integration_keys")
-      .select("id,provider,label,api_key,config,enabled,updated_at")
+      .select("id,provider,label,config,enabled,updated_at")
       .order("provider");
     if (error) throw new Error(error.message);
+    const { integrationSecretConfigured } = await import("@/lib/integration-keys.server");
     return (data ?? []).map((r: any) => ({
       ...r,
-      api_key_masked: r.api_key ? `${r.api_key.slice(0, 4)}…${r.api_key.slice(-4)}` : null,
+      api_key_masked: integrationSecretConfigured(r.provider) ? "••••••••" : null,
       api_key: undefined,
     }));
   });
@@ -42,10 +43,12 @@ export const upsertIntegration = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.api_key !== undefined && data.api_key !== "") {
+      throw new Error("API keys must be configured in the server secret store, not the database");
+    }
     const patch = {
       updated_by: context.userId,
       ...(data.label !== undefined ? { label: data.label } : {}),
-      ...(data.api_key !== undefined && data.api_key !== "" ? { api_key: data.api_key } : {}),
       ...(data.config !== undefined ? { config: data.config as any } : {}),
       ...(data.enabled !== undefined ? { enabled: data.enabled } : {}),
     };
