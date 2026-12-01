@@ -27,3 +27,9 @@ if (failures.length) {
   process.exit(1);
 }
 console.log("MP-02 source security boundary gate passed");
+
+const profileRoute = fs.readFileSync("src/routes/_authenticated/profile.tsx", "utf8");
+const avatarServer = fs.readFileSync("src/lib/avatar.functions.ts", "utf8");
+if (profileRoute.includes('storage.from("avatars").upload')) failures.push("profile route still writes private storage directly");
+if (!profileRoute.includes("uploadAvatar")) failures.push("profile route missing authenticated avatar upload server boundary");
+if (!avatarServer.includes("validatedAvatarBytes")) failures.push("server avatar upload lacks content signature validation");
