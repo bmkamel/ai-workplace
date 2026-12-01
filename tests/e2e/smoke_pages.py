@@ -10,6 +10,9 @@ BMK Smoke Tests — فحوصات QA للصفحات والوظائف الأساس
 
 تُشغَّل بدون مصادقة على المسارات العامة.
 """
+# Fail closed before importing Playwright or accessing any application.
+raise SystemExit("QA smoke quarantined: isolated backend and network boundary required.")
+
 import asyncio, sys, os, json
 from pathlib import Path
 from playwright.async_api import async_playwright
