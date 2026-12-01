@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: mp01-independence-${{ github.ref }}
@@ -19,7 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          persist-credentials: true
 
       - uses: actions/setup-node@v4
         with:
@@ -38,6 +39,17 @@ jobs:
           if grep -q 'lovable-core-prod/sandbox-npm-cache' bun.lock; then
             echo 'Lovable package cache remains in lockfile' >&2
             exit 1
+          fi
+
+      - name: Commit regenerated lockfile when required
+        if: github.event_name == 'pull_request' && github.actor != 'github-actions[bot]'
+        run: |
+          if ! git diff --quiet -- bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "MP-01: commit independently regenerated Bun lockfile"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
           fi
 
       - name: Upload regenerated lockfile
