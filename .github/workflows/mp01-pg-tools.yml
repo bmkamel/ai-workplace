@@ -1,0 +1,40 @@
+name: MP-01 PostgreSQL restore tools
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-pg18-tools:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-18
+          pg_restore --version
+          psql --version
+
+      - name: Package restore tools
+        run: |
+          set -euo pipefail
+          mkdir -p artifact/bin artifact/meta
+          cp "$(command -v pg_restore)" artifact/bin/
+          cp "$(command -v psql)" artifact/bin/
+          cp "$(command -v pg_dump)" artifact/bin/
+          chmod 0755 artifact/bin/*
+          pg_restore --version > artifact/meta/versions.txt
+          psql --version >> artifact/meta/versions.txt
+          ldd "$(command -v pg_restore)" > artifact/meta/pg_restore-ldd.txt
+          sha256sum artifact/bin/* > artifact/meta/sha256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecs-postgresql-18-tools
+          path: artifact/**
+          retention-days: 7
