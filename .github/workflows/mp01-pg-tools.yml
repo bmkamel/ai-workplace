@@ -13,25 +13,23 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - name: Install PostgreSQL client
+      - name: Verify PostgreSQL client
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client-18
           pg_restore --version
           psql --version
 
-      - name: Package restore tools
+      - name: Fetch Debian 13 PostgreSQL 18.7 client package
         run: |
           set -euo pipefail
-          mkdir -p artifact/bin artifact/meta
-          cp "$(command -v pg_restore)" artifact/bin/
-          cp "$(command -v psql)" artifact/bin/
-          cp "$(command -v pg_dump)" artifact/bin/
-          chmod 0755 artifact/bin/*
-          pg_restore --version > artifact/meta/versions.txt
-          psql --version >> artifact/meta/versions.txt
-          ldd "$(command -v pg_restore)" > artifact/meta/pg_restore-ldd.txt
-          sha256sum artifact/bin/* > artifact/meta/sha256.txt
+          mkdir -p artifact/meta /tmp/pg18
+          url='https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb'
+          curl --fail --location --retry 3 "$url" -o artifact/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb
+          sha256sum artifact/*.deb > artifact/meta/sha256.txt
+          dpkg-deb -x artifact/*.deb /tmp/pg18
+          /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore --version > artifact/meta/versions.txt
+          /tmp/pg18/usr/lib/postgresql/18/bin/psql --version >> artifact/meta/versions.txt
+          file /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore > artifact/meta/file.txt
+          ldd /tmp/pg18/usr/lib/postgresql/18/bin/pg_restore > artifact/meta/pg_restore-ldd.txt || true
 
       - uses: actions/upload-artifact@v4
         with:
