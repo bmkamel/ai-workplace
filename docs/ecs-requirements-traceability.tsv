@@ -6,11 +6,11 @@ ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02
 ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	CI_VERIFIED	CI run 46646843568; release manifest + artifact digest; deployment/rollback gate open	PR #7
 ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	IN_PROGRESS	/status browser smoke passed in isolated CI; operational health semantics/monitoring not yet accepted	PR #7
 ECS-S02-01	حماية الكود والخوارزميات	02	G2	IN_PROGRESS	SBOM/asset inventory pipeline and source security gates; broader code/IP review open	PR #7
-ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	ISOLATED_VERIFIED	server-only secret source changes; zero non-empty DB plaintext keys; formal hardening migration tested isolated	PR #7
+ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	ISOLATED_VERIFIED	server-only secret source changes; zero non-empty DB plaintext keys; formal hardening migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod secret-table revoke pending main deploy)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	IN_PROGRESS	Lovable AI runtime removed and server secret boundary enforced; prompt-injection/instruction-isolation tests remain	PR #7
 ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ISOLATED_VERIFIED	docs/ecs-evidence/ECS-SEC-20261201-isolated-rls.md	PR #7
-ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain	PR #7
-ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated	PR #7
+ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod answer-key column guard applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
+ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod RPC EXECUTE hardening applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	IN_PROGRESS	CycloneDX SBOM + deterministic asset registry pipeline; rights review remains	PR #7
 ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
 ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
