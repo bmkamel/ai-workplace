@@ -1,0 +1,19 @@
+name: MP-04 independent ledger oracle
+on:
+  push:
+    branches: ['ecs/mp-04/chatgpt-ledger-invariants-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test validation/mp04/20261202-chatgpt/ledger-oracle.test.mjs
