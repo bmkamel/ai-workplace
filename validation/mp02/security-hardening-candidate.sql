@@ -10,6 +10,13 @@ BEGIN
 END
 $guard$;
 
+-- Runtime API secrets are server-side only. Current production metadata audit found
+-- zero non-empty plaintext keys in both tables; this removes future client access.
+REVOKE ALL PRIVILEGES ON TABLE public.ai_provider_keys FROM PUBLIC, anon, authenticated;
+GRANT ALL PRIVILEGES ON TABLE public.ai_provider_keys TO service_role;
+REVOKE ALL PRIVILEGES ON TABLE public.integration_keys FROM PUBLIC, anon, authenticated;
+GRANT ALL PRIVILEGES ON TABLE public.integration_keys TO service_role;
+
 -- Formal assessment answers are server-only. The application now reads safe questions
 -- through getQuizQuestions and grades through submitQuiz using trusted server code.
 REVOKE ALL PRIVILEGES ON TABLE public.academy_quizzes FROM PUBLIC, anon, authenticated;
@@ -56,6 +63,13 @@ GRANT EXECUTE ON FUNCTION public.paypal_save_prices(integer,integer,text,text) T
 
 DO $assert$
 BEGIN
+  IF has_table_privilege('anon','public.ai_provider_keys','SELECT')
+     OR has_table_privilege('authenticated','public.ai_provider_keys','SELECT')
+     OR has_table_privilege('anon','public.integration_keys','SELECT')
+     OR has_table_privilege('authenticated','public.integration_keys','SELECT') THEN
+    RAISE EXCEPTION 'secret table boundary failed';
+  END IF;
+
   IF has_table_privilege('anon','public.academy_quizzes','SELECT')
      OR has_table_privilege('authenticated','public.academy_quizzes','SELECT')
      OR has_table_privilege('authenticated','public.academy_quizzes','UPDATE')
