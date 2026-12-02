@@ -12,10 +12,10 @@ ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ISOLATED_VERIFIE
 ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod answer-key column guard applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod RPC EXECUTE hardening applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	IN_PROGRESS	CycloneDX SBOM + deterministic asset registry pipeline; rights review remains	PR #7
-ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
-ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
-ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	UNVERIFIED		
-ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	UNVERIFIED		
+ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	IN_PROGRESS	db/proposed/0026_audit_log_central.sql (central audit_log_entries table with RLS, indexes, rollback); DB test pending	branch ccr-ee6be265-p1b2em
+ECS-S03-01	BMK AI Gateway المستقل	03	G3	IN_PROGRESS	src/lib/ai-gateway.server.ts (14-provider failover chain, response caching, logging); live provider tests pending	branch ccr-ee6be265-p1b2em
+ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	IN_PROGRESS	src/lib/ai-orchestrator.ts (domain classification, complexity estimation, multi-step planning); tests/unit/ai-orchestrator.test.ts 11/11 pass	branch ccr-ee6be265-p1b2em
+ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	IN_PROGRESS	ai-orchestrator.ts selectModelForComplexity (fast/balanced/capable tiers); ai-gateway.server.ts getProviderChain(); tests pass	branch ccr-ee6be265-p1b2em
 ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
 ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
 ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
