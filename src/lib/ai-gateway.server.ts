@@ -99,7 +99,7 @@ export interface AIChatResult {
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
-  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.1-70b-instruct", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
+  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
   gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.7-flash", envKey: "GEMINI_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://aistudio.google.com/app/apikey" },
   deepseek: { url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat", envKey: "DEEPSEEK_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.deepseek.com/api_keys" },
   together: { url: "https://api.together.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", envKey: "TOGETHER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://api.together.xyz/settings/api-keys" },
@@ -341,25 +341,20 @@ async function getProviderChain(): Promise<string[]> {
   if (_chainCache && Date.now() - _chainCache.at < 30_000) return _chainCache.chain;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("ai_providers")
       .select("code, priority, status")
       .eq("status", "available")
       .order("priority", { ascending: true });
+    if (error) throw error;
     const chain = (data ?? [])
       .map((r: { code: string }) => r.code)
-      .filter((c: string) => PROVIDER_DEFAULTS[c]);
-    if (chain.length === 0) {
-      chain.push(...Object.entries(PROVIDER_DEFAULTS)
-        .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-        .map(([code]) => code));
-    }
+      .filter((code: string) => Boolean(PROVIDER_DEFAULTS[code]));
     _chainCache = { chain, at: Date.now() };
     return chain;
   } catch {
-    return Object.entries(PROVIDER_DEFAULTS)
-      .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-      .map(([code]) => code);
+    // Fail closed: never activate every configured key just because DB routing is unavailable.
+    return [];
   }
 }
 
@@ -371,7 +366,21 @@ export function invalidateProviderChainCache(): void {
 /** Live probe: send a 1-token ping to each provider that has a key configured. Returns per-provider status. */
 export async function probeAllProviders(): Promise<Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }>> {
   const results: Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }> = [];
+  const enabled = new Set<string>();
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("ai_providers")
+      .select("code")
+      .eq("status", "available");
+    if (error) throw error;
+    for (const row of data ?? []) enabled.add((row as { code: string }).code);
+  } catch {
+    // Do not send pings to providers when their paid/free status cannot be verified.
+    return [];
+  }
   for (const [code, cfg] of Object.entries(PROVIDER_DEFAULTS)) {
+    if (!enabled.has(code)) continue;
     const apiKey = await resolveApiKey(code, cfg.envKey);
     if (cfg.envKey && !apiKey) {
       results.push({ provider: code, ok: false, latency_ms: 0, error: "missing_key" });
