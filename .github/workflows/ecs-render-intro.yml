@@ -1,0 +1,41 @@
+name: Render Career Simulation introduction
+on:
+  push:
+    branches: ['ecs/mp-11/intro-film-20261202']
+    paths:
+      - 'scripts/media/render_intro.py'
+      - '.github/workflows/ecs-render-intro.yml'
+permissions:
+  contents: write
+concurrency:
+  group: ecs-intro-film-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - name: Install rendering dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-pil fonts-dejavu-core fonts-noto-core
+      - name: Render and decode both localized films
+        run: /usr/bin/python3 scripts/media/render_intro.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecs-introduction-films
+          path: public/media/career-intro-*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Commit media only to the isolated film branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/ecs/mp-11/intro-film-20261202'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/media/career-intro-en.mp4 public/media/career-intro-ar.mp4 public/media/career-intro-en.jpg public/media/career-intro-ar.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'MP-11: generated and decoded bilingual introduction media'
+          git push origin HEAD:refs/heads/ecs/mp-11/intro-film-20261202
