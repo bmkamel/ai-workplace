@@ -1218,6 +1218,175 @@ export const academies: AcademyDetail[] = [
       ],
     },
   },
+  // ======================== LEVEL 1: Basic Accounting ========================
+  {
+    slug: "basic-accounting",
+    name: { ar: "أساسيات المحاسبة", en: "Basic Accounting" },
+    tagline: { ar: "ابدأ من الصفر — المدين والدائن والمعادلة المحاسبية", en: "Start from zero — debits, credits & the accounting equation" },
+    overview: {
+      ar: "أكاديمية الأساسيات تبني قاعدتك المحاسبية من الصفر: المدين والدائن، دليل الحسابات، القيود اليومية، والمعادلة المحاسبية. كل درس يرتبط بتدريب عملي داخل بيئة المحاكاة.",
+      en: "Build your accounting foundation from scratch: debits and credits, chart of accounts, journal entries, and the accounting equation. Each lesson links to hands-on practice in the simulation.",
+    },
+    duration: { ar: "٤ دروس · ~٨٠ دقيقة", en: "4 lessons · ~80 min" },
+    modules: [
+      { title: { ar: "المدين والدائن", en: "Debits & Credits" }, topics: { ar: ["تعريف المدين والدائن", "أنواع الحسابات وطبيعتها", "أمثلة عملية"], en: ["Defining debits and credits", "Account types and normal balances", "Worked examples"] } },
+      { title: { ar: "دليل الحسابات", en: "Chart of Accounts" }, topics: { ar: ["تصميم دليل الحسابات", "الترقيم والتصنيف", "أفضل الممارسات"], en: ["COA design", "Numbering and classification", "Best practices"] } },
+      { title: { ar: "القيود اليومية", en: "Journal Entries" }, topics: { ar: ["تسجيل المعاملات", "الترحيل لدفتر الأستاذ", "اكتشاف الأخطاء"], en: ["Recording transactions", "Posting to the ledger", "Error detection"] } },
+      { title: { ar: "المعادلة المحاسبية", en: "The Accounting Equation" }, topics: { ar: ["الأصول = الالتزامات + حقوق الملكية", "أثر المعاملات", "الميزانية العمومية"], en: ["Assets = Liabilities + Equity", "Transaction impact", "The balance sheet"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["فهم كامل للمدين والدائن", "تصميم دليل حسابات", "تسجيل قيود يومية بشكل صحيح", "شهادة إتمام المستوى الأول"],
+      en: ["Full understanding of debits and credits", "Design a chart of accounts", "Record journal entries correctly", "Level 1 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 2: Accounting Cycle ========================
+  {
+    slug: "accounting-cycle",
+    name: { ar: "الدورة المحاسبية", en: "The Accounting Cycle" },
+    tagline: { ar: "من ميزان المراجعة إلى القوائم المالية", en: "From trial balance to financial statements" },
+    overview: {
+      ar: "تعلّم الدورة المحاسبية الكاملة: ميزان المراجعة، قيود التسوية، قيود الإقفال، وإعداد القوائم المالية الأربع.",
+      en: "Master the full accounting cycle: trial balance, adjusting entries, closing entries, and preparing the four financial statements.",
+    },
+    duration: { ar: "٣ دروس · ~٧٥ دقيقة", en: "3 lessons · ~75 min" },
+    modules: [
+      { title: { ar: "ميزان المراجعة", en: "Trial Balance" }, topics: { ar: ["إعداد ميزان المراجعة", "اكتشاف الأخطاء", "حدود ميزان المراجعة"], en: ["Preparing the trial balance", "Error detection", "Limitations"] } },
+      { title: { ar: "قيود التسوية", en: "Adjusting Entries" }, topics: { ar: ["المستحقات والمؤجلات", "الإهلاك", "أثر التسويات على القوائم"], en: ["Accruals and deferrals", "Depreciation", "Impact on statements"] } },
+      { title: { ar: "الإقفال والقوائم المالية", en: "Closing & Statements" }, topics: { ar: ["قيود الإقفال", "القوائم المالية الأربع", "الحسابات الدائمة والمؤقتة"], en: ["Closing entries", "The four financial statements", "Permanent vs temporary accounts"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["إعداد ميزان مراجعة كامل", "تسجيل قيود التسوية والإقفال", "إعداد القوائم المالية", "شهادة إتمام المستوى الثاني"],
+      en: ["Prepare a full trial balance", "Record adjusting and closing entries", "Prepare financial statements", "Level 2 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 3: Financial Accounting ========================
+  {
+    slug: "financial-accounting",
+    name: { ar: "المحاسبة المالية", en: "Financial Accounting" },
+    tagline: { ar: "الإطار المفاهيمي وتطبيقات IFRS الأساسية", en: "Conceptual Framework & core IFRS applications" },
+    overview: {
+      ar: "تعمّق في الإطار المفاهيمي لـ IFRS، الاعتراف بالإيراد (IFRS 15)، وقياس المخزون (IAS 2) مع تطبيقات عملية.",
+      en: "Deep dive into the IFRS Conceptual Framework, revenue recognition (IFRS 15), and inventory measurement (IAS 2) with practical applications.",
+    },
+    duration: { ar: "٣ دروس · ~٧٠ دقيقة", en: "3 lessons · ~70 min" },
+    modules: [
+      { title: { ar: "الإطار المفاهيمي", en: "Conceptual Framework" }, topics: { ar: ["الخصائص النوعية", "عناصر القوائم", "أسس القياس"], en: ["Qualitative characteristics", "Statement elements", "Measurement bases"] } },
+      { title: { ar: "IFRS 15 — الإيراد", en: "IFRS 15 — Revenue" }, topics: { ar: ["النموذج من خمس خطوات", "التزامات الأداء", "الاعتراف بمرور الوقت"], en: ["Five-step model", "Performance obligations", "Over-time recognition"] } },
+      { title: { ar: "IAS 2 — المخزون", en: "IAS 2 — Inventory" }, topics: { ar: ["تكلفة المخزون", "FIFO والمتوسط المرجح", "صافي القيمة القابلة للتحقق"], en: ["Inventory cost", "FIFO and weighted average", "Net realizable value"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["تطبيق الإطار المفاهيمي", "حالات عملية IFRS 15", "قياس المخزون وفق IAS 2", "شهادة إتمام المستوى الثالث"],
+      en: ["Apply the Conceptual Framework", "IFRS 15 case studies", "IAS 2 inventory measurement", "Level 3 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 4: Cost Accounting ========================
+  {
+    slug: "cost-accounting",
+    name: { ar: "محاسبة التكاليف", en: "Cost Accounting" },
+    tagline: { ar: "تكاليف الأوامر والمراحل وتحليل التعادل", en: "Job/process costing, ABC & break-even analysis" },
+    overview: {
+      ar: "أتقن تقنيات محاسبة التكاليف: تكاليف الأوامر والمراحل، التكاليف على أساس الأنشطة (ABC)، وتحليل التكلفة-الحجم-الربح.",
+      en: "Master cost accounting techniques: job and process costing, activity-based costing (ABC), and cost-volume-profit analysis.",
+    },
+    duration: { ar: "٣ دروس · ~٨٠ دقيقة", en: "3 lessons · ~80 min" },
+    modules: [
+      { title: { ar: "تكاليف الأوامر والمراحل", en: "Job & Process Costing" }, topics: { ar: ["بطاقة تكلفة الأمر", "الوحدات المكافئة", "متى نستخدم كل نظام"], en: ["Job cost sheet", "Equivalent units", "When to use each system"] } },
+      { title: { ar: "التكاليف على أساس الأنشطة", en: "Activity-Based Costing" }, topics: { ar: ["محركات التكلفة", "مجمعات الأنشطة", "دقة أعلى في التكاليف"], en: ["Cost drivers", "Activity cost pools", "More accurate costing"] } },
+      { title: { ar: "تحليل التعادل", en: "CVP Analysis" }, topics: { ar: ["هامش المساهمة", "نقطة التعادل", "هامش الأمان"], en: ["Contribution margin", "Break-even point", "Margin of safety"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["حساب تكاليف منتجات بطرق مختلفة", "تطبيق ABC", "تحليل التعادل والقرارات", "شهادة إتمام المستوى الرابع"],
+      en: ["Calculate product costs with different methods", "Apply ABC", "Break-even and decision analysis", "Level 4 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 5: Management Accounting ========================
+  {
+    slug: "management-accounting",
+    name: { ar: "المحاسبة الإدارية", en: "Management Accounting" },
+    tagline: { ar: "الموازنات والانحرافات والقرارات", en: "Budgets, variances & decision-making" },
+    overview: {
+      ar: "أدوات المحاسبة الإدارية: إعداد الموازنات، تحليل الانحرافات، واتخاذ القرارات باستخدام التكاليف ذات الصلة.",
+      en: "Management accounting tools: budgeting, variance analysis, and relevant-cost decision making.",
+    },
+    duration: { ar: "٣ دروس · ~٨٠ دقيقة", en: "3 lessons · ~80 min" },
+    modules: [
+      { title: { ar: "الموازنات", en: "Budgeting" }, topics: { ar: ["الموازنة الرئيسية", "الموازنات المرنة", "موازنة النقد"], en: ["Master budget", "Flexible budgets", "Cash budget"] } },
+      { title: { ar: "تحليل الانحرافات", en: "Variance Analysis" }, topics: { ar: ["انحرافات المواد والعمل", "انحرافات الأعباء", "موافق وغير موافق"], en: ["Materials and labor variances", "Overhead variances", "Favorable vs unfavorable"] } },
+      { title: { ar: "اتخاذ القرارات", en: "Decision Making" }, topics: { ar: ["التكاليف ذات الصلة", "الصنع أو الشراء", "الموارد المقيدة"], en: ["Relevant costs", "Make or buy", "Constrained resources"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["إعداد موازنة شاملة", "تحليل انحرافات كامل", "تقرير قرارات بالتكاليف ذات الصلة", "شهادة إتمام المستوى الخامس"],
+      en: ["Prepare a comprehensive budget", "Full variance analysis", "Relevant-cost decision report", "Level 5 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 6: Auditing ========================
+  {
+    slug: "auditing",
+    name: { ar: "المراجعة والتدقيق", en: "Auditing" },
+    tagline: { ar: "تخطيط المراجعة والأدلة وتقرير المراجع", en: "Audit planning, evidence & the audit report" },
+    overview: {
+      ar: "تعلّم أساسيات المراجعة وفق معايير ISA: تخطيط المراجعة وتقييم المخاطر، أدلة المراجعة والإجراءات، الرقابة الداخلية وتقرير المراجعة.",
+      en: "Learn audit fundamentals per ISA standards: planning and risk assessment, audit evidence and procedures, internal controls and the audit report.",
+    },
+    duration: { ar: "٣ دروس · ~٨٠ دقيقة", en: "3 lessons · ~80 min" },
+    modules: [
+      { title: { ar: "تخطيط المراجعة", en: "Audit Planning" }, topics: { ar: ["تقييم المخاطر (ISA 315)", "الأهمية النسبية (ISA 320)", "مخاطر المراجعة"], en: ["Risk assessment (ISA 315)", "Materiality (ISA 320)", "Audit risk model"] } },
+      { title: { ar: "أدلة المراجعة", en: "Audit Evidence" }, topics: { ar: ["الكفاية والملاءمة", "إجراءات المراجعة السبعة", "موثوقية الأدلة"], en: ["Sufficiency and appropriateness", "Seven audit procedures", "Evidence reliability"] } },
+      { title: { ar: "الرقابة والتقرير", en: "Controls & Report" }, topics: { ar: ["إطار COSO", "أنواع آراء المراجعة", "ISA 700/705"], en: ["COSO framework", "Types of audit opinions", "ISA 700/705"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["خطة مراجعة كاملة", "تقييم مخاطر وتحديد أهمية نسبية", "صياغة تقرير مراجعة", "شهادة إتمام المستوى السادس"],
+      en: ["Complete audit plan", "Risk assessment and materiality determination", "Draft an audit report", "Level 6 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 7: Taxation ========================
+  {
+    slug: "taxation",
+    name: { ar: "الضرائب", en: "Taxation" },
+    tagline: { ar: "ضريبة القيمة المضافة وضريبة الدخل والتخطيط الضريبي", en: "VAT, income tax & tax planning" },
+    overview: {
+      ar: "أساسيات الضرائب: ضريبة القيمة المضافة، ضريبة الدخل والاستقطاع، والتخطيط الضريبي والامتثال.",
+      en: "Tax fundamentals: VAT mechanics, income and withholding tax, and tax planning and compliance.",
+    },
+    duration: { ar: "٣ دروس · ~٧٠ دقيقة", en: "3 lessons · ~70 min" },
+    modules: [
+      { title: { ar: "ضريبة القيمة المضافة", en: "VAT" }, topics: { ar: ["آلية عمل الضريبة", "المدخلات والمخرجات", "المعفاة والصفرية"], en: ["How VAT works", "Input and output VAT", "Exempt vs zero-rated"] } },
+      { title: { ar: "ضريبة الدخل", en: "Income Tax" }, topics: { ar: ["الدخل الخاضع", "الفروق الدائمة والمؤقتة", "الضريبة المؤجلة (IAS 12)"], en: ["Taxable income", "Permanent and temporary differences", "Deferred tax (IAS 12)"] } },
+      { title: { ar: "التخطيط والامتثال", en: "Planning & Compliance" }, topics: { ar: ["التخطيط الضريبي المشروع", "أسعار التحويل", "متطلبات الامتثال"], en: ["Legitimate tax planning", "Transfer pricing", "Compliance requirements"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["حساب ضريبة القيمة المضافة", "إعداد إقرار ضريبة دخل", "خطة تخطيط ضريبي", "شهادة إتمام المستوى السابع"],
+      en: ["Calculate VAT", "Prepare an income tax return", "Tax planning strategy", "Level 7 completion certificate"],
+    },
+  },
+  // ======================== LEVEL 10: Financial Leadership ========================
+  {
+    slug: "financial-leadership",
+    name: { ar: "القيادة المالية", en: "Financial Leadership" },
+    tagline: { ar: "التخطيط الاستراتيجي والاندماجات والمحاسبة الجنائية", en: "Strategic planning, M&A & forensic accounting" },
+    overview: {
+      ar: "المستوى النهائي: التخطيط المالي الاستراتيجي، الاندماجات والاستحواذات وإعادة الهيكلة، والمحاسبة الجنائية واكتشاف الاحتيال.",
+      en: "The capstone level: strategic financial planning, mergers & acquisitions, and forensic accounting and fraud detection.",
+    },
+    duration: { ar: "٣ دروس · ~٩٥ دقيقة", en: "3 lessons · ~95 min" },
+    modules: [
+      { title: { ar: "التخطيط المالي الاستراتيجي", en: "Strategic Financial Planning" }, topics: { ar: ["التنبؤ المالي", "هيكل رأس المال", "الموازنة الرأسمالية"], en: ["Financial forecasting", "Capital structure", "Capital budgeting"] } },
+      { title: { ar: "الاندماجات والاستحواذات", en: "Mergers & Acquisitions" }, topics: { ar: ["التقييم والفحص النافي للجهالة", "IFRS 3 — اندماج الأعمال", "تخطيط الدمج"], en: ["Valuation and due diligence", "IFRS 3 — Business combinations", "Integration planning"] } },
+      { title: { ar: "المحاسبة الجنائية", en: "Forensic Accounting" }, topics: { ar: ["مثلث الاحتيال", "علامات التحذير", "تقنيات الاكتشاف (بنفورد)"], en: ["The fraud triangle", "Red flags", "Detection techniques (Benford's Law)"] } },
+    ],
+    standards: [],
+    deliverables: {
+      ar: ["تقييم استثماري (NPV/IRR)", "تحليل اندماج كامل", "تقرير محاسبة جنائية", "شهادة إتمام المستوى العاشر"],
+      en: ["Investment appraisal (NPV/IRR)", "Full M&A analysis", "Forensic accounting report", "Level 10 completion certificate"],
+    },
+  },
 ];
 
 export function getAcademyBySlug(slug: string) {

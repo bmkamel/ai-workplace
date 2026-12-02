@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Landmark, ArrowRight } from "lucide-react";
+import {
+  BookOpen, Landmark, ArrowRight, Calculator, RefreshCw, FileText,
+  Factory, BarChart3, Shield, Receipt, Trophy,
+} from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { academies } from "@/data/academies";
@@ -64,6 +67,14 @@ export const Route = createFileRoute("/academies/")({
 const ICONS: Record<string, React.ReactNode> = {
   ifrs: <BookOpen className="h-5 w-5" />,
   ipsas: <Landmark className="h-5 w-5" />,
+  "basic-accounting": <Calculator className="h-5 w-5" />,
+  "accounting-cycle": <RefreshCw className="h-5 w-5" />,
+  "financial-accounting": <FileText className="h-5 w-5" />,
+  "cost-accounting": <Factory className="h-5 w-5" />,
+  "management-accounting": <BarChart3 className="h-5 w-5" />,
+  auditing: <Shield className="h-5 w-5" />,
+  taxation: <Receipt className="h-5 w-5" />,
+  "financial-leadership": <Trophy className="h-5 w-5" />,
 };
 
 function AcademiesPage() {

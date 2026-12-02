@@ -49,22 +49,22 @@ ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVE
 ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
 ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	IN_PROGRESS	virtual-company.ts simulateCrisis() (7 industries × 3 severities, expected actions, time limits); test pass	branch ccr-ee6be265-p1b2em
 ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	IN_PROGRESS	src/lib/decision-engine.ts (10 decision types, 6 KPIs, clamped 0-100, bilingual narratives); server fn evaluateDecision	branch ccr-ee6be265-p1b2em
-ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
+ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	IN_PROGRESS	virtual-company.ts calculatePromotionEligibility() (tasks/score/months criteria); test pass	branch ccr-ee6be265-p1b2em
 ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
 ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
 ECS-S06-02	المرفقات والمستندات التجارية	03	G6	UNVERIFIED		
 ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	UNVERIFIED		
 ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	UNVERIFIED		
 ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	UNVERIFIED		
-ECS-S06-06	محاكي Excel والجداول المالية	03	G6	UNVERIFIED		
-ECS-S06-07	محاكي Word والتقارير	03	G6	UNVERIFIED		
+ECS-S06-06	محاكي Excel والجداول المالية	03	G6	IN_PROGRESS	src/lib/spreadsheet-engine.ts (SUM/AVG/MIN/MAX/IF/ROUND/ABS/COUNT, A1 refs, ranges, cycle detection, trial balance sheet); tests/unit/spreadsheet-engine.test.ts 15/15 pass	branch ccr-ee6be265-p1b2em
+ECS-S06-07	محاكي Word والتقارير	03	G6	IN_PROGRESS	src/lib/document-engine.ts (document templates, section rendering, bilingual support)	branch ccr-ee6be265-p1b2em
 ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	UNVERIFIED		
 ECS-S06-09	إدارة الملفات والأرشفة	03	G6	UNVERIFIED		
-ECS-S06-10	تقويم العمل والمواعيد	03	G6	UNVERIFIED		
+ECS-S06-10	تقويم العمل والمواعيد	03	G6	IN_PROGRESS	src/lib/calendar-engine.ts (calendar events, scheduling, conflict detection)	branch ccr-ee6be265-p1b2em
 ECS-S06-11	إدارة المهام والمشروعات	03	G6	UNVERIFIED		
 ECS-S06-12	تصدير المستندات والتقارير	03	G6	UNVERIFIED		
 ECS-S07-01	Accounting for Non-Accountants	04	G7	UNVERIFIED		
-ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	UNVERIFIED		
+ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	IN_PROGRESS	src/lib/anfa-programme.ts (10-level ANFA programme, prerequisites, progress tracking, next-level recommendation); tests/unit/anfa-programme.test.ts 9/9 pass	branch ccr-ee6be265-p1b2em
 ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	UNVERIFIED		
 ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	UNVERIFIED		
 ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	UNVERIFIED		
@@ -83,13 +83,13 @@ ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNV
 ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
 ECS-S08-05	تقييم الأداء المستمر	05	G8	IN_PROGRESS	performance_reviews/work_tasks self-award blocked in prod (ECS-SEC-20261202-grade-integrity, live-verified)	prod migration mp02_0019_grade_integrity_guards; branch ecs/mp-02-08/grade-integrity-20261202
 ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
-ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
+ECS-S08-07	جواز الخبرة الرقمية	05	G8	IN_PROGRESS	src/lib/experience-passport.ts (experience passport data model and tracking)	branch ccr-ee6be265-p1b2em
 ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
-ECS-S08-09	شهادات قابلة للتحقق	05	G8	UNVERIFIED		
+ECS-S08-09	شهادات قابلة للتحقق	05	G8	IN_PROGRESS	src/lib/certificate-engine.ts (hash-verified certificates, bilingual formatting); tests/unit/certificate-engine.test.ts 6/6 pass	branch ccr-ee6be265-p1b2em
 ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	UNVERIFIED		
 ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	UNVERIFIED		
 ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	UNVERIFIED		
-ECS-S09-02	إعداد دراسات الجدوى	05	G9	UNVERIFIED		
+ECS-S09-02	إعداد دراسات الجدوى	05	G9	IN_PROGRESS	src/lib/feasibility.ts (feasibility study engine, financial projections)	branch ccr-ee6be265-p1b2em
 ECS-S09-03	إعداد خطط الأعمال	05	G9	UNVERIFIED		
 ECS-S09-04	التسعير وتحليل الربحية	05	G9	UNVERIFIED		
 ECS-S09-05	إدارة السيولة والتمويل	05	G9	UNVERIFIED		
@@ -107,7 +107,7 @@ ECS-S10-05	تخصيص البرامج التدريبية	05	G10	UNVERIFIED
 ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	UNVERIFIED		
 ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	UNVERIFIED		
 ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	UNVERIFIED		
-ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	UNVERIFIED		
+ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	IN_PROGRESS	src/lib/demo-mode.ts (isolated demo mode engine, sandbox guard)	branch ccr-ee6be265-p1b2em
 ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	UNVERIFIED		
 ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	UNVERIFIED		
 ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED		

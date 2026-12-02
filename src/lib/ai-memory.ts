@@ -12,15 +12,15 @@ export type MemoryEntry = {
   updated_at: string;
 };
 
+type ChainResult = PromiseLike<{ data: unknown; error: unknown }> & {
+  eq: (col: string, val: string) => ChainResult;
+  order: (col: string, opts: { ascending: boolean }) => ChainResult;
+  single: () => PromiseLike<{ data: unknown; error: unknown }>;
+};
+
 type LooseClient = {
   from: (table: string) => {
-    select: (cols: string) => {
-      eq: (col: string, val: string) => {
-        eq: (col2: string, val2: string) => PromiseLike<{ data: unknown[]; error: unknown }>;
-        order: (col2: string, opts: { ascending: boolean }) => PromiseLike<{ data: unknown[]; error: unknown }>;
-        single: () => PromiseLike<{ data: unknown; error: unknown }>;
-      };
-    };
+    select: (cols: string) => { eq: (col: string, val: string) => ChainResult };
     upsert: (row: Record<string, unknown>, opts?: { onConflict: string }) => PromiseLike<{ error: unknown }>;
     delete: () => { eq: (col: string, val: string) => { eq: (col2: string, val2: string) => PromiseLike<{ error: unknown }> } };
   };
