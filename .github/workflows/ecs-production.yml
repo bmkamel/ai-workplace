@@ -95,7 +95,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish && inputs.approved_sha == github.sha) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'ECS-PUBLISH-20261202-AUTHORIZED'))
+      (github.event_name == 'push' && github.event.before == '1d940d6bb3deff1d0426f7c059590d83ed1ec14c' && startsWith(github.event.head_commit.message, 'ECS-PUBLISH-20261202-AUTHORIZED')))
     needs: validate
     environment: production
     runs-on: ubuntu-latest
