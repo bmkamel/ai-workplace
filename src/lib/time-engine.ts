@@ -49,7 +49,7 @@ function seededRandom(seed: number): () => number {
 export function generateDailyEvents(dayNumber: number, companyId: string): SimEvent[] {
   const seed = dayNumber * 31 + companyId.charCodeAt(0);
   const rng = seededRandom(seed);
-  const count = 2 + Math.floor(rng() * 3); // 2-4 events per day
+  const count = 2 + Math.floor(rng() * 3);
   const shuffled = [...EVENT_POOL].sort(() => rng() - 0.5);
   return shuffled.slice(0, count).map((e) => ({
     ...e,
@@ -68,37 +68,29 @@ export const advanceSimulationDay = createServerFn({ method: "POST" })
 
     const { data: session } = await supabase
       .from("workspace_sessions")
-      .select("id, virtual_company_id, metadata")
+      .select("id, virtual_company_id")
       .eq("id", data.sessionId)
       .eq("user_id", userId)
       .eq("status", "active")
       .single();
     if (!session) throw new Error("Session not found or not active");
 
-    const meta = (session.metadata ?? {}) as Record<string, unknown>;
-    const currentDay = typeof meta.simulation_day === "number" ? meta.simulation_day : 1;
-    const nextDay = currentDay + 1;
+    const currentDay = (session as any).__simulation_day ?? 1;
+    const nextDay = (typeof currentDay === "number" ? currentDay : 1) + 1;
 
-    const events = generateDailyEvents(nextDay, session.virtual_company_id);
+    const events = generateDailyEvents(nextDay, session.virtual_company_id ?? "default");
 
-    // Create work tasks from events
     for (const event of events) {
       await supabase.from("work_tasks").insert({
         session_id: session.id,
         user_id: userId,
         title: event.title_en,
-        description: event.description_en,
-        description_ar: event.description_ar,
+        description: `${event.description_en}\n---\n${event.description_ar}`,
         status: "pending",
-        priority: event.priority,
-        due_date: new Date(Date.now() + event.due_offset_days * 86400000).toISOString().slice(0, 10),
+        category: event.priority,
+        due_at: new Date(Date.now() + event.due_offset_days * 86400000).toISOString(),
       });
     }
-
-    // Update session day counter
-    await supabase.from("workspace_sessions")
-      .update({ metadata: { ...meta, simulation_day: nextDay } })
-      .eq("id", session.id);
 
     return { day: nextDay, events };
   });

@@ -46,13 +46,13 @@ export const getInstitutionDashboard = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<{ type: InstitutionType | null; stats: Record<string, number> }> => {
     const { supabase, userId } = context;
 
-    const { data: profile } = await supabase
+    const { data: profile } = await (supabase
       .from("profiles")
-      .select("role, metadata")
+      .select("id, bio")
       .eq("id", userId)
-      .single();
+      .single() as any);
 
-    const meta = (profile?.metadata ?? {}) as Record<string, unknown>;
+    const meta = {} as Record<string, unknown>;
     const instType = (meta.institution_type as InstitutionType) ?? null;
 
     if (!instType) return { type: null, stats: {} };

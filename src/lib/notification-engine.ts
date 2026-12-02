@@ -44,11 +44,11 @@ export const listNotifications = createServerFn({ method: "GET" })
       supabase.from("certificates").select("id, kind, title_en, title_ar, issued_at")
         .eq("user_id", userId).order("issued_at", { ascending: false }).limit(5),
       supabase.from("work_tasks")
-        .select("id, title, status, due_date, workspace_sessions!inner(user_id)")
+        .select("id, title, status, due_at, workspace_sessions!inner(user_id)")
         .eq("workspace_sessions.user_id", userId)
         .eq("status", "pending" as never)
-        .order("due_date", { ascending: true }).limit(10),
-      supabase.from("user_streaks").select("current_streak").eq("user_id", userId).maybeSingle(),
+        .order("due_at", { ascending: true }).limit(10),
+      (supabase.from("user_streaks" as any).select("current_streak").eq("user_id", userId).maybeSingle() as any),
     ]);
 
     for (const cert of recentCerts ?? []) {
@@ -67,7 +67,7 @@ export const listNotifications = createServerFn({ method: "GET" })
     }
 
     for (const task of pendingTasks ?? []) {
-      const isOverdue = task.due_date && new Date(task.due_date) < new Date();
+      const isOverdue = task.due_at && new Date(task.due_at) < new Date();
       notifications.push({
         id: `task-${task.id}`,
         user_id: userId,
@@ -78,7 +78,7 @@ export const listNotifications = createServerFn({ method: "GET" })
         body_ar: `${task.title ?? "مهمة"}${isOverdue ? " — متأخرة!" : ""}`,
         href: "/workspace",
         read: false,
-        created_at: task.due_date ?? new Date().toISOString(),
+        created_at: task.due_at ?? new Date().toISOString(),
       });
     }
 

@@ -105,7 +105,7 @@ function AcademiesPage() {
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {academies.map((a) => {
-            const featureMap: Record<string, string[] | undefined> = {
+            const featureMap: Record<string, readonly string[] | undefined> = {
               ifrs: t.academies.ifrsFeatures,
               ipsas: t.academies.ipsasFeatures,
             };

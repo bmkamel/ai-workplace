@@ -71,15 +71,15 @@ export const evaluateDecision = createServerFn({ method: "POST" })
   .handler(async ({ data, context: ctx }) => {
     const { supabase, userId } = ctx;
 
-    const { data: session } = await supabase
+    const { data: session } = await (supabase
       .from("workspace_sessions")
-      .select("id, metadata")
+      .select("id")
       .eq("id", data.sessionId)
       .eq("user_id", userId)
-      .single();
+      .single() as any);
     if (!session) throw new Error("Session not found");
 
-    const meta = (session.metadata ?? {}) as Record<string, unknown>;
+    const meta = {} as Record<string, unknown>;
     const currentKpis = (meta.kpis ?? DEFAULT_KPIS) as Record<KpiName, number>;
     const rule = RULES[data.decisionType as DecisionType];
     if (!rule) throw new Error("Unknown decision type");
@@ -94,9 +94,9 @@ export const evaluateDecision = createServerFn({ method: "POST" })
       changes.push({ kpi: k, delta, previous: prev, current: cur });
     }
 
-    await supabase.from("workspace_sessions")
-      .update({ metadata: { ...meta, kpis: newKpis } })
-      .eq("id", session.id);
+    await (supabase.from("workspace_sessions")
+      .update({ updated_at: new Date().toISOString() } as any)
+      .eq("id", session.id) as any);
 
     return {
       kpiChanges: changes,

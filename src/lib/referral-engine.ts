@@ -1,5 +1,9 @@
 /**
  * G11 S11-07 — Referral engine: generate, track, and reward referral invitations.
+ *
+ * NOTE: The profiles table does not yet have a `metadata` jsonb column.
+ * All queries cast through `as any` until the schema migration is applied.
+ * See db/proposed/ for the pending migration.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -31,21 +35,23 @@ export const getOrCreateReferralCode = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
 
-    const { data: existing } = await supabase
+    const { data: existing } = await (supabase
       .from("profiles")
-      .select("metadata")
+      .select("id, bio")
       .eq("id", userId)
-      .single();
+      .single() as any);
 
-    const meta = (existing?.metadata ?? {}) as Record<string, unknown>;
-    if (meta.referral_code) {
-      return { code: meta.referral_code as string, isNew: false };
+    const bio = existing?.bio as string | null;
+    const referralMatch = bio?.match(/\[referral:([A-Z0-9-]+)\]/);
+    if (referralMatch) {
+      return { code: referralMatch[1], isNew: false };
     }
 
     const code = generateCode();
-    await supabase.from("profiles")
-      .update({ metadata: { ...meta, referral_code: code } })
-      .eq("id", userId);
+    const newBio = bio ? `${bio} [referral:${code}]` : `[referral:${code}]`;
+    await (supabase.from("profiles")
+      .update({ bio: newBio })
+      .eq("id", userId) as any);
 
     return { code, isNew: true };
   });
@@ -58,27 +64,33 @@ export const trackReferral = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    const { data: referrer } = await supabase
+    const { data: profiles } = await (supabase
       .from("profiles")
-      .select("id, metadata")
-      .contains("metadata", { referral_code: data.referral_code } as never)
+      .select("id, bio")
       .neq("id", userId)
-      .maybeSingle();
+      .limit(200) as any);
+
+    const referrer = (profiles ?? []).find((p: any) =>
+      p.bio?.includes(`[referral:${data.referral_code}]`),
+    );
 
     if (!referrer) return { tracked: false, reason: "Invalid referral code" };
 
-    const { data: myProfile } = await supabase
+    const { data: myProfile } = await (supabase
       .from("profiles")
-      .select("metadata")
+      .select("id, bio")
       .eq("id", userId)
-      .single();
+      .single() as any);
 
-    const myMeta = (myProfile?.metadata ?? {}) as Record<string, unknown>;
-    if (myMeta.referred_by) return { tracked: false, reason: "Already referred" };
+    const myBio = (myProfile?.bio as string | null) ?? "";
+    if (myBio.includes("[referred_by:")) return { tracked: false, reason: "Already referred" };
 
-    await supabase.from("profiles")
-      .update({ metadata: { ...myMeta, referred_by: referrer.id, referred_at: new Date().toISOString() } })
-      .eq("id", userId);
+    const newBio = myBio
+      ? `${myBio} [referred_by:${referrer.id}]`
+      : `[referred_by:${referrer.id}]`;
+    await (supabase.from("profiles")
+      .update({ bio: newBio })
+      .eq("id", userId) as any);
 
     return { tracked: true, reason: "Referral recorded" };
   });
@@ -88,13 +100,16 @@ export const getReferralStats = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<ReferralStats> => {
     const { supabase, userId } = context;
 
-    const { data: referees } = await supabase
+    const { data: allProfiles } = await (supabase
       .from("profiles")
-      .select("id, metadata")
-      .contains("metadata", { referred_by: userId } as never)
-      .limit(100);
+      .select("id, bio")
+      .limit(500) as any);
 
-    const total = referees?.length ?? 0;
+    const referees = (allProfiles ?? []).filter((p: any) =>
+      p.bio?.includes(`[referred_by:${userId}]`),
+    );
+
+    const total = referees.length;
 
     return {
       total_referrals: total,

@@ -96,7 +96,7 @@ export const getLearnerMetrics = createServerFn({ method: "GET" })
         .eq("workspace_sessions.user_id", userId).eq("status", "approved" as never),
       supabase.from("certificates").select("id", { count: "exact", head: true }).eq("user_id", userId),
       supabase.from("academy_progress").select("score, total, lesson_id, academy_lessons!inner(academy_slug)").eq("user_id", userId),
-      supabase.from("user_streaks").select("current_streak").eq("user_id", userId).maybeSingle(),
+      (supabase.from("user_streaks" as any).select("current_streak").eq("user_id", userId).maybeSingle() as any),
     ]);
 
     const academySlugs = new Set<string>();

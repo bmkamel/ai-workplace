@@ -34,9 +34,9 @@ export const getExperiencePassport = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
 
     const [certs, tasks, achievements, skills, academyProgress, interviews] = await Promise.all([
-      supabase.from("certificates").select("kind, title, issued_at, metadata").eq("user_id", userId).order("issued_at", { ascending: false }),
-      supabase.from("work_tasks").select("title, status, score, completed_at, workspace_sessions!inner(user_id)").eq("workspace_sessions.user_id", userId).eq("status", "approved" as never).order("completed_at", { ascending: false }).limit(100),
-      supabase.from("user_achievements").select("achievement_id, earned_at, achievements!inner(name_en, name_ar)").eq("user_id", userId).order("earned_at", { ascending: false }),
+      supabase.from("certificates").select("kind, issued_at").eq("user_id", userId).order("issued_at", { ascending: false }) as any,
+      supabase.from("work_tasks").select("title, status, score, submitted_at, workspace_sessions!inner(user_id)").eq("workspace_sessions.user_id", userId).eq("status", "approved" as never).order("submitted_at", { ascending: false }).limit(100) as any,
+      (supabase.from("user_achievements" as any).select("id, created_at").eq("user_id", userId).order("created_at", { ascending: false })) as any,
       supabase.from("user_competency_scores").select("competency_id, current_level, competencies!inner(name_en, name_ar)").eq("user_id", userId),
       supabase.from("academy_progress").select("lesson_id, score, total, academy_lessons!inner(academy_slug, title_en, title_ar)").eq("user_id", userId),
       supabase.from("interviews").select("id, status, decision, overall_score, completed_at").eq("user_id", userId).eq("status", "completed").eq("decision", "accepted"),
@@ -44,15 +44,14 @@ export const getExperiencePassport = createServerFn({ method: "GET" })
 
     const entries: PassportEntry[] = [];
 
-    for (const c of certs.data ?? []) {
-      entries.push({ category: "certification", title_en: c.title ?? c.kind, title_ar: c.title ?? c.kind, date: c.issued_at });
+    for (const c of (certs.data ?? []) as any[]) {
+      entries.push({ category: "certification", title_en: c.kind ?? "Certificate", title_ar: c.kind ?? "شهادة", date: c.issued_at });
     }
-    for (const t of tasks.data ?? []) {
-      entries.push({ category: "task", title_en: t.title ?? "Task", title_ar: t.title ?? "مهمة", date: t.completed_at ?? "", score: t.score ?? undefined });
+    for (const t of (tasks.data ?? []) as any[]) {
+      entries.push({ category: "task", title_en: t.title ?? "Task", title_ar: t.title ?? "مهمة", date: t.submitted_at ?? "", score: t.score ?? undefined });
     }
-    for (const a of achievements.data ?? []) {
-      const ach = a.achievements as unknown as { name_en: string; name_ar: string };
-      entries.push({ category: "achievement", title_en: ach.name_en, title_ar: ach.name_ar, date: a.earned_at });
+    for (const a of (achievements.data ?? []) as any[]) {
+      entries.push({ category: "achievement", title_en: "Achievement", title_ar: "إنجاز", date: a.created_at ?? "" });
     }
     for (const s of skills.data ?? []) {
       const comp = s.competencies as unknown as { name_en: string; name_ar: string };
