@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";\nimport { motion } from "framer-motion";
+import { useServerFn } from "@tanstack/react-start";
+import { motion } from "framer-motion";
 import {
   Send,
   Loader2,
@@ -45,7 +46,7 @@ function hashStr(s: string): number {
 }
 
 function detectPersonaDynamic(content: string, panel: PanelMember[]): { member: PanelMember | null } {
-  const match = content.match(/^\\s*\\[?\\s*([^\\]:]+?)\\s*\\]?\\s*:/);
+  const match = content.match(/^\s*\[?\s*([^\]:]+?)\s*\]?\s*:/);
   const name = match?.[1]?.trim();
   if (!name) return { member: null };
   const m = panel.find((p) => p.name === name || name.includes(p.name) || p.name.includes(name));
