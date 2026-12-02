@@ -194,11 +194,17 @@ export function discoverProviderApiKeys(
   env: Record<string, string | undefined> = process.env,
 ): string[] {
   if (!envKey) return [];
-  const names = [envKey];
-  for (let index = 1; index <= 20; index++) {
-    names.push(envKey + index, envKey + "_" + index);
-  }
-  return Array.from(new Set(names.map((name) => env[name]?.trim()).filter((value): value is string => Boolean(value))));
+  const numberedName = new RegExp("^" + envKey + "(?:_?(\\d+))?$");
+  const matches = Object.keys(env)
+    .map((name) => {
+      const match = name.match(numberedName);
+      return match ? { value: env[name]?.trim(), index: match[1] ? Number(match[1]) : 0 } : null;
+    })
+    .filter((entry): entry is { value: string | undefined; index: number } => entry !== null)
+    .sort((left, right) => left.index - right.index)
+    .map((entry) => entry.value)
+    .filter((value): value is string => Boolean(value));
+  return Array.from(new Set(matches));
 }
 
 const providerKeyCursor = new Map<string, number>();
@@ -265,8 +271,11 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
   const cfg = await resolveProviderConfig(providerCode);
   const model = opts.model ?? cfg.model;
   const paidOverride = process.env.AI_ALLOW_PAID_PROVIDERS === "true";
-  if (!cfg.free && !paidOverride) {
-    throw new AIGatewayError({ code: "payment_required", message: "Provider is outside the configured free-only model policy", provider: providerCode });
+  const verifiedFreeModel = providerCode === "openrouter"
+    ? model === "openrouter/free"
+    : cfg.free === true && model === cfg.model;
+  if (!verifiedFreeModel && !paidOverride) {
+    throw new AIGatewayError({ code: "payment_required", message: "Provider/model is outside the configured free-only policy", provider: providerCode });
   }
 
   const apiKeys = discoverProviderApiKeys(cfg.envKey);
@@ -302,12 +311,15 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
         return { content, provider: providerCode, model, attempts: attempt + offset, usage, latencyMs };
       } catch (error) {
         lastErr = error;
+        const status = error instanceof AIGatewayError ? error.status : undefined;
+        if (status === 401 || status === 403 || status === 429) {
+          if (offset + 1 < Math.max(1, apiKeys.length)) break;
+          throw error;
+        }
         if (error instanceof AIGatewayError && error.retryable && attempt <= maxRetries) {
           await sleep(400 * Math.pow(2.5, attempt - 1));
           continue;
         }
-        const status = error instanceof AIGatewayError ? error.status : undefined;
-        if (offset + 1 < Math.max(1, apiKeys.length) && (status === 401 || status === 403 || status === 429)) break;
         throw error;
       }
     }
