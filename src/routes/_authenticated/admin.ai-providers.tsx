@@ -120,14 +120,14 @@ function AdminProviders() {
           </button>
           <button onClick={runHealthCheck} disabled={healthBusy} className="inline-flex items-center gap-2 rounded-md border border-gold/40 text-gold px-3 py-1.5 text-sm hover:bg-gold/10 disabled:opacity-50">
             {healthBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
-            {ar ? "فحص المزوّدين المفعّلين" : "Check enabled providers"}
+            {ar ? "فحص المزوّدين المؤهلين للتوجيه" : "Check routing-eligible providers"}
           </button>
         </div>
       </div>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "ترتيب الأولوية يحدّد أي مزوّد يُجرَّب أولاً عند الاستدعاء التلقائي (الأقل رقماً = أولى). إذا فشل، ينتقل الجيتواي تلقائياً للمزوّد التالي."
-          : "Priority order defines the auto-fallback chain (lower number = tried first). On failure the gateway cascades to the next provider automatically."}
+          ? "ترتيب الأولوية يحدّد ترتيب المزوّدين المؤهلين للتوجيه فقط (الأقل رقماً = أولى). حالة available ومفتاح صالح لا يكفيان وحدهما؛ يجب أن يسمح نموذج المزوّد وسياسة التكلفة على الخادم بالتوجيه. عند الفشل ينتقل الجيتواي للمزوّد المؤهل التالي."
+          : "Priority order applies only to routing-eligible providers (lower number = tried first). An available status and a key are not sufficient by themselves; the server-side model cost policy must also allow routing. On failure the gateway tries the next eligible provider."}
       </p>
 
       <div className="rounded-xl border border-border/40 bg-card/40 overflow-hidden">
@@ -140,7 +140,7 @@ function AdminProviders() {
               <th className="text-start p-3">{ar ? "النموذج الافتراضي" : "Default Model"}</th>
               <th className="text-start p-3 min-w-[320px]">{ar ? "مفتاح API" : "API Key"}</th>
               <th className="text-start p-3">{ar ? "الحالة الصحية" : "Health"}</th>
-              <th className="text-start p-3">Status</th>
+              <th className="text-start p-3">{ar ? "حالة قاعدة البيانات" : "DB status"}</th>
               <th className="p-3" />
             </tr>
           </thead>
