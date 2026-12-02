@@ -1,0 +1,27 @@
+name: ECS Cloudflare permission verification
+on:
+  push:
+    branches: ['ecs/mp-12/permanent-production-pipeline-20261202']
+    paths: ['.github/workflows/ecs-cloudflare-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing deployment and exact target (read only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test "$CLOUDFLARE_ACCOUNT_ID" = "0f8c907f8e08fc0574ac0d23c1e26a82"
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/career-simulation-preview"
+          get() { curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/$1"; }
+          get deployments | jq -er '.result.deployments[0].versions | select(length==1 and .[0].percentage==100) | .[0].version_id'
+          get versions | jq -e '.success == true and (.result.items | length > 0)'
+          get settings | jq -e '.success == true and ([.result.bindings[].name] | index("SUPABASE_SERVICE_ROLE_KEY") != null and index("SUPABASE_URL") != null and index("SUPABASE_PUBLISHABLE_KEY") != null and index("ASSETS") != null)'
+          echo "Target Worker access and required bindings verified; no deployment or secret values exposed."
