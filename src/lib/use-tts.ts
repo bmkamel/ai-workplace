@@ -85,7 +85,6 @@ export function useTTS(opts?: { language?: "ar" | "en" }) {
             data: {
               text: chunks[i],
               language: opts?.language ?? "ar",
-              persona: "neutral",
             },
           });
           if (cancelRef.current) return;
@@ -108,7 +107,7 @@ export function useTTS(opts?: { language?: "ar" | "en" }) {
         throw e;
       }
     },
-    [synth, stop, opts?.language, opts?.voice],
+    [synth, stop, opts?.language],
   );
 
   useEffect(() => () => stop(), [stop]);
