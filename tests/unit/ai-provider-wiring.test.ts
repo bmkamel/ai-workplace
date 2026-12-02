@@ -15,7 +15,8 @@ describe("AI provider secret wiring", () => {
       OPENROUTER_API_KEY: "first-test-key",
       OPENROUTER_API_KEY1: "second-test-key",
       OPENROUTER_API_KEY2: "third-test-key",
-    })).toEqual(["first-test-key", "second-test-key", "third-test-key"]);
+      OPENROUTER_API_KEY102: "later-test-key",
+    })).toEqual(["first-test-key", "second-test-key", "third-test-key", "later-test-key"]);
   });
 
   it("registers the current Gemini Flash model without assuming free billing", () => {
