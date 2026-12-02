@@ -118,7 +118,6 @@ function InterviewChatPage() {
   const [transcribing, setTranscribing] = useState(false);
   const [ttsOn, setTtsOn] = useState(true);
   const [speaking, setSpeaking] = useState(false);
-  const [countryCode, setCountryCode] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -212,7 +211,7 @@ function InterviewChatPage() {
     const [{ data: iv }, { data: ms }] = await Promise.all([
       supabase
         .from("interviews")
-        .select("*, virtual_companies(countries(code))")
+        .select("*")
         .eq("id", id)
         .maybeSingle(),
       supabase
@@ -222,9 +221,6 @@ function InterviewChatPage() {
         .order("created_at", { ascending: true }),
     ]);
     setInterview(iv as Interview | null);
-    const cc = (iv as { virtual_companies?: { countries?: { code?: string } | null } | null } | null)
-      ?.virtual_companies?.countries?.code;
-    if (cc) setCountryCode(cc);
     setMessages(((ms ?? []) as Msg[]).filter((m) => m.role !== "system"));
     setLoading(false);
   }
@@ -335,7 +331,7 @@ function InterviewChatPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, mode, ttsOn, ar, countryCode, tts]);
+  }, [messages, mode, ttsOn, ar, tts]);
 
   function toggleTts() {
     setTtsOn((v) => {
