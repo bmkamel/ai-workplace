@@ -14,10 +14,11 @@ export type ProviderKeyStatus = {
   baseUrl: string;
 };
 
-async function assertAdmin(context: { supabase: { rpc: (...args: never[]) => unknown }; userId: string }): Promise<void> {
+export async function assertAdmin(context: { supabase: { rpc: (...args: never[]) => unknown }; userId: string }): Promise<void> {
   void context.userId;
-  const rpc = context.supabase.rpc as unknown as (fn: string) => PromiseLike<{ data: unknown }>;
-  const { data: isAdmin } = await rpc("am_i_admin");
+  // Supabase client methods use their receiver; keep the rpc call attached to its client.
+  const client = context.supabase as unknown as { rpc: (fn: string) => PromiseLike<{ data: unknown }> };
+  const { data: isAdmin } = await client.rpc("am_i_admin");
   if (!isAdmin) throw new Error("Forbidden");
 }
 
