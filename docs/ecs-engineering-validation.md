@@ -49,3 +49,16 @@ CI_VERIFIED 3 · ISOLATED_VERIFIED 4 · IN_PROGRESS 14 · UNVERIFIED 115 · ACCE
 4. G4 independent accounting cycle test (trial balance / statements recomputed independently), idempotency keys for retried postings.
 5. G3 live provider/failover/voice tests require provider keys present in the runtime environment.
 Known environment note: `tests/unit/dev-studio-github.test.ts` fails in this container on unmodified main (passes in CI run 46646843568).
+
+---
+# Integration checkpoint ECS-INT-20261202 (branch `ecs/integration-20261201`, after ec555d2)
+New since previous checkpoint:
+- **G1 schema reproducibility:** CI run 46773943545 — storage schema 49/49 (official supabase/storage v1.33.0), repo + staged migrations 89/89, 0 failures; production-only objects captured in `20261130000000_ecs_capture_production_drift.sql`. Residual drift vs production: +9 policies, +2 triggers, −1 index (item diff pending).
+- **G1 deployment identity (P0):** repo `.env`/config pointed builds at non-owned project `rzobfxuqxnqwlkbejtum`; fixed + `prebuild` guard; integration build embeds only `qanvrvgdqmobtegmwzfd`.
+- **G2 isolation:** automated two-user matrix on the reproduced schema — 113 user_id tables, 72 seeded, 0 read/update/delete/anon leaks.
+- **G2/G8 grade integrity (prod, live-verified):** `mp02_0019_grade_integrity_guards` blocks self-awarded task scores/completion and forged performance reviews.
+- **G4:** exact posted-only trial balance + IFRS statements (0018 staged, ledger.ts, hand-computed cycle test); browser aggregation of drafts removed.
+Production changes to date (all reversible): mp02_secdef_execute_hardening, mp02_academy_quiz_answer_column_guard, paypal_settings.enabled=false, mp04_0012_journal_posted_immutability, mp02_0019_grade_integrity_guards.
+Verification on integration HEAD: tsc 0 errors; vitest 249 passed / 1 environment-only failure (dev-studio-github, fails on unmodified main here); production build OK.
+Status counts (traceability): CI_VERIFIED 3 · ISOLATED_VERIFIED 4 · IN_PROGRESS 16 · UNVERIFIED 113 · ACCEPTED 0. Gates G1–G12 OPEN.
+Deploy-gated DB changes (apply before/with the new build): remaining table section of 20261201124319, 0017, 0018, then 0020 after deploy.
