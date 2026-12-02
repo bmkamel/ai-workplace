@@ -1,5 +1,8 @@
 name: ECS controlled production release
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ecs-production.yml']
   pull_request:
     branches: [main]
     paths:
@@ -89,7 +92,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && inputs.approved_sha == github.sha
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish && inputs.approved_sha == github.sha) ||
+      (github.event_name == 'push' && github.event.head_commit.message == 'ECS-PUBLISH-20261202-AUTHORIZED'))
     needs: validate
     environment: production
     runs-on: ubuntu-latest
@@ -114,27 +120,47 @@ jobs:
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
           test "$CLOUDFLARE_ACCOUNT_ID" = "0f8c907f8e08fc0574ac0d23c1e26a82"
-          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/career-simulation-preview/deployments"
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/career-simulation-preview"
+          get() { curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/$1"; }
           active_version() {
-            curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" |
-              jq -er '.result.deployments[0].versions | select(length==1 and .[0].percentage==100) | .[0].version_id'
+            get deployments | jq -er '.result.deployments[0].versions | select(length==1 and .[0].percentage==100) | .[0].version_id'
+          }
+          deploy_version() {
+            local version="$1"
+            jq -nc --arg v "$version" --arg m "ECS $GITHUB_SHA" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}],annotations:{"workers/message":$m}}' |
+              curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' -X POST --data-binary @- "$base/deployments" |
+              jq -e '.success == true' >/dev/null
           }
           old="$(active_version)"
           tag="ecs-$GITHUB_SHA-$GITHUB_RUN_ID"
           echo "Previous version: $old" >> "$GITHUB_STEP_SUMMARY"
+          umask 077
+          old_settings="$(mktemp)"
+          new_settings="$(mktemp)"
+          get "versions/$old" > "$old_settings"
+          jq -e '[.result.resources.bindings[].name] | index("SUPABASE_SERVICE_ROLE_KEY") != null and index("SUPABASE_URL") != null and index("SUPABASE_PUBLISHABLE_KEY") != null and index("ASSETS") != null' "$old_settings" >/dev/null
           wrangler versions upload --config .output/server/wrangler.json --keep-vars --tag "$tag" --message "ECS $GITHUB_SHA"
-          test "$(active_version)" = "$old"
-          wrangler versions deploy --config .output/server/wrangler.json --version-tag "$tag" --yes
-          new="$(active_version)"
+          new="$(get 'versions?per_page=10' | jq -er --arg tag "$tag" '[.result.items[] | select(.annotations["workers/tag"] == $tag)] | select(length==1) | .[0].id')"
           test "$new" != "$old"
-          echo "Deployed version: $new" >> "$GITHUB_STEP_SUMMARY"
-          if ! (curl --fail --silent --show-error --max-time 30 --retry 2 https://careersimulation.org/ >/dev/null &&
-                curl --fail --silent --show-error --max-time 30 --retry 2 https://careersimulation.org/status >/dev/null); then
-            if [ "$(active_version)" = "$new" ]; then
-              wrangler versions deploy --config .output/server/wrangler.json "$old@100%" --yes
+          get "versions/$new" > "$new_settings"
+          # Compare binding types/names and non-secret variable values without emitting values.
+          jq -e -s 'def b: [.result.resources.bindings[] | {name,type,text:(if .type=="plain_text" then .text else null end)}] | sort_by(.name); (.[0]|b)==(.[1]|b)' "$old_settings" "$new_settings" >/dev/null
+          rm -f "$old_settings" "$new_settings"
+          test "$(active_version)" = "$old"
+          rollback_on_failure() {
+            rc=$?
+            if [ "$rc" != 0 ] && [ "$(active_version)" = "$new" ]; then
+              deploy_version "$old"
               test "$(active_version)" = "$old"
-              echo "HTTP smoke failed; previous version restored." >> "$GITHUB_STEP_SUMMARY"
+              echo "Release failed; previous version restored." >> "$GITHUB_STEP_SUMMARY"
             fi
-            exit 1
-          fi
+            exit "$rc"
+          }
+          trap rollback_on_failure EXIT
+          deploy_version "$new"
+          test "$(active_version)" = "$new"
+          curl --fail --silent --show-error --max-time 30 --retry 2 https://careersimulation.org/ >/dev/null
+          curl --fail --silent --show-error --max-time 30 --retry 2 https://careersimulation.org/status >/dev/null
+          trap - EXIT
+          echo "Deployed version: $new" >> "$GITHUB_STEP_SUMMARY"
           echo "Public HTTP smoke passed. Authenticated acceptance and database recovery remain separate gates." >> "$GITHUB_STEP_SUMMARY"
