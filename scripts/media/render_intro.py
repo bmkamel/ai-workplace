@@ -73,7 +73,7 @@ def background():
 BG=background()
 def slide(scene,i,ar):
     en_label,en_title,en_desc,en_items,ar_label,ar_title,ar_desc,ar_items,kind=scene
-    label,title,desc,items=(ar_label,ar_title,ar_desc,ar_items) if ar else (en_label,en_title,en_desc,en_items)
+    label,title,desc,items=(ar_label.split(" / ",1)[1],ar_title,ar_desc,ar_items) if ar else (en_label,en_title,en_desc,en_items)
     im=BG.copy();d=ImageDraw.Draw(im)
     for x in range(40,W,48):d.line((x,106,x,618),fill=(15,32,51),width=1)
     for y in range(106,619,48):d.line((40,y,1240,y),fill=(15,32,51),width=1)
