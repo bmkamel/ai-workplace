@@ -38,7 +38,7 @@ export function chunkText(text: string, maxChars = 600): string[] {
 export type TTSState = "idle" | "loading" | "playing" | "paused";
 
 /** Reusable TTS hook — handles chunked sequential playback with pause/stop. */
-export function useTTS(opts?: { language?: "ar" | "en"; voice?: string }) {
+export function useTTS(opts?: { language?: "ar" | "en" }) {
   const synth = useServerFn(synthesizeSpeech);
   const [state, setState] = useState<TTSState>("idle");
   const [progress, setProgress] = useState({ idx: 0, total: 0 });
@@ -85,7 +85,6 @@ export function useTTS(opts?: { language?: "ar" | "en"; voice?: string }) {
             data: {
               text: chunks[i],
               language: opts?.language ?? "ar",
-              voice: (opts?.voice as never) ?? "coral",
               persona: "neutral",
             },
           });
