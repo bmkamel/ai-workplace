@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache } from "./ai-gateway.server";
+import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache, discoverProviderApiKeys, providerEnvironmentKey } from "./ai-gateway.server";
 import { z } from "zod";
 
 export type ProviderKeyStatus = {
@@ -26,19 +26,32 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ProviderKeyStatus[]> => {
     await assertAdmin(context);
-    return Object.entries(PROVIDER_DEFAULTS).map(([code, cfg]) => {
-      const inEnv = cfg.envKey ? Boolean(process.env[cfg.envKey]) : false;
-      const configured = !cfg.envKey || inEnv;
-      const source: "env" | "db" | "none" = inEnv ? "env" : "none";
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: providers, error } = await supabaseAdmin
+      .from("ai_providers")
+      .select("code,base_url,default_model,config")
+      .order("priority", { ascending: true });
+    if (error) throw new Error("Could not load AI provider configuration");
+
+    return (providers ?? []).map((row) => {
+      const known = PROVIDER_DEFAULTS[row.code];
+      const config = (row.config ?? {}) as Record<string, unknown>;
+      const defaultModel = row.default_model || known?.model || "";
+      const envKey = providerEnvironmentKey(row.code, config) ?? null;
+      const inEnv = envKey ? discoverProviderApiKeys(envKey).length > 0 : false;
+      const configured = envKey ? inEnv : true;
+      const freeModels = Array.isArray(config.free_models) ? config.free_models : [];
+      const free = (row.code === "openrouter" && defaultModel === "openrouter/free") ||
+        (config.cost_policy === "free-only" && freeModels.includes(defaultModel));
       return {
-        code,
-        envKey: cfg.envKey ?? null,
+        code: row.code,
+        envKey,
         configured,
-        source,
-        free: Boolean(cfg.free),
-        signupUrl: cfg.signupUrl ?? null,
-        defaultModel: cfg.model,
-        baseUrl: cfg.url,
+        source: inEnv ? "env" as const : "none" as const,
+        free,
+        signupUrl: known?.signupUrl ?? null,
+        defaultModel,
+        baseUrl: known?.url ?? row.base_url ?? "",
       };
     });
   });
