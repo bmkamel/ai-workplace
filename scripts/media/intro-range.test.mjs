@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { serveIntro } from "./intro-range.mjs";
+const bytes=Uint8Array.from({length:100},(_,i)=>i);
+const assets={fetch:async()=>new Response(bytes,{headers:{"content-type":"video/mp4","content-length":"100",etag:'"v1"'}})};
+const url="https://careersimulation.org/media/career-intro-en.mp4";
+const request=(headers={},method="GET")=>new Request(url,{method,headers});
+test("full playback and HEAD",async()=>{const r=await serveIntro(request(),assets);assert.equal(r.status,200);assert.equal(r.headers.get("accept-ranges"),"bytes");assert.equal((await r.arrayBuffer()).byteLength,100);const h=await serveIntro(request({},"HEAD"),assets);assert.equal(h.headers.get("content-length"),"100");assert.equal((await h.arrayBuffer()).byteLength,0)});
+test("initial mobile probe, seek and suffix",async()=>{for(const [range,start,end] of [["bytes=0-1",0,1],["bytes=30-",30,99],["bytes=-5",95,99],["bytes=98-500",98,99]]){const r=await serveIntro(request({Range:range}),assets);assert.equal(r.status,206);assert.equal(r.headers.get("content-range"),"bytes "+start+"-"+end+"/100");assert.deepEqual(new Uint8Array(await r.arrayBuffer()),bytes.slice(start,end+1))}});
+test("invalid and stale If-Range",async()=>{for(const range of ["bytes=100-","bytes=9-2","bytes=-0","bytes=1-3,5-7"]){const r=await serveIntro(request({Range:range}),assets);assert.equal(r.status,416);assert.equal(r.headers.get("content-range"),"bytes */100")}assert.equal((await serveIntro(request({Range:"bytes=0-1","If-Range":'"old"'}),assets)).status,200)});
+test("strict scope, bad asset and method",async()=>{assert.equal(await serveIntro(new Request("https://careersimulation.org/"),assets),null);assert.equal((await serveIntro(request({},"POST"),assets)).status,405);assert.equal((await serveIntro(request(),{fetch:async()=>new Response("<html>")})).status,404)});
