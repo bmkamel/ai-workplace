@@ -1,0 +1,20 @@
+name: ECS production transport preflight
+on:
+  push:
+    branches: ['ecs/mp-12/release-candidate-20261202']
+    paths: ['.github/workflows/ecs-production-transport-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check existing Cloudflare deployment credentials without disclosure
+        env:
+          CF_STANDARD: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ALTERNATE: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -n "$CF_STANDARD" ]; then echo "CLOUDFLARE_API_TOKEN configured"; else echo "CLOUDFLARE_API_TOKEN missing"; fi
+          if [ -n "$CF_ALTERNATE" ]; then echo "CF_API_TOKEN configured"; else echo "CF_API_TOKEN missing"; fi
+          if [ -z "$CF_STANDARD" ] && [ -z "$CF_ALTERNATE" ]; then exit 1; fi
