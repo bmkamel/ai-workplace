@@ -96,8 +96,6 @@ export const generateContentDraft = createServerFn({ method: "POST" })
       .join("\n");
 
     const { data: parsed } = await aiJSON<Partial<GeneratedDraft>>({
-      provider: "lovable",
-      model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: sys },
         { role: "user", content: user },
