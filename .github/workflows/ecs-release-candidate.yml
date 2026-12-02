@@ -1,0 +1,66 @@
+name: ECS release candidate validation
+on:
+  push:
+    branches: ['ecs/mp-12/release-candidate-20261202']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1d940d6bb3deff1d0426f7c059590d83ed1ec14c
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Frozen dependencies
+        run: bun install --frozen-lockfile
+      - name: Validate source and target
+        run: |
+          test "$(git rev-parse HEAD)" = "1d940d6bb3deff1d0426f7c059590d83ed1ec14c"
+          node scripts/release/verify-supabase-target.mjs
+          node validation/mp01/check-independence.mjs
+          node validation/mp02/check-security-boundaries.mjs
+          bunx tsc --noEmit
+      - name: Unit tests with isolated environment and blocked egress
+        run: |
+          set -euo pipefail
+          cp .env /tmp/ecs-release.env
+          sudo iptables-save >/tmp/ecs-release.iptables
+          trap 'sudo iptables-restore </tmp/ecs-release.iptables; cp /tmp/ecs-release.env .env' EXIT
+          cat > .env <<'EOF'
+          SUPABASE_URL=http://127.0.0.1:54321
+          VITE_SUPABASE_URL=http://127.0.0.1:54321
+          SUPABASE_PUBLISHABLE_KEY=synthetic_publishable_key_for_isolated_ci
+          VITE_SUPABASE_PUBLISHABLE_KEY=synthetic_publishable_key_for_isolated_ci
+          EOF
+          sudo iptables -F OUTPUT
+          sudo iptables -P OUTPUT DROP
+          sudo iptables -A OUTPUT -o lo -j ACCEPT
+          bun run test:unit
+      - name: Build release artifact (no deployment)
+        env:
+          NITRO_PRESET: cloudflare_module
+        run: |
+          node scripts/release/verify-supabase-target.mjs
+          bun run build
+          test -s .output/server/wrangler.json
+          mkdir -p release-evidence
+          git rev-parse HEAD > release-evidence/source-sha.txt
+          find .output -type f -print0 | sort -z | xargs -0 sha256sum > release-evidence/artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecs-release-candidate-1d940d6b
+          path: |
+            .output/**
+            release-evidence/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
