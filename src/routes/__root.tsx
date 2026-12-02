@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -191,20 +192,28 @@ function RootComponent() {
     };
   }, [router, queryClient]);
 
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isWorkspaceOffice = /^\/workspace\/[^/]+$/.test(pathname);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <ThemeProvider>
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <main className="flex-1">
-              <PageGate>
-                <Outlet />
-              </PageGate>
-            </main>
-
-            <SiteFooter />
-          </div>
+          {isWorkspaceOffice ? (
+            <PageGate>
+              <Outlet />
+            </PageGate>
+          ) : (
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main className="flex-1">
+                <PageGate>
+                  <Outlet />
+                </PageGate>
+              </main>
+              <SiteFooter />
+            </div>
+          )}
           <Toaster />
           <PreviewModeBanner />
           <DiagOverlay />

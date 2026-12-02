@@ -37,9 +37,9 @@ function Num({ label, value, onChange }: { label: string; value: number; onChang
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
-    <section className="rounded-xl border border-gold/20 bg-card/40 p-5">
+    <section id={id} className="rounded-xl border border-gold/20 bg-card/40 p-5 scroll-mt-6">
       <h2 className="font-display text-xl text-cream mb-4">{title}</h2>
       {children}
     </section>
@@ -72,9 +72,20 @@ function ToolsPage() {
         <h1 className="font-display text-3xl md:text-4xl text-cream mt-2">
           {ar ? "حاسبات محاسبية مجانية بدون تسجيل" : "Free accounting calculators — no sign-up"}
         </h1>
+        <nav className="mt-4 flex flex-wrap gap-2">
+          <a href="#depreciation" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "الإهلاك" : "Depreciation"}
+          </a>
+          <a href="#vat" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "ضريبة القيمة المضافة" : "VAT"}
+          </a>
+          <a href="#loan" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "القروض" : "Loans"}
+          </a>
+        </nav>
       </div>
 
-      <Card title={ar ? "جدول الإهلاك" : "Depreciation schedule"}>
+      <Card title={ar ? "جدول الإهلاك" : "Depreciation schedule"} id="depreciation">
         <div className="grid gap-3 md:grid-cols-4">
           <Num label={ar ? "التكلفة" : "Cost"} value={cost} onChange={setCost} />
           <Num label={ar ? "القيمة المتبقية" : "Residual value"} value={res} onChange={setRes} />
@@ -106,7 +117,7 @@ function ToolsPage() {
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card title={ar ? "ضريبة القيمة المضافة" : "VAT calculator"}>
+        <Card title={ar ? "ضريبة القيمة المضافة" : "VAT calculator"} id="vat">
           <div className="grid gap-3 grid-cols-2">
             <Num label={ar ? "المبلغ" : "Amount"} value={amt} onChange={setAmt} />
             <Num label={ar ? "النسبة %" : "Rate %"} value={rate} onChange={setRate} />
@@ -124,7 +135,7 @@ function ToolsPage() {
             <div className="flex justify-between text-gold"><dt>{ar ? "الإجمالي" : "Gross"}</dt><dd>{fmt(v.gross)}</dd></div>
           </dl>
         </Card>
-        <Card title={ar ? "قسط القرض" : "Loan payment"}>
+        <Card title={ar ? "قسط القرض" : "Loan payment"} id="loan">
           <div className="grid gap-3 grid-cols-3">
             <Num label={ar ? "المبلغ" : "Principal"} value={pr} onChange={setPr} />
             <Num label={ar ? "الفائدة السنوية %" : "Annual rate %"} value={ir} onChange={setIr} />
