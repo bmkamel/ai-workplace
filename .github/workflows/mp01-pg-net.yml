@@ -1,7 +1,7 @@
 name: MP-01 pg_net restore dependency
+# SUPERSEDED by mp01-restore-pg17.yml (official supabase/postgres 17.6.1.127 image ships pg_net).
+# Kept manual-only for history; it no longer runs on pull requests.
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

@@ -22,9 +22,13 @@ const EXT_BY_MIME: Record<string, string> = {
 export const transcribeAudio = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => Input.parse(i))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const key = process.env.OPENAI_API_KEY;
     if (!key) throw new Error("Transcription is not configured on the server.");
+
+    // Voice calls consume the same atomic user/global AI budget as text calls.
+    const { reserveAiCall } = await import("@/lib/ai-gateway.server");
+    await reserveAiCall((context as { userId?: string }).userId ?? null);
 
     const baseMime = data.mime.split(";")[0].trim().toLowerCase();
     const ext = EXT_BY_MIME[baseMime] ?? "webm";

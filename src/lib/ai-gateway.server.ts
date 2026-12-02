@@ -236,29 +236,41 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
 /** Degraded-mode counters (per server instance) used only when ai_usage_daily is unreachable. */
 const degradedUsage = new Map<string, number>();
 
-async function checkAndIncrementUsage(userId: string): Promise<void> {
-  const { checkDailyUsage, resolveDailyLimit } = await import("./ai-usage");
+/** Reserve one AI call (text, speech or transcription) against the user and global daily budgets. */
+export async function reserveAiCall(userId: string | null): Promise<void> {
+  return checkAndIncrementUsage(userId);
+}
+
+async function checkAndIncrementUsage(userId: string | null): Promise<void> {
+  const { checkDailyUsage, resolveDailyLimit, DEFAULT_GLOBAL_DAILY_CALL_LIMIT } = await import("./ai-usage");
   const limit = resolveDailyLimit(process.env.AI_DAILY_CALL_LIMIT);
+  const globalLimit = resolveDailyLimit(process.env.AI_GLOBAL_DAILY_CALL_LIMIT, DEFAULT_GLOBAL_DAILY_CALL_LIMIT);
   const store = {
-    async read(uid: string, day: string) {
+    // Atomic DB reservation (db/proposed/0017): no read-then-write race under concurrency.
+    async reserve(uid: string | null, userLimit: number, globalCap: number) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data, error } = await supabaseAdmin.from("ai_usage_daily").select("call_count").eq("user_id", uid).eq("day", day).maybeSingle();
-      if (error) throw new Error("usage counter unavailable");
-      return (data as { call_count?: number } | null)?.call_count ?? 0;
-    },
-    async write(uid: string, day: string, count: number) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error } = await supabaseAdmin.from("ai_usage_daily")
-        .upsert({ user_id: uid, day, call_count: count, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
-      if (error) throw new Error("usage counter unavailable");
+      const rpc = (supabaseAdmin as unknown as {
+        rpc: (fn: string, p: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
+      }).rpc.bind(supabaseAdmin);
+      const { data, error } = await rpc("ai_reserve_call", { p_user: uid, p_user_limit: userLimit, p_global_limit: globalCap });
+      const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+      if (error || !row) throw new Error("usage counter unavailable");
+      return {
+        allowed: row.allowed === true,
+        reason: (row.reason as "user_limit" | "global_limit" | null) ?? null,
+        userCount: (row.user_count as number | null) ?? null,
+        globalCount: (row.global_count as number | null) ?? null,
+      };
     },
   };
-  const decision = await checkDailyUsage(store, userId, limit, degradedUsage);
+  const decision = await checkDailyUsage(store, userId, limit, degradedUsage, new Date(), globalLimit);
   if (decision.mode === "degraded") console.warn("AI usage counter degraded; in-memory cap applied");
   if (!decision.allowed) {
     throw new AIGatewayError({
       code: "rate_limited",
-      message: `Daily AI limit reached (${decision.limit}/day)`,
+      message: decision.reason === "global_limit"
+        ? "Platform AI capacity for today is used up; please try again tomorrow"
+        : `Daily AI limit reached (${decision.limit}/day)`,
       provider: "bmk-guard",
       status: 429,
     });
@@ -272,7 +284,7 @@ async function checkAndIncrementUsage(userId: string): Promise<void> {
  */
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
-  if (opts.userId) await checkAndIncrementUsage(opts.userId);
+  await checkAndIncrementUsage(opts.userId ?? null);
 
   // Explicit provider — no fallback
   if (opts.provider) {

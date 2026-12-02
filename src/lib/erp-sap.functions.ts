@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { fromCents, postDocument, postJournal, taxCents, toCents } from "@/lib/journal-posting";
 
 // Vendor master (XK01)
 export const createVendor = createServerFn({ method: "POST" })
@@ -89,33 +90,18 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const net = data.lines.reduce((s, l) => s + l.amount, 0);
-    const tax = data.lines.reduce((s, l) => s + l.amount * (l.tax_rate / 100), 0);
-    const gross = net + tax;
-
-    // Find AP and VAT accounts
-    const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "2100"]);
-    const ap = accounts?.find((a) => a.code === "2010");
-    const vat = accounts?.find((a) => a.code === "2100");
-    if (!ap) throw new Error("Account 2010 (AP) missing — seed Chart of Accounts first");
-
-    // Create JE
-    const { data: entry, error: eJE } = await supabase.from("erp_journal_entries").insert({
-      user_id: userId, entry_date: data.posting_date, description: `FB60 Vendor Invoice ${data.reference ?? ""}`.trim(),
-      status: "posted", total_amount: gross, posted_at: new Date().toISOString(),
-    }).select().single();
-    if (eJE || !entry) throw new Error(eJE?.message ?? "JE failed");
-
-    // Lines: Dr Expense (each line), Dr VAT, Cr AP
-    const jeLines: Array<{ entry_id: string; account_id: string; debit: number; credit: number; line_description: string | null; position: number }> = [];
-    let pos = 0;
-    for (const l of data.lines) {
-      jeLines.push({ entry_id: entry.id, account_id: l.gl_account_id, debit: l.amount, credit: 0, line_description: l.description ?? null, position: pos++ });
-    }
-    if (tax > 0 && vat) jeLines.push({ entry_id: entry.id, account_id: vat.id, debit: tax, credit: 0, line_description: "Input VAT", position: pos++ });
-    jeLines.push({ entry_id: entry.id, account_id: ap.id, debit: 0, credit: gross, line_description: "Accounts Payable", position: pos++ });
-    const { error: eL } = await supabase.from("erp_journal_lines").insert(jeLines);
-    if (eL) throw new Error(eL.message);
+    // Cent-exact per-line tax, posted atomically: Dr Expense lines + Dr Input VAT (1150), Cr AP (2010).
+    const lineTaxCents = data.lines.map((l) => taxCents(toCents(l.amount), l.tax_rate));
+    const je = await postDocument(supabase, userId, {
+      kind: "purchase",
+      entry_date: data.posting_date,
+      description: `FB60 Vendor Invoice ${data.reference ?? ""}`.trim(),
+      baseLines: data.lines.map((l) => ({ account_id: l.gl_account_id, amount: l.amount, description: l.description ?? null })),
+      tax: fromCents(lineTaxCents.reduce((s, c) => s + c, 0)),
+    });
+    const net = je.net;
+    const tax = je.tax;
+    const gross = je.gross;
 
     // Doc number
     const { count } = await supabase.from("erp_vendor_invoices").select("*", { count: "exact", head: true }).eq("user_id", userId);
@@ -123,7 +109,7 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     const { data: inv, error: eI } = await supabase.from("erp_vendor_invoices").insert({
       user_id: userId, doc_number, vendor_id: data.vendor_id, po_id: data.po_id ?? null,
       invoice_date: data.invoice_date, posting_date: data.posting_date, reference: data.reference ?? null,
-      net_amount: net, tax_amount: tax, gross_amount: gross, journal_entry_id: entry.id,
+      net_amount: net, tax_amount: tax, gross_amount: gross, journal_entry_id: je.id,
     }).select().single();
     if (eI || !inv) throw new Error(eI?.message ?? "Invoice failed");
     await supabase.from("erp_vi_lines").insert(data.lines.map((l, i) => ({
@@ -132,7 +118,7 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     })));
     await (await import("@/lib/points.server")).awardPoints(userId, 20, `Posted FB60 ${doc_number}`);
 
-    return { doc_number, journal_entry_id: entry.id, gross };
+    return { doc_number, journal_entry_id: je.id, gross };
   });
 
 // Customer Invoice (FB70): Dr AR, Cr Revenue, Cr VAT
@@ -149,32 +135,23 @@ export const postCustomerInvoice = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const tax = data.net_amount * (data.tax_rate / 100);
-    const gross = data.net_amount + tax;
-    const { data: accs } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["1100", "2100"]);
-    const ar = accs?.find((a) => a.code === "1100");
-    const vat = accs?.find((a) => a.code === "2100");
-    if (!ar) throw new Error("Account 1100 (AR) missing");
-
-    const { data: entry } = await supabase.from("erp_journal_entries").insert({
-      user_id: userId, entry_date: data.posting_date, description: `FB70 Customer Invoice ${data.description ?? ""}`.trim(),
-      status: "posted", total_amount: gross, posted_at: new Date().toISOString(),
-    }).select().single();
-    if (!entry) throw new Error("JE failed");
-
-    const lines: Array<{ entry_id: string; account_id: string; debit: number; credit: number; line_description: string | null; position: number }> = [
-      { entry_id: entry.id, account_id: ar.id, debit: gross, credit: 0, line_description: "AR", position: 0 },
-      { entry_id: entry.id, account_id: data.revenue_account_id, debit: 0, credit: data.net_amount, line_description: data.description ?? "Revenue", position: 1 },
-    ];
-    if (tax > 0 && vat) lines.push({ entry_id: entry.id, account_id: vat.id, debit: 0, credit: tax, line_description: "Output VAT", position: 2 });
-    await supabase.from("erp_journal_lines").insert(lines);
+    const netCents = toCents(data.net_amount);
+    const je = await postDocument(supabase, userId, {
+      kind: "sale",
+      entry_date: data.posting_date,
+      description: `FB70 Customer Invoice ${data.description ?? ""}`.trim(),
+      baseLines: [{ account_id: data.revenue_account_id, amount: data.net_amount, description: data.description ?? "Revenue" }],
+      tax: fromCents(taxCents(netCents, data.tax_rate)),
+    });
+    const tax = je.tax;
+    const gross = je.gross;
 
     const { count } = await supabase.from("erp_customer_invoices").select("*", { count: "exact", head: true }).eq("user_id", userId);
     const doc_number = `90${String((count ?? 0) + 1).padStart(8, "0")}`;
     await supabase.from("erp_customer_invoices").insert({
       user_id: userId, doc_number, customer_id: data.customer_id,
       invoice_date: data.invoice_date, posting_date: data.posting_date,
-      net_amount: data.net_amount, tax_amount: tax, gross_amount: gross, journal_entry_id: entry.id,
+      net_amount: data.net_amount, tax_amount: tax, gross_amount: gross, journal_entry_id: je.id,
     });
     await (await import("@/lib/points.server")).awardPoints(userId, 20, `Posted FB70 ${doc_number}`);
     return { doc_number, gross };
@@ -194,20 +171,19 @@ export const postGoodsReceipt = createServerFn({ method: "POST" })
     const inv = accs?.find((a) => a.code === "1200");
     const ap = accs?.find((a) => a.code === "2010");
     if (!inv || !ap) throw new Error("Inventory/AP accounts missing");
-    const { data: entry } = await supabase.from("erp_journal_entries").insert({
-      user_id: userId, entry_date: data.receipt_date, description: "MIGO Goods Receipt",
-      status: "posted", total_amount: data.amount, posted_at: new Date().toISOString(),
-    }).select().single();
-    if (!entry) throw new Error("JE failed");
-    await supabase.from("erp_journal_lines").insert([
-      { entry_id: entry.id, account_id: inv.id, debit: data.amount, credit: 0, line_description: "Inventory In", position: 0 },
-      { entry_id: entry.id, account_id: ap.id, debit: 0, credit: data.amount, line_description: "GR/IR Clearing", position: 1 },
-    ]);
+    const je = await postJournal(supabase, {
+      entry_date: data.receipt_date,
+      description: "MIGO Goods Receipt",
+      lines: [
+        { account_id: inv.id, debit: data.amount, credit: 0, line_description: "Inventory In" },
+        { account_id: ap.id, debit: 0, credit: data.amount, line_description: "GR/IR Clearing" },
+      ],
+    });
     const { count } = await supabase.from("erp_goods_receipts").select("*", { count: "exact", head: true }).eq("user_id", userId);
     const gr_number = `50${String((count ?? 0) + 1).padStart(8, "0")}`;
     await supabase.from("erp_goods_receipts").insert({
       user_id: userId, gr_number, po_id: data.po_id, receipt_date: data.receipt_date,
-      total_amount: data.amount, journal_entry_id: entry.id,
+      total_amount: data.amount, journal_entry_id: je.id,
     });
     await (await import("@/lib/points.server")).awardPoints(userId, 15, `Posted MIGO ${gr_number}`);
     return { gr_number };

@@ -2,15 +2,15 @@ id	name	owner	gate	status	evidence	commit_pr
 ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	CI_VERIFIED	docs/ecs-evidence/ECS-INT-20261201-lovable-independence.md; CI run 46646843568	PR #7
 ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	CI_VERIFIED	docs/ecs-evidence/ECS-INT-20261130-source-integration.md; CI run 46646843568	PR #7
 ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	IN_PROGRESS	deny-egress CI browser runtime verified; persistent test deployment not yet provisioned	PR #7
-ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	ISOLATED_VERIFIED	PostgreSQL 18.7 isolated restore rc=0; Vault 0.3.1; migration content reconciliation 82/82; Storage binary recovery still open	PR #7
+ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	ISOLATED_VERIFIED	PostgreSQL 18.7 isolated restore rc=0; Vault 0.3.1; migration content reconciliation 82/82; Storage binary recovery still open; docs/ecs-evidence/ECS-INT-20261201-pg17-restore-env.md (PG17 Supabase image, network=none, pg_net egress blocked; CI run 46768135311); operator restore of private backup pending; ECS-INT-20261202-db-integrity: schema reproducible from repo (89/89 migrations incl. captured prod drift, CI run 46773725745)	PR #7; branch ecs/mp-01/pg17-restore-20261201 d2da896,050d283; branch ecs/mp-01-02/schema-replay-rls-20261202 9364df2
 ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	CI_VERIFIED	CI run 46646843568; release manifest + artifact digest; deployment/rollback gate open	PR #7
 ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	IN_PROGRESS	/status browser smoke passed in isolated CI; operational health semantics/monitoring not yet accepted	PR #7
 ECS-S02-01	حماية الكود والخوارزميات	02	G2	IN_PROGRESS	SBOM/asset inventory pipeline and source security gates; broader code/IP review open	PR #7
-ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	ISOLATED_VERIFIED	server-only secret source changes; zero non-empty DB plaintext keys; formal hardening migration tested isolated	PR #7
+ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	ISOLATED_VERIFIED	server-only secret source changes; zero non-empty DB plaintext keys; formal hardening migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod secret-table revoke pending main deploy)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	IN_PROGRESS	Lovable AI runtime removed and server secret boundary enforced; prompt-injection/instruction-isolation tests remain	PR #7
-ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ISOLATED_VERIFIED	docs/ecs-evidence/ECS-SEC-20261201-isolated-rls.md	PR #7
-ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain	PR #7
-ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated	PR #7
+ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ISOLATED_VERIFIED	docs/ecs-evidence/ECS-SEC-20261201-isolated-rls.md; automated two-user RLS matrix on reproduced schema: 113 tables, 72 seeded, 0 read/update/delete/anon leaks (CI run 46773725745)	PR #7; branch ecs/mp-01-02/schema-replay-rls-20261202
+ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod answer-key column guard applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
+ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod RPC EXECUTE hardening applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	IN_PROGRESS	CycloneDX SBOM + deterministic asset registry pipeline; rights review remains	PR #7
 ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
 ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
@@ -22,9 +22,9 @@ ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVER
 ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
 ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
 ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
-ECS-S03-10	إدارة التكاليف والحصص	03	G3	UNVERIFIED		
-ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	UNVERIFIED		
-ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	UNVERIFIED		
+ECS-S03-10	إدارة التكاليف والحصص	03	G3	IN_PROGRESS	docs/ecs-evidence/ECS-AI-20261201-atomic-usage.md (1000 concurrent/limit 200 -> 200 allowed, isolated PG; global budget); cost measurement open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
+ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	IN_PROGRESS	TTS/STT now reserve AI budget (ECS-AI-20261201-atomic-usage); live voice tests open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
+ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	IN_PROGRESS	docs/ecs-evidence/ECS-ACC-20261201-unified-posting.md (0012 immutability applied+live-verified in prod; unified atomic posting engine); independent cycle verification open	branch ecs/mp-04/atomic-posting-20261201 575d381; prod migration mp04_0012_journal_posted_immutability
 ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
 ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
 ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
@@ -32,11 +32,11 @@ ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED
 ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
 ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
 ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	UNVERIFIED		
-ECS-S04-10	القوائم المالية والإقفال	04	G4	UNVERIFIED		
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	UNVERIFIED		
-ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	UNVERIFIED		
-ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	UNVERIFIED		
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050 instead of 2100 loans; integer-cent tax (ECS-ACC-20261201-unified-posting); multi-currency open	branch ecs/mp-04/atomic-posting-20261201 575d381
+ECS-S04-10	القوائم المالية والإقفال	04	G4	IN_PROGRESS	exact posted-only trial balance + IFRS statements (db/proposed/0018, ledger.ts, hand-computed cycle test) — ECS-INT-20261202-db-integrity	branch ecs/mp-01-02/schema-replay-rls-20261202 7a4ffe3
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger live in prod (ECS-ACC-20261201-unified-posting)	prod migration mp04_0012_journal_posted_immutability
+ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	IN_PROGRESS	SAP FB60/FB70/MIGO, Oracle, Dynamics postings atomic + correct accounts (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
+ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	IN_PROGRESS	Odoo/QuickBooks/NetSuite/Workday postings atomic; AR no longer posted to Inventory (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
 ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
 ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
@@ -81,7 +81,7 @@ ECS-S08-01	تحليل السيرة الذاتية	05	G8	UNVERIFIED
 ECS-S08-02	المقابلات الوظيفية الذكية	05	G8	UNVERIFIED		
 ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNVERIFIED		
 ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
-ECS-S08-05	تقييم الأداء المستمر	05	G8	UNVERIFIED		
+ECS-S08-05	تقييم الأداء المستمر	05	G8	IN_PROGRESS	performance_reviews/work_tasks self-award blocked in prod (ECS-SEC-20261202-grade-integrity, live-verified)	prod migration mp02_0019_grade_integrity_guards; branch ecs/mp-02-08/grade-integrity-20261202
 ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
 ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
 ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
@@ -114,7 +114,7 @@ ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED
 ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	UNVERIFIED		
 ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	UNVERIFIED		
 ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	UNVERIFIED		
-ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	UNVERIFIED		
+ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	IN_PROGRESS	prod paypal_settings.enabled=false (live env kept, existing subscription unaffected); docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md	prod data change 2026-12-01
 ECS-S11-06	تحسين SEO	02	G11	UNVERIFIED		
 ECS-S11-07	برنامج الإحالات والدعوات	02	G11	UNVERIFIED		
 ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	UNVERIFIED		

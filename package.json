@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "prebuild": "node scripts/release/verify-supabase-target.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.0",

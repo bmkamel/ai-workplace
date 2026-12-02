@@ -1,0 +1,95 @@
+name: MP-12 DB integrity (migration replay + cross-tenant RLS)
+
+# Rebuilds the schema from supabase/migrations on the production-matching Supabase image with
+# --network none, fingerprints it against production reference values, and runs the automated
+# two-user cross-tenant RLS matrix (synthetic users only). No production data or secrets.
+
+on:
+  push:
+    branches: ['ecs/**']
+    paths:
+      - 'supabase/migrations/**'
+      - 'db/proposed/**'
+      - 'tests/db/rls_cross_tenant_matrix.sql'
+      - 'scripts/recovery/**'
+      - '.github/workflows/mp12-db-integrity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PG_IMAGE: supabase/postgres:17.6.1.127
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Start isolated database
+        run: |
+          docker pull -q "$PG_IMAGE"
+          bash scripts/recovery/start-isolated.sh ecs-db
+
+      - name: Fetch official Supabase storage schema migrations (pinned)
+        run: |
+          git clone --quiet --depth 1 --branch v1.33.0 https://github.com/supabase/storage.git /tmp/storage || \
+            git clone --quiet --depth 1 https://github.com/supabase/storage.git /tmp/storage
+          git -C /tmp/storage rev-parse HEAD | tee out-storage-commit.txt
+
+      - name: Prepare platform schemas (pg_cron disabled jobs, official storage schema)
+        run: |
+          mkdir -p out
+          ECS_OUT=out bash scripts/recovery/prepare-platform-schemas.sh ecs-db /tmp/storage | tee out/platform.txt
+          grep '^FAIL' out/storage-migrations.txt || true
+
+      - name: Replay repository migrations (+ staged proposals applied in production)
+        run: |
+          mkdir -p out
+          ECS_OUT=out bash scripts/recovery/replay-migrations.sh ecs-db \
+            db/proposed/0012_journal_posted_immutability.sql \
+            db/proposed/0016_academy_quiz_answer_column_guard.sql \
+            db/proposed/0017_ai_atomic_usage_reservation.sql \
+            db/proposed/0018_erp_trial_balance.sql \
+            db/proposed/0019_grade_integrity_guards.sql
+          grep '^FAIL' out/migrations.txt || true
+
+      - name: Schema fingerprint
+        run: |
+          docker exec -i ecs-db psql -U supabase_admin -d postgres -At < scripts/recovery/schema-fingerprint.sql | tee out/fingerprint.txt
+          docker exec -i ecs-db psql -U supabase_admin -d postgres -At < scripts/recovery/object-inventory.sql > out/object-inventory.txt
+          wc -l out/object-inventory.txt
+          {
+            echo 'reference_prod_2026-12-01|public_tables=191 public_policies=308 public_functions=143 public_triggers=74 public_indexes=327 public_enums=4 tables_with_user_id=113'
+          } >> out/fingerprint.txt
+
+      - name: Cross-tenant RLS matrix
+        run: |
+          docker exec -i ecs-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < tests/db/rls_cross_tenant_matrix.sql | tee out/rls-matrix.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Platform'; echo '```'; cat out/platform.txt out-storage-commit.txt 2>/dev/null; echo '```'
+            echo '### Migration replay'; echo '```'; grep -E '^(migrations_|FAIL)' out/migrations.txt || true; echo '```'
+            echo '### Fingerprint'; echo '```'; cat out/fingerprint.txt 2>/dev/null; echo '```'
+            echo '### RLS matrix summary'; echo '```'; grep -E '\|' out/rls-matrix.txt | grep -E '^ ?(tables_with_user_id|seeded|write_leak|cross_user_read|anon_read)' || true; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecs-db-integrity
+          path: out/**
+          retention-days: 14
+
+      - name: Gate — no cross-tenant write leaks
+        run: |
+          leaks=$(grep -oE 'write_leaks\|[0-9]+' out/rls-matrix.txt | cut -d'|' -f2)
+          echo "write_leaks=$leaks"
+          test "$leaks" = "0"
