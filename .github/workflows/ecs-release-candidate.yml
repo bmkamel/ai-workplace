@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1d940d6bb3deff1d0426f7c059590d83ed1ec14c
+          ref: aedfb62f46c849042b78e6ae204ef902475034ec
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -24,7 +24,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Validate source and target
         run: |
-          test "$(git rev-parse HEAD)" = "1d940d6bb3deff1d0426f7c059590d83ed1ec14c"
+          test "$(git rev-parse HEAD)" = "aedfb62f46c849042b78e6ae204ef902475034ec"
           node scripts/release/verify-supabase-target.mjs
           node validation/mp01/check-independence.mjs
           node validation/mp02/check-security-boundaries.mjs
@@ -57,7 +57,7 @@ jobs:
           find .output -type f -print0 | sort -z | xargs -0 sha256sum > release-evidence/artifact-sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ecs-release-candidate-1d940d6b
+          name: ecs-release-candidate-aedfb62f
           path: |
             .output/**
             release-evidence/**
