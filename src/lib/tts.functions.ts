@@ -30,31 +30,32 @@ type ElevenLabsSubscription = {
   max_credit_limit_extension?: number | "unlimited" | null;
 };
 
-async function assertFreeTier(apiKeys: string[]): Promise<void> {
-  for (let index = 0; index < apiKeys.length; index++) {
+async function freeOnlyApiKeys(apiKeys: string[]): Promise<string[]> {
+  const freeKeys: string[] = [];
+  for (const apiKey of apiKeys) {
     const response = await fetch("https://api.elevenlabs.io/v1/user/subscription", {
-      headers: { "xi-api-key": apiKeys[index]! },
+      headers: { "xi-api-key": apiKey },
     });
-    if (response.ok) {
-      const subscription = (await response.json()) as ElevenLabsSubscription;
-      const extension = subscription.max_credit_limit_extension;
-      const overagesEnabled =
-        subscription.allowed_to_extend_character_limit === true ||
-        subscription.can_extend_character_limit === true ||
-        extension === "unlimited" ||
-        (typeof extension === "number" && extension > 0);
-      if (subscription.tier?.toLowerCase() !== "free" || overagesEnabled) {
-        throw new Error("ElevenLabs is not confirmed in Free-only mode; no speech was generated.");
-      }
-      return;
-    }
-    if (![401, 403, 429].includes(response.status) || index === apiKeys.length - 1) {
+    if (!response.ok) {
+      if ([401, 403, 429].includes(response.status)) continue;
       throw new Error(`ElevenLabs free-tier check failed (${response.status}); no speech was generated.`);
     }
-  }
-  throw new Error("ElevenLabs free-tier check failed; no speech was generated.");
-}
 
+    const subscription = (await response.json()) as ElevenLabsSubscription;
+    const extension = subscription.max_credit_limit_extension;
+    const overagesEnabled =
+      subscription.allowed_to_extend_character_limit === true ||
+      subscription.can_extend_character_limit === true ||
+      extension === "unlimited" ||
+      (typeof extension === "number" && extension > 0);
+    if (subscription.tier?.toLowerCase() === "free" && !overagesEnabled) freeKeys.push(apiKey);
+  }
+
+  if (freeKeys.length === 0) {
+    throw new Error("No ElevenLabs key is confirmed as Free-only; no speech was generated.");
+  }
+  return freeKeys;
+}
 async function availableVoices(integration: ElevenLabsIntegration): Promise<ElevenLabsVoiceInfo[]> {
   for (let index = 0; index < integration.api_keys.length; index++) {
     const apiKey = integration.api_keys[index]!;
@@ -107,9 +108,9 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data, context }) => {
     const integration = (await requireIntegrationKey("elevenlabs")) as ElevenLabsIntegration;
-    // Read-only plan check prevents the application from using paid overages.
-    await assertFreeTier(integration.api_keys);
-    const voiceId = await selectVoiceId(integration, data.language, data.speakerKey);
+    // Only keys positively verified as free with overages disabled are used.
+    const freeIntegration = { ...integration, api_keys: await freeOnlyApiKeys(integration.api_keys) };
+    const voiceId = await selectVoiceId(freeIntegration, data.language, data.speakerKey);
 
     // Voice calls consume the same atomic user/global AI budget as text calls.
     const { reserveAiCall } = await import("@/lib/ai-gateway.server");
@@ -126,8 +127,8 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
     });
 
     let response: Response | null = null;
-    for (let index = 0; index < integration.api_keys.length; index++) {
-      const apiKey = integration.api_keys[index]!;
+    for (let index = 0; index < freeIntegration.api_keys.length; index++) {
+      const apiKey = freeIntegration.api_keys[index]!;
       response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "xi-api-key": apiKey },
