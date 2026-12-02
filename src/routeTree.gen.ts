@@ -1142,7 +1142,9 @@ const AuthenticatedInterviewIdRoute =
     id: '/interview/$id',
     path: '/interview/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated/interview.$id.lazy').then((d) => d.Route),
+  )
 const AuthenticatedJourneyStageRoute =
   AuthenticatedJourneyStageRouteImport.update({
     id: '/$stage',
