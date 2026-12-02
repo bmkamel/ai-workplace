@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache } from "./ai-gateway.server";
+import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache, discoverProviderApiKeys } from "./ai-gateway.server";
 import { z } from "zod";
 
 export type ProviderKeyStatus = {
@@ -27,7 +27,7 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<ProviderKeyStatus[]> => {
     await assertAdmin(context);
     return Object.entries(PROVIDER_DEFAULTS).map(([code, cfg]) => {
-      const inEnv = cfg.envKey ? Boolean(process.env[cfg.envKey]) : false;
+      const inEnv = cfg.envKey ? discoverProviderApiKeys(cfg.envKey).length > 0 : false;
       const configured = !cfg.envKey || inEnv;
       const source: "env" | "db" | "none" = inEnv ? "env" : "none";
       return {
