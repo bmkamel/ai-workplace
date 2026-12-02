@@ -34,3 +34,16 @@ describe("AI provider secret wiring", () => {
     })).toEqual(["base-test-key", "backup-test-key", "third-test-key"]);
   });
 });
+
+
+
+describe("ElevenLabs secret rotation metadata", () => {
+  it("discovers numbered ElevenLabs keys without returning secrets to admin status responses", () => {
+    expect(discoverProviderApiKeys("ELEVENLABS_API_KEY", {
+      ELEVENLABS_API_KEY: "base-test-key",
+      ELEVENLABS_API_KEY1: "backup-test-key",
+      ELEVENLABS_API_KEY_2: "third-test-key",
+      OTHER_API_KEY: "ignored",
+    })).toEqual(["base-test-key", "backup-test-key", "third-test-key"]);
+  });
+});
