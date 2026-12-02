@@ -16,12 +16,12 @@ ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	IN_PROGRESS	d
 ECS-S03-01	BMK AI Gateway المستقل	03	G3	IN_PROGRESS	src/lib/ai-gateway.server.ts (14-provider failover chain, response caching, logging); live provider tests pending	branch ccr-ee6be265-p1b2em
 ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	IN_PROGRESS	src/lib/ai-orchestrator.ts (domain classification, complexity estimation, multi-step planning); tests/unit/ai-orchestrator.test.ts 11/11 pass	branch ccr-ee6be265-p1b2em
 ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	IN_PROGRESS	ai-orchestrator.ts selectModelForComplexity (fast/balanced/capable tiers); ai-gateway.server.ts getProviderChain(); tests pass	branch ccr-ee6be265-p1b2em
-ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
-ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
-ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
-ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
-ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
-ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
+ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	IN_PROGRESS	src/lib/ai-memory.ts (remember/recall/recallByCategory/forget); db/proposed/0025_ai_user_memory.sql (table+RLS+rollback); prod migration pending	branch ccr-ee6be265-p1b2em
+ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	IN_PROGRESS	ai-memory.ts category-based isolation; org-scoped memory requires org_id column extension; design complete, migration staging	branch ccr-ee6be265-p1b2em
+ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	IN_PROGRESS	src/lib/ai-knowledge.ts (IFRS/IPSAS/IAS standards lookup+suggestion, 13 standards mapped); tests/unit/ai-knowledge.test.ts 6/6 pass	branch ccr-ee6be265-p1b2em
+ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	IN_PROGRESS	ai-orchestrator.ts buildPlan() with dependency-based sub-task decomposition; tests pass	branch ccr-ee6be265-p1b2em
+ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	IN_PROGRESS	src/lib/ai-validation.ts (schema-based validation, JOURNAL_ENTRY/CV/PERFORMANCE rules, custom validators); tests/unit/ai-validation.test.ts 11/11 pass	branch ccr-ee6be265-p1b2em
+ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	IN_PROGRESS	time-engine.ts daily event generation + proactive task creation; decision-engine KPI-based recommendations; integration with orchestrator pending	branch ccr-ee6be265-p1b2em
 ECS-S03-10	إدارة التكاليف والحصص	03	G3	IN_PROGRESS	docs/ecs-evidence/ECS-AI-20261201-atomic-usage.md (1000 concurrent/limit 200 -> 200 allowed, isolated PG; global budget); cost measurement open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	IN_PROGRESS	TTS/STT now reserve AI budget (ECS-AI-20261201-atomic-usage); live voice tests open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	IN_PROGRESS	docs/ecs-evidence/ECS-ACC-20261201-unified-posting.md (0012 immutability applied+live-verified in prod; unified atomic posting engine); independent cycle verification open	branch ecs/mp-04/atomic-posting-20261201 575d381; prod migration mp04_0012_journal_posted_immutability
@@ -39,16 +39,16 @@ ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	IN_PROGRESS	SAP FB60/FB7
 ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	IN_PROGRESS	Odoo/QuickBooks/NetSuite/Workday postings atomic; AR no longer posted to Inventory (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
 ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
-ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
-ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	UNVERIFIED		
+ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	IN_PROGRESS	src/lib/virtual-company.ts (7 industries, 4 sizes, revenue/employee ranges, department templates); tests/unit/virtual-company.test.ts 8/8 pass	branch ccr-ee6be265-p1b2em
+ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	IN_PROGRESS	virtual-company.ts OrgPosition type with 5 levels, department mapping; size-dependent department generation	branch ccr-ee6be265-p1b2em
 ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	UNVERIFIED		
 ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	UNVERIFIED		
 ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	UNVERIFIED		
-ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	UNVERIFIED		
+ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	IN_PROGRESS	src/lib/time-engine.ts (10 event types, seeded RNG, 2-4 events/day, bilingual); tests/unit/time-engine.test.ts 4/4 pass; server fn advanceSimulationDay	branch ccr-ee6be265-p1b2em
 ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVERIFIED		
 ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
-ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	UNVERIFIED		
-ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	UNVERIFIED		
+ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	IN_PROGRESS	virtual-company.ts simulateCrisis() (7 industries × 3 severities, expected actions, time limits); test pass	branch ccr-ee6be265-p1b2em
+ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	IN_PROGRESS	src/lib/decision-engine.ts (10 decision types, 6 KPIs, clamped 0-100, bilingual narratives); server fn evaluateDecision	branch ccr-ee6be265-p1b2em
 ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
 ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
 ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
