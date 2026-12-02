@@ -2,26 +2,80 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 import { requireIntegrationKey } from "@/lib/integration-keys.server";
-import { configuredVoiceId } from "@/lib/tts-voice-selection";
+import {
+  configuredPanelVoiceId,
+  configuredVoiceId,
+  recommendedPanelVoiceId,
+  recommendedVoiceId,
+  type ElevenLabsVoiceInfo,
+  type PanelSpeakerKey,
+  type TTSLanguage,
+} from "@/lib/tts-voice-selection";
 
 const TTSInput = z.object({
   text: z.string().min(1).max(4000),
   language: z.enum(["ar", "en"]).default("ar"),
+  speakerKey: z.enum(["hr", "technical", "finance"]).optional(),
 });
+
+type ElevenLabsIntegration = {
+  api_keys: string[];
+  config: Record<string, unknown>;
+};
+
+async function availableVoices(integration: ElevenLabsIntegration): Promise<ElevenLabsVoiceInfo[]> {
+  for (let index = 0; index < integration.api_keys.length; index++) {
+    const apiKey = integration.api_keys[index]!;
+    const response = await fetch("https://api.elevenlabs.io/v1/voices", {
+      headers: { "xi-api-key": apiKey },
+    });
+    if (response.ok) {
+      const result = (await response.json()) as { voices?: ElevenLabsVoiceInfo[] };
+      return result.voices ?? [];
+    }
+    if (![401, 403, 429].includes(response.status) || index === integration.api_keys.length - 1) {
+      throw new Error(`ElevenLabs voice discovery failed (${response.status})`);
+    }
+  }
+  return [];
+}
+
+async function selectVoiceId(
+  integration: ElevenLabsIntegration,
+  language: TTSLanguage,
+  speakerKey?: PanelSpeakerKey,
+): Promise<string> {
+  if (speakerKey) {
+    const configured = configuredPanelVoiceId(integration.config, language, speakerKey);
+    if (configured) return configured;
+    const voices = await availableVoices(integration);
+    const selected = recommendedPanelVoiceId(voices, language, speakerKey);
+    if (selected) return selected;
+    throw new Error(
+      language === "ar"
+        ? "لا تتوفر أصوات عربية خليجية موثقة ومختلفة للجنة. يلزم صوت نسائي وصوتان رجاليان، أو ضبط panel_voice_ids."
+        : "Three distinct verified English voices are required for the panel: one female and two male, or set panel_voice_ids.",
+    );
+  }
+
+  const configured = configuredVoiceId(integration.config, language);
+  if (configured) return configured;
+  const voices = await availableVoices(integration);
+  const selected = recommendedVoiceId(voices, language);
+  if (selected) return selected;
+  throw new Error(
+    language === "ar"
+      ? "لا يوجد صوت عربي خليجي موثق في مكتبة ElevenLabs."
+      : "No verified English voice is available in the ElevenLabs account.",
+  );
+}
 
 export const synthesizeSpeech = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data, context }) => {
-    const integration = await requireIntegrationKey("elevenlabs");
-    const voiceId = configuredVoiceId(integration.config, data.language);
-    if (!voiceId) {
-      throw new Error(
-        data.language === "ar"
-          ? "لا يوجد صوت عربي خليجي محدد. اضبط default_voice_ar_id في إعدادات ElevenLabs."
-          : "No English voice is configured. Set default_voice_en_id in ElevenLabs settings.",
-      );
-    }
+    const integration = (await requireIntegrationKey("elevenlabs")) as ElevenLabsIntegration;
+    const voiceId = await selectVoiceId(integration, data.language, data.speakerKey);
 
     // Voice calls consume the same atomic user/global AI budget as text calls.
     const { reserveAiCall } = await import("@/lib/ai-gateway.server");
@@ -47,7 +101,7 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
       });
       if (response.ok) break;
       if (response.status === 402) {
-        throw new Error("ElevenLabs credits are insufficient; audio generation is paused.");
+        throw new Error("ElevenLabs free credits are exhausted; audio generation is paused.");
       }
       if (![401, 403, 429].includes(response.status) || index === integration.api_keys.length - 1) {
         throw new Error(`ElevenLabs TTS failed (${response.status})`);
