@@ -227,7 +227,9 @@ async function resolveProviderConfig(providerCode: string): Promise<typeof PROVI
 
   const known = PROVIDER_DEFAULTS[providerCode];
   if (known) {
-    const free = providerCode === "openrouter" && model === "openrouter/free";
+    const freeModels = Array.isArray(config.free_models) ? config.free_models : [];
+    const free = (providerCode === "openrouter" && model === "openrouter/free") ||
+      (config.cost_policy === "free-only" && freeModels.includes(model));
     return { ...known, model, free };
   }
 
@@ -433,8 +435,11 @@ async function getProviderChain(): Promise<string[]> {
       const model = row.default_model || PROVIDER_DEFAULTS[row.code]?.model;
       if (row.code === "openrouter" && model === "openrouter/free") return true;
       const config = (row.config ?? {}) as Record<string, unknown>;
-      return config.protocol === "openai-compatible" && config.cost_policy === "free-only" &&
+      const verifiedFree = config.protocol === "openai-compatible" && config.cost_policy === "free-only" &&
         Array.isArray(config.free_models) && config.free_models.includes(model);
+      const paidEnabled = process.env.AI_ALLOW_PAID_PROVIDERS === "true" &&
+        Boolean(PROVIDER_DEFAULTS[row.code]) && config.cost_policy === "paid-enabled";
+      return verifiedFree || paidEnabled;
     }).map((row: { code: string }) => row.code);
     _chainCache = { chain, at: Date.now() };
     return chain;
