@@ -161,7 +161,7 @@ export const synthesizeClonedVoice = createServerFn({ method: "POST" })
     return { mime: "audio/mpeg", base64: Buffer.from(buf).toString("base64") };
   });
 
-// --- USER: List ElevenLabs voices (so admin/user can pick a cloned voice) ---
+// --- USER: List ElevenLabs voices with language/accent metadata for safe locale matching ---
 export const listElevenLabsVoices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
@@ -173,8 +173,31 @@ export const listElevenLabsVoices = createServerFn({ method: "GET" })
       { method: "GET" },
       k.api_keys,
     );
-    const json = (await res.json()) as { voices: Array<{ voice_id: string; name: string; category?: string }> };
-    return json.voices?.map((v) => ({ voice_id: v.voice_id, name: v.name, category: v.category })) ?? [];
+    const json = (await res.json()) as {
+      voices?: Array<{
+        voice_id: string;
+        name: string;
+        category?: string;
+        labels?: Record<string, string> | null;
+        verified_languages?: Array<{ language?: string; accent?: string; locale?: string }>;
+      }>;
+    };
+    const config = k.config as Record<string, unknown>;
+    const defaultVoiceAr = config.default_voice_ar_id;
+    const defaultVoiceEn = config.default_voice_en_id ?? config.default_voice_id;
+    return {
+      voices: (json.voices ?? []).map((v) => ({
+        voice_id: v.voice_id,
+        name: v.name,
+        category: v.category,
+        labels: v.labels ?? {},
+        verified_languages: v.verified_languages ?? [],
+      })),
+      defaultVoiceIds: {
+        ar: typeof defaultVoiceAr === "string" ? defaultVoiceAr : null,
+        en: typeof defaultVoiceEn === "string" ? defaultVoiceEn : null,
+      },
+    };
   });
 
 // --- USER: Mint NFT certificate (must reference a certificate owned by the caller) ---
