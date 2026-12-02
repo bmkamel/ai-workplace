@@ -23,6 +23,38 @@ type ElevenLabsIntegration = {
   config: Record<string, unknown>;
 };
 
+type ElevenLabsSubscription = {
+  tier?: string;
+  allowed_to_extend_character_limit?: boolean;
+  can_extend_character_limit?: boolean;
+  max_credit_limit_extension?: number | "unlimited" | null;
+};
+
+async function assertFreeTier(apiKeys: string[]): Promise<void> {
+  for (let index = 0; index < apiKeys.length; index++) {
+    const response = await fetch("https://api.elevenlabs.io/v1/user/subscription", {
+      headers: { "xi-api-key": apiKeys[index]! },
+    });
+    if (response.ok) {
+      const subscription = (await response.json()) as ElevenLabsSubscription;
+      const extension = subscription.max_credit_limit_extension;
+      const overagesEnabled =
+        subscription.allowed_to_extend_character_limit === true ||
+        subscription.can_extend_character_limit === true ||
+        extension === "unlimited" ||
+        (typeof extension === "number" && extension > 0);
+      if (subscription.tier?.toLowerCase() !== "free" || overagesEnabled) {
+        throw new Error("ElevenLabs is not confirmed in Free-only mode; no speech was generated.");
+      }
+      return;
+    }
+    if (![401, 403, 429].includes(response.status) || index === apiKeys.length - 1) {
+      throw new Error(`ElevenLabs free-tier check failed (${response.status}); no speech was generated.`);
+    }
+  }
+  throw new Error("ElevenLabs free-tier check failed; no speech was generated.");
+}
+
 async function availableVoices(integration: ElevenLabsIntegration): Promise<ElevenLabsVoiceInfo[]> {
   for (let index = 0; index < integration.api_keys.length; index++) {
     const apiKey = integration.api_keys[index]!;
@@ -75,6 +107,8 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data, context }) => {
     const integration = (await requireIntegrationKey("elevenlabs")) as ElevenLabsIntegration;
+    // Read-only plan check prevents the application from using paid overages.
+    await assertFreeTier(integration.api_keys);
     const voiceId = await selectVoiceId(integration, data.language, data.speakerKey);
 
     // Voice calls consume the same atomic user/global AI budget as text calls.
