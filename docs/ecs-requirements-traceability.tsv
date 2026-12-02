@@ -25,16 +25,16 @@ ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المست
 ECS-S03-10	إدارة التكاليف والحصص	03	G3	IN_PROGRESS	docs/ecs-evidence/ECS-AI-20261201-atomic-usage.md (1000 concurrent/limit 200 -> 200 allowed, isolated PG; global budget); cost measurement open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	IN_PROGRESS	TTS/STT now reserve AI budget (ECS-AI-20261201-atomic-usage); live voice tests open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	IN_PROGRESS	docs/ecs-evidence/ECS-ACC-20261201-unified-posting.md (0012 immutability applied+live-verified in prod; unified atomic posting engine); independent cycle verification open	branch ecs/mp-04/atomic-posting-20261201 575d381; prod migration mp04_0012_journal_posted_immutability
-ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
-ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
+ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	IN_PROGRESS	AR/AP aging report (getAgingReport server fn), bank reconciliation (getBankReconciliation server fn); idempotent posting (0023 + journal-posting.ts)	branch ccr-ee6be265-p1b2em
+ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	IN_PROGRESS	unified postDocument (purchase/sale) with idempotency support; COA includes 1200-1210 inventory accounts	branch ccr-ee6be265-p1b2em
 ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
 ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED		
-ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
+ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	IN_PROGRESS	getBankReconciliation server fn (book vs statement, unmatched items); COA includes 1020/1021 bank accounts	branch ccr-ee6be265-p1b2em
 ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
 ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050 instead of 2100 loans; integer-cent tax (ECS-ACC-20261201-unified-posting); multi-currency open	branch ecs/mp-04/atomic-posting-20261201 575d381
-ECS-S04-10	القوائم المالية والإقفال	04	G4	IN_PROGRESS	exact posted-only trial balance + IFRS statements (db/proposed/0018, ledger.ts, hand-computed cycle test) — ECS-INT-20261202-db-integrity	branch ecs/mp-01-02/schema-replay-rls-20261202 7a4ffe3
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger live in prod (ECS-ACC-20261201-unified-posting)	prod migration mp04_0012_journal_posted_immutability
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050; integer-cent tax; multi-currency: erp_exchange_rates table, erp_convert_amount fn, currency column on journal entries (db/proposed/0022); DB test validates direct/reverse/same-currency/missing-rate	branch ccr-ee6be265-p1b2em
+ECS-S04-10	القوائم المالية والإقفال	04	G4	IN_PROGRESS	exact trial balance + IFRS statements; fiscal period closing/reopening (erp_close_period/erp_reopen_period in db/proposed/0021); net income zeroed to Retained Earnings 3020; DB test validates close→zero+reopen cycle	branch ccr-ee6be265-p1b2em
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger; idempotent posting prevents duplicate entries (db/proposed/0023 + DB test)	branch ccr-ee6be265-p1b2em
 ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	IN_PROGRESS	SAP FB60/FB70/MIGO, Oracle, Dynamics postings atomic + correct accounts (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	IN_PROGRESS	Odoo/QuickBooks/NetSuite/Workday postings atomic; AR no longer posted to Inventory (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
