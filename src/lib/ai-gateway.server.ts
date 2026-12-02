@@ -114,6 +114,17 @@ export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; env
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer", free: true },
 };
 
+/** Resolve a valid server secret binding for registered and dynamically added providers. */
+export function providerEnvironmentKey(providerCode: string, config: unknown = {}): string | undefined {
+  const known = PROVIDER_DEFAULTS[providerCode];
+  if (known) return known.envKey;
+  const providerConfig = config && typeof config === "object" ? config as Record<string, unknown> : {};
+  const envKey = typeof providerConfig.env_key === "string"
+    ? providerConfig.env_key
+    : providerCode.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_API_KEY";
+  return /^[A-Z][A-Z0-9_]*_API_KEY$/.test(envKey) ? envKey : undefined;
+}
+
 import { estimateCostCredits } from "./ai-usage";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -238,10 +249,8 @@ async function resolveProviderConfig(providerCode: string): Promise<typeof PROVI
   }
   const freeModels = Array.isArray(config.free_models) ? config.free_models : [];
   const free = config.cost_policy === "free-only" && freeModels.includes(model);
-  const envKey = typeof config.env_key === "string"
-    ? config.env_key
-    : providerCode.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_API_KEY";
-  if (!/^[A-Z][A-Z0-9_]*_API_KEY$/.test(envKey)) {
+  const envKey = providerEnvironmentKey(providerCode, config);
+  if (!envKey) {
     throw new AIGatewayError({ code: "unknown_provider", message: "Provider secret binding name is invalid", provider: providerCode });
   }
 

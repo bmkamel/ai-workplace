@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discoverProviderApiKeys, PROVIDER_DEFAULTS } from "@/lib/ai-gateway.server";
+import { discoverProviderApiKeys, providerEnvironmentKey, PROVIDER_DEFAULTS } from "@/lib/ai-gateway.server";
 
 describe("AI provider secret wiring", () => {
   it("maps Groq to its server secret and keeps the current model out of free routing", () => {
@@ -24,6 +24,13 @@ describe("AI provider secret wiring", () => {
     expect(PROVIDER_DEFAULTS.gemini.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(PROVIDER_DEFAULTS.gemini.model).toBe("gemini-3.8-flash");
     expect(PROVIDER_DEFAULTS.gemini.free).toBeUndefined();
+  });
+
+  it("discovers server bindings for newly registered providers without trusting invalid binding names", () => {
+    expect(providerEnvironmentKey("qwen", { env_key: "QWEN_API_KEY" })).toBe("QWEN_API_KEY");
+    expect(providerEnvironmentKey("my-provider", {})).toBe("MY_PROVIDER_API_KEY");
+    expect(providerEnvironmentKey("ollama", {})).toBeUndefined();
+    expect(providerEnvironmentKey("custom", { env_key: "https://attacker.invalid/key" })).toBeUndefined();
   });
 
   it("discovers numbered keys for providers added later using the documented naming pattern", () => {
