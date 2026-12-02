@@ -49,6 +49,20 @@ const WIN_DEFAULTS: Record<WinId, { w: number; h: number; x: number; y: number }
   profile: { w: 520, h: 440, x: 220, y: 120 },
 };
 
+const WIN_STORAGE_KEY = "bmk-workspace-wins";
+const WIN_IDS: WinId[] = ["inbox", "tasks", "manager", "apps", "profile"];
+
+function loadSavedWins(): Partial<Record<WinId, WinState>> {
+  try {
+    const raw = localStorage.getItem(WIN_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw);
+  } catch { return {}; }
+}
+function saveWins(wins: Partial<Record<WinId, WinState>>) {
+  try { localStorage.setItem(WIN_STORAGE_KEY, JSON.stringify(wins)); } catch { /* noop */ }
+}
+
 function WorkspacePage() {
   const { id } = Route.useParams();
   const { lang } = useLang();
@@ -60,7 +74,7 @@ function WorkspacePage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mgrMsgs, setMgrMsgs] = useState<MgrMsg[]>([]);
   const [loading, setLoading] = useState(true);
-  const [wins, setWins] = useState<Partial<Record<WinId, WinState>>>({});
+  const [wins, setWins] = useState<Partial<Record<WinId, WinState>>>(loadSavedWins);
   const [zTop, setZTop] = useState(10);
   const [now, setNow] = useState(new Date());
   const [startOpen, setStartOpen] = useState(false);
@@ -100,8 +114,10 @@ function WorkspacePage() {
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [id]);
 
+  useEffect(() => { saveWins(wins); }, [wins]);
+
   useEffect(() => {
-    const iv = setInterval(() => setNow(new Date()), 15000);
+    const iv = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(iv);
   }, []);
 
@@ -123,6 +139,22 @@ function WorkspacePage() {
     });
     setZTop((z) => z + 1);
   }, [zTop]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setStartOpen(false);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key >= "1" && e.key <= "5") {
+        e.preventDefault();
+        const idx = Number(e.key) - 1;
+        if (idx < WIN_IDS.length) openWin(WIN_IDS[idx]);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openWin]);
 
   const focusWin = useCallback((wid: WinId) => {
     setWins((prev) => {
@@ -384,8 +416,8 @@ function DesktopWindow({
   return (
     <div
       onMouseDown={onFocus}
-      className="absolute rounded-xl border border-gold/25 bg-navy-deep/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden"
-      style={{ left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z }}
+      className="absolute rounded-xl border border-gold/25 bg-navy-deep/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+      style={{ left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z, transition: win.maximized ? "left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease" : undefined }}
       dir={ar ? "rtl" : "ltr"}
     >
       {/* Title bar */}

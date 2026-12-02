@@ -4,6 +4,7 @@ import {
   Users2, Building2, BookOpen, GraduationCap, ShieldAlert,
   BarChart3, Settings, FileSpreadsheet, Boxes, Eye, Palette,
 } from "lucide-react";
+import { AdminBreadcrumbs } from "@/components/site/AdminBreadcrumbs";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "لوحة الإدارة — BMK" }] }),
@@ -28,6 +29,7 @@ function AdminIndexPage() {
   const ar = lang === "ar";
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12" dir={ar ? "rtl" : "ltr"}>
+      <AdminBreadcrumbs />
       <h1 className="font-display text-3xl text-cream mb-2">
         {ar ? "لوحة الإدارة" : "Admin dashboard"}
       </h1>

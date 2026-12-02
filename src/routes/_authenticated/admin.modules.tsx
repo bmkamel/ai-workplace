@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
+import { AdminBreadcrumbs } from "@/components/site/AdminBreadcrumbs";
 
 export const Route = createFileRoute("/_authenticated/admin/modules")({
   head: () => ({ meta: [{ title: "Module Registry — BMK Admin" }] }),
@@ -79,6 +80,7 @@ function AdminModules() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 lg:px-8 py-10">
+      <AdminBreadcrumbs />
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold text-cream">{ar ? "سجل وحدات المنصة" : "Module Registry"}</h1>
         <p className="text-cream/60 text-sm mt-1">

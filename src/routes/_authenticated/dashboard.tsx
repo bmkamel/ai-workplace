@@ -15,6 +15,7 @@ import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { ProfileCompletionBar } from "@/components/ProfileCompletionBar";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
@@ -140,6 +141,8 @@ function Dashboard() {
         </div>
 
       </div>
+
+      <ProfileCompletionBar profile={profile} onboardingDone={onboardingDone} />
 
       <LearnerNextStep />
 

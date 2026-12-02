@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
-import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
+import { straightLine, decliningBalance, vat, loanPayment, ifrs16Lease, zakatCalculation, convertCurrency } from "@/lib/calculators";
 
-const T = "Free Accounting Calculators — Depreciation, VAT & Loans | BMK";
-const D = "Free bilingual accounting tools: straight-line and declining-balance depreciation schedules, VAT add/extract calculator and loan payment calculator. No sign-up required.";
+const T = "Free Accounting Calculators — Depreciation, VAT, Loans, IFRS 16, Zakat | BMK";
+const D = "Free bilingual accounting tools: depreciation schedules, VAT calculator, loan payments, IFRS 16 lease liability, Zakat (GAZT), and currency converter. No sign-up required.";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({
@@ -65,6 +65,23 @@ function ToolsPage() {
   const [mo, setMo] = useState(36);
   const l = loanPayment(pr, ir, mo);
 
+  const [leasePay, setLeasePay] = useState(120000);
+  const [leaseRate, setLeaseRate] = useState(6);
+  const [leaseTerm, setLeaseTerm] = useState(5);
+  const [leaseIDC, setLeaseIDC] = useState(0);
+  const leaseRows = useMemo(() => ifrs16Lease(leasePay, leaseRate, leaseTerm, leaseIDC), [leasePay, leaseRate, leaseTerm, leaseIDC]);
+
+  const [zEquity, setZEquity] = useState(5000000);
+  const [zDebt, setZDebt] = useState(1000000);
+  const [zProvisions, setZProvisions] = useState(200000);
+  const [zFixed, setZFixed] = useState(3000000);
+  const [zIncome, setZIncome] = useState(800000);
+  const zakat = useMemo(() => zakatCalculation(zEquity, zDebt, zProvisions, zFixed, zIncome), [zEquity, zDebt, zProvisions, zFixed, zIncome]);
+
+  const [cAmt, setCAmt] = useState(1000);
+  const [cRate, setCRate] = useState(3.75);
+  const conv = useMemo(() => convertCurrency(cAmt, cRate), [cAmt, cRate]);
+
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
       <div>
@@ -81,6 +98,15 @@ function ToolsPage() {
           </a>
           <a href="#loan" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
             {ar ? "القروض" : "Loans"}
+          </a>
+          <a href="#ifrs16" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "IFRS 16 الإيجارات" : "IFRS 16 Leases"}
+          </a>
+          <a href="#zakat" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "الزكاة" : "Zakat"}
+          </a>
+          <a href="#currency" className="rounded-md border border-gold/30 px-3 py-1.5 text-sm text-gold hover:bg-gold/10 transition">
+            {ar ? "تحويل العملات" : "Currency"}
           </a>
         </nav>
       </div>
@@ -144,6 +170,61 @@ function ToolsPage() {
           <dl className="mt-4 space-y-1 text-cream/80 text-sm">
             <div className="flex justify-between text-gold"><dt>{ar ? "القسط الشهري" : "Monthly payment"}</dt><dd>{fmt(l.payment)}</dd></div>
             <div className="flex justify-between"><dt>{ar ? "إجمالي الفائدة" : "Total interest"}</dt><dd>{fmt(l.totalInterest)}</dd></div>
+          </dl>
+        </Card>
+      </div>
+
+      <Card title={ar ? "IFRS 16 — التزام عقد الإيجار" : "IFRS 16 — Lease liability schedule"} id="ifrs16">
+        <div className="grid gap-3 md:grid-cols-4">
+          <Num label={ar ? "الدفعة السنوية" : "Annual payment"} value={leasePay} onChange={setLeasePay} />
+          <Num label={ar ? "معدل الخصم %" : "Discount rate %"} value={leaseRate} onChange={setLeaseRate} />
+          <Num label={ar ? "المدة (سنوات)" : "Term (years)"} value={leaseTerm} onChange={(n) => setLeaseTerm(Math.min(30, Math.max(0, Math.round(n))))} />
+          <Num label={ar ? "تكاليف مباشرة أولية" : "Initial direct costs"} value={leaseIDC} onChange={setLeaseIDC} />
+        </div>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-sm text-cream/80">
+            <thead><tr className="text-gold">
+              <th className="p-2 text-start">{ar ? "الفترة" : "Period"}</th>
+              <th className="p-2 text-start">{ar ? "الالتزام الافتتاحي" : "Opening liability"}</th>
+              <th className="p-2 text-start">{ar ? "الفائدة" : "Interest"}</th>
+              <th className="p-2 text-start">{ar ? "الدفعة" : "Payment"}</th>
+              <th className="p-2 text-start">{ar ? "الالتزام الختامي" : "Closing liability"}</th>
+              <th className="p-2 text-start">{ar ? "إهلاك حق الاستخدام" : "ROU depreciation"}</th>
+              <th className="p-2 text-start">{ar ? "القيمة الدفترية" : "ROU book value"}</th>
+            </tr></thead>
+            <tbody>{leaseRows.map((r) => (
+              <tr key={r.period} className="border-t border-gold/10">
+                <td className="p-2">{r.period}</td><td className="p-2">{fmt(r.openingLiability)}</td><td className="p-2">{fmt(r.interest)}</td><td className="p-2">{fmt(r.payment)}</td><td className="p-2">{fmt(r.closingLiability)}</td><td className="p-2">{fmt(r.rouDepreciation)}</td><td className="p-2">{fmt(r.rouBookValue)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          {!leaseRows.length && <p className="text-sm text-cream/60 mt-2">{ar ? "تحقق من المدخلات." : "Check your inputs."}</p>}
+        </div>
+      </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title={ar ? "حاسبة الزكاة (هيئة الزكاة)" : "Zakat calculator (GAZT method)"} id="zakat">
+          <div className="grid gap-3 grid-cols-2">
+            <Num label={ar ? "حقوق الملكية" : "Equity"} value={zEquity} onChange={setZEquity} />
+            <Num label={ar ? "ديون طويلة الأجل" : "Long-term debt"} value={zDebt} onChange={setZDebt} />
+            <Num label={ar ? "المخصصات" : "Provisions"} value={zProvisions} onChange={setZProvisions} />
+            <Num label={ar ? "صافي الأصول الثابتة" : "Net fixed assets"} value={zFixed} onChange={setZFixed} />
+            <Num label={ar ? "صافي الدخل" : "Net income"} value={zIncome} onChange={setZIncome} />
+          </div>
+          <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+            <div className="flex justify-between"><dt>{ar ? "وعاء الزكاة" : "Zakat base"}</dt><dd>{fmt(zakat.zakatBase)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "الوعاء المعدّل" : "Adjusted base"}</dt><dd>{fmt(zakat.adjustedBase)}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "الزكاة المستحقة (2.5%)" : "Zakat due (2.5%)"}</dt><dd>{fmt(zakat.zakatDue)}</dd></div>
+          </dl>
+        </Card>
+        <Card title={ar ? "تحويل العملات" : "Currency converter"} id="currency">
+          <div className="grid gap-3 grid-cols-2">
+            <Num label={ar ? "المبلغ" : "Amount"} value={cAmt} onChange={setCAmt} />
+            <Num label={ar ? "سعر الصرف" : "Exchange rate"} value={cRate} onChange={setCRate} />
+          </div>
+          <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+            <div className="flex justify-between"><dt>{ar ? "سعر الصرف" : "Rate"}</dt><dd>{fmt(conv.rate)}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "المبلغ المحوّل" : "Converted amount"}</dt><dd>{fmt(conv.converted)}</dd></div>
           </dl>
         </Card>
       </div>

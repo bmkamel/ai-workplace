@@ -8,14 +8,12 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { ThemeProvider } from "@/i18n/ThemeProvider";
-import { SiteHeader } from "@/components/site/SiteHeader";
-import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
@@ -23,6 +21,11 @@ import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
+import { SectionErrorBoundary } from "@/components/site/SectionErrorBoundary";
+
+const SiteHeader = lazy(() => import("@/components/site/SiteHeader").then((m) => ({ default: m.SiteHeader })));
+const SiteFooter = lazy(() => import("@/components/site/SiteFooter").then((m) => ({ default: m.SiteFooter })));
+import { CommandPalette } from "@/components/site/CommandPalette";
 
 
 function NotFoundComponent() {
@@ -200,24 +203,33 @@ function RootComponent() {
       <LanguageProvider>
         <ThemeProvider>
           {isWorkspaceOffice ? (
-            <PageGate>
-              <Outlet />
-            </PageGate>
+            <SectionErrorBoundary>
+              <PageGate>
+                <Outlet />
+              </PageGate>
+            </SectionErrorBoundary>
           ) : (
             <div className="flex min-h-screen flex-col">
-              <SiteHeader />
+              <Suspense fallback={<div className="h-16" />}>
+                <SiteHeader />
+              </Suspense>
               <main className="flex-1">
-                <PageGate>
-                  <Outlet />
-                </PageGate>
+                <SectionErrorBoundary>
+                  <PageGate>
+                    <Outlet />
+                  </PageGate>
+                </SectionErrorBoundary>
               </main>
-              <SiteFooter />
+              <Suspense fallback={<div className="h-20" />}>
+                <SiteFooter />
+              </Suspense>
             </div>
           )}
           <Toaster />
           <PreviewModeBanner />
           <DiagOverlay />
           <SelectionReader />
+          <CommandPalette />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>

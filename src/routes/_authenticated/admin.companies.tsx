@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Building, Plus, Trash2, Save } from "lucide-react";
+import { AdminBreadcrumbs } from "@/components/site/AdminBreadcrumbs";
 
 export const Route = createFileRoute("/_authenticated/admin/companies")({
   head: () => ({ meta: [{ title: "إدارة الشركات — BMK" }] }),
@@ -58,6 +59,7 @@ function AdminCompanies() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
+      <AdminBreadcrumbs />
       <div className="flex items-center gap-3 mb-6">
         <Building className="h-6 w-6 text-gold" />
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "إدارة الشركات الافتراضية" : "Virtual Companies"}</h1>

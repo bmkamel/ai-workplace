@@ -4,6 +4,7 @@ import { ArrowLeft, Shield, Search, Loader2, ChevronUp, ChevronDown, ChevronLeft
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
+import { AdminBreadcrumbs } from "@/components/site/AdminBreadcrumbs";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
   head: () => ({ meta: [{ title: "إدارة المستخدمين — BMK" }] }),
@@ -282,11 +283,9 @@ function AdminUsersPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-12">
+      <AdminBreadcrumbs />
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-gold hover:underline mb-2">
-            <ArrowLeft className="h-3.5 w-3.5" /> {t.back}
-          </Link>
           <h1 className="font-display text-3xl font-bold text-cream">{t.title}</h1>
           <p className="text-cream/70 text-sm mt-1">{t.subtitle}</p>
         </div>
