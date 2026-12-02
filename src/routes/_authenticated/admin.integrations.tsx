@@ -29,8 +29,8 @@ const HELP: Record<string, { ar: string; en: string; url?: string }> = {
     url: "https://platform.openai.com/api-keys",
   },
   elevenlabs: {
-    ar: "افتح ElevenLabs › Profile › API Keys وانسخ المفتاح. أضف voice_id للصوت المستنسخ في الإعدادات.",
-    en: "ElevenLabs › Profile › API Keys. Add a cloned voice_id under config.",
+    ar: "أضف مفتاح ElevenLabs كسر في Cloudflare، ثم اضبط default_voice_ar_id لصوت سعودي/إماراتي وdefault_voice_en_id لصوت إنجليزي. يجب أن يكون كل صوت مدرّباً على لغته ولهجته.",
+    en: "Store the ElevenLabs key as a Cloudflare secret. Set default_voice_ar_id to a Saudi/UAE Arabic voice and default_voice_en_id to an English voice trained in that language and accent.",
     url: "https://elevenlabs.io/app/settings/api-keys",
   },
   polygon: {
