@@ -29,7 +29,6 @@ import {
 } from "lucide-react";
 
 
-import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 import { useLang } from "@/i18n/LanguageProvider";
 
 import { MiniAssessment } from "@/components/home/MiniAssessment";
@@ -193,7 +192,7 @@ function HomePage() {
     <div dir={dir} className="relative min-h-screen overflow-x-hidden bg-navy-deep text-cream selection:bg-gold/30">
       <AmbientBackground />
       <Hero t={t} Arrow={Arrow} onPlayVideo={() => document.getElementById("platform-introduction")?.scrollIntoView({ behavior: "smooth" })} />
-      <EnglishIntroduction ar={lang === "ar"} />
+      <PlatformIntroduction key={lang} ar={lang === "ar"} />
       <JourneyRoadmap t={t} />
       <MiniAssessment />
       <VirtualDay t={t} Arrow={Arrow} />
@@ -269,14 +268,7 @@ function Hero({ t, Arrow, onPlayVideo }: { t: T; Arrow: typeof ArrowLeft; onPlay
   return (
     <section ref={ref} className="relative isolate flex min-h-[92vh] items-center overflow-hidden">
       <motion.div style={{ y, opacity }} className="absolute inset-0 -z-10">
-        <video
-          className="h-full w-full object-cover opacity-[0.28]"
-          src={heroMarketing.url}
-          autoPlay
-          muted
-          loop
-          playsInline
-        />
+        <div className="h-full w-full bg-[radial-gradient(ellipse_at_70%_20%,rgba(200,163,77,0.16),transparent_65%)]" aria-hidden="true" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-deep/70 via-navy-deep/60 to-navy-deep" />
       </motion.div>
 
@@ -690,7 +682,10 @@ function Section({
   );
 }
 
-function EnglishIntroduction({ ar }: { ar: boolean }) {
+function PlatformIntroduction({ ar }: { ar: boolean }) {
+  const lang = ar ? "ar" : "en";
+  const src = `/media/career-intro-${lang}.mp4`;
+  const [failed, setFailed] = useState(false);
   return (
     <section id="platform-introduction" className="scroll-mt-24 px-5 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-3xl border border-gold/25 bg-navy/50 p-5 md:grid-cols-[1fr_1.5fr] md:p-10">
@@ -700,9 +695,29 @@ function EnglishIntroduction({ ar }: { ar: boolean }) {
           <p className="mt-4 leading-7 text-cream/80">{ar ? "استكشف رحلة المحاكاة المهنية، من تقييم المهارات إلى التدريب والمهام اليومية. المحاكاة ليست وظيفة فعلية ولا تضمن التوظيف." : "Explore career simulation, from skills assessment to training and daily tasks. Simulation is not employment and does not guarantee a job."}</p>
           <p className="mt-4 text-sm text-gold">{ar ? "عرض مرئي للمنصة" : "Platform video preview"}</p>
         </div>
-        <div lang="en" dir="ltr">
-          <video controls playsInline preload="none" className="aspect-video w-full rounded-2xl bg-navy-deep" aria-label="BMK platform introduction" src={heroMarketing.url} />
-          <p className="mt-2 text-xs text-cream/70">Platform overview — illustrative simulation.</p>
+        <div lang={lang} dir={ar ? "rtl" : "ltr"}>
+          <video
+            data-testid="career-introduction-video"
+            controls
+            playsInline
+            preload="metadata"
+            poster={`/media/career-intro-${lang}.jpg`}
+            className="aspect-video w-full rounded-2xl bg-navy-deep"
+            aria-label={ar ? "الفيديو التعريفي بمنصة المحاكاة المهنية" : "Career Simulation introduction film"}
+            src={src}
+            onError={() => setFailed(true)}
+          />
+          {failed && (
+            <p role="status" className="mt-3 text-sm text-gold">
+              {ar ? "تعذر تشغيل الفيديو هنا. استخدم رابط فتح الفيديو مباشرة." : "Playback unavailable here. Open the video directly below."}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-cream/70">{ar ? "١:١٢ دقيقة · عرض توضيحي باللغة العربية" : "1:12 min · English illustrated overview"}</span>
+            <a className="font-semibold text-gold underline underline-offset-4" href={src} target="_blank" rel="noopener noreferrer">
+              {ar ? "فتح الفيديو مباشرة" : "Open video directly"}
+            </a>
+          </div>
         </div>
       </div>
     </section>
