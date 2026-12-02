@@ -43,12 +43,13 @@ async function freeOnlyApiKeys(apiKeys: string[]): Promise<string[]> {
 
     const subscription = (await response.json()) as ElevenLabsSubscription;
     const extension = subscription.max_credit_limit_extension;
-    const overagesEnabled =
-      subscription.allowed_to_extend_character_limit === true ||
-      subscription.can_extend_character_limit === true ||
-      extension === "unlimited" ||
-      (typeof extension === "number" && extension > 0);
-    if (subscription.tier?.toLowerCase() === "free" && !overagesEnabled) freeKeys.push(apiKey);
+    // Current ElevenLabs docs define 0 as usage-based billing disabled.
+    // Require explicit Free tier and explicit disabled-overage metadata.
+    const overagesDisabled =
+      extension === 0 &&
+      subscription.can_extend_character_limit === false &&
+      subscription.allowed_to_extend_character_limit !== true;
+    if (subscription.tier?.toLowerCase() === "free" && overagesDisabled) freeKeys.push(apiKey);
   }
 
   if (freeKeys.length === 0) {
@@ -127,6 +128,7 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
     });
 
     let response: Response | null = null;
+    let freeCreditsExhausted = false;
     for (let index = 0; index < freeIntegration.api_keys.length; index++) {
       const apiKey = freeIntegration.api_keys[index]!;
       response = await fetch(url, {
@@ -136,14 +138,20 @@ export const synthesizeSpeech = createServerFn({ method: "POST" })
       });
       if (response.ok) break;
       if (response.status === 402) {
-        throw new Error("ElevenLabs free credits are exhausted; audio generation is paused.");
+        freeCreditsExhausted = true;
+        continue;
       }
-      if (![401, 403, 429].includes(response.status) || index === integration.api_keys.length - 1) {
+      if (![401, 403, 429].includes(response.status) || index === freeIntegration.api_keys.length - 1) {
         throw new Error(`ElevenLabs TTS failed (${response.status})`);
       }
     }
 
-    if (!response?.ok) throw new Error("ElevenLabs TTS failed.");
+    if (!response?.ok) {
+      if (freeCreditsExhausted) {
+        throw new Error("All verified ElevenLabs Free keys are out of credits; audio generation is paused.");
+      }
+      throw new Error("ElevenLabs TTS failed.");
+    }
     const audio = Buffer.from(await response.arrayBuffer()).toString("base64");
     return { audio, mime: "audio/mpeg" as const };
   });
