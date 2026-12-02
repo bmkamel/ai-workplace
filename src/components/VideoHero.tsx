@@ -32,10 +32,27 @@ export function VideoHero({
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
+    setPlaying(autoPlay);
+  }, [autoPlay, src]);
+
+  useEffect(() => {
+    if (failed) return;
     const v = ref.current;
     if (!v) return;
-    if (autoPlay) v.play().catch(() => setPlaying(false));
-  }, [autoPlay]);
+
+    const markUnavailable = () => {
+      setFailed(true);
+      setPlaying(false);
+    };
+    v.addEventListener("error", markUnavailable);
+    if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+      markUnavailable();
+    } else if (autoPlay) {
+      v.play().catch(() => setPlaying(false));
+    }
+    return () => v.removeEventListener("error", markUnavailable);
+  }, [autoPlay, src, failed]);
 
   function toggle() {
     const v = ref.current;
@@ -76,8 +93,6 @@ export function VideoHero({
             loop={loop}
             muted={muted}
             playsInline
-            onError={() => { setFailed(true); setPlaying(false); }}
-            onCanPlay={() => setFailed(false)}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/70 via-transparent to-transparent pointer-events-none" />
