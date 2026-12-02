@@ -89,6 +89,9 @@ function AcademiesPage() {
         <div className="mx-auto max-w-4xl mb-10">
           <VideoHero
             src={url("academies.explainer.video_url", explainer.url)}
+            unavailableMessage={isAr
+              ? "الفيديو غير متاح حاليًا. يمكنك متابعة محتوى الأكاديمية أدناه."
+              : "This video is temporarily unavailable. You can continue with the academy content below."}
             overlay={
               <div className="absolute bottom-4 start-4 max-w-md">
                 <div className="text-xs uppercase tracking-wider text-gold/90 font-display mb-1">
