@@ -7,7 +7,7 @@ export const Route = createFileRoute("/status")({
   head: () => ({
     meta: [
       { title: "System Status — BMK" },
-      { name: "description", content: "BMK platform status: live service health, known incidents, and recent updates." },
+      { name: "description", content: "BMK platform status. Live service health monitoring is not configured." },
       { property: "og:title", content: "System Status — BMK" },
       { property: "og:description", content: "Track service availability, known issues, and recent updates." },
       { property: "og:url", content: "/status" },
@@ -17,16 +17,16 @@ export const Route = createFileRoute("/status")({
   component: StatusPage,
 });
 
-type Health = "operational" | "degraded" | "down" | "maintenance";
+type Health = "operational" | "degraded" | "down" | "maintenance" | "unknown";
 
 type Service = { key: string; icon: React.ReactNode; status: Health };
 const services: Service[] = [
-  { key: "web", icon: <Activity className="h-5 w-5" />, status: "operational" },
-  { key: "auth", icon: <ShieldCheck className="h-5 w-5" />, status: "operational" },
-  { key: "db", icon: <Database className="h-5 w-5" />, status: "operational" },
-  { key: "srv", icon: <Cpu className="h-5 w-5" />, status: "operational" },
-  { key: "ai", icon: <Bot className="h-5 w-5" />, status: "operational" },
-  { key: "mail", icon: <Mail className="h-5 w-5" />, status: "operational" },
+  { key: "web", icon: <Activity className="h-5 w-5" />, status: "unknown" },
+  { key: "auth", icon: <ShieldCheck className="h-5 w-5" />, status: "unknown" },
+  { key: "db", icon: <Database className="h-5 w-5" />, status: "unknown" },
+  { key: "srv", icon: <Cpu className="h-5 w-5" />, status: "unknown" },
+  { key: "ai", icon: <Bot className="h-5 w-5" />, status: "unknown" },
+  { key: "mail", icon: <Mail className="h-5 w-5" />, status: "unknown" },
 ];
 
 type Incident = {
@@ -46,12 +46,12 @@ const incidents: Incident[] = [
 const COPY = {
   ar: {
     title: "حالة النظام",
-    subtitle: "تابع توفّر خدمات منصة BMK والأعطال المعروفة والتحديثات الأخيرة.",
-    allOk: "جميع الأنظمة تعمل بشكل طبيعي",
+    subtitle: "حالة الخدمات غير متصلة بمراقبة حية؛ لا تعتمد هذه الصفحة لتأكيد التوفر الحالي.",
+    allOk: "جميع الخدمات غير متحققة حالياً",
     disrupt: "توجد اضطرابات في بعض الخدمات",
-    lastUpdate: "آخر تحديث: 29 يونيو 2026",
+    lastUpdate: "المراقبة الحية غير مهيأة — البيانات غير آنية",
     servicesTitle: "حالة الخدمات",
-    incidentsTitle: "الأعطال المعروفة والمعالجات الأخيرة",
+    incidentsTitle: "تحديثات تاريخية — لا تعكس الحالة الحالية",
     action: "الإجراء:",
     contact: "هل تواجه مشكلة غير مذكورة هنا؟",
     support: "تواصل مع الدعم",
@@ -66,7 +66,7 @@ const COPY = {
     },
     health: {
       operational: "تعمل بشكل طبيعي", degraded: "أداء منخفض",
-      down: "متوقفة", maintenance: "صيانة مجدولة",
+      down: "متوقفة", maintenance: "صيانة مجدولة", unknown: "غير متحقق",
     },
     sev: { critical: "حرج", major: "كبير", minor: "بسيط" },
     st: { resolved: "تم الحل", monitoring: "تحت المراقبة", investigating: "قيد الفحص" },
@@ -81,12 +81,12 @@ const COPY = {
   },
   en: {
     title: "System Status",
-    subtitle: "Track availability of BMK services, known incidents, and recent updates.",
-    allOk: "All systems operational",
+    subtitle: "Live monitoring is not configured. Current service availability is unverified.",
+    allOk: "Service health is currently unverified",
     disrupt: "Some services are experiencing issues",
-    lastUpdate: "Last updated: June 29, 2026",
+    lastUpdate: "Live monitoring is not configured — this data is not current",
     servicesTitle: "Service health",
-    incidentsTitle: "Known incidents and recent fixes",
+    incidentsTitle: "Historical updates — not current service health",
     action: "Action:",
     contact: "Facing an issue not listed here?",
     support: "Contact support",
@@ -101,7 +101,7 @@ const COPY = {
     },
     health: {
       operational: "Operational", degraded: "Degraded",
-      down: "Down", maintenance: "Scheduled maintenance",
+      down: "Down", maintenance: "Scheduled maintenance", unknown: "Unverified",
     },
     sev: { critical: "Critical", major: "Major", minor: "Minor" },
     st: { resolved: "Resolved", monitoring: "Monitoring", investigating: "Investigating" },
@@ -121,6 +121,7 @@ const healthCls: Record<Health, { cls: string; dot: string }> = {
   degraded:    { cls: "text-amber-400 border-amber-500/30 bg-amber-500/10",       dot: "bg-amber-400" },
   down:        { cls: "text-red-400 border-red-500/30 bg-red-500/10",             dot: "bg-red-400" },
   maintenance: { cls: "text-sky-400 border-sky-500/30 bg-sky-500/10",             dot: "bg-sky-400" },
+  unknown:     { cls: "text-slate-300 border-slate-500/30 bg-slate-500/10",          dot: "bg-slate-400" },
 };
 const sevCls: Record<Incident["severity"], string> = {
   critical: "text-red-300 border-red-500/40 bg-red-500/10",
@@ -138,9 +139,12 @@ function StatusPage() {
   const c = COPY[lang];
   const allOperational = services.every((s) => s.status === "operational");
   const openIssues = incidents.filter((i) => i.status !== "resolved").length;
+  const healthUnverified = services.some((s) => s.status === "unknown");
   const overall = allOperational && openIssues === 0
     ? { label: c.allOk, cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30", dot: "bg-emerald-400" }
-    : { label: c.disrupt, cls: "text-amber-400 bg-amber-500/10 border-amber-500/30", dot: "bg-amber-400" };
+    : healthUnverified
+      ? { label: c.allOk, cls: "text-slate-300 bg-slate-500/10 border-slate-500/30", dot: "bg-slate-400" }
+      : { label: c.disrupt, cls: "text-amber-400 bg-amber-500/10 border-amber-500/30", dot: "bg-amber-400" };
 
   return (
     <div dir={dir}>
