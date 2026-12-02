@@ -100,6 +100,33 @@ export const createRealtimeSession = createServerFn({ method: "POST" })
     };
   });
 
+const integrationKeyCursor = new Map<string, number>();
+
+async function fetchWithIntegrationKeyRotation(
+  provider: string,
+  url: string,
+  init: Omit<RequestInit, "headers"> & { headers?: Record<string, string> },
+  keys: string[],
+): Promise<Response> {
+  if (!keys.length) throw new Error(`Integration "${provider}" has no server key configured`);
+  const start = (integrationKeyCursor.get(provider) ?? 0) % keys.length;
+  integrationKeyCursor.set(provider, (start + 1) % keys.length);
+  let lastStatus = 0;
+  for (let offset = 0; offset < keys.length; offset++) {
+    const key = keys[(start + offset) % keys.length]!;
+    const response = await fetch(url, {
+      ...init,
+      headers: { ...(init.headers ?? {}), "xi-api-key": key },
+    });
+    if (response.ok) return response;
+    lastStatus = response.status;
+    if (![401, 403, 429].includes(response.status) || offset + 1 >= keys.length) {
+      throw new Error(`ElevenLabs request failed (${response.status})`);
+    }
+  }
+  throw new Error(`ElevenLabs request failed (${lastStatus})`);
+}
+
 // --- USER: ElevenLabs Voice Cloning TTS (binary -> base64 to keep DTO simple) ---
 export const synthesizeClonedVoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -116,38 +143,61 @@ export const synthesizeClonedVoice = createServerFn({ method: "POST" })
     const k = await requireIntegrationKey("elevenlabs");
     const cfg = k.config as { default_voice_id?: string; model_id?: string };
     const voiceId = data.voice_id ?? cfg.default_voice_id ?? "JBFqnCBsd6RMkjVDRZzb";
-    const res = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+    const res = await fetchWithIntegrationKeyRotation(
+      "elevenlabs",
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
       {
         method: "POST",
-        headers: { "xi-api-key": k.api_key!, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: data.text,
           model_id: cfg.model_id ?? "eleven_multilingual_v2",
           voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.4, use_speaker_boost: true },
         }),
       },
+      k.api_keys,
     );
-    if (!res.ok) {
-      const t = await res.text();
-      throw new Error(`ElevenLabs TTS failed (${res.status}): ${t.slice(0, 300)}`);
-    }
     const buf = await res.arrayBuffer();
     return { mime: "audio/mpeg", base64: Buffer.from(buf).toString("base64") };
   });
 
-// --- USER: List ElevenLabs voices (so admin/user can pick a cloned voice) ---
+// --- USER: List ElevenLabs voices with language/accent metadata for safe locale matching ---
 export const listElevenLabsVoices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
     const k = await requireIntegrationKey("elevenlabs");
-    const res = await fetch("https://api.elevenlabs.io/v1/voices", {
-      headers: { "xi-api-key": k.api_key! },
-    });
-    if (!res.ok) throw new Error(`ElevenLabs voices failed (${res.status})`);
-    const json = (await res.json()) as { voices: Array<{ voice_id: string; name: string; category?: string }> };
-    return json.voices?.map((v) => ({ voice_id: v.voice_id, name: v.name, category: v.category })) ?? [];
+    const res = await fetchWithIntegrationKeyRotation(
+      "elevenlabs",
+      "https://api.elevenlabs.io/v1/voices",
+      { method: "GET" },
+      k.api_keys,
+    );
+    const json = (await res.json()) as {
+      voices?: Array<{
+        voice_id: string;
+        name: string;
+        category?: string;
+        labels?: Record<string, string> | null;
+        verified_languages?: Array<{ language?: string; accent?: string; locale?: string }>;
+      }>;
+    };
+    const config = k.config as Record<string, unknown>;
+    const defaultVoiceAr = config.default_voice_ar_id;
+    const defaultVoiceEn = config.default_voice_en_id ?? config.default_voice_id;
+    return {
+      voices: (json.voices ?? []).map((v) => ({
+        voice_id: v.voice_id,
+        name: v.name,
+        category: v.category,
+        labels: v.labels ?? {},
+        verified_languages: v.verified_languages ?? [],
+      })),
+      defaultVoiceIds: {
+        ar: typeof defaultVoiceAr === "string" ? defaultVoiceAr : null,
+        en: typeof defaultVoiceEn === "string" ? defaultVoiceEn : null,
+      },
+    };
   });
 
 // --- USER: Mint NFT certificate (must reference a certificate owned by the caller) ---

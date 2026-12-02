@@ -98,20 +98,32 @@ export interface AIChatResult {
 
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
-  groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
-  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.1-70b-instruct", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
+  groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-20b", envKey: "GROQ_API_KEY", authPrefix: "Bearer", signupUrl: "https://console.groq.com/keys" },
+  openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", signupUrl: "https://openrouter.ai/keys" },
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.8-flash", envKey: "GEMINI_API_KEY", authPrefix: "Bearer", signupUrl: "https://aistudio.google.com/app/apikey" },
   deepseek: { url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat", envKey: "DEEPSEEK_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.deepseek.com/api_keys" },
-  together: { url: "https://api.together.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", envKey: "TOGETHER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://api.together.xyz/settings/api-keys" },
-  cerebras: { url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b", envKey: "CEREBRAS_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://cloud.cerebras.ai/" },
-  mistral: { url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest", envKey: "MISTRAL_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.mistral.ai/api-keys/" },
-  cohere: { url: "https://api.cohere.ai/compatibility/v1/chat/completions", model: "command-r-08-2024", envKey: "COHERE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://dashboard.cohere.com/api-keys" },
+  together: { url: "https://api.together.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", envKey: "TOGETHER_API_KEY", authPrefix: "Bearer", signupUrl: "https://api.together.xyz/settings/api-keys" },
+  cerebras: { url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b", envKey: "CEREBRAS_API_KEY", authPrefix: "Bearer", signupUrl: "https://cloud.cerebras.ai/" },
+  mistral: { url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest", envKey: "MISTRAL_API_KEY", authPrefix: "Bearer", signupUrl: "https://console.mistral.ai/api-keys/" },
+  cohere: { url: "https://api.cohere.ai/compatibility/v1/chat/completions", model: "command-r-08-2024", envKey: "COHERE_API_KEY", authPrefix: "Bearer", signupUrl: "https://dashboard.cohere.com/api-keys" },
   xai: { url: "https://api.x.ai/v1/chat/completions", model: "grok-2-latest", envKey: "XAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://console.x.ai/" },
   perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar", envKey: "PERPLEXITY_API_KEY", authPrefix: "Bearer", signupUrl: "https://www.perplexity.ai/settings/api" },
-  sambanova: { url: "https://api.sambanova.ai/v1/chat/completions", model: "Meta-Llama-3.3-70B-Instruct", envKey: "SAMBANOVA_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://cloud.sambanova.ai/apis" },
-  hyperbolic: { url: "https://api.hyperbolic.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HYPERBOLIC_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://app.hyperbolic.xyz/settings" },
-  huggingface: { url: "https://api-inference.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://huggingface.co/settings/tokens" },
+  sambanova: { url: "https://api.sambanova.ai/v1/chat/completions", model: "Meta-Llama-3.3-70B-Instruct", envKey: "SAMBANOVA_API_KEY", authPrefix: "Bearer", signupUrl: "https://cloud.sambanova.ai/apis" },
+  hyperbolic: { url: "https://api.hyperbolic.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HYPERBOLIC_API_KEY", authPrefix: "Bearer", signupUrl: "https://app.hyperbolic.xyz/settings" },
+  huggingface: { url: "https://api-inference.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", signupUrl: "https://huggingface.co/settings/tokens" },
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer", free: true },
 };
+
+/** Resolve a valid server secret binding for registered and dynamically added providers. */
+export function providerEnvironmentKey(providerCode: string, config: unknown = {}): string | undefined {
+  const known = PROVIDER_DEFAULTS[providerCode];
+  if (known) return known.envKey;
+  const providerConfig = config && typeof config === "object" ? config as Record<string, unknown> : {};
+  const envKey = typeof providerConfig.env_key === "string"
+    ? providerConfig.env_key
+    : providerCode.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_API_KEY";
+  return /^[A-Z][A-Z0-9_]*_API_KEY$/.test(envKey) ? envKey : undefined;
+}
 
 import { estimateCostCredits } from "./ai-usage";
 
@@ -188,22 +200,99 @@ async function logUsage(row: {
   }
 }
 
-async function resolveApiKey(_providerCode: string, envKey: string | undefined): Promise<string | undefined> {
-  // Secrets are supplied only by the server runtime/secret store.
-  // Database plaintext API-key fallback is intentionally disabled.
-  return envKey ? process.env[envKey] : undefined;
+export function discoverProviderApiKeys(
+  envKey: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): string[] {
+  if (!envKey) return [];
+  const numberedName = new RegExp("^" + envKey + "(?:_?(\\d+))?$");
+  const matches = Object.keys(env)
+    .map((name) => {
+      const match = name.match(numberedName);
+      return match ? { value: env[name]?.trim(), index: match[1] ? Number(match[1]) : 0 } : null;
+    })
+    .filter((entry): entry is { value: string | undefined; index: number } => entry !== null)
+    .sort((left, right) => left.index - right.index)
+    .map((entry) => entry.value)
+    .filter((value): value is string => Boolean(value));
+  return Array.from(new Set(matches));
+}
+
+const providerKeyCursor = new Map<string, number>();
+
+async function resolveProviderConfig(providerCode: string): Promise<typeof PROVIDER_DEFAULTS[string]> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row, error } = await supabaseAdmin
+    .from("ai_providers")
+    .select("code,base_url,default_model,status,config")
+    .eq("code", providerCode)
+    .maybeSingle();
+  if (error) throw new AIGatewayError({ code: "upstream_error", message: "Could not load AI provider configuration", provider: providerCode });
+  if (!row || row.status !== "available") {
+    throw new AIGatewayError({ code: "unknown_provider", message: "AI provider is not enabled", provider: providerCode });
+  }
+
+  const config = (row.config ?? {}) as Record<string, unknown>;
+  const model = row.default_model || PROVIDER_DEFAULTS[providerCode]?.model;
+  if (!model) throw new AIGatewayError({ code: "unknown_provider", message: "AI provider has no default model", provider: providerCode });
+
+  const known = PROVIDER_DEFAULTS[providerCode];
+  if (known) {
+    const freeModels = Array.isArray(config.free_models) ? config.free_models : [];
+    const free = (providerCode === "openrouter" && model === "openrouter/free") ||
+      (config.cost_policy === "free-only" && freeModels.includes(model));
+    return { ...known, model, free };
+  }
+
+  if (config.protocol !== "openai-compatible") {
+    throw new AIGatewayError({ code: "unknown_provider", message: "New providers must use the registered OpenAI-compatible protocol", provider: providerCode });
+  }
+  const freeModels = Array.isArray(config.free_models) ? config.free_models : [];
+  const free = config.cost_policy === "free-only" && freeModels.includes(model);
+  const envKey = providerEnvironmentKey(providerCode, config);
+  if (!envKey) {
+    throw new AIGatewayError({ code: "unknown_provider", message: "Provider secret binding name is invalid", provider: providerCode });
+  }
+
+  let base: URL;
+  try {
+    base = new URL(row.base_url || "");
+  } catch {
+    throw new AIGatewayError({ code: "unknown_provider", message: "Provider base URL is invalid", provider: providerCode });
+  }
+  const host = base.hostname.toLowerCase();
+  const privateHost = host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+    host.endsWith(".internal") || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) ||
+    host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:");
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || privateHost) {
+    throw new AIGatewayError({ code: "unknown_provider", message: "Provider URL must be a public HTTPS endpoint", provider: providerCode });
+  }
+
+  const baseUrl = base.toString().replace(/\/$/, "");
+  return {
+    url: baseUrl.endsWith("/chat/completions") ? baseUrl : baseUrl + "/chat/completions",
+    model,
+    envKey,
+    authPrefix: "Bearer",
+    free,
+  };
 }
 
 async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
-  const cfg = PROVIDER_DEFAULTS[providerCode];
-  if (!cfg) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown AI provider: ${providerCode}`, provider: providerCode });
-  const apiKey = await resolveApiKey(providerCode, cfg.envKey);
-  if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing API key for ${providerCode}`, provider: providerCode });
-
+  const cfg = await resolveProviderConfig(providerCode);
   const model = opts.model ?? cfg.model;
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
+  const paidOverride = process.env.AI_ALLOW_PAID_PROVIDERS === "true";
+  const verifiedFreeModel = providerCode === "openrouter"
+    ? model === "openrouter/free"
+    : cfg.free === true && model === cfg.model;
+  if (!verifiedFreeModel && !paidOverride) {
+    throw new AIGatewayError({ code: "payment_required", message: "Provider/model is outside the configured free-only policy", provider: providerCode });
+  }
 
+  const apiKeys = discoverProviderApiKeys(cfg.envKey);
+  if (cfg.envKey && apiKeys.length === 0) {
+    throw new AIGatewayError({ code: "missing_key", message: "No API key is configured for " + providerCode, provider: providerCode });
+  }
   const body: Record<string, unknown> = {
     model,
     messages: opts.messages,
@@ -212,22 +301,38 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
   const maxRetries = Math.max(0, opts.maxRetries ?? 2);
+  const firstKey = apiKeys.length ? (providerKeyCursor.get(providerCode) ?? 0) % apiKeys.length : 0;
+  if (apiKeys.length > 1) providerKeyCursor.set(providerCode, (firstKey + 1) % apiKeys.length);
   let lastErr: unknown;
-  for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
-    try {
-      const { content, usage } = await callOnce(cfg, providerCode, body, headers);
-      const latencyMs = Date.now() - startedAt;
-      void logUsage({
-        user_id: opts.userId, agent_code: opts.agentCode, provider: providerCode,
-        model, operation: opts.operation, latency_ms: latencyMs, usage,
-        status: "success", metadata: { attempts: attempt, ...(opts.metadata ?? {}) },
-        cost_credits: estimateCostCredits(opts.costPerCallCredits),
-      });
-      return { content, provider: providerCode, model, attempts: attempt, usage, latencyMs };
-    } catch (e) {
-      lastErr = e;
-      if (!(e instanceof AIGatewayError) || !e.retryable || attempt > maxRetries) break;
-      await sleep(400 * Math.pow(2.5, attempt - 1));
+  for (let offset = 0; offset < Math.max(1, apiKeys.length); offset++) {
+    const keyIndex = (firstKey + offset) % Math.max(1, apiKeys.length);
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (apiKeys[keyIndex]) headers.Authorization = (cfg.authPrefix ?? "Bearer") + " " + apiKeys[keyIndex];
+    for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+      try {
+        const { content, usage } = await callOnce(cfg, providerCode, body, headers);
+        const latencyMs = Date.now() - startedAt;
+        void logUsage({
+          user_id: opts.userId, agent_code: opts.agentCode, provider: providerCode,
+          model, operation: opts.operation, latency_ms: latencyMs, usage,
+          status: "success",
+          metadata: { attempts: attempt, key_slot: keyIndex + 1, ...(opts.metadata ?? {}) },
+          cost_credits: estimateCostCredits(opts.costPerCallCredits),
+        });
+        return { content, provider: providerCode, model, attempts: attempt + offset, usage, latencyMs };
+      } catch (error) {
+        lastErr = error;
+        const status = error instanceof AIGatewayError ? error.status : undefined;
+        if (status === 401 || status === 403 || status === 429) {
+          if (offset + 1 < Math.max(1, apiKeys.length)) break;
+          throw error;
+        }
+        if (error instanceof AIGatewayError && error.retryable && attempt <= maxRetries) {
+          await sleep(400 * Math.pow(2.5, attempt - 1));
+          continue;
+        }
+        throw error;
+      }
     }
   }
   throw lastErr;
@@ -286,35 +391,24 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
   await checkAndIncrementUsage(opts.userId ?? null);
 
-  // Explicit provider — no fallback
-  if (opts.provider) {
-    try {
-      return await callProviderOnce(opts.provider, opts, startedAt);
-    } catch (err) {
-      void logUsage({
-        user_id: opts.userId, agent_code: opts.agentCode,
-        provider: opts.provider, model: opts.model ?? PROVIDER_DEFAULTS[opts.provider]?.model ?? "unknown",
-        operation: opts.operation, latency_ms: Date.now() - startedAt,
-        status: "error",
-        error_message: err instanceof Error ? err.message.slice(0, 500) : String(err).slice(0, 500),
-        metadata: { code: err instanceof AIGatewayError ? err.code : "unknown", ...(opts.metadata ?? {}) },
-      });
-      throw err;
-    }
-  }
-
-  // Auto-fallback chain: read enabled providers in priority order
+  // Treat the agent's configured provider as a preference, then fail over only
+  // through database-enabled providers whose selected model is explicitly free.
   const chain = await getProviderChain();
+  const candidates = Array.from(new Set([...(opts.provider ? [opts.provider] : []), ...chain]));
   const errors: { provider: string; code: string; message: string }[] = [];
-  for (const providerCode of chain) {
+  for (const providerCode of candidates) {
+    const providerOpts = {
+      ...opts,
+      provider: providerCode,
+      // A model id belongs to its provider. Use each fallback provider's own model.
+      model: providerCode === opts.provider ? opts.model : undefined,
+    };
     try {
-      return await callProviderOnce(providerCode, opts, startedAt);
-    } catch (e) {
-      const code = e instanceof AIGatewayError ? e.code : "unknown";
-      const message = e instanceof Error ? e.message.slice(0, 300) : String(e);
+      return await callProviderOnce(providerCode, providerOpts, startedAt);
+    } catch (error) {
+      const code = error instanceof AIGatewayError ? error.code : "unknown";
+      const message = error instanceof Error ? error.message.slice(0, 300) : String(error);
       errors.push({ provider: providerCode, code, message });
-      // payment_required and rate_limited are worth trying next provider; others too
-      continue;
     }
   }
   // All providers failed
@@ -340,25 +434,27 @@ async function getProviderChain(): Promise<string[]> {
   if (_chainCache && Date.now() - _chainCache.at < 30_000) return _chainCache.chain;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("ai_providers")
-      .select("code, priority, status")
+      .select("code, priority, status, default_model, config")
       .eq("status", "available")
       .order("priority", { ascending: true });
-    const chain = (data ?? [])
-      .map((r: { code: string }) => r.code)
-      .filter((c: string) => PROVIDER_DEFAULTS[c]);
-    if (chain.length === 0) {
-      chain.push(...Object.entries(PROVIDER_DEFAULTS)
-        .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-        .map(([code]) => code));
-    }
+    if (error) throw error;
+    const chain = (data ?? []).filter((row: { code: string; default_model: string | null; config: unknown }) => {
+      const model = row.default_model || PROVIDER_DEFAULTS[row.code]?.model;
+      if (row.code === "openrouter" && model === "openrouter/free") return true;
+      const config = (row.config ?? {}) as Record<string, unknown>;
+      const verifiedFree = config.protocol === "openai-compatible" && config.cost_policy === "free-only" &&
+        Array.isArray(config.free_models) && config.free_models.includes(model);
+      const paidEnabled = process.env.AI_ALLOW_PAID_PROVIDERS === "true" &&
+        Boolean(PROVIDER_DEFAULTS[row.code]) && config.cost_policy === "paid-enabled";
+      return verifiedFree || paidEnabled;
+    }).map((row: { code: string }) => row.code);
     _chainCache = { chain, at: Date.now() };
     return chain;
   } catch {
-    return Object.entries(PROVIDER_DEFAULTS)
-      .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-      .map(([code]) => code);
+    // Fail closed: never activate every configured key just because DB routing is unavailable.
+    return [];
   }
 }
 
@@ -370,16 +466,36 @@ export function invalidateProviderChainCache(): void {
 /** Live probe: send a 1-token ping to each provider that has a key configured. Returns per-provider status. */
 export async function probeAllProviders(): Promise<Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }>> {
   const results: Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }> = [];
-  for (const [code, cfg] of Object.entries(PROVIDER_DEFAULTS)) {
-    const apiKey = await resolveApiKey(code, cfg.envKey);
-    if (cfg.envKey && !apiKey) {
+  const enabled = new Set<string>();
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("ai_providers")
+      .select("code")
+      .eq("status", "available");
+    if (error) throw error;
+    for (const row of data ?? []) enabled.add((row as { code: string }).code);
+  } catch {
+    // Do not send pings to providers when their paid/free status cannot be verified.
+    return [];
+  }
+  for (const code of await getProviderChain()) {
+    let cfg: typeof PROVIDER_DEFAULTS[string];
+    try {
+      cfg = await resolveProviderConfig(code);
+    } catch (error) {
+      results.push({ provider: code, ok: false, latency_ms: 0, error: error instanceof Error ? error.message.slice(0, 120) : "invalid_provider" });
+      continue;
+    }
+    const apiKeys = discoverProviderApiKeys(cfg.envKey);
+    if (cfg.envKey && apiKeys.length === 0) {
       results.push({ provider: code, ok: false, latency_ms: 0, error: "missing_key" });
       continue;
     }
     const started = Date.now();
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
+      if (apiKeys[0]) headers.Authorization = (cfg.authPrefix ?? "Bearer") + " " + apiKeys[0];
       const res = await fetch(cfg.url, {
         method: "POST",
         headers,
