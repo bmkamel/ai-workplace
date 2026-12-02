@@ -147,8 +147,6 @@ function AdminProviders() {
           <tbody>
             {rows.map((r) => {
               const k = keys[r.code];
-              const isBusy = busy[r.code];
-              const show = reveal[r.code];
               return (
                 <tr key={r.id} className="border-t border-border/30 align-top">
                   <td className="p-3">
