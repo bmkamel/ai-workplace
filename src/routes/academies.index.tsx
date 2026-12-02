@@ -13,15 +13,15 @@ import { useSiteContent } from "@/hooks/use-site-content";
 export const Route = createFileRoute("/academies/")({
   head: () => ({
     meta: [
-      { title: "أكاديميتا IFRS و IPSAS — BMK" },
+      { title: "الأكاديمية المحاسبية — ١٠ مستويات من المبتدئ إلى القيادة المالية — BMK" },
       {
         name: "description",
-        content: "شرح تفاعلي وتطبيقي لمعايير IFRS و IPSAS مع أمثلة واقعية واختبارات.",
+        content: "١٠ مسارات تعليمية: أساسيات المحاسبة، الدورة المحاسبية، المحاسبة المالية، التكاليف، الإدارية، المراجعة، الضرائب، IPSAS، IFRS المتقدم، والقيادة المالية.",
       },
-      { property: "og:title", content: "أكاديمية المعايير الدولية" },
+      { property: "og:title", content: "الأكاديمية المحاسبية — ١٠ مستويات" },
       {
         property: "og:description",
-        content: "IFRS و IPSAS بشرح مبسّط وتطبيقي داخل بيئة المحاكاة.",
+        content: "برنامج ANFA من ١٠ مستويات داخل بيئة المحاكاة المهنية.",
       },
       { property: "og:url", content: "https://careersimulation.org/academies" },
     ],
@@ -103,30 +103,37 @@ function AcademiesPage() {
             }
           />
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {academies.map((a) => {
-            const features =
-              a.slug === "ifrs" ? t.academies.ifrsFeatures : t.academies.ipsasFeatures;
+            const featureMap: Record<string, string[] | undefined> = {
+              ifrs: t.academies.ifrsFeatures,
+              ipsas: t.academies.ipsasFeatures,
+            };
+            const features = featureMap[a.slug];
             return (
-              <div key={a.slug} className="card-elevated p-8 flex flex-col">
+              <div key={a.slug} className="card-elevated p-6 flex flex-col">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-md bg-gold/15 text-gold">
-                    {ICONS[a.slug]}
+                  <div className="grid h-10 w-10 place-items-center rounded-md bg-gold/15 text-gold">
+                    {ICONS[a.slug] ?? <BookOpen className="h-5 w-5" />}
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-cream">
+                  <h3 className="font-display text-lg font-bold text-cream leading-tight">
                     {isAr ? a.name.ar : a.name.en}
                   </h3>
                 </div>
-                <p className="mt-4 text-cream/75 leading-relaxed">
-                  {isAr ? a.overview.ar : a.overview.en}
+                <p className="mt-3 text-cream/70 text-sm leading-relaxed line-clamp-3">
+                  {isAr ? a.tagline?.ar ?? a.overview.ar : a.tagline?.en ?? a.overview.en}
                 </p>
-                <div className="gold-divider my-5" />
-                <BulletList items={features} />
-                <div className="mt-auto pt-6">
+                {features && (
+                  <>
+                    <div className="gold-divider my-4" />
+                    <BulletList items={features} />
+                  </>
+                )}
+                <div className="mt-auto pt-5">
                   <Link
                     to="/academies/$slug"
                     params={{ slug: a.slug }}
-                    className="inline-flex items-center gap-2 bg-gold text-navy-deep px-5 py-2.5 rounded-md font-semibold text-sm hover:bg-gold/90 transition-colors"
+                    className="inline-flex items-center gap-2 bg-gold text-navy-deep px-4 py-2 rounded-md font-semibold text-sm hover:bg-gold/90 transition-colors"
                   >
                     {isAr ? "تفاصيل الأكاديمية" : "Academy details"}
                     <ArrowRight className={`h-4 w-4 ${isAr ? "rotate-180" : ""}`} />
