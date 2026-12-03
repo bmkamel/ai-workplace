@@ -22,6 +22,7 @@ import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
+import { AppAssistantWidget } from "@/components/AppAssistantWidget";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
 
 
@@ -218,6 +219,7 @@ function RootComponent() {
           <PreviewModeBanner />
           <DiagOverlay />
           <SelectionReader />
+          <AppAssistantWidget />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>

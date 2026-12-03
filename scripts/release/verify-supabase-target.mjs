@@ -4,7 +4,7 @@
 // Local/CI test stacks on localhost are allowed. Override only with ECS_ALLOW_SUPABASE_TARGET=<ref>.
 import { readFileSync, existsSync } from "node:fs";
 
-export const APPROVED_REF = "qanvrvgdqmobtegmwzfd";
+export const APPROVED_REF = "rzobfxuqxnqwlkbejtum";
 
 export function checkTarget(url, allowOverride) {
   if (!url) return { ok: false, reason: "VITE_SUPABASE_URL is not set" };
