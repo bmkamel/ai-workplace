@@ -44,7 +44,7 @@ export const listNotifications = createServerFn({ method: "GET" })
       supabase.from("certificates").select("id, kind, title_en, title_ar, issued_at")
         .eq("user_id", userId).order("issued_at", { ascending: false }).limit(5),
       supabase.from("work_tasks")
-        .select("id, title, status, due_at, workspace_sessions!inner(user_id)")
+        .select("id, title, title_ar, title_en, status, due_at, workspace_sessions!inner(user_id)")
         .eq("workspace_sessions.user_id", userId)
         .eq("status", "pending" as never)
         .order("due_at", { ascending: true }).limit(10),
@@ -74,8 +74,8 @@ export const listNotifications = createServerFn({ method: "GET" })
         type: isOverdue ? "deadline" : "task_assigned",
         title_en: isOverdue ? "Overdue Task" : "Task Assigned",
         title_ar: isOverdue ? "مهمة متأخرة" : "مهمة جديدة",
-        body_en: `${task.title ?? "Task"}${isOverdue ? " — overdue!" : ""}`,
-        body_ar: `${task.title ?? "مهمة"}${isOverdue ? " — متأخرة!" : ""}`,
+        body_en: `${task.title_en ?? task.title ?? "Task"}${isOverdue ? " — overdue!" : ""}`,
+        body_ar: `${task.title_ar ?? task.title ?? "مهمة"}${isOverdue ? " — متأخرة!" : ""}`,
         href: "/workspace",
         read: false,
         created_at: task.due_at ?? new Date().toISOString(),

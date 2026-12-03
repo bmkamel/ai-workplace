@@ -30,7 +30,7 @@ type Session = {
   virtual_companies: { name_ar: string; name_en: string } | null;
 };
 type Email = { id: string; direction: string; from_name: string; from_role: string | null; subject: string; body: string; is_read: boolean; created_at: string };
-type Task = { id: string; title: string; description: string; category: string | null; difficulty: string; status: string; score: number | null; ai_feedback: string | null; points_awarded: number | null; created_at: string };
+type Task = { id: string; title: string; title_ar: string | null; title_en: string | null; description: string; category: string | null; difficulty: string; status: string; score: number | null; ai_feedback: string | null; points_awarded: number | null; created_at: string };
 type MgrMsg = { id: string; role: string; content: string; created_at: string };
 
 type WinId = "inbox" | "tasks" | "manager" | "apps" | "profile";
@@ -612,7 +612,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         {isDone ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Clock className="h-4 w-4 text-gold" />}
-                        <h3 className="font-display text-cream">{task.title}</h3>
+                        <h3 className="font-display text-cream">{(ar ? task.title_ar : task.title_en) || task.title}</h3>
                         <span className="text-[10px] uppercase rounded px-1.5 py-0.5 bg-background/40 border border-border/40 text-cream/60">{task.difficulty}</span>
                       </div>
                       {!isOpen && <p className="text-xs text-cream/60 line-clamp-2">{task.description}</p>}

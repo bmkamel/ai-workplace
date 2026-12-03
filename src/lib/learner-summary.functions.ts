@@ -11,7 +11,7 @@ export const getLearnerSummary = createServerFn({ method: "GET" })
       supabase.from("cv_analyses").select("id").eq("user_id", userId).limit(1),
       supabase.from("user_competency_scores").select("current_level,evidence_count,accuracy_score,competencies(name_ar,name_en)").eq("user_id", userId),
       supabase.from("academy_progress").select("score,total").eq("user_id", userId),
-      supabase.from("work_tasks").select("id,title,status,session_id,score").eq("user_id", userId).order("created_at", { ascending: false }),
+      supabase.from("work_tasks").select("id,title,title_ar,title_en,status,session_id,score").eq("user_id", userId).order("created_at", { ascending: false }),
       supabase.from("employment_contracts").select("training_path,job_title").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("certificates").select("id", { count: "exact", head: true }).eq("user_id", userId),
     ]);

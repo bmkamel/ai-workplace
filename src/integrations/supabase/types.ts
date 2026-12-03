@@ -5822,6 +5822,8 @@ export type Database = {
           link: string | null
           read_at: string | null
           title: string
+          title_ar: string | null
+          title_en: string | null
           type: string
           user_id: string
         }
@@ -5833,6 +5835,8 @@ export type Database = {
           link?: string | null
           read_at?: string | null
           title: string
+          title_ar?: string | null
+          title_en?: string | null
           type?: string
           user_id: string
         }
@@ -5844,6 +5848,8 @@ export type Database = {
           link?: string | null
           read_at?: string | null
           title?: string
+          title_ar?: string | null
+          title_en?: string | null
           type?: string
           user_id?: string
         }
@@ -8223,6 +8229,8 @@ export type Database = {
           submission: string | null
           submitted_at: string | null
           title: string
+          title_ar: string | null
+          title_en: string | null
           updated_at: string
           user_id: string
         }
@@ -8242,6 +8250,8 @@ export type Database = {
           submission?: string | null
           submitted_at?: string | null
           title: string
+          title_ar?: string | null
+          title_en?: string | null
           updated_at?: string
           user_id: string
         }
@@ -8261,6 +8271,8 @@ export type Database = {
           submission?: string | null
           submitted_at?: string | null
           title?: string
+          title_ar?: string | null
+          title_en?: string | null
           updated_at?: string
           user_id?: string
         }

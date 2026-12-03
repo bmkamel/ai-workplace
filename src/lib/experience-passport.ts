@@ -35,7 +35,7 @@ export const getExperiencePassport = createServerFn({ method: "GET" })
 
     const [certs, tasks, achievements, skills, academyProgress, interviews] = await Promise.all([
       supabase.from("certificates").select("kind, issued_at").eq("user_id", userId).order("issued_at", { ascending: false }) as any,
-      supabase.from("work_tasks").select("title, status, score, submitted_at, workspace_sessions!inner(user_id)").eq("workspace_sessions.user_id", userId).eq("status", "approved" as never).order("submitted_at", { ascending: false }).limit(100) as any,
+      supabase.from("work_tasks").select("title, title_ar, title_en, status, score, submitted_at, workspace_sessions!inner(user_id)").eq("workspace_sessions.user_id", userId).eq("status", "approved" as never).order("submitted_at", { ascending: false }).limit(100) as any,
       (supabase.from("user_achievements" as any).select("id, created_at").eq("user_id", userId).order("created_at", { ascending: false })) as any,
       supabase.from("user_competency_scores").select("competency_id, current_level, competencies!inner(name_en, name_ar)").eq("user_id", userId),
       supabase.from("academy_progress").select("lesson_id, score, total, academy_lessons!inner(academy_slug, title_en, title_ar)").eq("user_id", userId),

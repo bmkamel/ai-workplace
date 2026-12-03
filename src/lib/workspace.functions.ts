@@ -133,10 +133,13 @@ No prose outside JSON.`;
   if (!result.success) throw new Error("AI failed to generate a valid task");
   const parsed = result.data;
 
+  const trimmedTitle = parsed.title.slice(0, 200);
   const { error: taskInsertError } = await supabase.from("work_tasks").insert({
     session_id: sessionId,
     user_id: userId,
-    title: parsed.title.slice(0, 200),
+    title: trimmedTitle,
+    title_ar: ar ? trimmedTitle : null,
+    title_en: ar ? null : trimmedTitle,
     description: parsed.description,
     category: parsed.category || "analysis",
     difficulty: ["easy", "medium", "hard"].includes(parsed.difficulty) ? parsed.difficulty : "medium",
@@ -210,7 +213,7 @@ export const submitTask = createServerFn({ method: "POST" })
 
     const { data: task, error } = await supabase
       .from("work_tasks")
-      .select("id,session_id,title,description,category,difficulty,status")
+      .select("id,session_id,title,title_ar,title_en,description,category,difficulty,status")
       .eq("id", data.taskId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -222,9 +225,10 @@ export const submitTask = createServerFn({ method: "POST" })
     // AI evaluation
     const sys =
       "You are a senior finance manager evaluating an employee's submitted work. Output STRICT JSON.";
+    const taskTitle = ar ? (task.title_ar ?? task.title) : (task.title_en ?? task.title);
     const prompt = ar
-      ? `المهمة: ${task.title}\nالوصف: ${task.description}\n\nإجابة الموظف:\n${data.submission}\n\nقيّم الإجابة وأعد JSON فقط:\n{ "score": 0-100, "feedback": "ملاحظات بناءة وقصيرة للموظف بالعربية" }`
-      : `Task: ${task.title}\nBrief: ${task.description}\n\nEmployee submission:\n${data.submission}\n\nEvaluate and return JSON ONLY:\n{ "score": 0-100, "feedback": "Short constructive feedback in English" }`;
+      ? `المهمة: ${taskTitle}\nالوصف: ${task.description}\n\nإجابة الموظف:\n${data.submission}\n\nقيّم الإجابة وأعد JSON فقط:\n{ "score": 0-100, "feedback": "ملاحظات بناءة وقصيرة للموظف بالعربية" }`
+      : `Task: ${taskTitle}\nBrief: ${task.description}\n\nEmployee submission:\n${data.submission}\n\nEvaluate and return JSON ONLY:\n{ "score": 0-100, "feedback": "Short constructive feedback in English" }`;
 
     const out = await callAI([{ role: "system", content: sys }, { role: "user", content: prompt }], true);
     const evaluation = TaskEvaluation.safeParse(tryJson<unknown>(out));
@@ -270,7 +274,7 @@ export const submitTask = createServerFn({ method: "POST" })
       from_name: ar ? "خالد المنصور" : "Khaled Al-Mansour",
       from_role: "Manager",
       to_name: ar ? "أنت" : "You",
-      subject: ar ? `مراجعة: ${task.title}` : `Review: ${task.title}`,
+      subject: ar ? `مراجعة: ${task.title_ar ?? task.title}` : `Review: ${task.title_en ?? task.title}`,
       body: `${ar ? "النتيجة" : "Score"}: ${score}/100\n\n${parsed.feedback}`,
       related_task_id: task.id,
     });
