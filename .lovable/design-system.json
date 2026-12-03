@@ -1,0 +1,1473 @@
+{
+  "meta": {
+    "name": "Enterprise Career Simulation Platform",
+    "package": "@ws-hebam4ikrwarpzrinjga/3156d2e7-b276-4e7c-9a08-a71e3aa9c49b",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/styles.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "90ad37cb26a03e3934b03cd533c78e06ec898648083c1819e5c69379839ee778",
+      ".github/workflows/android-apk.yml": "88dc062e2fdc48032f763e4d17978152",
+      ".github/workflows/e2e.yml": "0077de8d7471027a754ce2c4548c248a",
+      ".github/workflows/qa-smoke.yml": "5f3cf0256a1ede708f8b19f257c06000",
+      ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
+      ".lovable/plan.md": "31e05b667edefb325bf5e5d150c38a4d",
+      ".lovable/plan/fix-black-home-page-for-returning-visitors-2026-10-06.md": "3da1e74bf43613a5fee520870e5905cc",
+      ".lovable/plan/خطة-زيادة-الوصول-عبر-بحث-google-2026-09-09.md": "4200a0a56b850abdc4cfef896a82471e",
+      ".lovable/plan/شاشة-التحكم-في-إظهار-إخفاء-الصفحات-للأدمن-فقط-2026-08-17.md": "8a0d66b046eb639a26362800fe5e5f0a",
+      ".lovable/project.json": "9800f20ed871413f92b889a3ca0ea2c0",
+      ".prettierignore": "7279a476f196a2da5f7edd18db568dc6",
+      ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
+      "AGENTS.md": "50356517fff46dacfbdb5bdee73940e2",
+      "android-shell/index.html": "6b0ae786a8d360ff9f9bb7d2cd03f288",
+      "bunfig.toml": "9957b71c4a8343271dc6c103da6c42b8",
+      "capacitor.config.ts": "f107d5cb3e8fb0fe22620b5b7cbd5f72",
+      "components.json": "30d3d035361ce807021f5c54620962e9",
+      "db/proposed/0012_journal_posted_immutability.rollback.sql": "4b2a64f0ac95dd45660c111eaad89ff6",
+      "db/proposed/0012_journal_posted_immutability.sql": "0337e9c4264dbfec0b4c34816075987c",
+      "db/proposed/0013_paypal_sandbox_storage.sql": "4b5926600deaacb0c9294621de0366be",
+      "db/proposed/0014_dev_studio_persistence.rollback.sql": "3a49fc4cb1dbcc465aaea9e7a387a589",
+      "db/proposed/0014_dev_studio_persistence.sql": "fa5d5e2cede267944403f77fc6097f38",
+      "db/proposed/0015_standards_registry_refresh.sql": "77577a7a4c2aa89a9eff19d39a6341c3",
+      "docs/ai-dev-studio.md": "03c8f0feb1abbfdfe389119a8cda682e",
+      "docs/ai-development-studio-ai-providers.md": "b3638b641d9bfe28eaa3c6efba1d2cd0",
+      "docs/ai-development-studio-architecture.md": "76674c1c3af50d0ba7cbccefc12e23b8",
+      "docs/ecs-approved-scope.md": "cb6a13bc159eba5e0f3882ff9533fed8",
+      "docs/ecs-engineering-validation.md": "84747750b640d4d4fd7f4972b67a439d",
+      "docs/ecs-evidence/ECS-INT-20261130-scope-ci-isolation.md": "559135ac70af6f4b61a1d8637141e1cb",
+      "docs/ecs-evidence/ECS-INT-20261130-source-integration.md": "59c4b34e277e696a835ac65c5e1bdc21",
+      "docs/ecs-evidence/ECS-SEC-20261130-1719.md": "6ecb32c299ae0760a090b90d6bab9e5f",
+      "docs/ecs-evidence/ECS-SEC-20261130-1719.sql": "c2d7c8e6f83ee3bb5c00c7203f5a2104",
+      "docs/ecs-evidence/ECS-SEC-20261130-1823.md": "eff899e1f34b1b39059de1e193e208ed",
+      "docs/ecs-evidence/ECS-SEC-20261130-1823.sql": "a222bb5701e240cf09d3c90c9d6138e6",
+      "docs/ecs-master-development-plan.md": "bdb92274b436a285f05dce6f7b4b37ac",
+      "docs/ecs-requirements-traceability.tsv": "265ea8e0ae500f79804306c7c2ff7809",
+      "docs/full-platform-audit.md": "036ca4d1613715d6964259df889e476d",
+      "docs/growth-and-product-strategy.md": "02b04b52a39908015d28990d48fa28d6",
+      "docs/growth-sequential-execution.md": "4bdff271ab1b4e03825a438853238e25",
+      "docs/growth-week-1-2-implementation.md": "f5c25d6903fc1274b7d70a244e123cff",
+      "docs/paypal-sandbox-storage-readiness.md": "4ef8f249096d4e979872bc9ed9e7121c",
+      "docs/paypal-webhook-routing-check.md": "766af85a822c6f621f30c79c2c5d6b78",
+      "docs/phase1-stability-report.md": "c2ef79036e38eafc67be9ab831930eba",
+      "docs/phase2-integrations-report.md": "2421f5c9fe477324386c52e600ffc2d5",
+      "docs/post-publish-verification-2026-10-21.md": "4cad4f1a5650b7da427d07bbb401d35c",
+      "docs/standards-registry-display-verification-2026-10-21.md": "e705185e544f8c93498051ea02c39688",
+      "drizzle.config.ts": "c2b6029fa56b49433380b7263b06e3f7",
+      "drizzle/migrations/0000_restrict_admin_config_reads.sql": "f5e794f28fcbd102ac2ef441e567e03d",
+      "drizzle/migrations/0001_admin_only_departments_permissions.sql": "0b64ede223eff57a617b011acf8a73ce",
+      "drizzle/migrations/0002_exchange_rates_admin_only_reads.sql": "1193507fe042170989da02100d913291",
+      "drizzle/migrations/0003_lock_ai_providers_kb_contact.sql": "58ed405d181b588ad856fdfb50a73e95",
+      "drizzle/migrations/0004_growth_public_profile_referrals.sql": "9c2c65f8045946c9e5b9cd23f39e3a23",
+      "drizzle/migrations/0005_hide_quiz_answers.sql": "d87a56d36527997e373a31916af66771",
+      "drizzle/migrations/0006_tighten_workforce_branding_read.sql": "ed3e196126d738bcc906d20eda405960",
+      "drizzle/migrations/0007_atomic_journal_posting.sql": "011e59ecbc54cca817955b62d1136d94",
+      "drizzle/migrations/0008_phase1_trust_hardening.sql": "0d7afc668d7d79a817b60403d41f265b",
+      "drizzle/migrations/0009_paypal_subscriptions.sql": "950246e6970d1461e8d4d58280712e6c",
+      "drizzle/migrations/0010_paypal_safe_fulfillment.sql": "926a4505366bd71feeb159618eea6e11",
+      "drizzle/migrations/0011_paypal_checkout_reservation.sql": "0a7017e1d36e11af4473a79d150c1318",
+      "drizzle/migrations/meta/0000_snapshot.json": "4e45dfb4cd32cc8fefdf63710dd8df54",
+      "drizzle/migrations/meta/0001_snapshot.json": "c74ad544173b3f2530209ed8b14cae21",
+      "drizzle/migrations/meta/0002_snapshot.json": "e2d7ad341ba5e5de9744c7f3bd0f4447",
+      "drizzle/migrations/meta/0003_snapshot.json": "44dc778ca282e49461d787b05358c8b6",
+      "drizzle/migrations/meta/0004_snapshot.json": "344e645a2caf100f5c98685ea54223c7",
+      "drizzle/migrations/meta/0005_snapshot.json": "aab0aaac9f9d6d9eb9fc961b517a45cb",
+      "drizzle/migrations/meta/0006_snapshot.json": "750cdb705455e47edf6d0ed4d6c99ce5",
+      "drizzle/migrations/meta/0007_snapshot.json": "b42ba82c1e3871afe7797b8a97e94da5",
+      "drizzle/migrations/meta/0008_snapshot.json": "38db91296da8ae4d52ffb62ed3b81eea",
+      "drizzle/migrations/meta/0009_snapshot.json": "eb3689d7782d71efc5ff97b94e4170e2",
+      "drizzle/migrations/meta/0010_snapshot.json": "4c32a3054bd889350c53a59a6d52d3a4",
+      "drizzle/migrations/meta/0011_snapshot.json": "3db497e5514ed95360d3116ca94a3e35",
+      "drizzle/migrations/meta/_journal.json": "28e2e39ad29f169e61c794997e076373",
+      "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
+      "eslint.config.js": "345bdd57e188e0e4525edcd00e5003f5",
+      "package.json": "5d19f0129e46e74c7dfc95283f84fbd9",
+      "public/favicon.ico": "ebffa93d44774cfdac1aa16ca7d5f6ec",
+      "public/icons/bmk-logo.png": "679c0ba8afab969237e7b058d4e9443d",
+      "public/llms.txt": "ad42703a67d9b4dde1407d56b49a2525",
+      "public/manifest.webmanifest": "c5e33e2cc04a3c7c895ec3ca1018839e",
+      "public/offline.html": "c9b57af342aab0085aea8d2c113e7e80",
+      "public/robots.txt": "482d68427b9be251d78f75e0a2372752",
+      "public/sw.js": "b760106278339133892a176a709230ac",
+      "roadmap.md": "f8a5abc07e239f7ede75fb32858e0bfe",
+      "scripts/generate-explainer-audio.mjs": "34495b05e445f480ba7949d5d99d5854",
+      "src/assets/academy-explainer.mp4.asset.json": "e7e5891d19dffb29907c55b25d41f37e",
+      "src/assets/avatars/khaled-director.jpg": "bde75178d0c221b827189a9d0f6953cb",
+      "src/assets/avatars/mohamed-cfo.jpg": "a76d2d423c47b90d2722dd91264e0b66",
+      "src/assets/avatars/sarah-hr.jpg": "3d73c7ee94acaa96aada4ddcec56f6e7",
+      "src/assets/bmk-demo.mp4.asset.json": "ba24d7a020706e1f568b02f23a47cd39",
+      "src/assets/bmk-logo.png": "679c0ba8afab969237e7b058d4e9443d",
+      "src/assets/company-tour.mp4.asset.json": "5d968e4929dfd31abd568dfdbc7afb35",
+      "src/assets/explainer-ar.mp3.asset.json": "8959790532dfefc2cb530cce11de676c",
+      "src/assets/explainer-en.mp3.asset.json": "bc4ef12cd2b59286a228db162318026f",
+      "src/assets/folder-apps.png.asset.json": "cf4673255fc58652fe7d6db7dc0b3a56",
+      "src/assets/folder-inbox.png.asset.json": "fb18444c8391365deaaf415812a2875e",
+      "src/assets/folder-manager.png.asset.json": "eea368a409b4294de6d7ffd1df73a3c3",
+      "src/assets/folder-profile.png.asset.json": "9f9f5e4cb00be84c327b71b477a8df64",
+      "src/assets/folder-tasks.png.asset.json": "65f5ecc1904fba146dcae379a215bfeb",
+      "src/assets/hero-marketing.mp4.asset.json": "04d7660828e891475decaa4c2935240f",
+      "src/assets/windows-bg.jpg.asset.json": "cc72ceb695b40286bc731bd80e5ce411",
+      "src/components/CelebrationOverlay.tsx": "ad1597066c4ad03ed24efbe0708732bc",
+      "src/components/DailyFocusCard.tsx": "e17caa02b2ae7c10ca0ca4ddbc8b2e66",
+      "src/components/GrowthCard.tsx": "2b1fbc2cc4e7df9b3ac572c974823e7f",
+      "src/components/InstallAppButton.tsx": "ea4c3a99337ecf7e32b010a4f7ec4d2a",
+      "src/components/JourneyProgressPanel.tsx": "ec5b38367c160df35c8f53822b3f97c6",
+      "src/components/LearnerNextStep.tsx": "d52ffe45525df0f5c154a7fbdb36f2bd",
+      "src/components/PaypalSubscriptions.tsx": "d354021231adbe117f1e386d44846539",
+      "src/components/QuestMascot.tsx": "9f51918ec4027eb402c772bd1c454750",
+      "src/components/ShareButtons.tsx": "c177cf4a72e205273706639137c28abd",
+      "src/components/StandardsRegistryError.tsx": "c294ba654e6917a867d90fa76c7297c1",
+      "src/components/VideoHero.tsx": "dbcd81be2b424e97508314dff4221ae5",
+      "src/components/academy/AccountingCyclePractice.tsx": "da470ab80ece2bb4dbfcca1eb92b7a27",
+      "src/components/academy/CapstoneRunner.tsx": "7ce1dbfd93c25439483e3aa22528ee8a",
+      "src/components/academy/PracticeLab.tsx": "ed5a82fbcf9359b24d00abc28287eaca",
+      "src/components/academy/StandardVideos.tsx": "867f3b313fce572e0e434185521bdb3e",
+      "src/components/coa/TemplateCard.tsx": "82ec13adb573173e2ebc73fd997544f6",
+      "src/components/d365/D365Ui.tsx": "5f1742de2edad2c7ac401c7a22e1705b",
+      "src/components/diagnostics/DiagOverlay.tsx": "51e4f0b7bfec48db9ed4fc8829d7b4ce",
+      "src/components/explainer/PlatformExplainer.tsx": "47c17cd6c15fae9a0bc7d28e0125d441",
+      "src/components/home/MiniAssessment.tsx": "e7eab1e74721f6d31f25d12a53ab8121",
+      "src/components/home/SocialProof.tsx": "2b102e26a6ab8ebb7468c4e1ab394727",
+      "src/components/jobs/ExternalJobsFeed.tsx": "2beac246d75d5cae00045cad0246ad3c",
+      "src/components/netsuite/NsUi.tsx": "aa632b91046143701715a58c1ed10a3f",
+      "src/components/odoo/OdooUi.tsx": "0d24222941a52b52631f17238a869d46",
+      "src/components/oracle/OracleUi.tsx": "8495b7d532fcc2c8d87b183122834ca3",
+      "src/components/qbo/QboUi.tsx": "4eeac9b41f8e5888ddfb1f8d02aedfc9",
+      "src/components/sage/SageUi.tsx": "46af67de24133b8058a86a21d12b60d2",
+      "src/components/sap/SapUi.tsx": "76bc45ccb5e11a553861cda177c0d124",
+      "src/components/site/NotificationsBell.tsx": "5b8a0d71dd5d9a2246cbb7390261cd45",
+      "src/components/site/PageGate.tsx": "81245ac13fc94310672b44555d40010a",
+      "src/components/site/PreviewModeBanner.tsx": "638cd93a2bfe7660b99e60c98082aaea",
+      "src/components/site/Section.tsx": "947d5025bf993aa15cfcc81fe76484fd",
+      "src/components/site/SiteFooter.tsx": "fc99f2f470fa5f4598338ff6cbc0bef2",
+      "src/components/site/SiteHeader.tsx": "6e4c3919692022096b7ad8d299aced02",
+      "src/components/site/ThemeSwitcher.tsx": "bd8bf76382c18bd36a3efba670613bc1",
+      "src/components/tts/SelectionReader.tsx": "d77e3ef424032b647a097b1b7edb7e0f",
+      "src/components/tts/TTSReader.tsx": "35343b2dbd3a41f1a590ab46a120d380",
+      "src/components/ui/accordion.tsx": "55f9dda62b4e3913c9b23e5015a86aef",
+      "src/components/ui/alert-dialog.tsx": "96350e949e9b7b674545430a410ab89c",
+      "src/components/ui/alert.tsx": "f993d7e96b1e25ce50e68ed97e11d2a8",
+      "src/components/ui/aspect-ratio.tsx": "c5c364545e1b25a94e9e752cd67ad048",
+      "src/components/ui/avatar.tsx": "72989cd32f72c4122802540ef32525a5",
+      "src/components/ui/badge.tsx": "81cade001fc4260f9943e18dcd79449b",
+      "src/components/ui/breadcrumb.tsx": "bb9ac254f12662b20d5d50b84308bf3a",
+      "src/components/ui/button.tsx": "7d07d520f486b12bd47373d694ecd2ee",
+      "src/components/ui/calendar.tsx": "415d91d7006d4cc654e27620fca340f6",
+      "src/components/ui/card.tsx": "d6c48ea36221b9cdc3576d305d12d5d5",
+      "src/components/ui/carousel.tsx": "e324c68ae00cd5aed49317638abd429a",
+      "src/components/ui/chart.tsx": "6a3baf94f2e89f1f97d4d7a28f3622d2",
+      "src/components/ui/checkbox.tsx": "f78aac270ca482c8c2cb907ef6260462",
+      "src/components/ui/collapsible.tsx": "767631bbc344945c236f185f4078d71d",
+      "src/components/ui/command.tsx": "014782599cc838b021ec68b07ad4ea02",
+      "src/components/ui/context-menu.tsx": "e9d689beb53d9adb63165bfe64838bf6",
+      "src/components/ui/dialog.tsx": "ef4fe8e7de8675730afe3d633b260e09",
+      "src/components/ui/drawer.tsx": "8be333e8fd8e42576b1b5f72f07f4337",
+      "src/components/ui/dropdown-menu.tsx": "32156e221f3473280114c80fdb818829",
+      "src/components/ui/form.tsx": "1b0aa6302b9017ea2a1307c22a1d2983",
+      "src/components/ui/hover-card.tsx": "1442794c5ca2a78d69e4e613b315ed3d",
+      "src/components/ui/input-otp.tsx": "58cff10c8942cac8483c0bcd65d39d3c",
+      "src/components/ui/input.tsx": "1d4cc52a4cd8afb3e18e45bda942bb8a",
+      "src/components/ui/label.tsx": "7e35df4ca8edd0835efd97ca7937ef92",
+      "src/components/ui/menubar.tsx": "5870465653e12c3d0e35a2fad6f9faa9",
+      "src/components/ui/navigation-menu.tsx": "e85351147a02b29577ff83d188b63c24",
+      "src/components/ui/pagination.tsx": "fac6cdbb4bbf78b273d85cd36d6cbb49",
+      "src/components/ui/popover.tsx": "f18aa1da2144f25ee60795c539c51bcd",
+      "src/components/ui/progress.tsx": "55c462e5c9dd678dcf2c0c510b014ac4",
+      "src/components/ui/radio-group.tsx": "0e1ace237a5da3197e3eb1e6683faba9",
+      "src/components/ui/resizable.tsx": "d9fcb9203c749fcab4e125a99bb12a86",
+      "src/components/ui/scroll-area.tsx": "87b65d3eb26f2b02ff35a7acea585ba5",
+      "src/components/ui/select.tsx": "31ea1bbd6671833b010b2e852c8a55d0",
+      "src/components/ui/separator.tsx": "433d163c4ffa00b59398a0c293198b5e",
+      "src/components/ui/sheet.tsx": "0221fbf97b69611b47fcbc10bb27669a",
+      "src/components/ui/sidebar.tsx": "83c1623eb50ebc370d7b1b84a542e369",
+      "src/components/ui/skeleton.tsx": "41b182e6e2fc3805960d41e767d4a972",
+      "src/components/ui/slider.tsx": "4752f1bfa26426988d325599e01c335b",
+      "src/components/ui/sonner.tsx": "97f59f60be3413196d095fcbf7383216",
+      "src/components/ui/switch.tsx": "82f5d8b0c59bb7ff305caa9f502e79ff",
+      "src/components/ui/table.tsx": "7cc889989d53894b659903c73aded96e",
+      "src/components/ui/tabs.tsx": "56e725558c2ce72c18243bf51717f385",
+      "src/components/ui/textarea.tsx": "c7aad96fb9545210d53135a96c76ed6b",
+      "src/components/ui/toggle-group.tsx": "ac26383acf721d116ca8e3ab5c5355d5",
+      "src/components/ui/toggle.tsx": "ee8c5adac74e7242b85b544db1a8fbad",
+      "src/components/ui/tooltip.tsx": "67d71db5a1ab935695d1def497f5b8a6",
+      "src/components/workday/WorkdayUi.tsx": "a27bf71ee0c456e0f49b9367fe0882dd",
+      "src/data/academies.ts": "8f4acdca3d02035dbb89fd7899d0064b",
+      "src/data/accounting-cycle.ts": "0cd7030d39220a7f5463de93b011f544",
+      "src/data/capstones.ts": "e90e23048e185c425e465d7227de4593",
+      "src/data/career-paths.ts": "867fd143336199fc704e384d2d1d28ce",
+      "src/data/company-policies.ts": "c08131410442c4fe0670de87dcdd4382",
+      "src/data/erp-transactions.ts": "69dcbf1f0b05d854c75953a31cb0a00a",
+      "src/data/explainer-script.ts": "3f7599388a64b3d8928f7873ad0d75ef",
+      "src/data/explainer-timings.json": "8ff922d8ba814cde3f5e6796c54a1bd7",
+      "src/data/journey-quests.ts": "57096321314ccf6bf008b370286d12b5",
+      "src/data/library.ts": "6460a003c059ab0b3cbb698aaeace08e",
+      "src/data/mini-challenges.ts": "8f62b73abdf3436a4a8884d9e1507fc5",
+      "src/data/office-lessons.ts": "3c15de99a1b2e089f29fad1f4754b786",
+      "src/data/practice.ts": "43b5378eb97636cf0a7d873f3755ff5f",
+      "src/data/sap-materials.ts": "46f01f44f85ffa68e20feebdad34c095",
+      "src/data/training-catalog.ts": "0dceec2f333d1a710979ff728289eb88",
+      "src/hooks/use-activity-streak.ts": "f1b72d38759faf86b9ffa54c10c63d4f",
+      "src/hooks/use-auth.ts": "c5481b011e92e100d8e35afc45a9ab9e",
+      "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
+      "src/hooks/use-page-visibility.ts": "75a515503d4f06b8b3d5fcf81da3b865",
+      "src/hooks/use-site-content.ts": "cfccdcc96ddeb00cfe9e618029b88fbe",
+      "src/i18n/LanguageProvider.tsx": "ae9e9b6922e733342a35be98dbabee50",
+      "src/i18n/ThemeProvider.tsx": "f53fda4215db835bb557c8df391ff3b1",
+      "src/i18n/translations.ts": "7d6f486f0468719f6dd145b8a62d503f",
+      "src/integrations/lovable/index.ts": "e9cf6e6968dd0392b2222ee0745ecece",
+      "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
+      "src/integrations/supabase/auth-middleware.ts": "cd3d931e149752681dfbf58f6046488c",
+      "src/integrations/supabase/client.server.ts": "291dd248c905ba0f0eefbcb5db2d6fc2",
+      "src/integrations/supabase/client.ts": "10c4577b5c2d58dae13b65358e47cbdc",
+      "src/integrations/supabase/previewAuthStorage.ts": "91a2fb985d2b9c9cf27a5151806d0d50",
+      "src/integrations/supabase/test-auth-middleware.ts": "02c31dab135c5e549adefee9ee375973",
+      "src/integrations/supabase/test-bypass-guard.ts": "71dbefd1dda0436a618ad98118bec11f",
+      "src/integrations/supabase/test-token-attacher.ts": "7fe3f7247a82c88942a9ac31087c0edb",
+      "src/integrations/supabase/types.ts": "914426249ceaa4d5ba7344cf0cd546d3",
+      "src/lib/academy.functions.ts": "b5bdb9e42e67239bc2b7c19cd5e0cfa1",
+      "src/lib/admin-agents.functions.ts": "35308b370dbfb508d98620a4ecaec198",
+      "src/lib/ai-content.functions.ts": "8ae6d901489fca81e209f769240d38bf",
+      "src/lib/ai-gateway.server.ts": "73b5c8c8232e86347c45e02de6fcb417",
+      "src/lib/ai-providers.functions.ts": "d2c8bfa3c3799c2b6d4632dc8d9ad806",
+      "src/lib/ai-usage.ts": "084565b1f431ddc06f384772538581e2",
+      "src/lib/analytics.functions.ts": "a7b170a2ab49206c8eeaf9827488d4f0",
+      "src/lib/assistant.functions.ts": "aae53d089a729f56b6d8e889cbad4c48",
+      "src/lib/avatar.functions.ts": "c575851d0f3900528a7ff80862e8583e",
+      "src/lib/calculators.ts": "f74166674874f3016629cf6c4bd172f4",
+      "src/lib/certificates.functions.ts": "8b46c6eadbdaf25937a39305c63fa65d",
+      "src/lib/checkout.functions.ts": "4c6cca3b41125c4761777cd31a4bf47d",
+      "src/lib/client-telemetry.ts": "3cb2fd06c4dcb7f6b34a13a6c1a4986b",
+      "src/lib/coa-templates.ts": "5a4ca01b084ec32c621f54ea9f3e20e3",
+      "src/lib/contact-admin.functions.ts": "5fc8e48d4b2c3af4f842aa4105d7958b",
+      "src/lib/contact.functions.ts": "dd7cfb603f0a8c0126e11cc7e8ea618f",
+      "src/lib/content-control.functions.ts": "f50ab09b5d739a8d3a9e6960bc0b80db",
+      "src/lib/content-public.functions.ts": "72c788cd2e0c65c9d1d1855c76490c8e",
+      "src/lib/contracts.functions.ts": "44a72ead9ad049c75996b2af9e03d969",
+      "src/lib/corporate-events.functions.ts": "c39ea7d42e8482c364df98450408e047",
+      "src/lib/cron-auth.server.ts": "4fe8706e4e112a678d89212022344429",
+      "src/lib/cv-ai.functions.ts": "f28ab2e852c31443dc67653ea63108cd",
+      "src/lib/dev-studio-github.ts": "f641d0f4306fe9702edf548c972e9be4",
+      "src/lib/dev-studio.functions.ts": "781d2668428b6ad71838416f2a902b99",
+      "src/lib/dev-studio.ts": "633cfc3289ee9bc92877813478644afe",
+      "src/lib/employee-identity.functions.ts": "039a3173726148486e8c092d079232d5",
+      "src/lib/employment-contracts.functions.ts": "b51e54afd98959dc923d0e2610ad7ec9",
+      "src/lib/entitlements.functions.ts": "1d5a4a3458e803d3e5627abab3973928",
+      "src/lib/erp-extra.functions.ts": "cb0518f832565082dd11aff704dd192d",
+      "src/lib/erp-multi.functions.ts": "52708da51fc9e396f68028d393eb07da",
+      "src/lib/erp-sap.functions.ts": "c8c33b519c0f1a89c8dfc0cfc86becd8",
+      "src/lib/erp.functions.ts": "bddaec10c1b0bbcc783497d1d46a012e",
+      "src/lib/error-capture.ts": "00e77bfacfb2d79c0816361e678f1b65",
+      "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
+      "src/lib/exchange-rates.functions.ts": "9263e524f49e2ea02aad8603e7732375",
+      "src/lib/export-csv.ts": "60c8e8675b4071cc6e8be3a8bb59b60f",
+      "src/lib/export.ts": "9f47a6283c5a1c6fa03a3daee77a6281",
+      "src/lib/external-jobs.functions.ts": "c2ff304d948498a55d4667b12551c6f8",
+      "src/lib/feature-flags.ts": "403574abe445b8a5209d6c13109b8ea8",
+      "src/lib/fl.functions.ts": "de0254da869bdca500e9211e5014012f",
+      "src/lib/forecasting.functions.ts": "2819af06e287c7ecc08d63e6505d06d5",
+      "src/lib/growth-public.functions.ts": "a31c6f8ba83e766528192374cd8d09c7",
+      "src/lib/growth.functions.ts": "764b3981ad3a32c4e14a52217427ac8d",
+      "src/lib/integration-keys.server.ts": "abb57f56699cd22c8ae76741bde42ead",
+      "src/lib/integrations.functions.ts": "71b899636d912403f8a866b4429ffe3b",
+      "src/lib/intelligence.functions.ts": "02194cc852621d23002f099b718796c9",
+      "src/lib/interview-validation.ts": "b18b6688b7505a0b70efedc1091e407a",
+      "src/lib/interview.functions.ts": "99ad41a93704561eb987404198b8c0c5",
+      "src/lib/job-details.functions.ts": "44393dbe419a52b2ca9f044b3945d36e",
+      "src/lib/job-requirements.ts": "e591b55b459e2db79bb72493435cec75",
+      "src/lib/journal-validation.ts": "65dc05b48723b999d60d70a8ef8822ad",
+      "src/lib/journey-progress.functions.ts": "0713dc9e477004b4a93088a402e06bb0",
+      "src/lib/kb.functions.ts": "f2703a13385c845d4684fa591fb0afa7",
+      "src/lib/learner-summary.functions.ts": "60fdd9ff20b7467a61660afcfe23ccec",
+      "src/lib/learning-rules.ts": "148e3180aa0a39aa11a76c9d31de05d5",
+      "src/lib/lovable-error-reporting.ts": "0e6014b8724d59792cd855f3d014c2fe",
+      "src/lib/manager-call.functions.ts": "b93a3741fddabbf1ded3d926e668fc84",
+      "src/lib/meetings.functions.ts": "155fd31d7ff21d2286ee0d069dc49359",
+      "src/lib/mini-challenges.functions.ts": "bcb43ef0d73c5c753e78e17cb474b009",
+      "src/lib/negotiation.functions.ts": "2a5c6eb61e58f1388f6d3ad05d3160fe",
+      "src/lib/office.functions.ts": "ab882432a1a5c2fcfe3eb98105eb2b4e",
+      "src/lib/onboarding-navigation.ts": "1dc9838be8c7625ec5eafefc9ae32d96",
+      "src/lib/onboarding.functions.ts": "1664147106a4e5f114c3780b75447f38",
+      "src/lib/page-registry.ts": "5df4a121caeef7d7748cdfe261d00ea3",
+      "src/lib/page-visibility.functions.ts": "c6f7002db874819d40b277590a6c83ba",
+      "src/lib/payment-gateway.server.ts": "d7012a13de993bc06fff9605ede0fa2a",
+      "src/lib/paypal-sandbox-settings.server.ts": "1ba3d6fc5ff37d39e98e5343be234b9a",
+      "src/lib/paypal.functions.ts": "a23021cea2d33cec2af2ceb808275461",
+      "src/lib/paypal.server.ts": "95bcee528bfa793d962b1223c6ed7e4d",
+      "src/lib/paypal.ts": "da626a7be1973d1c0418270e16f69723",
+      "src/lib/points-shop.functions.ts": "ed6e574d05a48e16153034aa080e65ad",
+      "src/lib/points.server.ts": "3856da3ac9498e0408e83171c3cca373",
+      "src/lib/progression.functions.ts": "367b8f5d6962ac9fba17f3ac240fc1f4",
+      "src/lib/quests.functions.ts": "712d1400b355b54ecf0f8d5d77f0d716",
+      "src/lib/readiness.ts": "6ca4d04336173766c65335e07f595f99",
+      "src/lib/record-ownership.ts": "aa4f6359623380489f2e97f9720b9670",
+      "src/lib/recruitment.functions.ts": "e4c2f621b068a2a1ed48269131f48ebd",
+      "src/lib/risk.functions.ts": "658adb08fb9bcf0e2a2fcd4bd7d0417a",
+      "src/lib/seed-engine.functions.ts": "50ab595a951dcb8914a3f208fb00945a",
+      "src/lib/seo-admin.functions.ts": "d55c7cdec6acb56984e2072f69c91b13",
+      "src/lib/sounds.ts": "6721a918d55e1d2db8129fc3a8d57750",
+      "src/lib/standards-admin.functions.ts": "66779f5293fef484e8e76c4c88e25248",
+      "src/lib/standards-registry.ts": "3e7fa6169f653d312015a03ff514b863",
+      "src/lib/standards-validator.ts": "3c9a4a42af474297535079ac95695ce8",
+      "src/lib/streak.ts": "1bde4274dc01c04594cc36c16d94901e",
+      "src/lib/stripe-signature.ts": "8299399c2680dad4f093da9cd83f41db",
+      "src/lib/stripe-webhook.ts": "e9f4bbf79d4c6ebbffdb079709d7625d",
+      "src/lib/training-plan.functions.ts": "191f2549bec0c872fc8b669e8da4d3c5",
+      "src/lib/transcribe.functions.ts": "a37d01ee845ad1475d0126d2673c69e4",
+      "src/lib/tts.functions.ts": "9739744e94f55b9c5bb5939e70bcdaf0",
+      "src/lib/use-tts.ts": "f84516d95bc2c9403182322881411b37",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/lib/vacancies-cache.ts": "449428fe72efd6765c793102ea85902b",
+      "src/lib/workforce-chat.functions.ts": "60b5737e2a30836ff912e6e62dc1043d",
+      "src/lib/workspace-daily.server.ts": "0cc44451c5944edcd4d92e9092bff87d",
+      "src/lib/workspace-validation.ts": "c3d39aa8da71d43dcfd205c9289167e2",
+      "src/lib/workspace.functions.ts": "296a064ad0bed793772692d3ccdfa366",
+      "src/routeTree.gen.ts": "a4dcd91b0ce3aeb5e2089aa3122105fc",
+      "src/router.tsx": "8f905e713b0eba7fa8148b7995a708c9",
+      "src/routes/README.md": "7f49cf3bb7558aa775fd62140a37b175",
+      "src/routes/__root.tsx": "4b2bcb48abea3231618704700ded8dd8",
+      "src/routes/_authenticated/academy.$slug.tsx": "144d1d3472d05e2b316afb9dbfa23e7a",
+      "src/routes/_authenticated/achievements.tsx": "1e13ddf050b4fbf6a36b4e7cb5f7877a",
+      "src/routes/_authenticated/admin.ai-agents.tsx": "6c1863fa3192583bda864c5e166d3a08",
+      "src/routes/_authenticated/admin.ai-content.tsx": "64cf62836e4c9db100dbc47cc1791544",
+      "src/routes/_authenticated/admin.ai-gateway-logs.tsx": "2b555a90346fe9b0b12aaa464941aabf",
+      "src/routes/_authenticated/admin.ai-providers.tsx": "ba48ea4d99e2ba57b65cfc55e20b18b6",
+      "src/routes/_authenticated/admin.ai-skills.tsx": "b1ba0bce68304235825b2123d181d386",
+      "src/routes/_authenticated/admin.approval-matrix.tsx": "50616cb6424f4d9073953fa54a78246b",
+      "src/routes/_authenticated/admin.audit-logs.tsx": "ed687a178e1c95f7bd98663dfcb9ce41",
+      "src/routes/_authenticated/admin.branding.tsx": "6d6ecefac717ffb12c8ffb7d4b2efb9a",
+      "src/routes/_authenticated/admin.companies.tsx": "e5d9a3b24d1dfaf6471dddb10af54b15",
+      "src/routes/_authenticated/admin.competencies.tsx": "daeb90ff71a562c8cfee6a0731511aca",
+      "src/routes/_authenticated/admin.contact-submissions.tsx": "e9fa975dfa20d72c2be325acc9fb6a26",
+      "src/routes/_authenticated/admin.content-control.tsx": "809e65c842fb086d2e005a0964de776f",
+      "src/routes/_authenticated/admin.content.tsx": "9bd6f8be801e796064bb2d9bd729b153",
+      "src/routes/_authenticated/admin.departments.tsx": "7039b9d49d51880f4645d797a376ffbe",
+      "src/routes/_authenticated/admin.dev-studio.tsx": "a642e9e4afa1a2b7461f10fa5ce17049",
+      "src/routes/_authenticated/admin.growth.tsx": "64f5c07982c0ba9fb10dab345d20da7e",
+      "src/routes/_authenticated/admin.industry-coa.tsx": "6d85c47684d52dfe066b0d2e0806126c",
+      "src/routes/_authenticated/admin.integrations.tsx": "529818d3400005feaaafdfd99fb182cd",
+      "src/routes/_authenticated/admin.job-grades.tsx": "3b9dc33b3be171e66cc5d6c914793ad6",
+      "src/routes/_authenticated/admin.modules.tsx": "5e8c986b298c58e09f61fd2b448bdcba",
+      "src/routes/_authenticated/admin.page-visibility.tsx": "4b835ea42ebc9eac8fd8075d17bd4a0c",
+      "src/routes/_authenticated/admin.paypal.tsx": "0bad5558f46a361d4f5daa2315ed495a",
+      "src/routes/_authenticated/admin.permissions.tsx": "0f9ec29585dc210f36b47d5609b2fdec",
+      "src/routes/_authenticated/admin.scenarios.tsx": "1f6935abb3b1763c4034eab26780e7ee",
+      "src/routes/_authenticated/admin.seed-sectors.tsx": "11cccff7a70ef75f59d3fb714d7acdce",
+      "src/routes/_authenticated/admin.seo.tsx": "3e3c590554f3da4e1248cc135200c213",
+      "src/routes/_authenticated/admin.standard-videos.tsx": "32c0e870c259f1aad7c212a1d68d130e",
+      "src/routes/_authenticated/admin.standards.tsx": "b1fe86498588c77cf52c54b1d7c4983b",
+      "src/routes/_authenticated/admin.users.tsx": "614086b4317b17f9935df841e73304df",
+      "src/routes/_authenticated/admin.vacancies.tsx": "2a329db27608444ab8ba9beb5a9b4504",
+      "src/routes/_authenticated/aging-reports.tsx": "a5dc7f2033080fb89a131e49689d6569",
+      "src/routes/_authenticated/analytics.tsx": "eadd9250df5dec5f17bfdb736085e04b",
+      "src/routes/_authenticated/applications.tsx": "a8d58b507f92b4edcfe8d3fd54697af3",
+      "src/routes/_authenticated/ask-finance.tsx": "5fdb7bafda755edc233c6cd4c6f33f17",
+      "src/routes/_authenticated/assistant.tsx": "2c9015af618e18dab0a5c299b1631409",
+      "src/routes/_authenticated/bank-reconciliation.tsx": "ee88f39f8d45b13ea9218bfacd9ecfa8",
+      "src/routes/_authenticated/branches.tsx": "e43b3c2ebedd325ee966d62861ad3ea6",
+      "src/routes/_authenticated/budget-execution-tracker.tsx": "b0b95ef3b3378bbf3b1c75c74e028083",
+      "src/routes/_authenticated/budgets.tsx": "3c44516527de5928aab4aebf44af0cbb",
+      "src/routes/_authenticated/career-progression.tsx": "1b5def4282bcf7b9c3b5ede22b6c086d",
+      "src/routes/_authenticated/case-study.tsx": "17213fbd4b05eba0daf7626e60ffcbba",
+      "src/routes/_authenticated/cash-flow-forecast.tsx": "3333d45329c5cfd56ed8d8426b3b6f51",
+      "src/routes/_authenticated/certificates.tsx": "8b927a6b7a7976cd8358a3e1cc0fcbe5",
+      "src/routes/_authenticated/challenges.$key.tsx": "bad003c4e60e10738aa3175fe672641b",
+      "src/routes/_authenticated/challenges.tsx": "924773c19ab57f9410da055de2142228",
+      "src/routes/_authenticated/cohorts.tsx": "94d39b2fb83fd8b63c9865f6a7e9183f",
+      "src/routes/_authenticated/commitments.tsx": "ec5ea40c64cfce006bb889cf0f92b71c",
+      "src/routes/_authenticated/competencies.tsx": "c81a7074fd668a000e634a15a02ea63c",
+      "src/routes/_authenticated/contract.$id.tsx": "d00d7be6cb7b153aa494e4c796860b96",
+      "src/routes/_authenticated/contracts.tsx": "295a9471fa3ba159ecea8014aca26942",
+      "src/routes/_authenticated/crm.tsx": "e1e0da81bca8752dc6e1cefc0be09b7b",
+      "src/routes/_authenticated/currencies.tsx": "d0274946ea76baaa8fd95fd5e2d5ddc6",
+      "src/routes/_authenticated/dashboard.tsx": "875f7038dac9a64b75d7e73d72cff6aa",
+      "src/routes/_authenticated/document-registry.tsx": "e022c3eedb5d2cc032ba228d5c96bfbc",
+      "src/routes/_authenticated/documents.tsx": "52788c3bd5a14b669893e3a5ccd07e52",
+      "src/routes/_authenticated/employment-terms.tsx": "de53534d702d005a14fea64f38e24097",
+      "src/routes/_authenticated/equity-statement.tsx": "833f160121c6612a4ab3055b1444b8e0",
+      "src/routes/_authenticated/erp-dynamics.invoice.tsx": "5aa84ba8a04ccbaf423e21c6a7946166",
+      "src/routes/_authenticated/erp-dynamics.tsx": "13398ebb5afb47cae49bf9dc8606808f",
+      "src/routes/_authenticated/erp-netsuite.bill.tsx": "b01f5f11f11a3e46a71e308838e664bd",
+      "src/routes/_authenticated/erp-netsuite.tsx": "05d8d4de99b54f5fbd54963c5b1c8f13",
+      "src/routes/_authenticated/erp-odoo.bill.tsx": "fef6c77d581bfe96ca86a2689e60d85e",
+      "src/routes/_authenticated/erp-odoo.tsx": "0bf98c1405f4a766de35a2d6839898ae",
+      "src/routes/_authenticated/erp-oracle.ap-invoice.tsx": "544cd27bcad47ad8e609a3c89c80b7e8",
+      "src/routes/_authenticated/erp-oracle.tsx": "2386a949206d1b9eb396aa11d495ac83",
+      "src/routes/_authenticated/erp-qb.bill.tsx": "f747aaef2e11704ee95c8d4337632c3a",
+      "src/routes/_authenticated/erp-qb.tsx": "ca882bd147187302036061579c8db404",
+      "src/routes/_authenticated/erp-sage.invoice.tsx": "be700e525749eda15ca4e9ca243ff598",
+      "src/routes/_authenticated/erp-sage.tsx": "b3d196641f9b1c27059e3d0adc714081",
+      "src/routes/_authenticated/erp-sap.customers.tsx": "91ef16e0b7c9743b6067a0e572ae308f",
+      "src/routes/_authenticated/erp-sap.fb60.tsx": "4e552435273098d4468775fe5e6bb401",
+      "src/routes/_authenticated/erp-sap.fb70.tsx": "613112650613baf1254a99fbe96cb8ff",
+      "src/routes/_authenticated/erp-sap.me21n.tsx": "3a243df77a410cc97a57e86b122a15e3",
+      "src/routes/_authenticated/erp-sap.migo.tsx": "ccaab27981aeda9d9329e95993b28198",
+      "src/routes/_authenticated/erp-sap.tsx": "4d5772a0fb74c57b1b8e23bee30a76bd",
+      "src/routes/_authenticated/erp-sap.vendors.tsx": "613dabff6ca5619a41ea5c16285bd650",
+      "src/routes/_authenticated/erp-workday.invoice.tsx": "7b294a1d134942c8e019505b28a0b9c1",
+      "src/routes/_authenticated/erp-workday.tsx": "726d7e2dba1769344472e9d70ebdf7d7",
+      "src/routes/_authenticated/erp.tsx": "72f0c236e82a48dc23af42c91d47dea3",
+      "src/routes/_authenticated/esg.tsx": "7d3699d4220ebf452783c95e680be4e3",
+      "src/routes/_authenticated/events.tsx": "dc2e7f775611fdf2cc36d349d8ceb5d8",
+      "src/routes/_authenticated/financial-ratios.tsx": "07c790a82a764cbfd32eb728e4b78972",
+      "src/routes/_authenticated/financial-reports.tsx": "6e7ea49e333b679ff898fee5a42d074d",
+      "src/routes/_authenticated/fiscal-years.tsx": "826ff6bfaac19e42aa0cc073872fb2f2",
+      "src/routes/_authenticated/fixed-assets.tsx": "7858a8678e6a635584066ae1abcc1b2a",
+      "src/routes/_authenticated/fraud-detection.tsx": "18b3efde0af5ac8e5c38409867afcda4",
+      "src/routes/_authenticated/future-leaders.$companyId.tsx": "c98f9373ff8d14cbe8d96118cbf59a4b",
+      "src/routes/_authenticated/future-leaders.index.tsx": "64e6d5d6f53997121dcf237db962421a",
+      "src/routes/_authenticated/future-leaders.new.tsx": "883134a6bd298a4b4712e8942fc4e406",
+      "src/routes/_authenticated/future-leaders.tsx": "a7f86960d946921432a4bd0c5a1a096f",
+      "src/routes/_authenticated/gfs-coa-browser.tsx": "2ec4730ac579c6cb9e34f601aa606b79",
+      "src/routes/_authenticated/gov-entities.tsx": "c490824f4cd9bd0f7a9ccc5b9c45fc72",
+      "src/routes/_authenticated/insights.tsx": "e27421331eb50d32e3a1cf03def8673b",
+      "src/routes/_authenticated/interview.$id.scorecard.tsx": "de37ca38f72d02e5630262bb305d6277",
+      "src/routes/_authenticated/interview.$id.tsx": "6520401a57602f2163ffe52a71989d0e",
+      "src/routes/_authenticated/inventory-valuation.tsx": "bc791ba47360543745b04d9fef3d1bdc",
+      "src/routes/_authenticated/inventory.tsx": "89012d759b5aa3e98f49c676a1a60f1b",
+      "src/routes/_authenticated/investments.tsx": "84a7c478b46e49f70eec73246da3f4e7",
+      "src/routes/_authenticated/ipsas-government.tsx": "79c303195a522a1fe9b6453ae395983e",
+      "src/routes/_authenticated/ipsas-reports.tsx": "c4b110e3ffaace825aa51dfe35f95929",
+      "src/routes/_authenticated/journey.$stage.tsx": "451bcc7385001d084ccbd6923771b697",
+      "src/routes/_authenticated/journey.tsx": "e4cc19252032dfadeea610062cd62d99",
+      "src/routes/_authenticated/knowledge-base.tsx": "1bddd8fa673fee835d3ce4594eef6c5c",
+      "src/routes/_authenticated/knowledge.tsx": "d539f0a84f214eaf20861e2d9bcc08da",
+      "src/routes/_authenticated/loans.tsx": "fdf66b900aed77d40d8b7eb21d0b241c",
+      "src/routes/_authenticated/manager-call.$sessionId.tsx": "42a3fc8cad296111a7be54b401ac0e61",
+      "src/routes/_authenticated/manufacturing.tsx": "dcf79ebac18f660def0959bee5a08f06",
+      "src/routes/_authenticated/marketplace.new.tsx": "5aaf6fc444dda3b467a6ad5e2e3f9fc8",
+      "src/routes/_authenticated/marketplace.tsx": "c2947a0c9906f2ff2d687d472a6da751",
+      "src/routes/_authenticated/mentors.tsx": "85f4937207dda320667602d5844e10a7",
+      "src/routes/_authenticated/mobile-sso.tsx": "11b3916b22a6c75f4ac638cc3b40bdd1",
+      "src/routes/_authenticated/my-progress.tsx": "7f5e1ffec3d59d73854577806946d503",
+      "src/routes/_authenticated/nft-certificates.tsx": "8b1f204082cb63d6f0c701d644b757f0",
+      "src/routes/_authenticated/notifications.tsx": "1aa91a5574a7a3f2acca9d646e412697",
+      "src/routes/_authenticated/office-skills.tsx": "6b31d8b3dcb3c8dd98340804e13dc230",
+      "src/routes/_authenticated/office.tsx": "355a7c84ea956d7d70a718f64a10e12a",
+      "src/routes/_authenticated/onboarding.tsx": "92ecbb91824fea402cfb07c6850cd59f",
+      "src/routes/_authenticated/payroll.tsx": "3f2fb86c44761f0cc3559ee9b67a5d4e",
+      "src/routes/_authenticated/performance-reviews.tsx": "dda7e6ef8d63ecfd8cb49dd257090cb3",
+      "src/routes/_authenticated/points-shop.tsx": "ff6d43c34f1d07103e0e8bcaf0b15b31",
+      "src/routes/_authenticated/policies.$slug.tsx": "c5fe8969b774652f64306a55ae7d684b",
+      "src/routes/_authenticated/policies.tsx": "8ebbb2ca2c078c872a4ea46dad05c4f1",
+      "src/routes/_authenticated/pos.tsx": "3940c0a7a17e18a42aa9e01d2bd474d6",
+      "src/routes/_authenticated/procurement.tsx": "eb6ea933f93ac0ff3535f808700955f8",
+      "src/routes/_authenticated/profile.tsx": "321ce282b40f9ce3bcc30ad660bd529c",
+      "src/routes/_authenticated/profit-centers.tsx": "346b282c189e9df68acac4b04544fa9f",
+      "src/routes/_authenticated/projects.tsx": "2ce3fe82a87279b519911e79f0a228e9",
+      "src/routes/_authenticated/quick-interview.tsx": "0ffd1dc3646cb018ad40284e2dff5374",
+      "src/routes/_authenticated/readiness.tsx": "b36b5fa63b00d47c2796e685fbb82e67",
+      "src/routes/_authenticated/risk.tsx": "b9c4bc874dfb2ed172af5db628a46eef",
+      "src/routes/_authenticated/route.tsx": "386a6f09161caf265720f22f31ea2912",
+      "src/routes/_authenticated/sales.tsx": "214fff35679ffc63eaf9e9e8f4cb41e0",
+      "src/routes/_authenticated/security.tsx": "a57a0547526e2da698aa0ef9a0e0aabc",
+      "src/routes/_authenticated/tax.tsx": "e3fa0c0d3b0ed3a8befbd63a7d99fe18",
+      "src/routes/_authenticated/training-plan.$offerId.tsx": "7ac234bf388432d3db0ab123015c00b3",
+      "src/routes/_authenticated/transcript.tsx": "95131eaf1b7852e7d93774203eb405fc",
+      "src/routes/_authenticated/treasury.tsx": "e5296764528a6c063a797698ca03a0c7",
+      "src/routes/_authenticated/vacancies.tsx": "5219e201237341a950d6b07408a23c8a",
+      "src/routes/_authenticated/virtual-jobs.tsx": "99812484ff1bf2bd9c3e35c5ebe5ee61",
+      "src/routes/_authenticated/virtual-offers.tsx": "ef88cbd4e08366f6b437988e922fa148",
+      "src/routes/_authenticated/voice-clone.tsx": "d27de3cec0fc9cd3901606a3cce08eed",
+      "src/routes/_authenticated/voice-realtime.tsx": "0b586c7a254af53f15733cf18da46233",
+      "src/routes/_authenticated/welcome.$sessionId.tsx": "725463f0d34f00205f2ec64383341350",
+      "src/routes/_authenticated/workflows.tsx": "5dc1642c88547f76d45bc6abaa28f959",
+      "src/routes/_authenticated/workforce.$role.tsx": "060dac3c87f6441de3639a4a8ccca92c",
+      "src/routes/_authenticated/workforce.tsx": "9e0d9968eddc8c815a300c152f14c764",
+      "src/routes/_authenticated/workspace.$id.tsx": "b3386e6fabf7742f0a25e7287797328d",
+      "src/routes/_authenticated/workspace.index.tsx": "a9621e7dc7a2cec0454869ffd5f59366",
+      "src/routes/about.tsx": "a586328c06008a31d27c81c32fd61864",
+      "src/routes/academies.$slug.tsx": "b25c157e6899176dc129cf47383f0fda",
+      "src/routes/academies.index.tsx": "1dca3d80d6771e43e715141db8c99705",
+      "src/routes/academies.tsx": "d34c8c68603c0a1a70f6dcf444198df3",
+      "src/routes/api/public/client-telemetry.ts": "b782aa5be6c9be8438ae13d0a36fe0c2",
+      "src/routes/api/public/cron/daily-case-study.ts": "38603cc39475db954f83aed219b51767",
+      "src/routes/api/public/cron/performance-reviews.ts": "4e9aca27b0a12d1c92005b258a58e171",
+      "src/routes/api/public/cron/weekly-review.ts": "4f1a81a9e0ba41d6310d470b555d1c45",
+      "src/routes/api/public/hooks/daily-tasks.ts": "356865a57ba32cb1ac1ae25a622f1c81",
+      "src/routes/api/public/stats.ts": "d0fb3a1e3f49a22d6c94f504fc4413e1",
+      "src/routes/api/public/webhook.ts": "948f422487fbe54bf7eb86e82d63c8d3",
+      "src/routes/api/public/webhooks/paypal.ts": "0fb797b98e250b5e3acc4d6553b5e128",
+      "src/routes/api/public/webhooks/stripe.ts": "22c9a4ae04c6b44c6c1da16f9524afd1",
+      "src/routes/assessment.tsx": "9952669ad710ba9c215a3b2b740e24b4",
+      "src/routes/auth.tsx": "d8180c91e0a54b75eab0fb96406cb740",
+      "src/routes/career-paths.$slug.tsx": "2686bf449efb1b9e89e213ca805089ae",
+      "src/routes/career-paths.index.tsx": "ca7253131151adaa2b3f7050c0002933",
+      "src/routes/career-paths.tsx": "9a73874aee4ff9428ce7939a80b8f3b9",
+      "src/routes/challenge.tsx": "694a27be7fc18036906f6af73533fb86",
+      "src/routes/coa-templates.tsx": "e6a1710cd2d8874269f36d5fe5255e4c",
+      "src/routes/contact.tsx": "48b64ba97fafdd987a1bcd766fcabc83",
+      "src/routes/cv-builder.manage.tsx": "18ecf872b8401058234c15337769b731",
+      "src/routes/cv-builder.tsx": "0befaea8dd1d245100ff37091ffb1609",
+      "src/routes/diagnostics.tsx": "28879cbd0763e32fe0884596493c79de",
+      "src/routes/for-organizations.tsx": "30169bbd556767f436997d89389a53c6",
+      "src/routes/index.tsx": "5e1ad4b5244fc0a8167bd820e58fbb5b",
+      "src/routes/intellectual-property.tsx": "5db4869e23172b0c0148c5100df6c3f9",
+      "src/routes/jobs.$jobId.tsx": "906d1e035f9da575bc39e55edf7589a7",
+      "src/routes/jobs.index.tsx": "3ee293fe2b93d66e1f4725578c714a3f",
+      "src/routes/library.$slug.tsx": "71555c2b35694aed5ca965bb2f177cd1",
+      "src/routes/library.index.tsx": "31f1ae6b53620794af9ba840b2c46c25",
+      "src/routes/practice.$slug.tsx": "4af53341d093f19be4bff3bec5abec76",
+      "src/routes/pricing.tsx": "55c2be165fe4751bf0c0f0cb62d784e2",
+      "src/routes/reset-password.tsx": "c7a2f2d141ec511c435453e24ea8e2b7",
+      "src/routes/simulation.tsx": "3b437e993eb195c0b107d8ad7b9c7767",
+      "src/routes/sitemap[.]xml.ts": "1fc950f491c483b7d9d14d2775c1fc3e",
+      "src/routes/status.tsx": "871dab2113ff8cb923756a3e05feed12",
+      "src/routes/tools.tsx": "cf7ff722f0f525db27eaedb11b6d5520",
+      "src/routes/u.$id.tsx": "b86d574157abf57ed8fcbab67c28f41e",
+      "src/routes/verify.$ref.tsx": "b2db2b99e1d44d1df2c11889c1aaad3a",
+      "src/server.ts": "6d2703d1039a3f77e54bd3a707b6cc7f",
+      "src/start.ts": "1f628810def58374ec3f208bf841d1df",
+      "src/styles.css": "5fae2dae8523f32b484886f39afc8688",
+      "supabase/config.toml": "51a66e40690270cd5ffecfa00e7c2542",
+      "supabase/migrations/20260626113957_48a12f3b-9bb7-4128-95ab-f6202b77c389.sql": "191501ae61205b04960e9903ae6dc97c",
+      "supabase/migrations/20260626114025_29999422-2fc9-4da8-a56c-fcd86da1badb.sql": "caf804bb67336d6d071fd422d78b0ccb",
+      "supabase/migrations/20260626114550_4945acea-5203-4988-a4cc-81337b009e91.sql": "03b67debce793266c0b4e08d900f92e2",
+      "supabase/migrations/20260628085827_d2be1e9c-149a-4874-8e3f-d7bb656df461.sql": "6561da635ba3ef9ef606b764cab0345b",
+      "supabase/migrations/20260628090929_da28074f-4529-455f-a782-74d6698405fb.sql": "4c1c5308382faa340ff228756add241f",
+      "supabase/migrations/20260628091537_716314a1-5201-442b-9588-0add7c54a4f7.sql": "8e44ed3b50489b841889d811738a9bb8",
+      "supabase/migrations/20260628093658_1adc9644-d359-4c7d-b017-fb48254f3323.sql": "7f44afae7c74672fbb2b03aceb03ce5e",
+      "supabase/migrations/20260628095256_e6f5bae1-7619-43b7-9ce4-27cb9c0c1629.sql": "6159446b52a16f46ccd3bf7bd86f7806",
+      "supabase/migrations/20260628102446_29f83a11-447e-47c2-a392-399688f7b0de.sql": "f3f5ec13ebd6fed8d50274e3fceb477f",
+      "supabase/migrations/20260628104710_7e73f071-ee9a-4fe4-a286-e9f5469dcaf6.sql": "f2e15d4fa0f75df50155cd9f568d3602",
+      "supabase/migrations/20260628105233_fcedb803-97b5-4fe2-b28c-af860a567c6a.sql": "0222d333b21c5399d4a48bd6d309382d",
+      "supabase/migrations/20260628105605_0baf45df-5cd4-46d0-bc78-a18e9cd98b59.sql": "8a0dde1af0569354db114509fbf48bed",
+      "supabase/migrations/20260628110326_54d18e67-0947-4df2-a9ad-169cae1e0534.sql": "9891a39a1b771498ff21ee20b2cac588",
+      "supabase/migrations/20260628110608_354fb097-5963-4ea6-bcc1-d3424ea2aea0.sql": "573c376b96b832ee14087cc1a4d199f9",
+      "supabase/migrations/20260628110837_d9fba990-a5c2-45b0-bca1-7b7418c8ec24.sql": "b441894bd993aea77d7615617545154e",
+      "supabase/migrations/20260628111020_5b58070c-80c9-4d6d-b9ac-1d6da6f41d66.sql": "b9a0185fd5738d894c793432dc0e3681",
+      "supabase/migrations/20260628111300_3b02f2f1-0aaf-4b02-baf3-4dc6674575ad.sql": "44d6440bcb676729f58d13401050802f",
+      "supabase/migrations/20260628111904_a00a09bc-b6dc-4c15-a59b-4b1e9f7f0bac.sql": "62be907473473e1c7202b7bc04e83af5",
+      "supabase/migrations/20260628112142_e364d91f-b70f-41c8-b86e-f126395d3779.sql": "aa61d3e3eeaa77a9aa10932a96ea54d3",
+      "supabase/migrations/20260628112419_957dc7a0-d9c6-4791-979c-f4a062c087f8.sql": "009dacfef712db05601900776a4edba5",
+      "supabase/migrations/20260628112800_050916fa-2f94-491a-a57f-1eaaf29153ac.sql": "55ae30f338842531ceebee501c5df47c",
+      "supabase/migrations/20260628113447_3ec1373a-9cee-4a04-960e-cbafc0ffce6a.sql": "8ea24bf8073bcb215c96e64aab869c4f",
+      "supabase/migrations/20260628141414_bbe05982-deae-475e-9f51-0cadc82aee76.sql": "119b7ac73faff86e942f31bf20d4c084",
+      "supabase/migrations/20260628141435_daa3b360-a83e-4732-9546-121faad8c0bf.sql": "cbe1eb4f8dffa1260e6471cdc63d4640",
+      "supabase/migrations/20260628142224_c1116cea-31df-4adb-acf4-c1c5e1290ebb.sql": "0fac9a882d9dd6eed7dbc06f93bdd58d",
+      "supabase/migrations/20260628142839_c359fff7-6fb3-40f5-847a-e1753201422b.sql": "aaa394667d361c373d693927752b3a81",
+      "supabase/migrations/20260628143720_f7b6e168-4c5c-447a-803f-776bc3e0dbec.sql": "91382a49f7708cdfddbc9271403d721b",
+      "supabase/migrations/20260628145721_50a7de1a-78af-49ca-bd7d-01b1a1d62897.sql": "d5b626acf188882bbef2a25a2107446d",
+      "supabase/migrations/20260628150223_02cabb25-31d4-4a46-8f91-f782c8cf7b0d.sql": "ec89661c096582d12e72a952c221cd2f",
+      "supabase/migrations/20260628151932_1c91e32c-ffcb-426e-b565-890cc930516c.sql": "823009dd9c379930f2fc12e17ab95aeb",
+      "supabase/migrations/20260628153140_e874fb1f-af14-43c8-892e-036a7a3478d5.sql": "a215bf32055c9a2feee0d873e2424dec",
+      "supabase/migrations/20260628155202_d614b842-a0c0-4d95-bd77-7a21ec5169e7.sql": "033e03efba2553bcdad1ad0f3dd0308f",
+      "supabase/migrations/20260628162632_bdc70177-60f5-435a-bbcf-6c0a8e930150.sql": "4864cca7c85d4d1d9354a1501a641f5c",
+      "supabase/migrations/20260628163050_fe671577-83ee-40a8-96a7-bbcd972fd0fe.sql": "8780a6954e05e4635a4e8e9bb5d33c19",
+      "supabase/migrations/20260628165216_59b0e1e8-e7fa-4fe0-96ad-688ac39d1fe3.sql": "acf8611a7b783c6b60a7cf8cf93364f3",
+      "supabase/migrations/20260628204943_98fecf26-858a-4160-803d-82b00f99d04e.sql": "df2015d0b01329b8769578c8ff4b715c",
+      "supabase/migrations/20260628205852_eede9bab-9c45-4a48-b944-7b85fca3e898.sql": "dd53a21429c3cc35a57ce7efef3bec33",
+      "supabase/migrations/20260628211242_3ffc4641-19f4-44a3-83a0-2a6fca0a6ee6.sql": "f09707707ff070f7b245ac48d7fc1a60",
+      "supabase/migrations/20260628211820_3a7d1f8e-83bd-4644-8920-cbfd35689b9d.sql": "fc5d72ed6817d7a3126bf8281fe79995",
+      "supabase/migrations/20260629024708_62e57bb4-8709-4029-8878-c5c61eef3572.sql": "4f8d2fb3ac2e66b59d3e890477153319",
+      "supabase/migrations/20260629030132_78d8121e-d00f-4a57-be9c-3f5aa3fbf6b3.sql": "62691cfb34187a44e6c554b4dc5145aa",
+      "supabase/migrations/20260629030152_0b8c4b2c-07c8-4376-afa0-c5171bde4bbf.sql": "9c69c80fc7143c96f63632361abe2e9a",
+      "supabase/migrations/20260629054357_b6c386fd-41c1-4d6a-8565-6daec6224856.sql": "62fd182c4bc116cf184018cee306b8ea",
+      "supabase/migrations/20260629072750_eb262f5e-9e21-4f72-ad00-4971611b21a7.sql": "b40393e4ba5af08e97816c04306e1a72",
+      "supabase/migrations/20260629073351_dd579a54-33ee-40b0-8be3-87910194a231.sql": "bb95a0b78036b26112e9eae29a91a158",
+      "supabase/migrations/20260629075636_12b7e96e-96ae-4ed7-8e3d-5399ef0f84d3.sql": "7c716206048b8159b6e53e6f211d50d3",
+      "supabase/migrations/20260629080536_3e821c33-30a3-412e-9cc5-8b6ea8458d86.sql": "be4893f3171292e5b07ca964fbeec473",
+      "supabase/migrations/20260629080553_f3e81083-d6cf-46c2-8f47-92923ec094af.sql": "ab0593af1a763adcc651a5b5d3276317",
+      "supabase/migrations/20260629085624_7f5c813d-ed11-4091-96f8-c73ac80c4acc.sql": "de3c821e85b0a49e5516bff826761342",
+      "supabase/migrations/20260629090410_9f47720a-3bd6-46e7-ad81-da802d4ffdb8.sql": "9c2c43a5c8c73f6df66f90093a03f1da",
+      "supabase/migrations/20260629111504_c75a5536-e9b3-4520-bf85-06b32b05c1f3.sql": "af90f5a6e3569a8e8ec68403aade28c6",
+      "supabase/migrations/20260629111521_588e7288-8689-4051-835e-8a03bd58d7bb.sql": "5ccc96b26b388fd327c1a816b013c5df",
+      "supabase/migrations/20260629111819_fdee46f4-a83f-45f8-85d1-d9a73064cddb.sql": "202a7210bcc10d442ad4c0b508e2fec8",
+      "supabase/migrations/20260629112455_2a27dd58-5cbf-4ee0-8ae4-c21cd0ee84a3.sql": "b19759609d2ddf943f202fa349de6c6b",
+      "supabase/migrations/20260629120251_984e2175-8203-4e4e-b9b3-2b93e1deb1b0.sql": "607c599debdf025841d9a1fcf66a1c41",
+      "supabase/migrations/20260629122854_1f9ae5b6-f61a-498c-9a46-a29d9c7f3cdd.sql": "3356895fb87808bfb3bdd3860a619a05",
+      "supabase/migrations/20260629150001_67ff70d4-9551-4144-8cd2-4020a3cb5c26.sql": "57e36aaa3210db06c39a24c344646456",
+      "supabase/migrations/20260629151009_3702a293-976a-4466-b1df-f2c0ca4b15e9.sql": "660bc80443a0e4a3033f5555f8b1a1a2",
+      "supabase/migrations/20260629151238_32707af4-d870-4545-bae7-3ec2c323e8aa.sql": "d6bae9f37edf5dd2f8413aae8a001399",
+      "supabase/migrations/20260629165805_18237f55-b57f-4a66-9a88-f10599e76677.sql": "8e22d728b926719ae6245a265ef15090",
+      "supabase/migrations/20260630083343_32521da6-d4ab-44f6-9156-05c4d5e6de90.sql": "cb956169de06e350be2aac39cc86e675",
+      "supabase/migrations/20260701174806_e3be637e-5007-4ef4-90dc-5754a0fb581f.sql": "d1582b499bc1d4167e1613c63c8ea53e",
+      "supabase/migrations/20260702152431_96582ab9-33e2-4d36-923b-95bcab9d9f09.sql": "addca893a4efadd94060f49dab0e128e",
+      "supabase/migrations/20260702170834_af81b725-638b-4057-87a0-f3f7a5b38fd0.sql": "c5e3a6b1d71a06b2f24be095421e69cf",
+      "supabase/migrations/20260704195540_54e92333-2312-4605-8e3c-2c2047d381c8.sql": "b4c38a759b90bfde77d712faf70a0b6e",
+      "supabase/migrations/20260705094217_08b7019d-a370-45d4-b8b6-ec5ed7944f21.sql": "db7c994dd77b25f341070408a2721d5a",
+      "supabase/migrations/20260706043348_df7e560b-f9ee-4b45-96af-34003d32191f.sql": "43cff0e48e88cd467ee2abf7a29d4e25",
+      "supabase/migrations/20260708091013_9642989c-4c52-4a84-9cb7-0e146602336b.sql": "014bfe79ab893e8eed28add464249334",
+      "supabase/migrations/20260711044048_72d6595f-3741-4831-b6f6-594bcc029818.sql": "5d07e7cba0484af7d4773c7fbff649c7",
+      "supabase/migrations/20260714031214_4257ae81-6aff-497a-bc7a-7ec86082cdc9.sql": "aec2bbc1032787d8d004832c42dea847",
+      "supabase/migrations/20260715030608_39bd0c0d-774a-4124-bcd6-76d6d8d81c85.sql": "ec48ae39f6549f6ddd69c241a9c643a4",
+      "supabase/migrations/20260716043439_e3c47b6b-36c0-4616-a61a-c39fd84c30b8.sql": "7f7b0a58c88a16dc00f3cfff1916cb66",
+      "supabase/migrations/20260718103844_5dfc64c6-c03b-46b6-bc4e-a94f40c8ca35.sql": "a578b5ece6cfa7af24e6e2cdea4bf95b",
+      "supabase/migrations/20260718184521_f1e72f39-be35-45ae-8970-11129e793cd6.sql": "21dbe10a9af8c3921f25f0b077c4b3d0",
+      "supabase/migrations/20260720035627_974e1cef-de57-42c6-b736-d3f9c64af90b.sql": "28f53b9a448123067a8dd89c9221c8b4",
+      "supabase/migrations/20260725084148_eaaefc04-f195-47a1-b5f4-0ed85280aa70.sql": "80b0da9c93359ef85c482572337b5816",
+      "supabase/migrations/20260725091719_bb3c890f-8949-4917-8174-535b6e7ffde9.sql": "72d9c3e98027139f78196db64bbde78f",
+      "supabase/migrations/20260809134034_e845da0d-d204-4f0c-8b36-cb41fc1c7ee6.sql": "b45b2f09510e189669c61e7367edcde9",
+      "supabase/migrations/20260817064238_c2b5a480-95fe-444f-8bb1-d28b9c1b3097.sql": "23a4d752fdd929fcc4afed8300c5d889",
+      "supabase/migrations/20260817105824_129876de-af6d-45bf-816b-134403fbe9f4.sql": "a09c14d5e82c1adef5cc68c085dcadd2",
+      "supabase/migrations/20260817112818_571537dc-035e-432c-a9b2-a83800675b41.sql": "d180781b57a18d235027d565fe9b4897",
+      "supabase/migrations/20260819044358_d907b06b-95e6-486d-af0c-7135186be9d7.sql": "b86368054019021210b4acf986465615",
+      "tests/db/ai_access.sql": "2a4c13d3131b9225378fc3cf4c534bb2",
+      "tests/db/dev_studio_persistence.sql": "838cc651ebb73293a2a19ded75500807",
+      "tests/db/fixtures/journal_live_schema.sql": "5707bec473ff7ed8187abcad4ed33eb3",
+      "tests/db/journal_immutability.sql": "27304291883420ffb1917e8c8f92d888",
+      "tests/db/journal_live_schema.sql": "7c6709cfa76750edc2f689fdd29dda40",
+      "tests/db/paypal_sandbox_storage.sql": "baa74900659fedc727b01b2039b34384",
+      "tests/db/run_ai_access.sh": "da850a46fc824e11edb0f169290ef865",
+      "tests/db/run_dev_studio_persistence.sh": "17623822ba25488dbc198047d48201db",
+      "tests/db/run_journal_immutability.sh": "16ea5565cc84d3fea4ca750407c7ce62",
+      "tests/db/run_journal_live_schema.sh": "f4479dd84a5ba5f43a55b9ffc6b484bf",
+      "tests/db/run_paypal_sandbox_storage.sh": "8bf004d8a1d2b9d10c8651f6e7b2937f",
+      "tests/db/run_standards_registry_refresh.sh": "8b6f3f90974dfe348c6d3353f22e539a",
+      "tests/db/standards_registry_refresh.sql": "786155ac582f38fc99c21b75d1acadc3",
+      "tests/e2e/README.md": "1f64e904465340492dc97b57b6964423",
+      "tests/e2e/__pycache__/bmk_auth.cpython-313.pyc": "eb519a2ac12585efa26cede76a355b8f",
+      "tests/e2e/bmk_auth.py": "e3c39d819d7b389b1155e50edee1c2c0",
+      "tests/e2e/bmk_seed.py": "a3d75d07cbce97701f05aae1f8765bd6",
+      "tests/e2e/paypal_webhook_routing.py": "3aef26d6301abf081e053decf64249e7",
+      "tests/e2e/screenshots_smoke/about.png": "73709c29d86253ebd28d21df537efc55",
+      "tests/e2e/screenshots_smoke/academies.png": "f815d9d0505d7f91235d8fddc61293a5",
+      "tests/e2e/screenshots_smoke/assessment.png": "a0dae927e78e21136de0e1f585bdcda2",
+      "tests/e2e/screenshots_smoke/auth.png": "90771a64684b97440844f55e4993c1bb",
+      "tests/e2e/screenshots_smoke/career-paths.png": "aaabc6becf701dc9ae20cd85a21622e8",
+      "tests/e2e/screenshots_smoke/coa-templates.png": "a6c0ec5d33ef8e815023bcbe976edbef",
+      "tests/e2e/screenshots_smoke/contact.png": "9ca1ed2c9f35b3ed90cee6ad310005d5",
+      "tests/e2e/screenshots_smoke/for-organizations.png": "6ee889ab87ff976dbda796cc8ec9e89c",
+      "tests/e2e/screenshots_smoke/home.png": "ba7d7b8f4861139046f1c988a567c061",
+      "tests/e2e/screenshots_smoke/intellectual-property.png": "660446612faab84dc3da9cd17acd1de5",
+      "tests/e2e/screenshots_smoke/jobs.png": "b71e4ac5d5840e4fa6f214bd13e97259",
+      "tests/e2e/screenshots_smoke/simulation.png": "e3e68da138515c5715e9ec8fc641d716",
+      "tests/e2e/screenshots_smoke/status.png": "64ebabb2377111f800689085ca065875",
+      "tests/e2e/screenshots_smoke/summary.json": "746fc546b8860fffbd0ae56ed7264eb4",
+      "tests/e2e/smoke_pages.py": "b2549e5f34f862285261d51c8c095b41",
+      "tests/e2e/test_access_denial.py": "56855d0625639f575d7a03c11b664de2",
+      "tests/e2e/test_assistant.py": "15ae5f825a143bd44fd3141034de3a95",
+      "tests/e2e/test_persistence.py": "0769a46ccc8f05cd43b18f63180beb54",
+      "tests/e2e/test_persistence_reload.py": "57fb6e8454943d90c9b4f0137eff144f",
+      "tests/e2e/test_persistence_report.py": "1e54ba92e9dd06758276aeeba8aef2ad",
+      "tests/qa/check_all.sh": "9aa57e5eebc16f7beb2eec59294c9439",
+      "tests/unit/accounting-cycle.test.ts": "f544d3e7b4b44c719c9428770ccce09e",
+      "tests/unit/ai-usage.test.ts": "7ae115d139fc039464b9ce753b3d7a21",
+      "tests/unit/calculators.test.ts": "4e58541f8a9f63c32b532304609ffd73",
+      "tests/unit/checkout-price.test.ts": "0379ebbf3502aa3480212906d1b7e5a7",
+      "tests/unit/depreciation.test.ts": "0d8665e4b1ba72084629eb447a911969",
+      "tests/unit/dev-studio-github.test.ts": "012517cfe8036e49d7ca22282b2a6bda",
+      "tests/unit/dev-studio.test.ts": "0d6b2245d3d15ad2418db7f64fae8b4f",
+      "tests/unit/double-entry.test.ts": "d8815906cb6c1d93a4a2e28e67de5d3e",
+      "tests/unit/interview-validation.test.ts": "7d3a9028d3811627e6694614111149d8",
+      "tests/unit/journal-validation.test.ts": "cc94a1233a45816ae8da2908cd3df525",
+      "tests/unit/learning-rules.test.ts": "9d716a1e403b068dadd89ea407b76bed",
+      "tests/unit/onboarding-navigation.test.ts": "bd27f95774d20274e47df4d3c55485af",
+      "tests/unit/payments.test.ts": "494393668a189f7bb86ae81099603089",
+      "tests/unit/paypal-access.test.ts": "87d367808f7ed19a8ea1e0a811c80f34",
+      "tests/unit/paypal-environment.test.ts": "92e3070e925b918e5a7e7c69bd59adf4",
+      "tests/unit/paypal-flow.test.ts": "40eb46574858d5452ac7dd8da01480b9",
+      "tests/unit/paypal-sandbox-settings.test.ts": "fa1a9fe65918379a52e0825b647e7985",
+      "tests/unit/paypal-server.test.ts": "8a5e2a292429bcaea215f824a09bbe2e",
+      "tests/unit/paypal-webhook-route.test.ts": "fb529612a6b8fa5463b256c626c481be",
+      "tests/unit/paypal.test.ts": "afda1d6169ec543498fef97e7aae1d6b",
+      "tests/unit/practice-p2p.test.ts": "d24690b061078aceabd6a0591724b5e8",
+      "tests/unit/practice.test.ts": "ad81f8c5c5e07692cb696a8b8d93efc2",
+      "tests/unit/public-endpoints.test.ts": "6eef818627fbda03558955c5a265e407",
+      "tests/unit/readiness.test.ts": "2623f1e23768388baa3da3f970d28233",
+      "tests/unit/record-ownership.test.ts": "65df7fa835f2b9b9ba385f07eca09407",
+      "tests/unit/standards-new-rules.test.ts": "2dd681be323d05d9e4bd472069868287",
+      "tests/unit/standards-registry.test.ts": "b28240c5c64b481098e2ab22fcba371d",
+      "tests/unit/standards.test.ts": "876ad4e8852e893d6d17da43c20b236a",
+      "tests/unit/streak.test.ts": "f9c76abde82227159fd84bb05f715bea",
+      "tests/unit/tax.test.ts": "1dc5f5df1805d25b7cab812b547736a7",
+      "tests/unit/test-bypass-guard.test.ts": "19918e09d1b67822206a9da7c6917ceb",
+      "tests/unit/workspace-validation.test.ts": "5c0e777cad6f0a88e868ef5743dfacfa",
+      "tsconfig.json": "994abf64c2b9f78b568879f80ed0170e",
+      "validation/mp01/check-scope.mjs": "1e4d0e87292e124264af76f5f10caf79",
+      "validation/mp01/check-scope.test.mjs": "95033b69eeb2656a861b7fdb85ac189d",
+      "validation/mp04/20261130-1720/accounting-oracle.test.cjs": "3103f9794ecd94390858500ae00ef0f4",
+      "validation/mp04/20261130-1720/evidence.md": "c3965e92acde863f18fbb96b0861ee28",
+      "validation/mp05/20261130-1824/claim.md": "70583dd03f6555a18321de057f991a86",
+      "validation/mp05/20261130-1824/evidence.md": "229ea870d7bfca558a576dbefc8fdd45",
+      "validation/mp05/20261130-1824/oracle.mjs": "20035ec436c486f6777fe65987cc9aa0",
+      "vite.config.ts": "9b5826e4234170e2eda50f3eb7a1b95c",
+      "vitest.config.ts": "55cc72a9ce0697b04b5abfe8ab7a5c3e"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--navy-deep",
+        "raw": "oklch(0.18 0.05 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--navy",
+        "raw": "oklch(0.23 0.06 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--navy-light",
+        "raw": "oklch(0.40 0.08 240)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gold",
+        "raw": "oklch(0.78 0.13 85)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gold-soft",
+        "raw": "oklch(0.88 0.08 88)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--cream",
+        "raw": "oklch(0.96 0.025 90)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card",
+        "raw": "oklch(0.27 0.055 256)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "oklch(0.27 0.055 256)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "oklch(0.30 0.05 256)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.78 0.02 90)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "oklch(0.62 0.22 25)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--border",
+        "raw": "oklch(0.40 0.05 256 / 60%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.40 0.05 256 / 60%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--background",
+        "raw": "oklch(0.99 0.003 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "oklch(0.18 0.03 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "oklch(0.18 0.03 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.18 0.03 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "oklch(0.92 0.01 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.18 0.03 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bg-glow-1",
+        "raw": "oklch(0.62 0.22 20 / 22%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bg-glow-2",
+        "raw": "oklch(0.55 0.20 280 / 28%)",
+        "source": "src/styles.css"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--font-display-ar",
+        "raw": "\"Tajawal\", \"Cairo\", system-ui, sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-body-ar",
+        "raw": "\"Cairo\", \"Tajawal\", system-ui, sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-display-en",
+        "raw": "\"Playfair Display\", Georgia, serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-body-en",
+        "raw": "\"Inter\", system-ui, sans-serif",
+        "source": "src/styles.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius-sm",
+        "raw": "calc(var(--radius) - 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-md",
+        "raw": "calc(var(--radius) - 2px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-xl",
+        "raw": "calc(var(--radius) + 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-2xl",
+        "raw": "calc(var(--radius) + 8px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-3xl",
+        "raw": "calc(var(--radius) + 12px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius",
+        "raw": "0.75rem",
+        "source": "src/styles.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "CelebrationOverlay",
+      "file": "src/components/CelebrationOverlay",
+      "import_path": "",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": "string"
+        },
+        {
+          "name": "tier",
+          "type": "enum",
+          "values": [
+            "bronze",
+            "silver",
+            "gold",
+            "platinum"
+          ],
+          "default": "gold"
+        }
+      ]
+    },
+    {
+      "name": "DailyFocusCard",
+      "file": "src/components/DailyFocusCard",
+      "import_path": ""
+    },
+    {
+      "name": "GrowthCard",
+      "file": "src/components/GrowthCard",
+      "import_path": ""
+    },
+    {
+      "name": "InstallAppButton",
+      "file": "src/components/InstallAppButton",
+      "import_path": ""
+    },
+    {
+      "name": "JourneyProgressPanel",
+      "file": "src/components/JourneyProgressPanel",
+      "import_path": ""
+    },
+    {
+      "name": "LearnerNextStep",
+      "file": "src/components/LearnerNextStep",
+      "import_path": ""
+    },
+    {
+      "name": "PaypalSubscriptions",
+      "file": "src/components/PaypalSubscriptions",
+      "import_path": ""
+    },
+    {
+      "name": "QuestMascot",
+      "file": "src/components/QuestMascot",
+      "import_path": ""
+    },
+    {
+      "name": "ShareButtons",
+      "file": "src/components/ShareButtons",
+      "import_path": ""
+    },
+    {
+      "name": "StandardsRegistryError",
+      "file": "src/components/StandardsRegistryError",
+      "import_path": ""
+    },
+    {
+      "name": "VideoHero",
+      "file": "src/components/VideoHero",
+      "import_path": "",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "poster",
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "type": "string"
+        },
+        {
+          "name": "rounded",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "autoPlay",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "overlay",
+          "type": "any"
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "aspect",
+          "type": "string",
+          "default": "aspect-video"
+        }
+      ]
+    },
+    {
+      "name": "AccountingCyclePractice",
+      "file": "src/components/academy/AccountingCyclePractice",
+      "import_path": ""
+    },
+    {
+      "name": "CapstoneRunner",
+      "file": "src/components/academy/CapstoneRunner",
+      "import_path": ""
+    },
+    {
+      "name": "PracticeLab",
+      "file": "src/components/academy/PracticeLab",
+      "import_path": ""
+    },
+    {
+      "name": "StandardVideos",
+      "file": "src/components/academy/StandardVideos",
+      "import_path": ""
+    },
+    {
+      "name": "TemplateCard",
+      "file": "src/components/coa/TemplateCard",
+      "import_path": ""
+    },
+    {
+      "name": "D365TopBar",
+      "file": "src/components/d365/D365Ui",
+      "import_path": ""
+    },
+    {
+      "name": "D365CommandBar",
+      "file": "src/components/d365/D365Ui",
+      "import_path": ""
+    },
+    {
+      "name": "D365Page",
+      "file": "src/components/d365/D365Ui",
+      "import_path": ""
+    },
+    {
+      "name": "D365Tile",
+      "file": "src/components/d365/D365Ui",
+      "import_path": ""
+    },
+    {
+      "name": "DiagOverlay",
+      "file": "src/components/diagnostics/DiagOverlay",
+      "import_path": ""
+    },
+    {
+      "name": "PlatformExplainer",
+      "file": "src/components/explainer/PlatformExplainer",
+      "import_path": ""
+    },
+    {
+      "name": "MiniAssessment",
+      "file": "src/components/home/MiniAssessment",
+      "import_path": ""
+    },
+    {
+      "name": "SocialProof",
+      "file": "src/components/home/SocialProof",
+      "import_path": ""
+    },
+    {
+      "name": "ExternalJobsFeed",
+      "file": "src/components/jobs/ExternalJobsFeed",
+      "import_path": ""
+    },
+    {
+      "name": "NsTopBar",
+      "file": "src/components/netsuite/NsUi",
+      "import_path": ""
+    },
+    {
+      "name": "NsPortlet",
+      "file": "src/components/netsuite/NsUi",
+      "import_path": ""
+    },
+    {
+      "name": "NsRecordHeader",
+      "file": "src/components/netsuite/NsUi",
+      "import_path": ""
+    },
+    {
+      "name": "OdooTopBar",
+      "file": "src/components/odoo/OdooUi",
+      "import_path": ""
+    },
+    {
+      "name": "OdooAppTile",
+      "file": "src/components/odoo/OdooUi",
+      "import_path": ""
+    },
+    {
+      "name": "OdooKanbanColumn",
+      "file": "src/components/odoo/OdooUi",
+      "import_path": ""
+    },
+    {
+      "name": "OdooKanbanCard",
+      "file": "src/components/odoo/OdooUi",
+      "import_path": ""
+    },
+    {
+      "name": "OracleTopBar",
+      "file": "src/components/oracle/OracleUi",
+      "import_path": ""
+    },
+    {
+      "name": "OracleInfolet",
+      "file": "src/components/oracle/OracleUi",
+      "import_path": ""
+    },
+    {
+      "name": "OracleWorkbench",
+      "file": "src/components/oracle/OracleUi",
+      "import_path": ""
+    },
+    {
+      "name": "OracleBtn",
+      "file": "src/components/oracle/OracleUi",
+      "import_path": ""
+    },
+    {
+      "name": "OracleBadge",
+      "file": "src/components/oracle/OracleUi",
+      "import_path": ""
+    },
+    {
+      "name": "QboShell",
+      "file": "src/components/qbo/QboUi",
+      "import_path": ""
+    },
+    {
+      "name": "QboCard",
+      "file": "src/components/qbo/QboUi",
+      "import_path": ""
+    },
+    {
+      "name": "QboPill",
+      "file": "src/components/qbo/QboUi",
+      "import_path": ""
+    },
+    {
+      "name": "SageTopBar",
+      "file": "src/components/sage/SageUi",
+      "import_path": ""
+    },
+    {
+      "name": "SageCard",
+      "file": "src/components/sage/SageUi",
+      "import_path": ""
+    },
+    {
+      "name": "SagePage",
+      "file": "src/components/sage/SageUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapShellBar",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapTile",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapObjectHeader",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapPanel",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapField",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapBtn",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "SapStatusStrip",
+      "file": "src/components/sap/SapUi",
+      "import_path": ""
+    },
+    {
+      "name": "NotificationsBell",
+      "file": "src/components/site/NotificationsBell",
+      "import_path": ""
+    },
+    {
+      "name": "PageGate",
+      "file": "src/components/site/PageGate",
+      "import_path": ""
+    },
+    {
+      "name": "PreviewModeBanner",
+      "file": "src/components/site/PreviewModeBanner",
+      "import_path": ""
+    },
+    {
+      "name": "PageHeader",
+      "file": "src/components/site/Section",
+      "import_path": ""
+    },
+    {
+      "name": "Section",
+      "file": "src/components/site/Section",
+      "import_path": ""
+    },
+    {
+      "name": "SectionHeading",
+      "file": "src/components/site/Section",
+      "import_path": ""
+    },
+    {
+      "name": "FeatureCard",
+      "file": "src/components/site/Section",
+      "import_path": ""
+    },
+    {
+      "name": "BulletList",
+      "file": "src/components/site/Section",
+      "import_path": ""
+    },
+    {
+      "name": "SiteFooter",
+      "file": "src/components/site/SiteFooter",
+      "import_path": ""
+    },
+    {
+      "name": "SiteHeader",
+      "file": "src/components/site/SiteHeader",
+      "import_path": ""
+    },
+    {
+      "name": "ThemeSwitcher",
+      "file": "src/components/site/ThemeSwitcher",
+      "import_path": ""
+    },
+    {
+      "name": "SelectionReader",
+      "file": "src/components/tts/SelectionReader",
+      "import_path": ""
+    },
+    {
+      "name": "TTSReader",
+      "file": "src/components/tts/TTSReader",
+      "import_path": "",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "language",
+          "type": "enum",
+          "values": [
+            "ar",
+            "en"
+          ]
+        },
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "icon",
+            "inline"
+          ],
+          "default": "icon"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "file": "src/components/ui/button",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "icon"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "WdTopBar",
+      "file": "src/components/workday/WorkdayUi",
+      "import_path": ""
+    },
+    {
+      "name": "WdWorklet",
+      "file": "src/components/workday/WorkdayUi",
+      "import_path": ""
+    },
+    {
+      "name": "WdSection",
+      "file": "src/components/workday/WorkdayUi",
+      "import_path": ""
+    },
+    {
+      "name": "LanguageProvider",
+      "file": "src/i18n/LanguageProvider",
+      "import_path": ""
+    },
+    {
+      "name": "ThemeProvider",
+      "file": "src/i18n/ThemeProvider",
+      "import_path": ""
+    },
+    {
+      "name": "Constants",
+      "file": "src/integrations/supabase/types",
+      "import_path": ""
+    },
+    {
+      "name": "AIGatewayError",
+      "file": "src/lib/ai-gateway.server",
+      "import_path": ""
+    },
+    {
+      "name": "StudioGithubError",
+      "file": "src/lib/dev-studio-github",
+      "import_path": ""
+    },
+    {
+      "name": "InterviewEvaluation",
+      "file": "src/lib/interview-validation",
+      "import_path": ""
+    },
+    {
+      "name": "JournalInput",
+      "file": "src/lib/journal-validation",
+      "import_path": ""
+    },
+    {
+      "name": "PaypalSandboxDraftStore",
+      "file": "src/lib/paypal-sandbox-settings.server",
+      "import_path": ""
+    },
+    {
+      "name": "TaskEvaluation",
+      "file": "src/lib/workspace-validation",
+      "import_path": ""
+    },
+    {
+      "name": "GeneratedTask",
+      "file": "src/lib/workspace-validation",
+      "import_path": ""
+    }
+  ],
+  "assets": [
+    {
+      "file": "src/assets/academy-explainer.mp4.asset.json",
+      "kind": "video",
+      "format": "mp4",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/avatars/khaled-director.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/avatars/mohamed-cfo.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/avatars/sarah-hr.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/bmk-demo.mp4.asset.json",
+      "kind": "video",
+      "format": "mp4",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bmk-logo.png",
+      "kind": "logo",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/company-tour.mp4.asset.json",
+      "kind": "video",
+      "format": "mp4",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/folder-apps.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/folder-inbox.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/folder-manager.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/folder-profile.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/folder-tasks.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/hero-marketing.mp4.asset.json",
+      "kind": "video",
+      "format": "mp4",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/windows-bg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    }
+  ]
+}
