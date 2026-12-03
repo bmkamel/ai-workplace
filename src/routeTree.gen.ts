@@ -419,7 +419,9 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated/dashboard.lazy').then((d) => d.Route),
+)
 const AuthenticatedDocumentRegistryRoute =
   AuthenticatedDocumentRegistryRouteImport.update({
     id: '/document-registry',
@@ -575,7 +577,11 @@ const AuthenticatedIpsasGovernmentRoute =
     id: '/ipsas-government',
     path: '/ipsas-government',
     getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated/ipsas-government.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedIpsasReportsRoute =
   AuthenticatedIpsasReportsRouteImport.update({
     id: '/ipsas-reports',
@@ -657,7 +663,9 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated/onboarding.lazy').then((d) => d.Route),
+)
 const AuthenticatedPayrollRoute = AuthenticatedPayrollRouteImport.update({
   id: '/payroll',
   path: '/payroll',
@@ -945,7 +953,11 @@ const AuthenticatedAdminDevStudioRoute =
     id: '/admin/dev-studio',
     path: '/admin/dev-studio',
     getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated/admin.dev-studio.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAdminGrowthRoute =
   AuthenticatedAdminGrowthRouteImport.update({
     id: '/admin/growth',
