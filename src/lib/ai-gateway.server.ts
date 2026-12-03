@@ -2,7 +2,7 @@
  * BMK AI Gateway — unified server-side service layer for all AI calls.
  *
  * Responsibilities:
- *  - Single point of provider routing (openai/groq/openrouter/deepseek/ollama and other independent providers)
+ *  - Single point of provider routing (lovable/openai/groq/openrouter/deepseek/ollama)
  *  - Typed errors (AIGatewayError) for 429 / 402 / missing-key / upstream / network
  *  - Bounded retry with exponential backoff for transient failures (429, 5xx)
  *  - Reusable experience presets (system prompt + temperature + jsonMode defaults)
@@ -97,6 +97,7 @@ export interface AIChatResult {
 }
 
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
+  lovable: { url: "https://ai.gateway.lovable.dev/v1/chat/completions", model: "google/gemini-3-flash-preview", envKey: "LOVABLE_API_KEY", authPrefix: "Bearer", free: true },
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
   openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.1-70b-instruct", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
@@ -188,10 +189,20 @@ async function logUsage(row: {
   }
 }
 
-async function resolveApiKey(_providerCode: string, envKey: string | undefined): Promise<string | undefined> {
-  // Secrets are supplied only by the server runtime/secret store.
-  // Database plaintext API-key fallback is intentionally disabled.
-  return envKey ? process.env[envKey] : undefined;
+async function resolveApiKey(providerCode: string, envKey: string | undefined): Promise<string | undefined> {
+  const fromEnv = envKey ? process.env[envKey] : undefined;
+  if (fromEnv) return fromEnv;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("ai_provider_keys")
+      .select("api_key")
+      .eq("code", providerCode)
+      .maybeSingle();
+    return (data as { api_key?: string } | null)?.api_key ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
@@ -236,41 +247,29 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
 /** Degraded-mode counters (per server instance) used only when ai_usage_daily is unreachable. */
 const degradedUsage = new Map<string, number>();
 
-/** Reserve one AI call (text, speech or transcription) against the user and global daily budgets. */
-export async function reserveAiCall(userId: string | null): Promise<void> {
-  return checkAndIncrementUsage(userId);
-}
-
-async function checkAndIncrementUsage(userId: string | null): Promise<void> {
-  const { checkDailyUsage, resolveDailyLimit, DEFAULT_GLOBAL_DAILY_CALL_LIMIT } = await import("./ai-usage");
+async function checkAndIncrementUsage(userId: string): Promise<void> {
+  const { checkDailyUsage, resolveDailyLimit } = await import("./ai-usage");
   const limit = resolveDailyLimit(process.env.AI_DAILY_CALL_LIMIT);
-  const globalLimit = resolveDailyLimit(process.env.AI_GLOBAL_DAILY_CALL_LIMIT, DEFAULT_GLOBAL_DAILY_CALL_LIMIT);
   const store = {
-    // Atomic DB reservation (db/proposed/0017): no read-then-write race under concurrency.
-    async reserve(uid: string | null, userLimit: number, globalCap: number) {
+    async read(uid: string, day: string) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const rpc = (supabaseAdmin as unknown as {
-        rpc: (fn: string, p: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
-      }).rpc.bind(supabaseAdmin);
-      const { data, error } = await rpc("ai_reserve_call", { p_user: uid, p_user_limit: userLimit, p_global_limit: globalCap });
-      const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
-      if (error || !row) throw new Error("usage counter unavailable");
-      return {
-        allowed: row.allowed === true,
-        reason: (row.reason as "user_limit" | "global_limit" | null) ?? null,
-        userCount: (row.user_count as number | null) ?? null,
-        globalCount: (row.global_count as number | null) ?? null,
-      };
+      const { data, error } = await supabaseAdmin.from("ai_usage_daily").select("call_count").eq("user_id", uid).eq("day", day).maybeSingle();
+      if (error) throw new Error("usage counter unavailable");
+      return (data as { call_count?: number } | null)?.call_count ?? 0;
+    },
+    async write(uid: string, day: string, count: number) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.from("ai_usage_daily")
+        .upsert({ user_id: uid, day, call_count: count, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
+      if (error) throw new Error("usage counter unavailable");
     },
   };
-  const decision = await checkDailyUsage(store, userId, limit, degradedUsage, new Date(), globalLimit);
+  const decision = await checkDailyUsage(store, userId, limit, degradedUsage);
   if (decision.mode === "degraded") console.warn("AI usage counter degraded; in-memory cap applied");
   if (!decision.allowed) {
     throw new AIGatewayError({
       code: "rate_limited",
-      message: decision.reason === "global_limit"
-        ? "Platform AI capacity for today is used up; please try again tomorrow"
-        : `Daily AI limit reached (${decision.limit}/day)`,
+      message: `Daily AI limit reached (${decision.limit}/day)`,
       provider: "bmk-guard",
       status: 429,
     });
@@ -284,7 +283,7 @@ async function checkAndIncrementUsage(userId: string | null): Promise<void> {
  */
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
-  await checkAndIncrementUsage(opts.userId ?? null);
+  if (opts.userId) await checkAndIncrementUsage(opts.userId);
 
   // Explicit provider — no fallback
   if (opts.provider) {
@@ -348,17 +347,12 @@ async function getProviderChain(): Promise<string[]> {
     const chain = (data ?? [])
       .map((r: { code: string }) => r.code)
       .filter((c: string) => PROVIDER_DEFAULTS[c]);
-    if (chain.length === 0) {
-      chain.push(...Object.entries(PROVIDER_DEFAULTS)
-        .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-        .map(([code]) => code));
-    }
+    // Fallback to lovable if no rows / DB unavailable
+    if (chain.length === 0) chain.push("lovable");
     _chainCache = { chain, at: Date.now() };
     return chain;
   } catch {
-    return Object.entries(PROVIDER_DEFAULTS)
-      .filter(([code, cfg]) => code !== "ollama" && (!cfg.envKey || Boolean(process.env[cfg.envKey])))
-      .map(([code]) => code);
+    return ["lovable"];
   }
 }
 

@@ -93,18 +93,20 @@ export const submitContact = createServerFn({ method: "POST" })
     // Email the admin inbox via the Resend connector (best effort).
     try {
       const resendKey = process.env["RESEND_API_KEY"];
-      if (resendKey) {
+      const lovableKey = process.env["LOVABLE_API_KEY"];
+      if (resendKey && lovableKey) {
         const ar = data.locale === "ar";
         // Once careersimulation.org is verified in Resend, set RESEND_FROM_EMAIL
         // (e.g. "CareerSimulation <notify@careersimulation.org>") to deliver to any inbox.
         const from = process.env["RESEND_FROM_EMAIL"] ?? "CareerSimulation <onboarding@resend.dev>";
         const esc = (s: string) =>
           s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const res = await fetch("https://api.resend.com/emails", {
+        const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${resendKey}`,
+            Authorization: `Bearer ${lovableKey}`,
+            "X-Connection-Api-Key": resendKey,
           },
           body: JSON.stringify({
             from,
@@ -137,7 +139,7 @@ export const submitContact = createServerFn({ method: "POST" })
     return { ok: true as const, id: row.id };
   });
 
-/** Admin diagnostic: validate the configured Resend credential directly against Resend. */
+/** Admin diagnostic: verify the Resend connector credentials via the gateway. */
 export const verifyEmailProvider = createServerFn({ method: "POST" })
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -157,14 +159,26 @@ export const verifyEmailProvider = createServerFn({ method: "POST" })
     }
 
     const resendKey = process.env["RESEND_API_KEY"];
-    if (!resendKey) return { ok: false as const, error: "missing_secret" };
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    if (!resendKey || !lovableKey) return { ok: false as const, error: "missing_secrets" };
 
-    const res = await fetch("https://api.resend.com/domains?limit=1", {
-      method: "GET",
-      headers: { Authorization: `Bearer ${resendKey}` },
+    const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": resendKey,
+      },
     });
     const body = await res.text();
-    if (res.status === 401) return { ok: false as const, error: "invalid_credential" };
-    if (res.ok || res.status === 403) return { ok: true as const };
-    return { ok: false as const, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    let parsed: { outcome?: string; error?: string } = {};
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      /* non-JSON body */
+    }
+    if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    if (parsed.outcome !== "verified") {
+      return { ok: false as const, error: parsed.error ?? `outcome=${parsed.outcome ?? "unknown"}` };
+    }
+    return { ok: true as const };
   });

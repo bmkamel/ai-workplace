@@ -3,16 +3,16 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat } from "@/lib/ai-gateway.server";
 
-const EMBED_URL = "https://api.openai.com/v1/embeddings";
-const EMBED_MODEL = "text-embedding-3-large";
+const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
+const CHAT_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const EMBED_MODEL = "google/gemini-embedding-001";
 
 async function embed(text: string): Promise<number[]> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("Knowledge embeddings are not configured on the server");
+  const apiKey = process.env.LOVABLE_API_KEY!;
   const res = await fetch(EMBED_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: EMBED_MODEL, input: text, encoding_format: "float" }),
+    body: JSON.stringify({ model: EMBED_MODEL, input: text }),
   });
   if (!res.ok) throw new Error(`Embed failed: ${res.status} ${await res.text()}`);
   const json = await res.json();

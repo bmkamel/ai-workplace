@@ -80,9 +80,7 @@ export const evaluatePerformance = createServerFn({ method: "POST" })
     const prompt = `Tasks: ${completed}/${total}. Avg task score: ${avgScore.toFixed(1)}. Avg competency: ${compAvg.toFixed(1)}/5. Overall: ${overall}. Promotion recommended: ${promote}. Write assessment.`;
     const assessment = await callAI(prompt, system);
 
-    // Evaluations are written by the server identity only (learners cannot self-award; see db/proposed/0019).
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: ins, error } = await supabaseAdmin.from("performance_reviews").insert({
+    const { data: ins, error } = await supabase.from("performance_reviews").insert({
       user_id: userId, period_start: periodStart, period_end: periodEnd,
       overall_score: overall, ai_assessment: assessment, promotion_recommended: promote,
     }).select().single();

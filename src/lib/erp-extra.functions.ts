@@ -1,10 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { postDocument } from "@/lib/journal-posting";
 
 /**
- * Shared helper to post a vendor-bill style entry: Dr Expense, Dr Input VAT (1150), Cr AP (2010).
+ * Shared helper to post a vendor-bill style entry: Dr Expense, Dr Tax, Cr AP (2010).
  * Returns the created journal entry id.
  */
 async function postVendorBillJE(
@@ -12,15 +11,22 @@ async function postVendorBillJE(
   userId: string,
   args: { date: string; expenseAcct: string; amount: number; tax: number; desc?: string; label: string },
 ) {
-  const je = await postDocument(supabase, userId, {
-    kind: "purchase",
-    entry_date: args.date,
-    description: args.label,
-    baseLines: [{ account_id: args.expenseAcct, amount: args.amount, description: args.desc ?? "Expense" }],
-    tax: args.tax,
-    counterDescription: "Vendor balance",
-  });
-  return je.id;
+  const { data: ap } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2010").maybeSingle();
+  if (!ap) throw new Error("Account 2010 (AP) missing. Seed Chart of Accounts in /erp first.");
+  const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+  const gross = args.amount + args.tax;
+  const { data: entry, error } = await supabase.from("erp_journal_entries").insert({
+    user_id: userId, entry_date: args.date, description: args.label,
+    status: "posted", total_amount: gross, posted_at: new Date().toISOString(),
+  }).select().single();
+  if (error || !entry) throw new Error(error?.message ?? "JE failed");
+  const lines: any[] = [
+    { entry_id: entry.id, account_id: args.expenseAcct, debit: args.amount, credit: 0, line_description: args.desc ?? "Expense", position: 0 },
+  ];
+  if (args.tax > 0 && vat) lines.push({ entry_id: entry.id, account_id: vat.id, debit: args.tax, credit: 0, line_description: "Tax", position: 1 });
+  lines.push({ entry_id: entry.id, account_id: ap.id, debit: 0, credit: gross, line_description: "Vendor balance", position: lines.length });
+  await supabase.from("erp_journal_lines").insert(lines);
+  return entry.id as string;
 }
 
 /** Workday Financials — Supplier Invoice. */
@@ -69,19 +75,34 @@ export const postNetsuiteInvoice = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const isBill = data.txn_type === "vendorbill";
-    const je = await postDocument(supabase, userId, {
-      kind: isBill ? "purchase" : "sale",
-      entry_date: data.invoice_date,
+    const { data: counter } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId)
+      .eq("code", isBill ? "2010" : "1200").maybeSingle();
+    if (!counter) throw new Error(`Account ${isBill ? "2010 (AP)" : "1200 (AR)"} missing.`);
+    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+    const gross = data.amount + data.tax;
+    const { data: entry } = await supabase.from("erp_journal_entries").insert({
+      user_id: userId, entry_date: data.invoice_date,
       description: `NetSuite ${isBill ? "Vendor Bill" : "Invoice"} — ${data.party_name}`,
-      baseLines: [{ account_id: data.account_id, amount: data.amount, description: data.memo ?? (isBill ? "Expense" : "Revenue") }],
-      tax: data.tax,
-    });
+      status: "posted", total_amount: gross, posted_at: new Date().toISOString(),
+    }).select().single();
+    if (!entry) throw new Error("JE failed");
+    const lines: any[] = [];
+    if (isBill) {
+      lines.push({ entry_id: entry.id, account_id: data.account_id, debit: data.amount, credit: 0, line_description: data.memo ?? "Expense", position: 0 });
+      if (data.tax > 0 && vat) lines.push({ entry_id: entry.id, account_id: vat.id, debit: data.tax, credit: 0, line_description: "Tax", position: 1 });
+      lines.push({ entry_id: entry.id, account_id: counter.id, debit: 0, credit: gross, line_description: "AP", position: lines.length });
+    } else {
+      lines.push({ entry_id: entry.id, account_id: counter.id, debit: gross, credit: 0, line_description: "AR", position: 0 });
+      lines.push({ entry_id: entry.id, account_id: data.account_id, debit: 0, credit: data.amount, line_description: data.memo ?? "Revenue", position: 1 });
+      if (data.tax > 0 && vat) lines.push({ entry_id: entry.id, account_id: vat.id, debit: 0, credit: data.tax, line_description: "Tax", position: 2 });
+    }
+    await supabase.from("erp_journal_lines").insert(lines);
     const { count } = await supabase.from("erp_netsuite_invoices").select("*", { count: "exact", head: true }).eq("user_id", userId);
     const doc_number = `${isBill ? "BILL" : "INV"}-${String((count ?? 0) + 1).padStart(6, "0")}`;
     await supabase.from("erp_netsuite_invoices").insert({
       user_id: userId, doc_number, txn_type: data.txn_type, party_name: data.party_name,
       subsidiary: data.subsidiary ?? null, invoice_date: data.invoice_date,
-      amount: data.amount, tax: data.tax, journal_entry_id: je.id,
+      amount: data.amount, tax: data.tax, journal_entry_id: entry.id,
     });
     await (await import("@/lib/points.server")).awardPoints(userId, 15, `NetSuite ${doc_number}`);
     return { doc_number };

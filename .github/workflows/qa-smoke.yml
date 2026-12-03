@@ -1,30 +1,73 @@
-name: QA isolation preflight (application QA quarantined)
+name: QA Smoke & Typecheck
 
-# Do not start the application or install application dependencies until
-# an isolated backend and network boundary have been demonstrated.
+# يعمل على كل push/PR. لا يحتاج أي أسرار — فحوصات سطحية فقط.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  preflight:
+  qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: bunx @typescript/native-preview --noEmit
+
+      - name: Unit tests
+        run: bun run test:unit
+
+      - name: Production build (dev mode)
+        run: bun run build:dev
+
+      - uses: actions/setup-python@v5
         with:
-          node-version: '22'
-      - name: Offline scope integrity
+          python-version: "3.12"
+
+      - name: Install Playwright
         run: |
-          node --test validation/mp01/check-scope.test.mjs
-          node validation/mp01/check-scope.mjs --repo
-      - name: Report blocked application QA
+          pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start dev server
+        run: |
+          bun run dev > /tmp/devserver.log 2>&1 &
+          echo $! > /tmp/devserver.pid
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080 >/dev/null && exit 0
+            sleep 2
+          done
+          tail -200 /tmp/devserver.log; exit 1
+
+      - name: Smoke — core public pages
+        run: python tests/e2e/smoke_pages.py
+
+      - name: Stop dev server
         if: always()
-        run: echo 'Application typecheck, unit tests, build and browser smoke NOT RUN. G1 remains open.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Fail closed until application QA is enabled safely
-        run: exit 1
+        run: |
+          [ -f /tmp/devserver.pid ] && kill "$(cat /tmp/devserver.pid)" 2>/dev/null || true
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-smoke-artifacts
+          path: |
+            tests/e2e/screenshots_smoke/**
+            /tmp/devserver.log
+          if-no-files-found: ignore
+          retention-days: 14

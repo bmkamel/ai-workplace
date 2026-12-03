@@ -22,13 +22,9 @@ const EXT_BY_MIME: Record<string, string> = {
 export const transcribeAudio = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => Input.parse(i))
-  .handler(async ({ data, context }) => {
-    const key = process.env.OPENAI_API_KEY;
+  .handler(async ({ data }) => {
+    const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("Transcription is not configured on the server.");
-
-    // Voice calls consume the same atomic user/global AI budget as text calls.
-    const { reserveAiCall } = await import("@/lib/ai-gateway.server");
-    await reserveAiCall((context as { userId?: string }).userId ?? null);
 
     const baseMime = data.mime.split(";")[0].trim().toLowerCase();
     const ext = EXT_BY_MIME[baseMime] ?? "webm";
@@ -42,11 +38,11 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     }
 
     const form = new FormData();
-    form.append("model", process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe");
+    form.append("model", "openai/gpt-4o-mini-transcribe");
     form.append("file", new Blob([bytes], { type: baseMime }), `audio.${ext}`);
     if (data.language) form.append("language", data.language);
 
-    const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}` },
       body: form,

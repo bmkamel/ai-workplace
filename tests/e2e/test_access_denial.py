@@ -10,7 +10,7 @@ No rows are created when the rules hold; anything accidentally created is remove
 """
 import json, os, sys, uuid, urllib.request, urllib.error
 
-URL = "https://qanvrvgdqmobtegmwzfd.supabase.co"
+URL = "https://rzobfxuqxnqwlkbejtum.supabase.co"
 KEY = "sb_publishable_PJVD-r4K50_rFC7kakLqtQ_fU06s4ZI"
 
 with open(os.path.expanduser("~/.cache/lovable-auth/session.json")) as f:

@@ -1,5 +1,3 @@
-import { z } from "zod";
-import { validPaypalOrigin } from "./paypal";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -22,7 +20,7 @@ async function grantPlanEntitlements(
 /** Start a checkout session for a plan. */
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ planCode: z.string().min(1).max(80), billing: z.enum(["month", "year"]), origin: z.string().url().transform(validPaypalOrigin) }).strict().parse(d))
+  .inputValidator((d: { planCode: string; billing: "month" | "year"; origin: string }) => d)
   .handler(async ({ data, context }) => {
     const { data: plan, error } = await context.supabase
       .from("subscription_plans")

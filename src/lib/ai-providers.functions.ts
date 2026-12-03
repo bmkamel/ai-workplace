@@ -26,10 +26,15 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ProviderKeyStatus[]> => {
     await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: dbRows } = await supabaseAdmin.from("ai_provider_keys").select("code");
+    const dbSet = new Set((dbRows ?? []).map((r: { code: string }) => r.code));
+
     return Object.entries(PROVIDER_DEFAULTS).map(([code, cfg]) => {
       const inEnv = cfg.envKey ? Boolean(process.env[cfg.envKey]) : false;
-      const configured = !cfg.envKey || inEnv;
-      const source: "env" | "db" | "none" = inEnv ? "env" : "none";
+      const inDb = dbSet.has(code);
+      const configured = !cfg.envKey || inEnv || inDb;
+      const source: "env" | "db" | "none" = inEnv ? "env" : inDb ? "db" : "none";
       return {
         code,
         envKey: cfg.envKey ?? null,
@@ -43,17 +48,27 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
     });
   });
 
-/** Admin-only compatibility endpoint. Plaintext DB key storage is disabled. */
+/** Admin-only: upsert an API key for a provider into ai_provider_keys. */
 export const setProviderKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ code: z.string().min(1), apiKey: z.string().min(8).max(4096) }).parse(data),
+    z.object({
+      code: z.string().min(1),
+      apiKey: z.string().min(8).max(4096),
+    }).parse(data),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     if (!PROVIDER_DEFAULTS[data.code]) throw new Error("Unknown provider");
-    void data.apiKey;
-    throw new Error("Provider keys must be configured in the server secret store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("ai_provider_keys").upsert({
+      code: data.code,
+      api_key: data.apiKey.trim(),
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 /** Admin-only: delete an API key entry from ai_provider_keys. */

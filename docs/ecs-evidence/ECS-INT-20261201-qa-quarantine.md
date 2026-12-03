@@ -1,5 +1,0 @@
-# MP-01 QA quarantine — 2026-12-01
-Base: 20a926afc9cf72a2d459ef8e1f77045c3847cb04. Claim: QA workflow, legacy smoke entrypoint and this evidence only.
-Observed: old QA workflow installed app dependencies, built and started server automatically on PR/main; browser smoke did not enforce external network isolation. No proof of isolated backend. Existing E2E quarantine retained. Open PR #6 unrelated, not merged.
-Candidate: 885901c613457cac03c25660a0a98946a4229e7c changes QA to manual offline scope preflight, read-only token, no app install/build/server/browser, explicit failed gate. Legacy smoke entrypoint blocked before imports. This is temporary containment, NOT replacement QA or G1 acceptance. No PR opened because main and other integrations remain unverified. No CI run, no restore, no deployment, no production data touched.
-Next: recover cumulative Batch 24, isolate backend and network, re-enable required typecheck, unit, production build and browser QA with real acceptance evidence. Rollback: preserve branch; do not re-enable legacy workflow against shared backend. G1 remains OPEN.

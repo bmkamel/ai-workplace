@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle, BookOpen, Clock, Award } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
-import { getQuizQuestions, submitQuiz } from "@/lib/academy.functions";
+import { submitQuiz } from "@/lib/academy.functions";
 import { toast } from "sonner";
 import { TTSReader } from "@/components/tts/TTSReader";
 
@@ -23,7 +23,6 @@ function AcademyPage() {
   const ar = lang === "ar";
   const navigate = useNavigate();
   const submit = useServerFn(submitQuiz);
-  const loadQuiz = useServerFn(getQuizQuestions);
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [progress, setProgress] = useState<Map<string, Progress>>(new Map());
@@ -55,8 +54,8 @@ function AcademyPage() {
   async function openLesson(id: string) {
     setActiveId(id);
     setResult(null);
-    const data = await loadQuiz({ data: { lesson_id: id } });
-    const qs: Quiz[] = data.map((q) => ({ ...q, options: Array.isArray(q.options) ? (q.options as string[]) : [], correct_index: -1, explanation_en: null, explanation_ar: null }));
+    const { data } = await supabase.from("academy_quizzes").select("id,position,question_en,question_ar,options").eq("lesson_id", id).order("position");
+    const qs: Quiz[] = ((data ?? []) as Array<{ id: string; position: number; question_en: string; question_ar: string; options: unknown }>).map((q) => ({ ...q, options: Array.isArray(q.options) ? (q.options as string[]) : [], correct_index: -1, explanation_en: null, explanation_ar: null }));
     setQuizzes(qs);
     setAnswers(new Array(qs.length).fill(-1));
     window.scrollTo({ top: 0, behavior: "smooth" });

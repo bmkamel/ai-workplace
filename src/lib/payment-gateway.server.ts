@@ -1,4 +1,3 @@
-import { paidLaunchApproved, assertPaidLaunchApproved } from "./paid-launch-policy.server";
 /**
  * Payment gateway abstraction. Only imported inside server function handlers.
  * Wraps Stripe (global cards) and Paymob (MENA) behind a unified API.
@@ -47,12 +46,11 @@ async function stripeCheckout(input: CheckoutInput): Promise<CheckoutResult> {
 
 /** True only when the server has the keys needed to take a card payment safely. */
 export function isStripeCheckoutReady(): boolean {
-  return paidLaunchApproved() && Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
+  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 }
 
 export async function createCheckoutSession(input: CheckoutInput): Promise<CheckoutResult> {
   // Paymob is not implemented; only Stripe can be used, and only when fully configured.
-  assertPaidLaunchApproved();
   return stripeCheckout(input);
 }
 
