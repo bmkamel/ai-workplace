@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, Plus, Trash2, Bot, Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -77,7 +76,7 @@ function AssistantPage() {
         setConversations(cv);
         if (!activeAgentId && ag.length) setActiveAgentId(ag[0].id);
       } catch (e) {
-        if (!cancelled) { setLoadError(true); toastAiError(e, lang); }
+        if (!cancelled) { setLoadError(true); toast.error((e as Error).message); }
       } finally { if (!cancelled) setInitialLoading(false); }
     })();
     return () => { cancelled = true; };
@@ -99,7 +98,7 @@ function AssistantPage() {
       if (conversation.agent_id) setActiveAgentId(conversation.agent_id);
       setMessages(msgs as Msg[]);
     } catch (e) {
-      toastAiError(e, lang);
+      toast.error((e as Error).message);
     } finally {
       if (request === conversationRequest.current) setLoadingConv(false);
     }
@@ -122,7 +121,7 @@ function AssistantPage() {
       setConversations((c) => c.filter((x) => x.id !== id));
       if (activeConvId === id) newChat();
     } catch (e) {
-      toastAiError(e, lang);
+      toast.error((e as Error).message);
     }
   }
 
@@ -153,7 +152,7 @@ function AssistantPage() {
         toast.error(ar ? "تم حفظ الرد، لكن تعذر تحديث قائمة المحادثات." : "Reply saved, but the conversation list could not refresh.");
       }
     } catch (e) {
-      toastAiError(e, lang);
+      toast.error((e as Error).message);
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
       setInput(text);
     } finally {
@@ -192,7 +191,7 @@ function AssistantPage() {
           const { text } = await transcribeAudio({ data: { audioBase64: base64, mime, language: ar ? "ar" : "en" } });
           if (text) setInput((prev) => (prev ? prev + " " : "") + text);
         } catch (err) {
-          toastAiError(err, lang);
+          toast.error((err as Error).message);
         } finally {
           setTranscribing(false);
         }

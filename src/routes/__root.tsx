@@ -4,7 +4,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -22,7 +21,6 @@ import { installClientTelemetry } from "@/lib/client-telemetry";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
-import { AppAssistantWidget } from "@/components/AppAssistantWidget";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
 
 
@@ -193,33 +191,24 @@ function RootComponent() {
     };
   }, [router, queryClient]);
 
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isWorkspaceOffice = /^\/workspace\/[^/]+$/.test(pathname);
-
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <ThemeProvider>
-          {isWorkspaceOffice ? (
-            <PageGate>
-              <Outlet />
-            </PageGate>
-          ) : (
-            <div className="flex min-h-screen flex-col">
-              <SiteHeader />
-              <main className="flex-1">
-                <PageGate>
-                  <Outlet />
-                </PageGate>
-              </main>
-              <SiteFooter />
-            </div>
-          )}
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <main className="flex-1">
+              <PageGate>
+                <Outlet />
+              </PageGate>
+            </main>
+
+            <SiteFooter />
+          </div>
           <Toaster />
           <PreviewModeBanner />
           <DiagOverlay />
           <SelectionReader />
-          <AppAssistantWidget />
         </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>

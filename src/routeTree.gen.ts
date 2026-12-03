@@ -131,7 +131,6 @@ import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAiAgentsRouteImport } from './routes/_authenticated/admin.ai-agents'
 import { Route as AuthenticatedAdminAiContentRouteImport } from './routes/_authenticated/admin.ai-content'
 import { Route as AuthenticatedAdminAiGatewayLogsRouteImport } from './routes/_authenticated/admin.ai-gateway-logs'
@@ -851,11 +850,6 @@ const AuthenticatedAcademySlugRoute =
     path: '/academy/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAdminAiAgentsRoute =
   AuthenticatedAdminAiAgentsRouteImport.update({
     id: '/admin/ai-agents',
@@ -1435,7 +1429,6 @@ export interface FileRoutesByFullPath {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
-  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
@@ -1624,7 +1617,6 @@ export interface FileRoutesByTo {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
-  '/admin': typeof AuthenticatedAdminIndexRoute
   '/future-leaders': typeof AuthenticatedFutureLeadersIndexRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
@@ -1818,7 +1810,6 @@ export interface FileRoutesById {
   '/api/public/client-telemetry': typeof ApiPublicClientTelemetryRoute
   '/api/public/stats': typeof ApiPublicStatsRoute
   '/api/public/webhook': typeof ApiPublicWebhookRoute
-  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/future-leaders/': typeof AuthenticatedFutureLeadersIndexRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/interview/$id/scorecard': typeof AuthenticatedInterviewIdScorecardRoute
@@ -2012,7 +2003,6 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
-    | '/admin/'
     | '/future-leaders/'
     | '/workspace/'
     | '/interview/$id/scorecard'
@@ -2201,7 +2191,6 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
-    | '/admin'
     | '/future-leaders'
     | '/workspace'
     | '/interview/$id/scorecard'
@@ -2394,7 +2383,6 @@ export interface FileRouteTypes {
     | '/api/public/client-telemetry'
     | '/api/public/stats'
     | '/api/public/webhook'
-    | '/_authenticated/admin/'
     | '/_authenticated/future-leaders/'
     | '/_authenticated/workspace/'
     | '/_authenticated/interview/$id/scorecard'
@@ -3301,13 +3289,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcademySlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/': {
-      id: '/_authenticated/admin/'
-      path: '/admin'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin/ai-agents': {
       id: '/_authenticated/admin/ai-agents'
       path: '/admin/ai-agents'
@@ -4124,7 +4105,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTrainingPlanOfferIdRoute: typeof AuthenticatedTrainingPlanOfferIdRoute
   AuthenticatedWelcomeSessionIdRoute: typeof AuthenticatedWelcomeSessionIdRoute
   AuthenticatedWorkspaceIdRoute: typeof AuthenticatedWorkspaceIdRoute
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
 }
 
@@ -4258,7 +4238,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTrainingPlanOfferIdRoute: AuthenticatedTrainingPlanOfferIdRoute,
   AuthenticatedWelcomeSessionIdRoute: AuthenticatedWelcomeSessionIdRoute,
   AuthenticatedWorkspaceIdRoute: AuthenticatedWorkspaceIdRoute,
-  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
 }
 

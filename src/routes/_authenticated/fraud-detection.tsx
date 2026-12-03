@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -34,7 +33,7 @@ function FraudPage() {
       const res = await scan({ data: {} as never }) as { scanned: number; alerts: number };
       toast.success(ar ? `فحص ${res.scanned} قيد — ${res.alerts} تنبيه` : `Scanned ${res.scanned} entries — ${res.alerts} alerts`);
       load();
-    } catch (e) { toastAiError(e, lang, () => run()); }
+    } catch (e) { toast.error((e as Error).message); }
     finally { setBusy(false); }
   }
 

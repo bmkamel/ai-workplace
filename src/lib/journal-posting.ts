@@ -157,13 +157,10 @@ type RpcClient = Pick<DbClient, "rpc">;
 /** Posts header + lines atomically through `erp_post_journal_entry` (RLS + ownership + balance enforced in DB). */
 export async function postJournal(
   supabase: RpcClient,
-  args: { entry_date: string; description: string; lines: PostingLine[]; idempotencyKey?: string },
-): Promise<{ id: string; entry_no: number; totalCents: number; wasDuplicate?: boolean }> {
+  args: { entry_date: string; description: string; lines: PostingLine[] },
+): Promise<{ id: string; entry_no: number; totalCents: number }> {
   const { totalCents } = assertBalanced(args.lines);
-  const rpcName = args.idempotencyKey
-    ? "erp_post_journal_entry_idempotent"
-    : "erp_post_journal_entry";
-  const params: Record<string, unknown> = {
+  const { data, error } = (await (supabase as unknown as Loose).rpc("erp_post_journal_entry", {
     p_entry_date: args.entry_date,
     p_description: args.description.trim().slice(0, 2000),
     p_lines: args.lines.map((l) => ({
@@ -172,15 +169,13 @@ export async function postJournal(
       credit: l.credit,
       line_description: l.line_description,
     })),
-  };
-  if (args.idempotencyKey) params.p_key = args.idempotencyKey;
-  const { data, error } = (await (supabase as unknown as Loose).rpc(rpcName, params)) as {
-    data: Array<{ id: string; entry_no: number; was_duplicate?: boolean }> | null;
+  })) as {
+    data: Array<{ id: string; entry_no: number }> | null;
     error: { message: string } | null;
   };
   const row = data?.[0];
   if (error || !row) throw new Error(error?.message ?? "Could not post journal entry");
-  return { id: row.id, entry_no: row.entry_no, totalCents, wasDuplicate: row.was_duplicate };
+  return { id: row.id, entry_no: row.entry_no, totalCents };
 }
 
 type AccountClient = Pick<DbClient, "from">;
@@ -219,9 +214,8 @@ export async function postDocument(
     tax: number;
     counterDescription?: string;
     taxDescription?: string;
-    idempotencyKey?: string;
   },
-): Promise<{ id: string; entry_no: number; net: number; tax: number; gross: number; wasDuplicate?: boolean }> {
+): Promise<{ id: string; entry_no: number; net: number; tax: number; gross: number }> {
   const purchase = args.kind === "purchase";
   const counterCode = purchase ? COA.AP : COA.AR;
   const vatCode = purchase ? COA.VAT_INPUT : COA.VAT_OUTPUT;
@@ -250,7 +244,6 @@ export async function postDocument(
     entry_date: args.entry_date,
     description: args.description,
     lines,
-    idempotencyKey: args.idempotencyKey,
   });
   const net = baseLines.reduce((s, l) => s + l.netCents, 0);
   return {
@@ -259,6 +252,5 @@ export async function postDocument(
     net: fromCents(net),
     tax: fromCents(tc),
     gross: fromCents(net + tc),
-    wasDuplicate: posted.wasDuplicate,
   };
 }

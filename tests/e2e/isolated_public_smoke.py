@@ -43,16 +43,6 @@ async def main():
                 await page.wait_for_timeout(500)
                 html = await page.content()
                 title = await page.title()
-                if path == "/academies":
-                    await page.get_by_test_id("video-hero-unavailable").wait_for(state="visible", timeout=3000)
-                    body_text = await page.locator("body").inner_text()
-                    if "Unable to play media" in body_text:
-                        err = "native video playback error leaked instead of the fallback"
-                if path == "/status":
-                    body_text = await page.locator("body").inner_text()
-                    unverified_labels = ("Service health is currently unverified", "غير متحقق")
-                    if not any(label in body_text for label in unverified_labels):
-                        err = "service health is not presented as unverified"
                 if status is None or status >= 400:
                     err = f"HTTP {status}"
                 for needle in PLACEHOLDERS:

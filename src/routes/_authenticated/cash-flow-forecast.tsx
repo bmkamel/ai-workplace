@@ -1,5 +1,4 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { predictCashFlow } from "@/lib/forecasting.functions";
@@ -28,7 +27,7 @@ function ForecastPage() {
       const r = await predictFn({ data: { months } });
       setResult(r);
     } catch (e: any) {
-      toastAiError(e, lang, () => run());
+      toast.error(e?.message ?? "Forecast failed");
     } finally { setLoading(false); }
   }
 

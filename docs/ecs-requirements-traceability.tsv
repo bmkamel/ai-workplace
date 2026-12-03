@@ -12,59 +12,59 @@ ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ISOLATED_VERIFIE
 ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	IN_PROGRESS	academy answer boundary isolated-verified; mass extraction/rate-limit controls remain; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod answer-key column guard applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ISOLATED_VERIFIED	private avatar server upload boundary + sensitive RPC migration tested isolated; docs/ecs-evidence/ECS-SEC-20261201-prod-acl.md (prod RPC EXECUTE hardening applied+live-verified 2026-12-01)	PR #7; branch ecs/mp-02/prod-acl-reconcile-20261201
 ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	IN_PROGRESS	CycloneDX SBOM + deterministic asset registry pipeline; rights review remains	PR #7
-ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	IN_PROGRESS	db/proposed/0026_audit_log_central.sql (central audit_log_entries table with RLS, indexes, rollback); DB test pending	branch ccr-ee6be265-p1b2em
-ECS-S03-01	BMK AI Gateway المستقل	03	G3	IN_PROGRESS	src/lib/ai-gateway.server.ts (14-provider failover chain, response caching, logging); live provider tests pending	branch ccr-ee6be265-p1b2em
-ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	IN_PROGRESS	src/lib/ai-orchestrator.ts (domain classification, complexity estimation, multi-step planning); tests/unit/ai-orchestrator.test.ts 11/11 pass	branch ccr-ee6be265-p1b2em
-ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	IN_PROGRESS	ai-orchestrator.ts selectModelForComplexity (fast/balanced/capable tiers); ai-gateway.server.ts getProviderChain(); tests pass	branch ccr-ee6be265-p1b2em
-ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	IN_PROGRESS	src/lib/ai-memory.ts (remember/recall/recallByCategory/forget); db/proposed/0025_ai_user_memory.sql (table+RLS+rollback); prod migration pending	branch ccr-ee6be265-p1b2em
-ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	IN_PROGRESS	ai-memory.ts category-based isolation; org-scoped memory requires org_id column extension; design complete, migration staging	branch ccr-ee6be265-p1b2em
-ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	IN_PROGRESS	src/lib/ai-knowledge.ts (IFRS/IPSAS/IAS standards lookup+suggestion, 13 standards mapped); tests/unit/ai-knowledge.test.ts 6/6 pass	branch ccr-ee6be265-p1b2em
-ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	IN_PROGRESS	ai-orchestrator.ts buildPlan() with dependency-based sub-task decomposition; tests pass	branch ccr-ee6be265-p1b2em
-ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	IN_PROGRESS	src/lib/ai-validation.ts (schema-based validation, JOURNAL_ENTRY/CV/PERFORMANCE rules, custom validators); tests/unit/ai-validation.test.ts 11/11 pass	branch ccr-ee6be265-p1b2em
-ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	IN_PROGRESS	time-engine.ts daily event generation + proactive task creation; decision-engine KPI-based recommendations; integration with orchestrator pending	branch ccr-ee6be265-p1b2em
+ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
+ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
+ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	UNVERIFIED		
+ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	UNVERIFIED		
+ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
+ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
+ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
+ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
+ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
+ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
 ECS-S03-10	إدارة التكاليف والحصص	03	G3	IN_PROGRESS	docs/ecs-evidence/ECS-AI-20261201-atomic-usage.md (1000 concurrent/limit 200 -> 200 allowed, isolated PG; global budget); cost measurement open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	IN_PROGRESS	TTS/STT now reserve AI budget (ECS-AI-20261201-atomic-usage); live voice tests open	branch ecs/mp-03/atomic-usage-20261201 7aa918b
 ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	IN_PROGRESS	docs/ecs-evidence/ECS-ACC-20261201-unified-posting.md (0012 immutability applied+live-verified in prod; unified atomic posting engine); independent cycle verification open	branch ecs/mp-04/atomic-posting-20261201 575d381; prod migration mp04_0012_journal_posted_immutability
-ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	IN_PROGRESS	AR/AP aging report (getAgingReport server fn), bank reconciliation (getBankReconciliation server fn); idempotent posting (0023 + journal-posting.ts)	branch ccr-ee6be265-p1b2em
-ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	IN_PROGRESS	unified postDocument (purchase/sale) with idempotency support; COA includes 1200-1210 inventory accounts	branch ccr-ee6be265-p1b2em
+ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
+ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
 ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
 ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED		
-ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	IN_PROGRESS	getBankReconciliation server fn (book vs statement, unmatched items); COA includes 1020/1021 bank accounts	branch ccr-ee6be265-p1b2em
+ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
 ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
 ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050; integer-cent tax; multi-currency: erp_exchange_rates table, erp_convert_amount fn, currency column on journal entries (db/proposed/0022); DB test validates direct/reverse/same-currency/missing-rate	branch ccr-ee6be265-p1b2em
-ECS-S04-10	القوائم المالية والإقفال	04	G4	IN_PROGRESS	exact trial balance + IFRS statements; fiscal period closing/reopening (erp_close_period/erp_reopen_period in db/proposed/0021); net income zeroed to Retained Earnings 3020; DB test validates close→zero+reopen cycle	branch ccr-ee6be265-p1b2em
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger; idempotent posting prevents duplicate entries (db/proposed/0023 + DB test)	branch ccr-ee6be265-p1b2em
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	IN_PROGRESS	VAT posted to 1150/2050 instead of 2100 loans; integer-cent tax (ECS-ACC-20261201-unified-posting); multi-currency open	branch ecs/mp-04/atomic-posting-20261201 575d381
+ECS-S04-10	القوائم المالية والإقفال	04	G4	IN_PROGRESS	exact posted-only trial balance + IFRS statements (db/proposed/0018, ledger.ts, hand-computed cycle test) — ECS-INT-20261202-db-integrity	branch ecs/mp-01-02/schema-replay-rls-20261202 7a4ffe3
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	IN_PROGRESS	posted-journal immutability + reversal + audit_logs trigger live in prod (ECS-ACC-20261201-unified-posting)	prod migration mp04_0012_journal_posted_immutability
 ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	IN_PROGRESS	SAP FB60/FB70/MIGO, Oracle, Dynamics postings atomic + correct accounts (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	IN_PROGRESS	Odoo/QuickBooks/NetSuite/Workday postings atomic; AR no longer posted to Inventory (ECS-ACC-20261201-unified-posting)	branch ecs/mp-04/atomic-posting-20261201 575d381
 ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
 ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
-ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	IN_PROGRESS	src/lib/virtual-company.ts (7 industries, 4 sizes, revenue/employee ranges, department templates); tests/unit/virtual-company.test.ts 8/8 pass	branch ccr-ee6be265-p1b2em
-ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	IN_PROGRESS	virtual-company.ts OrgPosition type with 5 levels, department mapping; size-dependent department generation	branch ccr-ee6be265-p1b2em
+ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
+ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	UNVERIFIED		
 ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	UNVERIFIED		
 ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	UNVERIFIED		
 ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	UNVERIFIED		
-ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	IN_PROGRESS	src/lib/time-engine.ts (10 event types, seeded RNG, 2-4 events/day, bilingual); tests/unit/time-engine.test.ts 4/4 pass; server fn advanceSimulationDay	branch ccr-ee6be265-p1b2em
+ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	UNVERIFIED		
 ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVERIFIED		
 ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
-ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	IN_PROGRESS	virtual-company.ts simulateCrisis() (7 industries × 3 severities, expected actions, time limits); test pass	branch ccr-ee6be265-p1b2em
-ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	IN_PROGRESS	src/lib/decision-engine.ts (10 decision types, 6 KPIs, clamped 0-100, bilingual narratives); server fn evaluateDecision	branch ccr-ee6be265-p1b2em
-ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	IN_PROGRESS	virtual-company.ts calculatePromotionEligibility() (tasks/score/months criteria); test pass	branch ccr-ee6be265-p1b2em
+ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	UNVERIFIED		
+ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	UNVERIFIED		
+ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
 ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
 ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
 ECS-S06-02	المرفقات والمستندات التجارية	03	G6	UNVERIFIED		
 ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	UNVERIFIED		
 ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	UNVERIFIED		
 ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	UNVERIFIED		
-ECS-S06-06	محاكي Excel والجداول المالية	03	G6	IN_PROGRESS	src/lib/spreadsheet-engine.ts (SUM/AVG/MIN/MAX/IF/ROUND/ABS/COUNT, A1 refs, ranges, cycle detection, trial balance sheet); tests/unit/spreadsheet-engine.test.ts 15/15 pass	branch ccr-ee6be265-p1b2em
-ECS-S06-07	محاكي Word والتقارير	03	G6	IN_PROGRESS	src/lib/document-engine.ts (document templates, section rendering, bilingual support)	branch ccr-ee6be265-p1b2em
+ECS-S06-06	محاكي Excel والجداول المالية	03	G6	UNVERIFIED		
+ECS-S06-07	محاكي Word والتقارير	03	G6	UNVERIFIED		
 ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	UNVERIFIED		
 ECS-S06-09	إدارة الملفات والأرشفة	03	G6	UNVERIFIED		
-ECS-S06-10	تقويم العمل والمواعيد	03	G6	IN_PROGRESS	src/lib/calendar-engine.ts (calendar events, scheduling, conflict detection)	branch ccr-ee6be265-p1b2em
+ECS-S06-10	تقويم العمل والمواعيد	03	G6	UNVERIFIED		
 ECS-S06-11	إدارة المهام والمشروعات	03	G6	UNVERIFIED		
 ECS-S06-12	تصدير المستندات والتقارير	03	G6	UNVERIFIED		
 ECS-S07-01	Accounting for Non-Accountants	04	G7	UNVERIFIED		
-ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	IN_PROGRESS	src/lib/anfa-programme.ts (10-level ANFA programme, prerequisites, progress tracking, next-level recommendation); tests/unit/anfa-programme.test.ts 9/9 pass	branch ccr-ee6be265-p1b2em
+ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	UNVERIFIED		
 ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	UNVERIFIED		
 ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	UNVERIFIED		
 ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	UNVERIFIED		
@@ -83,13 +83,13 @@ ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNV
 ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
 ECS-S08-05	تقييم الأداء المستمر	05	G8	IN_PROGRESS	performance_reviews/work_tasks self-award blocked in prod (ECS-SEC-20261202-grade-integrity, live-verified)	prod migration mp02_0019_grade_integrity_guards; branch ecs/mp-02-08/grade-integrity-20261202
 ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
-ECS-S08-07	جواز الخبرة الرقمية	05	G8	IN_PROGRESS	src/lib/experience-passport.ts (experience passport data model and tracking)	branch ccr-ee6be265-p1b2em
+ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
 ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
-ECS-S08-09	شهادات قابلة للتحقق	05	G8	IN_PROGRESS	src/lib/certificate-engine.ts (hash-verified certificates, bilingual formatting); tests/unit/certificate-engine.test.ts 6/6 pass	branch ccr-ee6be265-p1b2em
+ECS-S08-09	شهادات قابلة للتحقق	05	G8	UNVERIFIED		
 ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	UNVERIFIED		
 ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	UNVERIFIED		
 ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	UNVERIFIED		
-ECS-S09-02	إعداد دراسات الجدوى	05	G9	IN_PROGRESS	src/lib/feasibility.ts (feasibility study engine, financial projections)	branch ccr-ee6be265-p1b2em
+ECS-S09-02	إعداد دراسات الجدوى	05	G9	UNVERIFIED		
 ECS-S09-03	إعداد خطط الأعمال	05	G9	UNVERIFIED		
 ECS-S09-04	التسعير وتحليل الربحية	05	G9	UNVERIFIED		
 ECS-S09-05	إدارة السيولة والتمويل	05	G9	UNVERIFIED		
@@ -107,7 +107,7 @@ ECS-S10-05	تخصيص البرامج التدريبية	05	G10	UNVERIFIED
 ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	UNVERIFIED		
 ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	UNVERIFIED		
 ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	UNVERIFIED		
-ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	IN_PROGRESS	src/lib/demo-mode.ts (isolated demo mode engine, sandbox guard)	branch ccr-ee6be265-p1b2em
+ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	UNVERIFIED		
 ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	UNVERIFIED		
 ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	UNVERIFIED		
 ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED		

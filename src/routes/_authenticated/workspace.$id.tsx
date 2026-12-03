@@ -1,5 +1,10 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
+import windowsBg from "@/assets/windows-bg.jpg.asset.json";
+import folderInbox from "@/assets/folder-inbox.png.asset.json";
+import folderTasks from "@/assets/folder-tasks.png.asset.json";
+import folderManager from "@/assets/folder-manager.png.asset.json";
+import folderApps from "@/assets/folder-apps.png.asset.json";
+import folderProfile from "@/assets/folder-profile.png.asset.json";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -164,11 +169,11 @@ function WorkspacePage() {
   const pendingTasks = tasks.filter((x) => x.status !== "reviewed").length;
 
   const iconDefs: Array<{ id: WinId; label: string; icon: React.ReactNode; badge?: number; accent: string }> = [
-    { id: "inbox",   label: t.inbox,   icon: <Mail className="h-12 w-12 drop-shadow" />, badge: unread,        accent: "text-sky-300" },
-    { id: "tasks",   label: t.tasks,   icon: <CheckCircle2 className="h-12 w-12 drop-shadow" />, badge: pendingTasks,  accent: "text-amber-300" },
-    { id: "manager", label: t.manager, icon: <Bot className="h-12 w-12 drop-shadow" />,                         accent: "text-emerald-300" },
-    { id: "apps",    label: t.apps,    icon: <Boxes className="h-12 w-12 drop-shadow" />,                         accent: "text-gold" },
-    { id: "profile", label: t.profile, icon: <Briefcase className="h-12 w-12 drop-shadow" />,                     accent: "text-fuchsia-300" },
+    { id: "inbox",   label: t.inbox,   icon: <img src={folderInbox.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: unread,        accent: "text-sky-300" },
+    { id: "tasks",   label: t.tasks,   icon: <img src={folderTasks.url}   alt="" className="h-12 w-12 object-contain drop-shadow" />, badge: pendingTasks,  accent: "text-amber-300" },
+    { id: "manager", label: t.manager, icon: <img src={folderManager.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-emerald-300" },
+    { id: "apps",    label: t.apps,    icon: <img src={folderApps.url}    alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-gold" },
+    { id: "profile", label: t.profile, icon: <img src={folderProfile.url} alt="" className="h-12 w-12 object-contain drop-shadow" />,                         accent: "text-fuchsia-300" },
   ];
 
   const openList: WinState[] = Object.values(wins).filter(Boolean) as WinState[];
@@ -177,7 +182,9 @@ function WorkspacePage() {
     <div
       className="fixed inset-0 overflow-hidden select-none"
       style={{
-        backgroundImage: "radial-gradient(ellipse at 20% 15%, rgba(32, 87, 112, 0.55), transparent 48%), linear-gradient(135deg, #07182f 0%, #0c2340 52%, #102d3d 100%)",
+        backgroundImage: `url(${windowsBg.url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
       onClick={() => setStartOpen(false)}
     >
@@ -315,22 +322,23 @@ function WorkspacePage() {
 }
 
 function iconFor(id: WinId) {
+  const cls = "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Mail className="h-4 w-4" />;
-    case "tasks":   return <CheckCircle2 className="h-4 w-4" />;
-    case "manager": return <Bot className="h-4 w-4" />;
-    case "apps":    return <Boxes className="h-4 w-4" />;
-    case "profile": return <Briefcase className="h-4 w-4" />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function iconSmall(id: WinId, big = false) {
-  const cls = big ? "h-5 w-5" : "h-4 w-4";
+  const cls = big ? "h-5 w-5 object-contain" : "h-4 w-4 object-contain";
   switch (id) {
-    case "inbox":   return <Mail className={cls} />;
-    case "tasks":   return <CheckCircle2 className={cls} />;
-    case "manager": return <Bot className={cls} />;
-    case "apps":    return <Boxes className={cls} />;
-    case "profile": return <Briefcase className={cls} />;
+    case "inbox":   return <img src={folderInbox.url}   alt="" className={cls} />;
+    case "tasks":   return <img src={folderTasks.url}   alt="" className={cls} />;
+    case "manager": return <img src={folderManager.url} alt="" className={cls} />;
+    case "apps":    return <img src={folderApps.url}    alt="" className={cls} />;
+    case "profile": return <img src={folderProfile.url} alt="" className={cls} />;
   }
 }
 function titleFor(id: WinId, t: Record<string, string>) {
@@ -444,7 +452,7 @@ function ResignButton({ sessionId, ar, onDone }: { sessionId: string; ar: boolea
       setOpen(false);
       onDone();
     } catch (e) {
-      toastAiError(e, ar ? "ar" : "en", () => submit());
+      toast.error((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -536,7 +544,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
   async function gen() {
     setGenerating(true);
     try { await callGen({ data: { sessionId } }); toast.success(ar ? "تم توليد مهمة" : "Task generated"); onChange(); }
-    catch (e) { toastAiError(e, ar ? "ar" : "en", () => gen()); }
+    catch (e) { toast.error((e as Error).message); }
     finally { setGenerating(false); }
   }
 
@@ -547,7 +555,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
       const r = await callSubmit({ data: { taskId, submission, language: ar ? "ar" : "en" } });
       toast.success(`${t.score}: ${r.score}/100 (+${r.points} ${t.points})`);
       setOpen(null); setSubmission(""); onChange();
-    } catch (e) { toastAiError(e, ar ? "ar" : "en"); }
+    } catch (e) { toast.error((e as Error).message); }
     finally { setSubmitting(false); }
   }
 
@@ -679,7 +687,7 @@ function ManagerChat({ sessionId, messages, onChange, t, ar }: { sessionId: stri
     if (!input.trim() || sending) return;
     const text = input.trim(); setInput(""); setSending(true);
     try { await callSend({ data: { sessionId, content: text, language: ar ? "ar" : "en" } }); onChange(); }
-    catch (e) { toastAiError(e, ar ? "ar" : "en", () => send()); }
+    catch (e) { toast.error((e as Error).message); }
     finally { setSending(false); }
   }
 

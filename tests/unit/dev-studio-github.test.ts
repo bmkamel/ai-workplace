@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGithubAdapter, readGithubConfig, summariseChecks, studioBranchName, StudioGithubError } from "@/lib/dev-studio-github";
 
-const cfg = { token: "test-token", owner: "o", repo: "r" };
+const cfg = { lovableKey: "lk", connectionKey: "ck", owner: "o", repo: "r" };
 type Call = { url: string; init?: RequestInit };
 function fake(responses: Array<[number, unknown]>) {
   const calls: Call[] = [];
@@ -14,9 +14,8 @@ function fake(responses: Array<[number, unknown]>) {
 }
 
 describe("github adapter config", () => {
-  it("is disabled without a direct GitHub token", () => { expect(readGithubConfig({ LOVABLE_API_KEY: "x", GITHUB_API_KEY: "y", STUDIO_GITHUB_REPO: "o/r" })).toBeNull(); });
-  it("accepts direct GitHub configuration", () => { expect(readGithubConfig({ STUDIO_GITHUB_TOKEN: "test-token", STUDIO_GITHUB_REPO: "o/r" })).toEqual(cfg); });
-  it("rejects unsafe repo names", () => { expect(readGithubConfig({ STUDIO_GITHUB_TOKEN: "test-token", STUDIO_GITHUB_REPO: "o/../r" })).toBeNull(); });
+  it("is disabled without the GitHub connection key", () => { expect(readGithubConfig({ LOVABLE_API_KEY: "x", STUDIO_GITHUB_REPO: "o/r" })).toBeNull(); });
+  it("rejects unsafe repo names", () => { expect(readGithubConfig({ LOVABLE_API_KEY: "x", GITHUB_API_KEY: "y", STUDIO_GITHUB_REPO: "o/../r" })).toBeNull(); });
 });
 
 describe("github adapter safety", () => {
@@ -45,14 +44,12 @@ describe("github adapter safety", () => {
 });
 
 describe("github adapter behaviour", () => {
-  it("sends direct GitHub headers and decodes file content", async () => {
+  it("sends gateway headers and decodes file content", async () => {
     const { fetcher, calls } = fake([[200, { content: btoa("hello"), sha: "s1" }]]);
     expect(await createGithubAdapter(cfg, fetcher).readFile("src/a.ts")).toEqual({ content: "hello", sha: "s1" });
     const h = calls[0].init?.headers as Record<string, string>;
-    expect(h.Authorization).toBe("Bearer test-token");
-    expect(h["X-GitHub-Api-Version"]).toBe("2022-11-28");
-    expect(h["X-Connection-Api-Key"]).toBeUndefined();
-    expect(calls[0].url).toBe("https://api.github.com/repos/o/r/contents/src/a.ts");
+    expect(h["X-Connection-Api-Key"]).toBe("ck");
+    expect(calls[0].url).toBe("https://connector-gateway.lovable.dev/github/repos/o/r/contents/src/a.ts");
   });
   it("treats an existing branch as idempotent success", async () => {
     const { fetcher } = fake([[422, { message: "Reference already exists" }]]);

@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -45,7 +44,7 @@ function WorkforceChatPage() {
     try {
       const r = await send({ data: { roleCode: role, message: text, lang: ar ? "ar" : "en" } });
       setMessages(r.messages as Msg[]);
-    } catch (e) { toastAiError(e, lang, () => submit()); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   return (

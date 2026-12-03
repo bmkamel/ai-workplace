@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -39,7 +38,7 @@ function DocsPage() {
       toast.success(ar ? "تم التحليل" : "Analyzed");
       setText(""); setTitle("");
       load();
-    } catch (e) { toastAiError(e, lang, () => submit()); }
+    } catch (e) { toast.error((e as Error).message); }
     finally { setBusy(false); }
   }
 

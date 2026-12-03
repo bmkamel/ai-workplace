@@ -93,7 +93,7 @@ export function SiteHeader() {
             <Languages className="h-3.5 w-3.5" />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
-          <ThemeSwitcher />
+          <span className="hidden sm:inline-flex"><ThemeSwitcher /></span>
           {user ? (
             <>
               <NotificationsBell />

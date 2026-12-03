@@ -4,37 +4,6 @@ import { gradeQuiz } from "@/lib/learning-rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const LessonInput = z.object({ lesson_id: z.string().uuid() });
-const AdaptiveInput = z.object({ academy_slug: z.string().min(1) });
-
-/** Picks the next lesson the learner should study, based on their progress within an academy. */
-export const getAdaptiveQuiz = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => AdaptiveInput.parse(input))
-  .handler(async ({ data, context }) => {
-    const { userId } = context;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: lessons } = await supabaseAdmin
-      .from("academy_lessons")
-      .select("id, order_idx, title_en, title_ar")
-      .eq("academy_slug", data.academy_slug)
-      .order("order_idx");
-
-    if (!lessons?.length) return { next_lesson: null, completed: 0, total: 0 };
-
-    const { data: progress } = await supabaseAdmin
-      .from("academy_progress")
-      .select("lesson_id, score, total")
-      .eq("user_id", userId)
-      .in("lesson_id", lessons.map((l) => l.id));
-
-    const passedSet = new Set(
-      (progress ?? []).filter((p) => p.total > 0 && p.score / p.total >= 0.7).map((p) => p.lesson_id),
-    );
-
-    const next = lessons.find((l) => !passedSet.has(l.id)) ?? null;
-    return { next_lesson: next, completed: passedSet.size, total: lessons.length };
-  });
 
 /** Returns learner-safe quiz fields through authenticated server code. */
 export const getQuizQuestions = createServerFn({ method: "GET" })

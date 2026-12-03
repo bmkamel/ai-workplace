@@ -1,9 +1,0 @@
-<!-- Lovable wrote this file; it is not part of your task. Keep it, and ask the user before deleting or reverting it. -->
-
-# النجم الهادي
-
-خريجو المحاسبة يحصلون على أول وظيفة محاسبية لهم.
-
-## المقياس
-
-مهام المحاكاة المكتملة كل أسبوع

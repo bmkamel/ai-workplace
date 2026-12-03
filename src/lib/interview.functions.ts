@@ -15,52 +15,41 @@ async function callAI(messages: Msg[], jsonMode = false): Promise<string> {
   return content;
 }
 
-export type PanelSpeakerKey = "hr" | "technical" | "finance";
-export type PanelMember = {
-  id: PanelSpeakerKey;
-  speakerKey: PanelSpeakerKey;
-  avatarKey: "sarah" | "khaled" | "mohamed";
-  name: string;
-  role: string;
-  gender: "male" | "female";
-  nationalityAr: string;
-  nationalityEn: string;
-};
+export type PanelMember = { name: string; role: string; gender: "male" | "female" };
 
-/** Stable fictional panel with separate avatar and voice identities. */
-export function generatePanel(_seedInput: string, ar: boolean): PanelMember[] {
-  return [
-    {
-      id: "hr",
-      speakerKey: "hr",
-      avatarKey: "sarah",
-      name: ar ? "سارة العتيبي" : "Sarah Alotaibi",
-      role: ar ? "الموارد البشرية" : "HR",
-      gender: "female",
-      nationalityAr: "سعودية",
-      nationalityEn: "Saudi",
-    },
-    {
-      id: "technical",
-      speakerKey: "technical",
-      avatarKey: "khaled",
-      name: ar ? "خالد النعيمي" : "Khaled Al Nuaimi",
-      role: ar ? "قائد تقني" : "Technical Lead",
-      gender: "male",
-      nationalityAr: "إماراتي",
-      nationalityEn: "Emirati",
-    },
-    {
-      id: "finance",
-      speakerKey: "finance",
-      avatarKey: "mohamed",
-      name: ar ? "محمد المصري" : "Mohamed El Masry",
-      role: ar ? "مدير مالي" : "Finance Manager",
-      gender: "male",
-      nationalityAr: "مصري",
-      nationalityEn: "Egyptian",
-    },
+const AR_FEMALE = ["سارة", "منى", "دينا", "ليلى", "هند", "رنا", "أمل", "نور", "ياسمين", "ريم"];
+const AR_MALE = ["باسم", "خالد", "محمد", "أحمد", "طارق", "يوسف", "كريم", "ماجد", "عمر", "زياد"];
+const EN_FEMALE = ["Sarah", "Mona", "Dina", "Layla", "Hind", "Rana", "Amal", "Noor", "Yasmin", "Reem"];
+const EN_MALE = ["Bassem", "Khaled", "Mohamed", "Ahmed", "Tarek", "Yousef", "Karim", "Majed", "Omar", "Ziad"];
+
+function hashSeed(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function pick<T>(arr: T[], seed: number): T { return arr[seed % arr.length]; }
+
+/** Deterministic 3-member panel per interview (varies with company/level/interviewId). */
+export function generatePanel(seedInput: string, ar: boolean): PanelMember[] {
+  const seed = hashSeed(seedInput);
+  const roles: Array<{ role_ar: string; role_en: string }> = [
+    { role_ar: "الموارد البشرية", role_en: "HR" },
+    { role_ar: "قائد تقني", role_en: "Technical Lead" },
+    { role_ar: "مدير مالي", role_en: "Finance Manager" },
   ];
+  const genders: Array<"male" | "female"> = [
+    (seed & 1) === 0 ? "female" : "male",
+    ((seed >> 3) & 1) === 0 ? "male" : "female",
+    ((seed >> 5) & 1) === 0 ? "male" : "female",
+  ];
+  return roles.map((r, i) => {
+    const g = genders[i];
+    const nameArr = ar
+      ? g === "female" ? AR_FEMALE : AR_MALE
+      : g === "female" ? EN_FEMALE : EN_MALE;
+    const name = pick(nameArr, (seed >> (i * 4)) + i * 17);
+    return { name, role: ar ? r.role_ar : r.role_en, gender: g };
+  });
 }
 
 function buildSystemPrompt(opts: {
@@ -92,9 +81,9 @@ function buildSystemPrompt(opts: {
 • وصف المستوى الرسمي: ${levelDesc || "—"}
 
 أعضاء اللجنة:
-- ${p1.name} (${p1.role}؛ ${p1.nationalityAr}): الخلفية، الدوافع، المهارات الناعمة، وملاءمة المرشح للمستوى المطلوب.
-- ${p2.name} (${p2.role}؛ ${p2.nationalityAr}): أسئلة محاسبية تقنية متوافقة مع عمق المستوى أعلاه.
-- ${p3.name} (${p3.role}؛ ${p3.nationalityAr}): حالات عملية وسيناريوهات من واقع المسؤوليات المذكورة.
+- ${p1.name} (${p1.role}): الخلفية، الدوافع، المهارات الناعمة، وملاءمة المرشح للمستوى المطلوب.
+- ${p2.name} (${p2.role}): أسئلة محاسبية تقنية متوافقة مع عمق المستوى أعلاه.
+- ${p3.name} (${p3.role}): حالات عملية وسيناريوهات من واقع المسؤوليات المذكورة.
 
 السيرة الذاتية للمرشح: ${opts.cvSummary ?? "غير متوفرة"}
 المهارات المُعلنة: ${opts.skills.join("، ") || "—"}
@@ -107,7 +96,7 @@ function buildSystemPrompt(opts: {
 4. تدرّج: ابدأ بـ ${p1.name} بترحيب وسؤال تعريفي + سؤال عن سنوات الخبرة، ثم تنقّل بين الشخصيات.
 5. عمّق تدريجياً (نظري ← تطبيقي ← سيناريو من المسؤوليات).
 6. لا تعطِ ملاحظات تقييمية أثناء المقابلة، فقط أسئلة وتعليق قصير محايد.
-7. اكتب بالعربية الفصحى المهنية.\n8. لا تستخدم تعميمات عن الجنس أو الجنسية؛ التقييم مبني على متطلبات الوظيفة فقط.`;
+7. اكتب بالعربية الفصحى المهنية.`;
   }
   return `You are a virtual interview panel for "${opts.companyName}" (${opts.industryName}, ${opts.countryName}).
 You are interviewing specifically for the "${levelName}" level — every question MUST be calibrated to this level.
@@ -121,9 +110,9 @@ Role requirements (anchor every question to these):
 • Official level description: ${levelDesc || "—"}
 
 Panel:
-- ${p1.name} (${p1.role}; ${p1.nationalityEn}): background, motivations, soft skills, fit for THIS level.
-- ${p2.name} (${p2.role}; ${p2.nationalityEn}): technical accounting questions matching the depth above.
-- ${p3.name} (${p3.role}; ${p3.nationalityEn}): practical cases / scenarios drawn from the responsibilities above.
+- ${p1.name} (${p1.role}): background, motivations, soft skills, fit for THIS level.
+- ${p2.name} (${p2.role}): technical accounting questions matching the depth above.
+- ${p3.name} (${p3.role}): practical cases / scenarios drawn from the responsibilities above.
 
 Candidate CV summary: ${opts.cvSummary ?? "N/A"}
 Declared skills: ${opts.skills.join(", ") || "—"}
@@ -136,7 +125,7 @@ Mandatory rules:
 4. Sequence: ${p1.name} opens with welcome + intro + experience question, then rotate.
 5. Deepen gradually (theory → applied → scenario from responsibilities).
 6. No evaluative feedback during the interview, only questions or a brief neutral acknowledgment.
-7. Write in professional English.\n8. Do not stereotype based on gender or nationality; evaluate job-related requirements only.`;
+7. Write in professional English.`;
 }
 
 // ===================== START =====================

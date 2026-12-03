@@ -1,8 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { motion } from "framer-motion";
 import {
   Send,
   Loader2,
@@ -26,19 +24,11 @@ import sarahAvatar from "@/assets/avatars/sarah-hr.jpg";
 import mohamedAvatar from "@/assets/avatars/mohamed-cfo.jpg";
 import khaledAvatar from "@/assets/avatars/khaled-director.jpg";
 
-type PanelSpeakerKey = "hr" | "technical" | "finance";
-type PanelMember = {
-  id?: string;
-  speakerKey?: PanelSpeakerKey;
-  avatarKey?: "sarah" | "khaled" | "mohamed";
-  name: string;
-  role: string;
-  gender: "male" | "female";
-  nationalityAr?: string;
-  nationalityEn?: string;
-};
+type PanelMember = { name: string; role: string; gender: "male" | "female" };
 const FEMALE_AVATAR_POOL = [sarahAvatar];
 const MALE_AVATAR_POOL = [mohamedAvatar, khaledAvatar];
+const FEMALE_VOICES = ["coral", "nova", "shimmer", "sage", "fable", "alloy"] as const;
+const MALE_VOICES = ["onyx", "verse", "ash", "ballad", "echo"] as const;
 
 function hashStr(s: string): number {
   let h = 2166136261;
@@ -54,21 +44,14 @@ function detectPersonaDynamic(content: string, panel: PanelMember[]): { member: 
   return { member: m ?? null };
 }
 function avatarFor(member: PanelMember): string {
-  if (member.avatarKey === "sarah") return sarahAvatar;
-  if (member.avatarKey === "khaled") return khaledAvatar;
-  if (member.avatarKey === "mohamed") return mohamedAvatar;
   const seed = hashStr(member.name);
   const pool = member.gender === "female" ? FEMALE_AVATAR_POOL : MALE_AVATAR_POOL;
   return pool[seed % pool.length];
 }
-function speakerKeyFor(member: PanelMember, panel: PanelMember[]): PanelSpeakerKey {
-  if (member.speakerKey) return member.speakerKey;
-  const role = member.role.toLowerCase();
-  if (/hr|human resources|الموارد البشرية/.test(role)) return "hr";
-  if (/technical|تقني/.test(role)) return "technical";
-  if (/finance|مالي/.test(role)) return "finance";
-  const index = panel.indexOf(member);
-  return index === 0 ? "hr" : index === 1 ? "technical" : "finance";
+function voiceFor(member: PanelMember): string {
+  const seed = hashStr(member.name);
+  const pool = member.gender === "female" ? FEMALE_VOICES : MALE_VOICES;
+  return pool[seed % pool.length];
 }
 import { sendInterviewMessage } from "@/lib/interview.functions";
 import { transcribeAudio } from "@/lib/transcribe.functions";
@@ -119,6 +102,7 @@ function InterviewChatPage() {
   const [transcribing, setTranscribing] = useState(false);
   const [ttsOn, setTtsOn] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [countryCode, setCountryCode] = useState<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -212,7 +196,7 @@ function InterviewChatPage() {
     const [{ data: iv }, { data: ms }] = await Promise.all([
       supabase
         .from("interviews")
-        .select("*")
+        .select("*, virtual_companies(countries(code))")
         .eq("id", id)
         .maybeSingle(),
       supabase
@@ -222,6 +206,9 @@ function InterviewChatPage() {
         .order("created_at", { ascending: true }),
     ]);
     setInterview(iv as Interview | null);
+    const cc = (iv as { virtual_companies?: { countries?: { code?: string } | null } | null } | null)
+      ?.virtual_companies?.countries?.code;
+    if (cc) setCountryCode(cc);
     setMessages(((ms ?? []) as Msg[]).filter((m) => m.role !== "system"));
     setLoading(false);
   }
@@ -287,7 +274,8 @@ function InterviewChatPage() {
     spokenIdsRef.current.add(last.id);
 
     const { member } = detectPersonaDynamic(last.content, panel);
-    const speakerKey = member ? speakerKeyFor(member, panel) : undefined;
+    const voice = member ? voiceFor(member) : "alloy";
+    const personaKey: "sarah" | "bassem" | "khaled" | "neutral" = "neutral";
     setSpeakingMember(member);
 
     // Strip the leading "[Name]:" / "[الاسم]:" tag so it isn't read aloud.
@@ -296,11 +284,14 @@ function InterviewChatPage() {
     let cancelled = false;
     (async () => {
       try {
+        setSpeaking(true);
         const { audio, mime } = await tts({
           data: {
             text: spokenText.slice(0, 3500),
+            voice: voice as never,
             language: ar ? "ar" : "en",
-            ...(speakerKey ? { speakerKey } : {}),
+            countryCode,
+            persona: personaKey,
           },
         });
         if (cancelled) return;
@@ -312,7 +303,6 @@ function InterviewChatPage() {
         el.onended = () => { setSpeaking(false); setSpeakingMember(null); };
         el.onerror = () => { setSpeaking(false); setSpeakingMember(null); };
         try {
-          setSpeaking(true);
           await el.play();
         } catch (err) {
           setSpeaking(false);
@@ -322,7 +312,6 @@ function InterviewChatPage() {
       } catch (e) {
         setSpeaking(false);
         setSpeakingMember(null);
-        toast.error((e as Error).message || (ar ? "تعذر توليد الصوت" : "Speech generation failed"));
         console.warn("TTS failed", e);
       }
     })();
@@ -332,7 +321,7 @@ function InterviewChatPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, mode, ttsOn, ar, tts]);
+  }, [messages, mode, ttsOn, ar, countryCode, tts]);
 
   function toggleTts() {
     setTtsOn((v) => {
@@ -411,7 +400,7 @@ function InterviewChatPage() {
           }
           setInput((prev) => (prev ? prev + " " + text : text));
         } catch (err) {
-          toastAiError(err, lang);
+          toast.error((err as Error).message);
         } finally {
           setTranscribing(false);
         }
@@ -451,7 +440,7 @@ function InterviewChatPage() {
         toast.success(ar ? "اكتملت المقابلة!" : "Interview complete!");
       }
     } catch (err) {
-      toastAiError(err, lang);
+      toast.error((err as Error).message);
     } finally {
       setSending(false);
     }
@@ -563,30 +552,11 @@ function InterviewChatPage() {
           {speakingMember ? (
             <div className="flex flex-col items-center gap-3">
               <div className={`relative rounded-full ${speaking ? "ring-4 ring-gold animate-pulse" : "ring-2 ring-gold/40"}`}>
-                <motion.img
-                  src={avatarFor(speakingMember)}
-                  alt={speakingMember.name}
-                  className="w-32 h-32 rounded-full object-cover"
-                  animate={speaking ? { y: [0, -1.5, 0], scale: [1, 1.02, 1] } : { y: [0, -0.5, 0] }}
-                  transition={{ duration: speaking ? 0.7 : 4, repeat: Infinity, ease: "easeInOut" }}
-                />
-                {speaking && (
-                  <motion.span
-                    aria-hidden="true"
-                    className="absolute left-1/2 top-[71%] h-1 w-3 -translate-x-1/2 rounded-full bg-black/70"
-                    animate={{ scaleY: [0.35, 1.5, 0.45, 1.7, 0.35] }}
-                    transition={{ duration: 0.7, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                )}
+                <img src={avatarFor(speakingMember)} alt={speakingMember.name} className="w-32 h-32 rounded-full object-cover" />
               </div>
               <div className="text-center">
                 <div className="text-cream font-display text-lg">{speakingMember.name}</div>
-                <div className="text-cream/60 text-xs">
-                  {speakingMember.role}
-                  {(ar ? speakingMember.nationalityAr : speakingMember.nationalityEn)
-                    ? ` · ${ar ? speakingMember.nationalityAr : speakingMember.nationalityEn}`
-                    : ""}
-                </div>
+                <div className="text-cream/60 text-xs">{speakingMember.role}</div>
               </div>
             </div>
           ) : (
@@ -595,7 +565,6 @@ function InterviewChatPage() {
                 <div key={p.name} className="flex flex-col items-center gap-1 opacity-60">
                   <img src={avatarFor(p)} alt={p.name} className="w-20 h-20 rounded-full object-cover ring-2 ring-cream/20" />
                   <div className="text-cream/80 text-xs">{p.name}</div>
-                  <div className="text-cream/50 text-[10px]">{ar ? p.nationalityAr : p.nationalityEn}</div>
                 </div>
               ))}
             </div>
