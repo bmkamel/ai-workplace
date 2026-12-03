@@ -20,7 +20,7 @@ grant all on rls_matrix to public;
 -- =========================================================================
 do $lookup$
 declare
-  ecs_id uuid := 'eeeeeeee-0000-4000-8000-000000000ecs';
+  ecs_id uuid := 'eeeeeeee-0000-4000-8000-0000000000ec';
 begin
   -- countries
   insert into public.countries (id, name, code)
@@ -113,7 +113,7 @@ do $m$
 declare
   a uuid := 'aaaaaaaa-0000-4000-8000-00000000000a';
   b uuid := 'bbbbbbbb-0000-4000-8000-00000000000b';
-  ecs_ref uuid := 'eeeeeeee-0000-4000-8000-000000000ecs';
+  ecs_ref uuid := 'eeeeeeee-0000-4000-8000-0000000000ec';
   t record; c record; fk record;
   cols text; vals text; v text; ok boolean; why text;
   ar int; br int; bu int; bd int; nr int;

@@ -69,6 +69,7 @@ jobs:
 
       - name: Cross-tenant RLS matrix
         run: |
+          set -euo pipefail
           docker exec -i ecs-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < tests/db/rls_cross_tenant_matrix.sql | tee out/rls-matrix.txt
 
       - name: Summary
