@@ -104,11 +104,40 @@ async function selectVoiceId(
   );
 }
 
+const PANEL_GATEWAY_VOICES = { hr: "nova", technical: "onyx", finance: "echo" } as const;
+
+async function gatewaySpeech(
+  data: z.infer<typeof TTSInput>,
+  userId: string | null,
+): Promise<{ audio: string; mime: "audio/mpeg" }> {
+  const { reserveAiCall } = await import("@/lib/ai-gateway.server");
+  await reserveAiCall(userId);
+  const { generateSpeech } = await import("@lovable.dev/ai-gateway");
+  const result = await generateSpeech({
+    model: "openai/gpt-4o-mini-tts",
+    input: data.text,
+    voice: data.speakerKey ? PANEL_GATEWAY_VOICES[data.speakerKey] : data.language === "ar" ? "nova" : "alloy",
+    instructions:
+      data.language === "ar"
+        ? "Speak natural, clear Gulf Arabic in a warm professional tone."
+        : "Speak clear, warm, professional English.",
+    response_format: "mp3",
+  });
+  const audio = Buffer.from(await (await result.blob()).arrayBuffer()).toString("base64");
+  return { audio, mime: "audio/mpeg" };
+}
+
 export const synthesizeSpeech = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .inputValidator((i: unknown) => TTSInput.parse(i))
   .handler(async ({ data, context }) => {
-    const integration = (await requireIntegrationKey("elevenlabs")) as ElevenLabsIntegration;
+    let integration: ElevenLabsIntegration;
+    try {
+      integration = (await requireIntegrationKey("elevenlabs")) as ElevenLabsIntegration;
+    } catch {
+      // ElevenLabs not configured: fall back to Lovable AI speech (workspace credits).
+      return gatewaySpeech(data, (context as { userId?: string }).userId ?? null);
+    }
     // Only keys positively verified as free with overages disabled are used.
     const freeIntegration = { ...integration, api_keys: await freeOnlyApiKeys(integration.api_keys) };
     const voiceId = await selectVoiceId(freeIntegration, data.language, data.speakerKey);
