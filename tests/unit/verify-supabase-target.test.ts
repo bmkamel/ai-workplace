@@ -12,6 +12,13 @@ describe("production build Supabase target guard", () => {
     expect(checkTarget(undefined).ok).toBe(false);
     expect(checkTarget("not a url").ok).toBe(false);
   });
+  it("accepts a Lovable Cloud host only when it names the approved project", () => {
+    const host = "https://c--example-prod.lovable.cloud";
+    expect(checkTarget(host, undefined, "rzobfxuqxnqwlkbejtum").ok).toBe(true);
+    expect(checkTarget(host, undefined, "qanvrvgdqmobtegmwzfd").ok).toBe(false);
+    expect(checkTarget(host).ok).toBe(false);
+    expect(checkTarget("https://evil.example.com", undefined, "rzobfxuqxnqwlkbejtum").ok).toBe(false);
+  });
   it("allows another project only by explicit override", () => {
     expect(checkTarget("https://abcdefghijklmnopqrst.supabase.co", "abcdefghijklmnopqrst").ok).toBe(true);
   });

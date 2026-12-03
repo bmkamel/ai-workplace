@@ -11,6 +11,9 @@ on:
       - 'src/routes/index.tsx'
       - 'public/media/**'
       - 'scripts/media/**'
+      - 'scripts/release/**'
+      - 'tests/unit/verify-supabase-target.test.ts'
+      - 'supabase/config.toml'
   workflow_dispatch:
     inputs:
       publish:

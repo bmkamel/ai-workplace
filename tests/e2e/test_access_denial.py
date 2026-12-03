@@ -10,8 +10,20 @@ No rows are created when the rules hold; anything accidentally created is remove
 """
 import json, os, sys, uuid, urllib.request, urllib.error
 
-URL = "https://qanvrvgdqmobtegmwzfd.supabase.co"
-KEY = "sb_publishable_PJVD-r4K50_rFC7kakLqtQ_fU06s4ZI"
+def _env(name):
+    if os.environ.get(name):
+        return os.environ[name]
+    with open(os.path.join(os.path.dirname(__file__), "..", "..", ".env")) as f:
+        for line in f:
+            k, _, v = line.strip().partition("=")
+            if k == name:
+                return v.strip('"')
+    sys.exit(f"{name} is not set")
+
+
+# Target the app's own Lovable Cloud backend (from .env), never a hard-coded project.
+URL = _env("VITE_SUPABASE_URL")
+KEY = _env("VITE_SUPABASE_PUBLISHABLE_KEY")
 
 with open(os.path.expanduser("~/.cache/lovable-auth/session.json")) as f:
     s = json.load(f)
