@@ -200,6 +200,11 @@ async function logUsage(row: {
   }
 }
 
+/** Exported audit writer: records one gateway call in ai_gateway_logs (never throws). */
+export async function logGatewayCall(row: Parameters<typeof logUsage>[0]): Promise<void> {
+  await logUsage(row);
+}
+
 export function discoverProviderApiKeys(
   envKey: string | undefined,
   env: Record<string, string | undefined> = process.env,
