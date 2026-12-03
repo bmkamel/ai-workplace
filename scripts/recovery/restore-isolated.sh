@@ -17,11 +17,24 @@ docker exec "$NAME" pg_restore --list /backup/source.dump > "$OUT/toc.txt" 2> "$
   echo "fallback: rerun with ECS_SOCKET_DIR=/tmp/ecs-sock and a host pg_restore >= 18 (see docs/ecs-recovery-runbook.md)"; exit 2; }
 grep -E ' EXTENSION ' "$OUT/toc.txt" | sed 's/^[0-9;]* //' > "$OUT/toc-extensions.txt" || true
 # Restore application-owned schemas; Supabase-managed schemas already exist in the image.
+restore_status=0
 docker exec "$NAME" pg_restore -U supabase_admin -d postgres \
-  /backup/source.dump > "$OUT/restore.log" 2>&1 || true
+  /backup/source.dump > "$OUT/restore.log" 2>&1 || restore_status=$?
+restore_errors="$(grep -c 'pg_restore: error' "$OUT/restore.log" || true)"
+if [ "$restore_status" -ne 0 ] || [ "$restore_errors" -gt 0 ]; then
+  [ "$restore_status" -ne 0 ] || restore_status=1
+  echo "restore failed (exit=$restore_status, pg_restore_errors=$restore_errors); details remain in the protected local log: $OUT/restore.log" >&2
+  exit "$restore_status"
+fi
 docker exec "$NAME" psql -U supabase_admin -d postgres -Atc \
   "do \$\$ begin if to_regclass('cron.job') is not null then update cron.job set active = false; end if; end \$\$;"
 end=$(date +%s); echo "rto_seconds|$((end-start))" > "$OUT/metrics.txt"
-grep -c 'pg_restore: error' "$OUT/restore.log" | sed 's/^/restore_errors|/' >> "$OUT/metrics.txt" || true
-docker exec -i "$NAME" psql -U supabase_admin -d postgres -At -f - < "$HERE/verify-restore.sql" > "$OUT/verify.txt"
+echo "restore_errors|$restore_errors" >> "$OUT/metrics.txt"
+docker exec -i "$NAME" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -At -f - < "$HERE/verify-restore.sql" > "$OUT/verify.txt"
+for expected in 'public_no_rls|0' 'invalid_constraints|0' 'invalid_indexes|0' 'cron_active_jobs|0'; do
+  if ! grep -qx "$expected" "$OUT/verify.txt"; then
+    echo "restore integrity check failed ($expected); fingerprint remains in the protected local file: $OUT/verify.txt" >&2
+    exit 1
+  fi
+done
 cat "$OUT/metrics.txt" "$OUT/verify.txt"
