@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
@@ -410,7 +411,7 @@ function InterviewChatPage() {
           }
           setInput((prev) => (prev ? prev + " " + text : text));
         } catch (err) {
-          toast.error((err as Error).message);
+          toastAiError(err, lang);
         } finally {
           setTranscribing(false);
         }
@@ -450,7 +451,7 @@ function InterviewChatPage() {
         toast.success(ar ? "اكتملت المقابلة!" : "Interview complete!");
       }
     } catch (err) {
-      toast.error((err as Error).message);
+      toastAiError(err, lang);
     } finally {
       setSending(false);
     }

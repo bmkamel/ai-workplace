@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Briefcase, Loader2, Play, ArrowLeft, ArrowRight } from "lucide-react";
@@ -87,7 +88,7 @@ function WorkspaceIndex() {
       }
       load();
     } catch (e) {
-      toast.error((e as Error).message);
+      toastAiError(e, lang, () => autoStart());
     } finally {
       setStarting(false);
     }

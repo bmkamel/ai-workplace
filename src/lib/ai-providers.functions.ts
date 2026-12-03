@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache, discoverProviderApiKeys, providerEnvironmentKey } from "./ai-gateway.server";
+import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache, discoverProviderApiKeys, providerEnvironmentKey, diagnoseAi } from "./ai-gateway.server";
 import { z } from "zod";
+import { summarizeAiUsage } from "./ai-analytics";
 
 export type ProviderKeyStatus = {
   code: string;
@@ -128,4 +129,27 @@ export const runProviderHealthCheck = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const results = await probeAllProviders();
     return { results };
+  });
+
+/** Admin-only: provider, model, connection test and recent failures. No secret values. */
+export const getAiDiagnostics = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    return diagnoseAi();
+  });
+
+/** Admin-only: per-feature AI usage, success/failure and latency over the last N days. */
+export const getAiUsageAnalytics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ days: z.number().int().min(1).max(90) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - data.days * 86_400_000).toISOString();
+    const { data: rows, error } = await supabaseAdmin
+      .from("ai_gateway_logs").select("operation,status,latency_ms")
+      .gte("created_at", since).order("created_at", { ascending: false }).limit(10000);
+    if (error) throw new Error("Could not load AI usage");
+    return { days: data.days, sampled: rows?.length ?? 0, features: summarizeAiUsage(rows ?? []) };
   });

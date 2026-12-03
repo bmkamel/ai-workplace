@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { naturalLanguageQuery } from "@/lib/forecasting.functions";
@@ -29,7 +30,7 @@ function AskFinancePage() {
       const { answer } = await askFn({ data: { question } });
       setHistory((h) => [...h, { q: question, a: answer }]);
     } catch (e: any) {
-      toast.error(e?.message ?? "Query failed");
+      toastAiError(e, lang);
     } finally { setLoading(false); }
   }
 

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { kbAsk, kbList, kbIngest } from "@/lib/kb.functions";
@@ -55,7 +56,7 @@ function KnowledgePage() {
       const r = await ask({ data: { question: q, framework: fw || undefined, lang: ar ? "ar" : "en" } });
       setAnswer(r.answer); setSources(r.sources);
       track({ data: { event_type: "kb_ask", event_category: "knowledge", meta: { framework: fw, q_len: q.length } } }).catch(() => {});
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toastAiError(e, lang, () => submit()); } finally { setBusy(false); }
   }
 
   async function submitIngest() {
@@ -66,7 +67,7 @@ function KnowledgePage() {
       toast.success(`${ar ? "تم إدخال" : "Ingested"} ${r.inserted}/${r.chunks} ${ar ? "مقطع" : "chunks"}`);
       setITitle(""); setISource(""); setIContent(""); setShowIngest(false);
       setDocs(await list());
-    } catch (e) { toast.error((e as Error).message); } finally { setIBusy(false); }
+    } catch (e) { toastAiError(e, lang, () => submitIngest()); } finally { setIBusy(false); }
   }
 
   return (

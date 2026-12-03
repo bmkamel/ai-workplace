@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
+import { AiDiagnosticsPanel } from "@/components/AiDiagnosticsPanel";
 import { Cpu, ExternalLink, Check, KeyRound, Gift, Activity, ChevronUp, ChevronDown, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import {
   getProviderKeyStatus,
@@ -124,6 +125,7 @@ function AdminProviders() {
           </button>
         </div>
       </div>
+      <AiDiagnosticsPanel ar={ar} />
       <p className="text-cream/60 text-sm mb-6">
         {ar
           ? "ترتيب الأولوية يحدّد ترتيب المزوّدين المؤهلين للتوجيه فقط (الأقل رقماً = أولى). حالة available ومفتاح صالح لا يكفيان وحدهما؛ يجب أن يسمح نموذج المزوّد وسياسة التكلفة على الخادم بالتوجيه. عند الفشل ينتقل الجيتواي للمزوّد المؤهل التالي."

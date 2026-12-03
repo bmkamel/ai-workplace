@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -443,7 +444,7 @@ function ResignButton({ sessionId, ar, onDone }: { sessionId: string; ar: boolea
       setOpen(false);
       onDone();
     } catch (e) {
-      toast.error((e as Error).message);
+      toastAiError(e, ar ? "ar" : "en", () => submit());
     } finally {
       setBusy(false);
     }
@@ -535,7 +536,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
   async function gen() {
     setGenerating(true);
     try { await callGen({ data: { sessionId } }); toast.success(ar ? "تم توليد مهمة" : "Task generated"); onChange(); }
-    catch (e) { toast.error((e as Error).message); }
+    catch (e) { toastAiError(e, ar ? "ar" : "en", () => gen()); }
     finally { setGenerating(false); }
   }
 
@@ -546,7 +547,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
       const r = await callSubmit({ data: { taskId, submission, language: ar ? "ar" : "en" } });
       toast.success(`${t.score}: ${r.score}/100 (+${r.points} ${t.points})`);
       setOpen(null); setSubmission(""); onChange();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toastAiError(e, ar ? "ar" : "en"); }
     finally { setSubmitting(false); }
   }
 
@@ -678,7 +679,7 @@ function ManagerChat({ sessionId, messages, onChange, t, ar }: { sessionId: stri
     if (!input.trim() || sending) return;
     const text = input.trim(); setInput(""); setSending(true);
     try { await callSend({ data: { sessionId, content: text, language: ar ? "ar" : "en" } }); onChange(); }
-    catch (e) { toast.error((e as Error).message); }
+    catch (e) { toastAiError(e, ar ? "ar" : "en", () => send()); }
     finally { setSending(false); }
   }
 

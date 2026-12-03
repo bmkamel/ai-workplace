@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Activity } from "lucide-react";
+import { AiUsageAnalytics } from "@/components/AiUsageAnalytics";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-gateway-logs")({
   head: () => ({ meta: [{ title: "سجلات بوابة الذكاء — BMK" }] }),
@@ -37,6 +38,7 @@ function AIGatewayLogsPage() {
         <Activity className="h-6 w-6 text-gold" />
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "سجلات بوابة الذكاء الاصطناعي" : "AI Gateway Logs"}</h1>
       </div>
+      <AiUsageAnalytics ar={ar} />
 
       <div className="grid sm:grid-cols-4 gap-3 mb-4 text-sm">
         <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">{ar ? "الطلبات" : "Requests"}</div><div className="text-cream font-bold text-xl">{stats.total}</div></div>

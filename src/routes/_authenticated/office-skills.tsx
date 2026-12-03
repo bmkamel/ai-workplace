@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
@@ -329,7 +330,7 @@ function DrillsTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
       await submit({ data: { exerciseId: current.id, submission: text } });
       toast.success(ar ? "تم التقييم" : "Evaluated");
       setText(""); setCurrent(null); load();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toastAiError(e, ar ? "ar" : "en", () => send()); }
     finally { setBusy(false); }
   }
 

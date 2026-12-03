@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Mic, MicOff, Loader2, Radio, ArrowLeft, ArrowRight, Volume2, VolumeX } from "lucide-react";
@@ -127,7 +128,7 @@ function ManagerCall() {
           await callSend({ data: { sessionId, content: text, language: ar ? "ar" : "en" } });
           await refresh();
         } catch (e) {
-          toast.error((e as Error).message);
+          toastAiError(e, lang);
         } finally {
           if (spokenIdsRef.current.size === 0) setStatus("idle");
         }

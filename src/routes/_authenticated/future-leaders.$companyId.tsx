@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,7 +40,7 @@ function CompanyPage() {
     try {
       const r = await get({ data: { companyId } });
       setData(r as never);
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toastAiError(e, lang, () => refresh()); }
   }
   useEffect(() => { void refresh(); }, [companyId]);
 
@@ -140,23 +141,23 @@ function OpsTab({ data, refresh }: { data: NonNullable<ReturnType<typeof useComp
       await add({ data: { companyId: data.company.id, name: pname.trim(), cost: pcost, price: pprice, stock: pstock } });
       setPname(""); toast.success(ar ? "تمت إضافة المنتج" : "Product added");
       await refresh();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toastAiError(e, lang, () => handleAdd()); }
     finally { setBusy(null); }
   }
   async function handleSell(id: string) {
     setBusy(id);
     try { const r = await sell({ data: { companyId: data.company.id, productId: id, quantity: 1 } }); toast.success(`+$${r.revenue}`); await refresh(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    catch (e) { toastAiError(e, lang); } finally { setBusy(null); }
   }
   async function handleBuy(id: string) {
     setBusy(id);
     try { const r = await buy({ data: { companyId: data.company.id, productId: id, quantity: 5 } }); toast.success(`-$${r.spend} ${ar ? "للمخزون" : "for stock"}`); await refresh(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    catch (e) { toastAiError(e, lang); } finally { setBusy(null); }
   }
   async function handleMarketing() {
     setBusy("mk");
     try { const r = await market({ data: { companyId: data.company.id, budget } }); toast.success(`+${r.repGain} ${ar ? "نقاط سمعة" : "reputation"}`); await refresh(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    catch (e) { toastAiError(e, lang, () => handleMarketing()); } finally { setBusy(null); }
   }
 
   return (
@@ -253,7 +254,7 @@ function TeamTab({ data, refresh }: { data: NonNullable<ReturnType<typeof useCom
   async function makeInvite() {
     setBusy(true);
     try { const r = await invite({ data: { companyId: data.company.id, role } }); setCode(r.code); }
-    catch (e) { toast.error((e as Error).message); }
+    catch (e) { toastAiError(e, lang, () => makeInvite()); }
     finally { setBusy(false); }
   }
   async function kick(uid: string) {
@@ -320,7 +321,7 @@ function ChatTab({ data }: { data: NonNullable<ReturnType<typeof useCompanyData>
     if (!text.trim()) return;
     const body = text.trim(); setText("");
     try { await send({ data: { companyId: data.company.id, body } }); }
-    catch (e) { toast.error((e as Error).message); setText(body); }
+    catch (e) { toastAiError(e, lang, () => handleSend()); setText(body); }
   }
 
   const memberMap = Object.fromEntries(data.members.map((m) => [m.user_id, m.profile?.full_name ?? "Member"]));
@@ -374,7 +375,7 @@ function MentorTab({ companyId }: { companyId: string }) {
       const r = await ask({ data: { companyId, mentor, message: q, lang } });
       setChat((c) => [...c, { role: "assistant", content: r.reply }]);
     } catch (e) {
-      toast.error((e as Error).message);
+      toastAiError(e, lang, () => handleAsk());
     } finally { setBusy(false); }
   }
 

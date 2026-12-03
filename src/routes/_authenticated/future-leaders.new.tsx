@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { flCreateCompany } from "@/lib/fl.functions";
@@ -51,7 +52,7 @@ function NewCompanyPage() {
       toast.success(ar ? "تم إطلاق شركتك! 🎉" : "Your startup is live! 🎉");
       navigate({ to: "/future-leaders/$companyId", params: { companyId: r.id } });
     } catch (e) {
-      toast.error((e as Error).message);
+      toastAiError(e, lang, () => submit());
     } finally { setBusy(false); }
   }
 

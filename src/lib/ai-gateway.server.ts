@@ -446,7 +446,17 @@ async function checkAndIncrementUsage(userId: string | null): Promise<void> {
  */
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
-  await checkAndIncrementUsage(opts.userId ?? null);
+  try {
+    await checkAndIncrementUsage(opts.userId ?? null);
+  } catch (error) {
+    void logUsage({
+      user_id: opts.userId, agent_code: opts.agentCode, provider: "bmk-guard",
+      model: opts.model ?? "auto", operation: opts.operation, latency_ms: Date.now() - startedAt,
+      status: "error", error_message: error instanceof Error ? error.message.slice(0, 300) : "limit",
+      metadata: { ...(opts.metadata ?? {}) },
+    });
+    throw error;
+  }
 
   // Treat the agent's configured provider as a preference, then fail over only
   // through database-enabled providers whose selected model is explicitly free.
@@ -760,4 +770,61 @@ export async function runExperienceJSON<T = unknown>(
     data = JSON.parse(match ? match[0] : result.content) as T;
   } catch { /* leave null */ }
   return { data, raw: result.content, result };
+}
+
+
+export type AiDiagnostics = {
+  chain: string[];
+  primaryProvider: string | null;
+  primaryModel: string | null;
+  gatewayKeyConfigured: boolean;
+  connection: { ok: boolean; latencyMs: number | null; error: string | null };
+  last24h: { success: number; error: number; lastError: string | null; lastErrorAt: string | null };
+  checkedAt: string;
+};
+
+/** Admin diagnostics: routing, configured model and a live 1-message ping. Never returns secret values. */
+export async function diagnoseAi(): Promise<AiDiagnostics> {
+  invalidateProviderChainCache();
+  const chain = await getProviderChain();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const primary = chain[0] ?? null;
+  let primaryModel: string | null = null;
+  if (primary) {
+    const { data } = await supabaseAdmin.from("ai_providers").select("default_model").eq("code", primary).maybeSingle();
+    primaryModel = data?.default_model ?? PROVIDER_DEFAULTS[primary]?.model ?? null;
+  }
+  const connection: AiDiagnostics["connection"] = { ok: false, latencyMs: null, error: null };
+  if (!primary) {
+    connection.error = "No enabled provider is eligible to run";
+  } else {
+    const started = Date.now();
+    try {
+      await callProviderOnce(primary, { messages: [{ role: "user", content: "ping" }], operation: "admin_diagnostics", maxRetries: 0 }, started);
+      connection.ok = true;
+      connection.latencyMs = Date.now() - started;
+    } catch (e) {
+      connection.error = e instanceof AIGatewayError ? `${e.code}${e.status ? ` (${e.status})` : ""}` : "unexpected_error";
+    }
+  }
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const count = async (status: string) => {
+    const { count: c } = await supabaseAdmin.from("ai_gateway_logs").select("id", { count: "exact", head: true }).eq("status", status).gte("created_at", since);
+    return c ?? 0;
+  };
+  const { data: lastErr } = await supabaseAdmin.from("ai_gateway_logs").select("error_message,created_at").eq("status", "error").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return {
+    chain,
+    primaryProvider: primary,
+    primaryModel,
+    gatewayKeyConfigured: Boolean(process.env.LOVABLE_API_KEY),
+    connection,
+    last24h: {
+      success: await count("success"),
+      error: await count("error"),
+      lastError: lastErr?.error_message ? String(lastErr.error_message).replace(/(sk|key|bearer)[-_ ]?[A-Za-z0-9_\-]{8,}/gi, "[redacted]").slice(0, 200) : null,
+      lastErrorAt: lastErr?.created_at ?? null,
+    },
+    checkedAt: new Date().toISOString(),
+  };
 }

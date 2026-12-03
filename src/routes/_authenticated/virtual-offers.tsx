@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useState } from "react";
 import { Briefcase, CheckCircle2, Calendar, DollarSign, FileSignature, Handshake, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,7 +65,7 @@ function VirtualOffersPage() {
   }
   async function handleDecline(id: string) {
     const { error } = await supabase.from("virtual_offers").update({ status: "declined" }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toastAiError(error, lang);
     toast.success(ar ? "تم الرفض" : "Declined");
     load();
   }
@@ -136,7 +137,7 @@ function NegotiatePanel({ offerId, ar, onDone }: { offerId: string; ar: boolean;
   async function pick(k: typeof options[number]["key"]) {
     setBusy(k);
     try { await negotiate({ data: { offerId, strategy: k, language: ar ? "ar" : "en" } }); onDone(); }
-    catch (e) { toast.error((e as Error).message); }
+    catch (e) { toastAiError(e, ar ? "ar" : "en"); }
     finally { setBusy(null); }
   }
   return (

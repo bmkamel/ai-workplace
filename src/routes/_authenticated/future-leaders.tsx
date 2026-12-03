@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -50,7 +51,7 @@ function HubPage() {
       toast.success(ar ? "تم الانضمام للشركة!" : "Joined the company!");
       navigate({ to: "/future-leaders/$companyId", params: { companyId: r.companyId } });
     } catch (e) {
-      toast.error((e as Error).message);
+      toastAiError(e, lang, () => handleAccept());
     }
   }
 

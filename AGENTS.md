@@ -31,3 +31,4 @@
 - The admin standards screen reads standards_registry through the authenticated admin-only listStandards function; registry statuses never toggle legacy accounting rule configuration, keeping reference data separate from validation behavior.
 - Standards registry error and not-found views share an imported component outside the route module so automatic route splitting cannot remove a shared local binding.
 - The `lovable` row in ai_providers routes aiChat through the Lovable AI Gateway SDK (workspace credits) with only allowlisted models (`LOVABLE_PROVIDER_MODELS`), so admin settings drive the default chain without third-party keys.
+- AI feature failures on screens use `toastAiError` (`src/lib/ai-errors.ts`) for friendly bilingual messages and a Retry action only when retrying can help; AI usage analytics aggregate the server-side ai_gateway_logs (`src/lib/ai-analytics.ts`), the single trusted record of success, failure and latency.

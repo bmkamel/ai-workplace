@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, FileText, Plus, Trash2, Eye, Palette, FilePlus2, Cloud, CloudOff, Sparkles, Loader2, Wand2, Languages, Target, BarChart3, CheckCircle2, PartyPopper, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -529,7 +530,7 @@ function CVBuilderPage() {
       update("summary", res.text);
       toast.success(s.summaryDone);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.summaryErr);
+      toastAiError(e, lang, () => assistSummary());
     } finally { setAiBusy(null); }
   }
 
@@ -547,7 +548,7 @@ function CVBuilderPage() {
       setExp(exp.id, { desc: res.text });
       toast.success(s.expDone);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.expErr);
+      toastAiError(e, lang);
     } finally { setAiBusy(null); }
   }
 
@@ -561,7 +562,7 @@ function CVBuilderPage() {
       update("skills", res.text);
       toast.success(s.skillsSuggested);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      toastAiError(e, lang, () => suggestSkills());
     } finally { setAiBusy(null); }
   }
 
@@ -589,7 +590,7 @@ function CVBuilderPage() {
       await Promise.all(tasks);
       toast.success(s.translateDone);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      toastAiError(e, lang, () => translateCv());
     } finally { setAiBusy(null); }
   }
 
@@ -616,7 +617,7 @@ function CVBuilderPage() {
         setAtsResult(parsed);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      toastAiError(e, lang, () => runAtsScore());
       setAtsOpen(false);
     } finally { setAiBusy(null); }
   }
@@ -648,7 +649,7 @@ function CVBuilderPage() {
         setJobResult(parsed);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : s.aiGenericErr);
+      toastAiError(e, lang, () => runJobMatch());
     } finally { setAiBusy(null); }
   }
 

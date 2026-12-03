@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toastAiError } from "@/lib/ai-errors";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { Briefcase, Building2, MapPin, Sparkles, ArrowLeft, ArrowRight, Loader2, CheckCircle2, Clock, GraduationCap } from "lucide-react";
@@ -228,7 +229,7 @@ function VirtualJobsPage() {
                       const res = await callStart({ data: { virtualCompanyId: c.id, jobLevelId: level.id, language: ar ? "ar" : "en" } });
                       navigate({ to: "/interview/$id", params: { id: res.interviewId } });
                     } catch (e) {
-                      toast.error((e as Error).message);
+                      toastAiError(e, lang);
                       setStarting(null);
                     }
                   }}

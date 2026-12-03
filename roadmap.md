@@ -73,3 +73,6 @@
 - [x] Owner approved and applied db/proposed/0015_standards_registry_refresh.sql to the live database 2026-10-21 (data-only, idempotent). Verified live: 97 rows (IFRS 40 active/2 not_yet_effective/1 superseded, IPSAS 41 active/9 superseded, ISSB 2, IFRS-SMEs, IPSASB SRS1); corrected values confirmed (IPSAS 13/17 superseded, IPSAS 18 active, SRS1 effective 2028, IPSAS 49 published 2023-11-07).
 - [x] 2026-10-21 Owner approval cycle: PR #5 (AI provider independence) merged squash 0a06a9b3; PR #3 (studio docs) merged squash 97ef9f53 after branch update + green CI; PR #1 closed as redundant (its CI fixes already on main); PR #4 stayed closed (dead code). Zero open PRs. Publish requested for careersimulation.org (security scan: 0 critical, 0 warning; some scans stale — recommend fresh scan before broad sharing).
 - [x] Diagnose and fix platform AI not working
+- [x] Clear AI error messages with retry across AI screens
+- [x] Admin AI diagnostics panel (provider, model, connection; no secrets)
+- [x] AI feature usage analytics (success/failure/latency)
