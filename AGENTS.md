@@ -30,3 +30,4 @@
 - AI Dev Studio: proposals are untrusted and validated by `src/lib/dev-studio.ts`; repo access goes only through `src/lib/dev-studio-github.ts` (studio/* branches, safe paths, merge needs SHA-bound approval + green CI); deploy stays manual because the app has no publish API.
 - The admin standards screen reads standards_registry through the authenticated admin-only listStandards function; registry statuses never toggle legacy accounting rule configuration, keeping reference data separate from validation behavior.
 - Standards registry error and not-found views share an imported component outside the route module so automatic route splitting cannot remove a shared local binding.
+- The `lovable` row in ai_providers routes aiChat through the Lovable AI Gateway SDK (workspace credits) with only allowlisted models (`LOVABLE_PROVIDER_MODELS`), so admin settings drive the default chain without third-party keys.

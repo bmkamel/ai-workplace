@@ -283,7 +283,59 @@ async function resolveProviderConfig(providerCode: string): Promise<typeof PROVI
   };
 }
 
+/** Models the admin can select for the built-in "lovable" provider (Lovable AI Gateway, billed to workspace credits). */
+export const LOVABLE_PROVIDER_MODELS = ["google/gemini-3-flash-preview"] as const;
+export function isLovableProviderModel(model: string | null | undefined): model is (typeof LOVABLE_PROVIDER_MODELS)[number] {
+  return (LOVABLE_PROVIDER_MODELS as readonly string[]).includes(model ?? "");
+}
+
+async function callLovableProvider(opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row } = await supabaseAdmin.from("ai_providers").select("status,default_model").eq("code", "lovable").maybeSingle();
+  if (!row || row.status !== "available") {
+    throw new AIGatewayError({ code: "unknown_provider", message: "AI provider is not enabled", provider: "lovable" });
+  }
+  const model = opts.model ?? row.default_model;
+  if (!isLovableProviderModel(model)) {
+    throw new AIGatewayError({ code: "unknown_provider", message: `Model ${model ?? "(none)"} is not supported by the lovable provider`, provider: "lovable" });
+  }
+  const { streamChatCompletion, GatewayError } = await import("@lovable.dev/ai-gateway");
+  let content = "";
+  let usage: AIUsage | undefined;
+  try {
+    const stream = await streamChatCompletion({
+      model,
+      messages: opts.messages,
+      temperature: opts.temperature ?? 0.7,
+      ...(opts.jsonMode ? { response_format: { type: "json_object" as const } } : {}),
+      stream_options: { include_usage: true },
+    });
+    for await (const chunk of stream) {
+      content += chunk.choices?.[0]?.delta?.content ?? "";
+      if (chunk.usage) usage = { promptTokens: chunk.usage.prompt_tokens, completionTokens: chunk.usage.completion_tokens, totalTokens: chunk.usage.total_tokens };
+    }
+  } catch (e) {
+    const status = e instanceof GatewayError ? e.httpStatus : undefined;
+    throw new AIGatewayError({
+      code: status === 429 ? "rate_limited" : status === 402 ? "payment_required" : "upstream_error",
+      message: `Lovable AI Gateway: ${(e as Error).message}`.slice(0, 300),
+      provider: "lovable",
+      status,
+      retryable: false,
+    });
+  }
+  const latencyMs = Date.now() - startedAt;
+  void logUsage({
+    user_id: opts.userId, agent_code: opts.agentCode, provider: "lovable",
+    model, operation: opts.operation, latency_ms: latencyMs, usage,
+    status: "success", metadata: { ...(opts.metadata ?? {}) },
+    cost_credits: estimateCostCredits(opts.costPerCallCredits),
+  });
+  return { content, provider: "lovable", model, attempts: 1, usage, latencyMs };
+}
+
 async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
+  if (providerCode === "lovable") return callLovableProvider(opts, startedAt);
   const cfg = await resolveProviderConfig(providerCode);
   const model = opts.model ?? cfg.model;
   const paidOverride = process.env.AI_ALLOW_PAID_PROVIDERS === "true";
@@ -448,6 +500,8 @@ async function getProviderChain(): Promise<string[]> {
     const chain = (data ?? []).filter((row: { code: string; default_model: string | null; config: unknown }) => {
       const model = row.default_model || PROVIDER_DEFAULTS[row.code]?.model;
       if (row.code === "openrouter" && model === "openrouter/free") return true;
+      // Built-in Lovable AI Gateway: enabled by the admin's status, uses workspace credits (no third-party key).
+      if (row.code === "lovable") return isLovableProviderModel(model);
       const config = (row.config ?? {}) as Record<string, unknown>;
       const verifiedFree = config.protocol === "openai-compatible" && config.cost_policy === "free-only" &&
         Array.isArray(config.free_models) && config.free_models.includes(model);
