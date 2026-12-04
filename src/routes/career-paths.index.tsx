@@ -8,18 +8,18 @@ import { careerPaths } from "@/data/career-paths";
 export const Route = createFileRoute("/career-paths/")({
   head: () => ({
     meta: [
-      { title: "المسارات المهنية — BMK" },
+      { title: "مسارات مهنية في المحاسبة والمالية: من محاسب إلى CFO | BMK" },
       {
         name: "description",
         content:
-          "أكثر من 18 مساراً مهنياً في المحاسبة والمالية: من محاسب مبتدئ إلى مدير مالي تنفيذي CFO.",
+          "اختر من أكثر من 18 مسارًا مهنيًا في المحاسبة والمالية والتدقيق والضرائب، وتدرّج بمهام عملية من محاسب مبتدئ حتى مدير مالي CFO.",
       },
-      { property: "og:title", content: "المسارات المهنية في BMK" },
+      { property: "og:title", content: "مسارات مهنية في المحاسبة والمالية: من محاسب إلى CFO | BMK" },
       {
         property: "og:description",
         content: "اختر مسارك المهني وامضِ خطوة بخطوة حتى الاحتراف.",
       },
-      { property: "og:url", content: "/career-paths" },
+      { property: "og:url", content: "https://careersimulation.org/career-paths" },
     ],
     links: [{ rel: "canonical", href: "https://careersimulation.org/career-paths" }],
   }),

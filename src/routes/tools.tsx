@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 
-const T = "Free Accounting Calculators — Depreciation, VAT & Loans | BMK";
-const D = "Free bilingual accounting tools: straight-line and declining-balance depreciation schedules, VAT add/extract calculator and loan payment calculator. No sign-up required.";
+const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
+const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/tools")({
       { property: "og:title", content: T },
       { property: "og:description", content: D },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://careersimulation.org/tools" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://careersimulation.org/tools" }],

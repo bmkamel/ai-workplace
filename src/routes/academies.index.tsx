@@ -10,12 +10,12 @@ import { useSiteContent } from "@/hooks/use-site-content";
 export const Route = createFileRoute("/academies/")({
   head: () => ({
     meta: [
-      { title: "أكاديميتا IFRS و IPSAS — BMK" },
+      { title: "أكاديمية IFRS وIPSAS بالعربي: شرح المعايير الدولية | BMK" },
       {
         name: "description",
-        content: "شرح تفاعلي وتطبيقي لمعايير IFRS و IPSAS مع أمثلة واقعية واختبارات.",
+        content: "تعلّم معايير IFRS وIPSAS بالعربية بشرح مبسّط وأمثلة قيود عملية واختبارات تفاعلية، تشمل IFRS 18 والمعايير الجديدة.",
       },
-      { property: "og:title", content: "أكاديمية المعايير الدولية" },
+      { property: "og:title", content: "أكاديمية IFRS وIPSAS بالعربي: شرح المعايير الدولية | BMK" },
       {
         property: "og:description",
         content: "IFRS و IPSAS بشرح مبسّط وتطبيقي داخل بيئة المحاكاة.",

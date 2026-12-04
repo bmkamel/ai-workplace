@@ -41,14 +41,16 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "BMK — Live your career before your first job" },
+      { title: "BMK | محاكاة مهنية للمحاسبين ببرامج SAP وOracle وOdoo" },
       {
         name: "description",
         content:
-          "AI-powered enterprise career simulation: join virtual companies, work on real projects, and gain hands-on experience before entering the job market.",
+          "تدرّب كمحاسب داخل شركات افتراضية: قيود يومية وفواتير على SAP وOracle وOdoo وNetSuite، تقييم بالذكاء الاصطناعي وشهادة موثّقة لخريجي مصر والسعودية والإمارات.",
       },
-      { property: "og:title", content: "BMK — Live your career before your first job" },
-      { property: "og:description", content: "AI-driven virtual companies for real professional training." },
+      { property: "og:title", content: "BMK | محاكاة مهنية للمحاسبين ببرامج SAP وOracle وOdoo" },
+      { property: "og:description", content: "عِش يوم عمل محاسبي حقيقي على برامج ERP قبل أول وظيفة، مع تقييم ذكي وشهادة قابلة للتحقق." },
+      { property: "og:locale", content: "ar_AR" },
+      { property: "og:locale:alternate", content: "en_US" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

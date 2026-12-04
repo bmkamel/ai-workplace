@@ -14,18 +14,18 @@ import { PageHeader, Section, SectionHeading, BulletList } from "@/components/si
 export const Route = createFileRoute("/simulation")({
   head: () => ({
     meta: [
-      { title: "بيئات المحاكاة العملية — BMK" },
+      { title: "محاكي SAP وOracle وOdoo وExcel للمحاسبين | BMK" },
       {
         name: "description",
         content:
-          "تدرّب داخل شركات افتراضية وأنظمة محاسبية، Excel و Power BI، الضرائب، التدقيق، ومقابلات بالذكاء الاصطناعي.",
+          "تدريب عملي على برامج المحاسبة SAP وOracle وNetSuite وOdoo وDynamics وWorkday، مع Excel وPower BI والضريبة والتدقيق ومقابلات عمل بالذكاء الاصطناعي.",
       },
-      { property: "og:title", content: "بيئات المحاكاة في BMK" },
+      { property: "og:title", content: "محاكي SAP وOracle وOdoo وExcel للمحاسبين | BMK" },
       {
         property: "og:description",
-        content: "محاكاة واقعية لجميع العمليات المحاسبية والمالية.",
+        content: "نفّذ قيودًا وفواتير وأوامر شراء على أنظمة ERP حقيقية ببيانات شركات من الشرق الأوسط.",
       },
-      { property: "og:url", content: "/simulation" },
+      { property: "og:url", content: "https://careersimulation.org/simulation" },
     ],
     links: [{ rel: "canonical", href: "https://careersimulation.org/simulation" }],
   }),
