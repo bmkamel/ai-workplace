@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getActiveWorkspace } from "@/lib/active-workspace";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Monitor, Calendar, Users, ClipboardCheck, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 
@@ -14,27 +15,42 @@ function OfficeLanding() {
   const ar = lang === "ar";
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const Arrow = ar ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
+    let cancelled = false;
+    setChecking(true);
+    setLoadError(false);
     (async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) { setChecking(false); return; }
-      const { data } = await supabase
-        .from("workspace_sessions")
-        .select("id")
-        .eq("user_id", u.user.id)
-        .eq("status", "active")
-        .order("started_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (data?.id) {
-        navigate({ to: "/workspace/$id", params: { id: data.id }, replace: true });
+      const { data: u, error } = await supabase.auth.getUser();
+      if (error || !u.user) throw new Error("Could not identify user");
+      const sessionId = await getActiveWorkspace(u.user.id);
+      if (cancelled) return;
+      if (sessionId) {
+        await navigate({ to: "/workspace/$id", params: { id: sessionId }, replace: true });
         return;
       }
       setChecking(false);
-    })();
-  }, [navigate]);
+    })().catch(() => {
+      if (cancelled) return;
+      setLoadError(true);
+      setChecking(false);
+    });
+    return () => { cancelled = true; };
+  }, [attempt, navigate]);
+
+  if (loadError) {
+    return (
+      <div role="alert" className="mx-auto max-w-4xl px-4 py-12">
+        <p>{ar ? "تعذر التحقق من جلسة المكتب الرقمي." : "Could not check your Digital Office session."}</p>
+        <button type="button" className="mt-2 text-gold underline" onClick={() => setAttempt((n) => n + 1)}>
+          {ar ? "إعادة المحاولة" : "Retry"}
+        </button>
+      </div>
+    );
+  }
 
   if (checking) {
     return (
@@ -48,7 +64,7 @@ function OfficeLanding() {
     ? {
         title: "المكتب الرقمي",
         subtitle: "يوم عمل افتراضي متكامل: جدول يومي، اجتماعات أسبوعية، تقييمات أداء، ومهام حقيقية داخل شركة افتراضية.",
-        cta: "ابدأ يوم عمل افتراضي",
+        cta: "عرض عروض العمل الافتراضية",
         featTitle: "ماذا يحدث داخل المكتب؟",
         f1: "جدول يومي مولّد بالذكاء الاصطناعي",
         f2: "اجتماعات أسبوعية مع ملخص وقرارات",
@@ -57,7 +73,7 @@ function OfficeLanding() {
     : {
         title: "Digital Office",
         subtitle: "A complete virtual workday: daily schedule, weekly meetings, performance reviews, and real tasks inside a virtual company.",
-        cta: "Start a virtual workday",
+        cta: "View virtual offers",
         featTitle: "What happens inside the office?",
         f1: "AI-generated daily schedule",
         f2: "Weekly meetings with summary & actions",

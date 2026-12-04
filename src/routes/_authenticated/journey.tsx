@@ -1,7 +1,5 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, useNavigate, Link, Outlet, useMatch } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   Sparkles,
   Trophy,
@@ -22,7 +20,8 @@ import {
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
-import { getJourneyProgress } from "@/lib/journey-progress.functions";
+import { JourneyInterviewAction } from "@/components/JourneyInterviewAction";
+import { useJourneyProgress } from "@/hooks/use-journey-progress";
 
 export const Route = createFileRoute("/_authenticated/journey")({
   head: () => ({ meta: [
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/journey")({
     { property: "og:description", content: "Follow your accounting career training milestones." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
-  component: JourneyPage,
+  component: JourneyRoute,
 });
 
 type Stage = {
@@ -79,14 +78,14 @@ const STAGES: Stage[] = [
   {
     key: "interview",
     icon: MessageSquare,
-    titleAr: "٣. قابلات الذكاء الاصطناعي",
+    titleAr: "٣. مقابلات الذكاء الاصطناعي",
     titleEn: "3. AI Interviews",
     goalAr: "مقابلة مع مديري توظيف افتراضيين بالنص أو الصوت أو الكاميرا",
     goalEn: "Interview with virtual hiring managers via text, voice, or camera",
     whyAr: "تتدرب على أسئلة حقيقية مطابقة لمستوى الوظيفة",
     whyEn: "Practice with real questions calibrated to the role level",
     rewardPts: 150,
-    cta: { to: "/virtual-jobs", ar: "ابدأ المقابلة", en: "Start interview" },
+    cta: { to: "/virtual-jobs", ar: "اختر وظيفة افتراضية", en: "Choose a virtual job" },
     color: "from-emerald-400 to-teal-600",
   },
   {
@@ -143,41 +142,18 @@ const STAGES: Stage[] = [
   },
 ];
 
+function JourneyRoute() {
+  const stageMatch = useMatch({ from: "/_authenticated/journey/$stage", shouldThrow: false });
+  return stageMatch ? <Outlet /> : <JourneyPage />;
+}
+
 function JourneyPage() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const navigate = useNavigate();
   const [active, setActive] = useState(0);
-  const [seen, setSeen] = useState<Record<string, boolean>>({});
 
-  const fetchProgress = useServerFn(getJourneyProgress);
-  const { data: liveProgress, isPending, isError, refetch } = useQuery({
-    queryKey: ["journey-progress"],
-    queryFn: () => fetchProgress(),
-    refetchOnWindowFocus: true,
-    staleTime: 30_000,
-  });
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem("bmk.journey.seen");
-      if (raw) setSeen(JSON.parse(raw));
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    const key = STAGES[active].key;
-    const next = { ...seen, [key]: true };
-    setSeen(next);
-    try {
-      window.localStorage.setItem("bmk.journey.seen", JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  const { data: liveProgress, isPending, isError, refetch } = useJourneyProgress();
 
   // Only persisted milestones count; viewing the tour does not earn progress or XP.
   const completed = liveProgress ?? {};
@@ -227,7 +203,7 @@ function JourneyPage() {
         <div className="flex items-center justify-between mb-2 text-sm">
           <div className="flex items-center gap-2 text-cream">
             <Zap className="w-4 h-4 text-gold" />
-            <span className="font-medium">{ar ? "مراحل منجزة فعليًا" : "Completed milestones"}</span>
+            <span className="font-medium">{ar ? "محطات مهنية مسجّلة" : "Recorded career milestones"}</span>
           </div>
           <div className="flex items-center gap-3 text-cream/80">
             <span className="inline-flex items-center gap-1">
@@ -244,6 +220,11 @@ function JourneyPage() {
         </div>
       </div>
 
+      <p className="mb-4 text-sm text-muted-foreground">
+        {ar
+          ? "تستند المحطات المهنية إلى سجلات المنصة، مثل المقابلات والشهادات الصادرة. تُتابع قائمة مهام كل مرحلة على حدة."
+          : "Career milestones reflect platform records such as interviews and issued certificates. Each stage has a separate task checklist."}
+      </p>
       <div className="grid lg:grid-cols-[280px_1fr] gap-6">
         {/* Stage list */}
         <aside className="space-y-2">
@@ -276,7 +257,7 @@ function JourneyPage() {
                     {isDone && (
                       <span className="ms-1 inline-flex items-center gap-0.5 text-emerald-400">
                         · <CheckCheck className="w-3 h-3" />
-                        {ar ? "مكتمل فعلياً" : "Done"}
+                        {ar ? "محطة مسجّلة" : "Milestone recorded"}
                       </span>
                     )}
                   </div>
@@ -351,12 +332,14 @@ function JourneyPage() {
                   {ar ? "مهام المرحلة" : "Stage quests"}
                 </Link>
               </Button>
+              {stage.key === "interview" ? <JourneyInterviewAction /> : (
               <Button asChild size="sm" className="bg-gold text-navy hover:bg-gold/90">
                 <Link to={stage.cta.to as never}>
                   <PlayCircle className="w-4 h-4" />
                   {ar ? stage.cta.ar : stage.cta.en}
                 </Link>
               </Button>
+              )}
             </div>
           </div>
 

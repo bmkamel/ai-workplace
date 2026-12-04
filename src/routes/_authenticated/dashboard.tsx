@@ -10,6 +10,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
+import { getActiveWorkspace } from "@/lib/active-workspace";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
@@ -45,6 +46,7 @@ function Dashboard() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null | undefined>(undefined);
   const [points, setPoints] = useState<number>(0);
   const rpcAdmin = useIsRealAdmin();
   const isAdmin = rpcAdmin || roles.includes("admin");
@@ -64,9 +66,12 @@ function Dashboard() {
         startJourney: "ابدأ رحلتك المهنية",
         startJourneyText: "أكمل الإعداد الأولي للحصول على بيئة عمل افتراضية مخصّصة وعروض وظائف افتراضية مناسبة لمستواك.",
         startCta: "ابدأ الإعداد الأولي",
-        readyTitle: "بيئة العمل الافتراضية جاهزة",
-        readyText: "استعرض الوظائف الافتراضية المتاحة لك وابدأ مقابلة العمل الافتراضية.",
-        jobs: "الوظائف الافتراضية",
+        officeTitle: "المكتب الرقمي",
+        activeOffice: "لديك جلسة عمل افتراضية نشطة.",
+        inactiveOffice: "اقبل عرضًا افتراضيًا لبدء أول يوم عمل.",
+        resumeOffice: "استأنف جلسة العمل",
+        offers: "عرض عروض العمل الافتراضية",
+        openOffice: "افتح المكتب الرقمي",
         points: "النقاط",
         paths: "المسارات المهنية",
         sim: "بيئات المحاكاة",
@@ -84,9 +89,12 @@ function Dashboard() {
         startJourney: "Start your professional journey",
         startJourneyText: "Complete onboarding to get a customized virtual workplace and matching virtual job offers.",
         startCta: "Start onboarding",
-        readyTitle: "Your virtual workplace is ready",
-        readyText: "Browse the virtual jobs available to you and start the AI interview.",
-        jobs: "Virtual jobs",
+        officeTitle: "Digital Office",
+        activeOffice: "You have an active virtual work session.",
+        inactiveOffice: "Accept a virtual offer to start your first workday.",
+        resumeOffice: "Resume work session",
+        offers: "View virtual offers",
+        openOffice: "Open Digital Office",
         points: "Points",
         paths: "Career paths",
         sim: "Simulations",
@@ -101,12 +109,14 @@ function Dashboard() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const [{ data: p }, { data: r }, { data: ob }, { data: pts }] = await Promise.all([
+      const [{ data: p }, { data: r }, { data: ob }, { data: pts }, workspaceId] = await Promise.all([
         supabase.from("profiles").select("full_name,email,avatar_url,professional_title,country").eq("id", u.user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", u.user.id),
         supabase.from("user_onboarding").select("completed").eq("user_id", u.user.id).maybeSingle(),
         supabase.from("points_ledger").select("delta").eq("user_id", u.user.id),
+        getActiveWorkspace(u.user.id).catch(() => undefined),
       ]);
+      setActiveWorkspaceId(workspaceId);
       setProfile(p as Profile);
       setRoles((r ?? []).map((x: { role: string }) => x.role));
       setOnboardingDone(!!ob?.completed);
@@ -191,15 +201,25 @@ function Dashboard() {
         <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
           <div className="flex items-center gap-2 text-gold mb-2">
             <Briefcase className="h-5 w-5" />
-            <h2 className="font-display text-xl text-cream">{t.readyTitle}</h2>
+            <h2 className="font-display text-xl text-cream">{t.officeTitle}</h2>
           </div>
-          <p className="text-cream/75 text-sm leading-relaxed mb-4 max-w-2xl">{t.readyText}</p>
-          <Link
-            to="/virtual-jobs"
-            className="inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
-          >
-            {t.jobs} <Arrow className="h-4 w-4" />
-          </Link>
+          <div className="text-cream/75 text-sm space-y-2">
+            {activeWorkspaceId ? (
+              <>
+                <p>{t.activeOffice}</p>
+                <Link className="text-gold underline" to="/workspace/$id" params={{ id: activeWorkspaceId }}>
+                  {t.resumeOffice} <Arrow className="inline h-4 w-4" />
+                </Link>
+              </>
+            ) : activeWorkspaceId === null ? (
+              <>
+                <p>{t.inactiveOffice}</p>
+                <Link className="text-gold underline" to="/virtual-offers">{t.offers}</Link>
+              </>
+            ) : (
+              <Link className="text-gold underline" to="/office">{t.openOffice}</Link>
+            )}
+          </div>
         </div>
       )}
 

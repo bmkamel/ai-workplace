@@ -94,12 +94,15 @@ export function JourneyProgressPanel() {
           </div>
           <div>
             <h3 className="font-display text-lg text-cream">
-              {ar ? "تقدّم رحلتك المهنية" : "Your career journey progress"}
+              {ar ? "قائمة مهام الرحلة المهنية" : "Career journey task checklist"}
             </h3>
             <p className="text-xs text-cream/60">
               {ar
                 ? `أنجزت ${totalDone} من ${totalTasks} مهمة عبر ${JOURNEY_QUESTS.length} مراحل`
                 : `${totalDone} of ${totalTasks} tasks done across ${JOURNEY_QUESTS.length} stages`}
+            </p>
+            <p className="text-xs text-cream/60">
+              {ar ? "تُعرض المحطات المهنية المسجّلة في صفحة الرحلة." : "Recorded career milestones are shown on the journey page."}
             </p>
           </div>
         </div>

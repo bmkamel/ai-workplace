@@ -10,7 +10,7 @@ export type JourneyStageKey =
   | "workspace"
   | "certificate";
 
-export type JourneyProgress = Record<JourneyStageKey, boolean>;
+export type JourneyProgress = Record<JourneyStageKey, boolean> & { activeInterviewId: string | null };
 
 export const getJourneyProgress = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -28,7 +28,9 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
         supabase
           .from("interviews")
           .select("id,status,completed_at,training_plan")
-          .eq("user_id", userId),
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false }),
         supabase
           .from("employment_contracts")
           .select("id,status,signed_at,training_path")
@@ -60,6 +62,7 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
     );
 
     return {
+      activeInterviewId: ivRows.find((row) => row.status === "in_progress")?.id ?? null,
       discover:
         (cv.data?.length ?? 0) > 0 || onboarding.data?.completed === true,
       jobs: ivRows.length > 0 || offRows.length > 0,

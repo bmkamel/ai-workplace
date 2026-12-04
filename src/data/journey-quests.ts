@@ -41,7 +41,7 @@ export const JOURNEY_QUESTS: QuestStage[] = [
   },
   {
     key: "interview",
-    titleAr: "قابلات الذكاء الاصطناعي",
+    titleAr: "مقابلات الذكاء الاصطناعي",
     titleEn: "AI Interviews",
     bonusXp: 80,
     tasks: [

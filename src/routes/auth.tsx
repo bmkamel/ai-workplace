@@ -10,7 +10,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
   mode: z.enum(["signin", "signup"]).optional(),
-  redirect: z.string().startsWith("/").max(200).optional(),
+  redirect: z.string().max(200).regex(/^\/(?!\/)[^\\\x00-\x1f\x7f]*$/).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/auth")({
