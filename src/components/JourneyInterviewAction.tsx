@@ -1,19 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/i18n/LanguageProvider";
-import { getJourneyProgress } from "@/lib/journey-progress.functions";
+import { useJourneyProgress } from "@/hooks/use-journey-progress";
 
 export function JourneyInterviewAction() {
   const { lang } = useLang();
   const ar = lang === "ar";
-  const fetchProgress = useServerFn(getJourneyProgress);
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["journey-progress"],
-    queryFn: () => fetchProgress(),
-    staleTime: 30_000,
-  });
+  const { data, isPending, isError, refetch } = useJourneyProgress();
 
   if (isPending) {
     return <p role="status">{ar ? "جارٍ التحقق من المقابلة…" : "Checking for an interview…"}</p>;

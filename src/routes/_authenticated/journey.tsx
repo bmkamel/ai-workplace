@@ -1,7 +1,5 @@
 import { createFileRoute, useNavigate, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkles,
   Trophy,
@@ -23,7 +21,7 @@ import {
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
 import { JourneyInterviewAction } from "@/components/JourneyInterviewAction";
-import { getJourneyProgress } from "@/lib/journey-progress.functions";
+import { useJourneyProgress } from "@/hooks/use-journey-progress";
 
 export const Route = createFileRoute("/_authenticated/journey")({
   head: () => ({ meta: [
@@ -155,13 +153,7 @@ function JourneyPage() {
   const navigate = useNavigate();
   const [active, setActive] = useState(0);
 
-  const fetchProgress = useServerFn(getJourneyProgress);
-  const { data: liveProgress, isPending, isError, refetch } = useQuery({
-    queryKey: ["journey-progress"],
-    queryFn: () => fetchProgress(),
-    refetchOnWindowFocus: true,
-    staleTime: 30_000,
-  });
+  const { data: liveProgress, isPending, isError, refetch } = useJourneyProgress();
 
   // Only persisted milestones count; viewing the tour does not earn progress or XP.
   const completed = liveProgress ?? {};
