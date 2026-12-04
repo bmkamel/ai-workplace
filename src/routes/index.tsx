@@ -36,7 +36,6 @@ import heroMarketing from "@/assets/hero-marketing.mp4.asset.json";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PlatformExplainer } from "@/components/explainer/PlatformExplainer";
 import { MiniAssessment } from "@/components/home/MiniAssessment";
-import { SocialProof } from "@/components/home/SocialProof";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -200,7 +199,6 @@ function HomePage() {
       <MiniAssessment />
       <VirtualDay t={t} Arrow={Arrow} />
       <EnterpriseSoftware t={t} />
-      <SocialProof />
       <FinalCta t={t} Arrow={Arrow} />
       {videoOpen && <ExplainerModal title={t.videoTitle} closeLabel={t.close} onClose={() => setVideoOpen(false)} />}
     </div>
