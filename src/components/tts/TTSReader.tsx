@@ -76,7 +76,8 @@ export function TTSReader({ text, language, variant = "icon", label, className =
         >
           <Icon className={`h-3.5 w-3.5 ${state === "loading" ? "animate-spin" : ""}`} />
           {label ?? (isAr ? "استمع" : "Listen")}
-          {state !== "idle" && state !== "loading" && (
+        </button>
+        {state !== "idle" && state !== "loading" && (
             <button
               type="button"
               onClick={(e) => {
@@ -89,7 +90,6 @@ export function TTSReader({ text, language, variant = "icon", label, className =
               <Square className="h-3 w-3" />
             </button>
           )}
-        </button>
       </span>
     );
   }
