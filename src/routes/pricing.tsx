@@ -70,11 +70,24 @@ function PricingPage() {
   const paypalCheckout = useServerFn(startPaypalSubscription);
   const [paypal, setPaypal] = useState<Awaited<ReturnType<typeof getPaypalStatus>> | null>(null);
   const [accepted, setAccepted] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [loadState, setLoadState] = useState<"loading" | "loaded" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    void Promise.all([list({}), status()]).then(([p, s]) => { setPlans(p as Plan[]); setPaypal(s); setLoadError(false); }).catch(() => setLoadError(true));
-  }, [list, status]);
+    let current = true;
+    setLoadState("loading");
+    void Promise.all([list({}), status()])
+      .then(([nextPlans, nextStatus]) => {
+        if (!current) return;
+        setPlans(nextPlans as Plan[]);
+        setPaypal(nextStatus);
+        setLoadState("loaded");
+      })
+      .catch(() => {
+        if (current) setLoadState("error");
+      });
+    return () => { current = false; };
+  }, [attempt, list, status]);
 
   useEffect(() => { setAccepted(false); }, [billing]);
 
@@ -181,11 +194,24 @@ function PricingPage() {
           })}
         </div>
 
-        {loadError && <p role="alert" className="py-6 text-center">{ar ? "تعذر تحميل الأسعار؛ أعد تحميل الصفحة." : "Prices could not load; reload this page."}</p>}
-        {plans.length === 0 && !loadError && (
-          <div className="text-center text-cream/60 py-16">
-            <Loader2 className="h-6 w-6 animate-spin inline" />
+        {loadState === "error" && (
+          <div className="py-6 text-center">
+            <p role="alert">{ar ? "تعذر تحميل الأسعار." : "Prices could not load."}</p>
+            <Button className="mt-3" variant="outline" onClick={() => setAttempt((value) => value + 1)}>
+              {ar ? "إعادة المحاولة" : "Retry"}
+            </Button>
           </div>
+        )}
+        {loadState === "loading" && (
+          <div role="status" className="text-center text-cream/60 py-16">
+            <Loader2 className="h-6 w-6 animate-spin inline" aria-hidden="true" />
+            <p className="mt-2">{ar ? "جارٍ تحميل خطط الاشتراك…" : "Loading subscription plans…"}</p>
+          </div>
+        )}
+        {loadState === "loaded" && plans.length === 0 && (
+          <p role="status" className="py-6 text-center">
+            {ar ? "لا توجد خطط اشتراك معروضة حاليًا." : "No subscription plans are listed right now."}
+          </p>
         )}
         <section aria-labelledby="free-vs-paid" className="mt-10 card-elevated p-6 text-foreground">
           <h2 id="free-vs-paid" className="text-xl font-bold mb-3">{ar ? "ماذا تحصل مجانًا؟ ومتى تحتاج الترقية؟" : "What is free, and when should you upgrade?"}</h2>
@@ -201,14 +227,18 @@ function PricingPage() {
         </section>
         <section className="mt-8 space-y-4 border-t border-border pt-6 text-foreground">
           <h2 className="text-xl font-bold">{ar ? "شروط اشتراك PayPal" : "PayPal subscription terms"}</h2>
-          <p role="status">{!paypal?.ready ? (ar ? "الدفع عبر PayPal غير مفعّل حاليًا. الخطة المجانية والتواصل مع المؤسسات متاحان." : "PayPal payment is currently disabled. Free access and enterprise enquiries remain available.") : paypal.environment === "sandbox" ? (ar ? "بيئة تجريبية: لا تُمنح صلاحيات مدفوعة." : "Sandbox: no paid entitlements are granted.") : (ar ? "التفعيل بعد تحقق الخادم من دفع PayPal، وليس بمجرد الرجوع لهذه الصفحة." : "Activation follows server verification of PayPal payment, not merely returning to this page.")}</p>
+          <p role="status">{loadState === "loading"
+            ? (ar ? "جارٍ التحقق من حالة الدفع…" : "Checking payment availability…")
+            : loadState === "error"
+              ? (ar ? "تعذر التحقق من حالة الدفع." : "Could not verify payment availability.")
+              : !paypal?.ready ? (ar ? "الدفع عبر PayPal غير مفعّل حاليًا. الخطة المجانية والتواصل مع المؤسسات متاحان." : "PayPal payment is currently disabled. Free access and enterprise enquiries remain available.") : paypal.environment === "sandbox" ? (ar ? "بيئة تجريبية: لا تُمنح صلاحيات مدفوعة." : "Sandbox: no paid entitlements are granted.") : (ar ? "التفعيل بعد تحقق الخادم من دفع PayPal، وليس بمجرد الرجوع لهذه الصفحة." : "Activation follows server verification of PayPal payment, not merely returning to this page.")}</p>
           <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed">
             <li>{ar ? "يُفعّل الاشتراك فقط بعد تأكيد PayPal والتحقق من الدفع؛ العودة من PayPal لا تعني نجاح التفعيل." : "Subscription activates only after PayPal confirms and payment is verified; returning from PayPal does not prove activation."}</li>
             <li>{ar ? "تتجدد الخطة الشهرية تلقائيًا كل شهر والسنوية كل سنة بالسعر الموافق عليه، حتى إلغاء التجديد." : "Monthly plans renew automatically each month and annual plans each year at the agreed price until renewal is cancelled."}</li>
             <li>{ar ? "يمكن إلغاء التجديد من قسم اشتراكات PayPal الخاصة بي في هذه الصفحة، أو من PayPal ← الإعدادات ← المدفوعات ← المدفوعات التلقائية. يستمر الوصول حتى نهاية الفترة المدفوعة." : "Cancel renewal in My PayPal subscriptions below, or in PayPal → Settings → Payments → Automatic payments. Access remains until the paid period ends."}</li>
             <li>{ar ? "لا يُسترد المبلغ بعد تفعيل الاشتراك، مع استثناء الحقوق الإلزامية التي يقررها القانون وسياسات PayPal المعمول بها؛ هذا التنويه لا ينتقص من تلك الحقوق." : "No refunds after activation, except mandatory legal rights and applicable PayPal policies; this notice does not limit those rights."}</li>
           </ul>
-          <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} /><span>{ar ? "أوافق على التفعيل بعد التأكيد والتجديد التلقائي وطريقة الإلغاء وسياسة عدم الاسترداد باستثناء الحقوق الإلزامية." : "I agree to activation after confirmation, automatic renewal, cancellation terms and the no-refund policy except mandatory rights."}</span></label>
+          <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={accepted} disabled={loadState !== "loaded" || !paypal?.ready} onChange={(e) => setAccepted(e.target.checked)} /><span>{ar ? "أوافق على التفعيل بعد التأكيد والتجديد التلقائي وطريقة الإلغاء وسياسة عدم الاسترداد باستثناء الحقوق الإلزامية." : "I agree to activation after confirmation, automatic renewal, cancellation terms and the no-refund policy except mandatory rights."}</span></label>
           <Button asChild variant="outline"><a href="/contact?plan=pro">{ar ? "الاستفسار عن الاشتراك" : "Enquire about subscriptions"}</a></Button>
           {user && <PaypalSubscriptions />}
         </section>
