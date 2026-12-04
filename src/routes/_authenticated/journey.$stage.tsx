@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
+import { JourneyInterviewAction } from "@/components/JourneyInterviewAction";
 import { JOURNEY_QUESTS, getStage } from "@/data/journey-quests";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -224,6 +225,9 @@ function StageQuestPage() {
         </div>
       </header>
 
+      {stageKey === "interview" && (
+        <div className="mb-6"><JourneyInterviewAction /></div>
+      )}
       {/* Tasks */}
       <section className="space-y-3">
         {stage.tasks.map((task) => {
