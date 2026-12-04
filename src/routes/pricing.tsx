@@ -1,3 +1,4 @@
+import { PAID_SUBSCRIPTIONS_ENABLED } from "@/lib/subscription-launch";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -15,17 +16,20 @@ import { PAYPAL_TERMS_VERSION, PAYPAL_CURRENCIES } from "@/lib/paypal";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
-    meta: [
+    meta: PAID_SUBSCRIPTIONS_ENABLED ? [
       { title: "الأسعار — BMK Career Simulation" },
       { name: "description", content: "خطط اشتراك BMK للأفراد والمؤسسات: مجاني، احترافي، ومؤسسي." },
       { property: "og:title", content: "BMK — الأسعار" },
       { property: "og:description", content: "خطط اشتراك واضحة تدعم رحلتك من التعلم إلى الخبرة المهنية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+    ] : [
+      { title: "الاستخدام المجاني | BMK Career Simulation" },
+      { name: "description", content: "جرّب منصة المحاكاة المهنية مجانًا خلال الإطلاق الحالي." },
     ],
     links: [{ rel: "canonical", href: "https://careersimulation.org/pricing" }],
   }),
-  component: PricingPage,
+  component: PAID_SUBSCRIPTIONS_ENABLED ? PricingPage : FreeLaunchPage,
 });
 
 type Plan = {
@@ -56,6 +60,34 @@ const FEATURE_LABELS: Record<string, { ar: string; en: string }> = {
   sso: { ar: "تسجيل الدخول الموحّد (SSO)", en: "SSO / SAML" },
   dedicated_csm: { ar: "مدير نجاح مخصص", en: "Dedicated success manager" },
 };
+
+function FreeLaunchPage() {
+  const { lang } = useLang();
+  const { user } = useAuth();
+  const ar = lang === "ar";
+
+  return (
+    <>
+      <PageHeader
+        title={ar ? "المنصة مجانية خلال الإطلاق الحالي" : "Free access during launch"}
+        subtitle={ar
+          ? "تدرّب على المحاكاة المهنية دون اشتراك أو بطاقة دفع. سنعلن عن الاشتراكات المدفوعة عند اعتماد إطلاقها."
+          : "Practise career simulations without a subscription or payment card. We will announce paid plans when their launch is approved."}
+      />
+      <Section>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild><a href={user ? "/dashboard" : "/auth?mode=signup&redirect=/onboarding"}>
+            {user ? (ar ? "افتح لوحة المتدرب" : "Open learner dashboard") : (ar ? "أنشئ حسابًا مجانيًا" : "Create a free account")}
+          </a></Button>
+          <Button asChild variant="outline"><a href="/practice/bank-reconciliation">
+            {ar ? "جرّب تمرينًا مجانيًا" : "Try a free exercise"}
+          </a></Button>
+        </div>
+        {user && <PaypalSubscriptions />}
+      </Section>
+    </>
+  );
+}
 
 function PricingPage() {
   const { lang } = useLang();

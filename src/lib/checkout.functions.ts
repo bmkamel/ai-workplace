@@ -1,3 +1,4 @@
+import { PAID_SUBSCRIPTIONS_ENABLED } from "@/lib/subscription-launch";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -29,12 +30,16 @@ export const startCheckout = createServerFn({ method: "POST" })
       .single();
     if (error || !plan) throw new Error("Plan not found");
 
+    const amount = data.billing === "year" ? plan.price_year_cents : plan.price_month_cents;
+    if (!PAID_SUBSCRIPTIONS_ENABLED && (plan.code !== "free" || amount > 0)) {
+      throw new Error("Paid subscriptions are not available during the free launch.");
+    }
+
     // Enterprise = talk to sales, never charge on the checkout page.
     if (plan.code === "enterprise") {
       return { url: `${data.origin}/contact?plan=enterprise`, gateway: "contact" as const };
     }
 
-    const amount = data.billing === "year" ? plan.price_year_cents : plan.price_month_cents;
     if (amount <= 0) {
       // Free plan — grant every advertised feature as an entitlement.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
