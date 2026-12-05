@@ -1,3 +1,4 @@
+import { persistLanguage } from "./language-preference";
 import {
   createContext,
   useContext,
@@ -17,19 +18,22 @@ type Ctx = {
 
 const LanguageContext = createContext<Ctx | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Default to Arabic (matches SSR shell defaults).
-  const [lang, setLangState] = useState<Lang>("ar");
+export function LanguageProvider({ children, initialLanguage = null }: { children: ReactNode; initialLanguage?: Lang | null }) {
+  const [lang, setLangState] = useState<Lang>(initialLanguage ?? "ar");
 
-  // Hydrate from localStorage after mount.
+  // Migrate preferences saved before the language cookie was introduced.
   useEffect(() => {
+    if (initialLanguage) return;
     try {
       const stored = window.localStorage.getItem("accountech.lang") as Lang | null;
-      if (stored === "ar" || stored === "en") setLangState(stored);
+      if (stored === "ar" || stored === "en") {
+        setLangState(stored);
+        persistLanguage(stored);
+      }
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [initialLanguage]);
 
   // Sync <html lang> and dir.
   useEffect(() => {
@@ -41,6 +45,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLang = (l: Lang) => {
     setLangState(l);
     try {
+      persistLanguage(l);
       window.localStorage.setItem("accountech.lang", l);
     } catch {
       /* ignore */

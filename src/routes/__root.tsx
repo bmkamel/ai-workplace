@@ -1,3 +1,4 @@
+import { readInitialLanguage } from "@/i18n/language-preference";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -84,6 +85,7 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => ({ initialLanguage: readInitialLanguage() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -149,8 +151,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const initialLanguage = Route.useMatch({ shouldThrow: false })?.loaderData?.initialLanguage ?? "ar";
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={initialLanguage} dir={initialLanguage === "ar" ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>
@@ -164,6 +167,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { initialLanguage } = Route.useLoaderData();
   const router = useRouter();
 
   useEffect(() => {
@@ -199,7 +203,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
+      <LanguageProvider initialLanguage={initialLanguage}>
         <ThemeProvider>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
