@@ -102,7 +102,7 @@ export function JourneyProgressPanel() {
                 : `${totalDone} of ${totalTasks} tasks done across ${JOURNEY_QUESTS.length} stages`}
             </p>
             <p className="text-xs text-cream/60">
-              {ar ? "تُعرض المحطات المهنية المسجّلة في صفحة الرحلة." : "Recorded career milestones are shown on the journey page."}
+              {ar ? "سجلات صفحة الرحلة منفصلة عن مهام القائمة الثلاثين." : "Career records on the journey page are separate from these 30 checklist tasks."}
             </p>
           </div>
         </div>
