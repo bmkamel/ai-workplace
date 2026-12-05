@@ -203,7 +203,7 @@ function JourneyPage() {
         <div className="flex items-center justify-between mb-2 text-sm">
           <div className="flex items-center gap-2 text-cream">
             <Zap className="w-4 h-4 text-gold" />
-            <span className="font-medium">{ar ? "محطات مهنية مسجّلة" : "Recorded career milestones"}</span>
+            <span className="font-medium">{ar ? "سجلات مهنية موجودة" : "Career activity records"}</span>
           </div>
           <div className="flex items-center gap-3 text-cream/80">
             <span className="inline-flex items-center gap-1">
@@ -222,8 +222,8 @@ function JourneyPage() {
 
       <p className="mb-4 text-sm text-muted-foreground">
         {ar
-          ? "تستند المحطات المهنية إلى سجلات المنصة، مثل المقابلات والشهادات الصادرة. تُتابع قائمة مهام كل مرحلة على حدة."
-          : "Career milestones reflect platform records such as interviews and issued certificates. Each stage has a separate task checklist."}
+          ? "تعكس هذه المراحل سجلات مهنية موجودة، مثل المقابلات والشهادات. وهي منفصلة عن قائمة المهام الثلاثين أدناه."
+          : "These stages reflect existing career records such as interviews and certificates. They are independent of the 30-task checklist below."}
       </p>
       <div className="grid lg:grid-cols-[280px_1fr] gap-6">
         {/* Stage list */}
@@ -257,7 +257,7 @@ function JourneyPage() {
                     {isDone && (
                       <span className="ms-1 inline-flex items-center gap-0.5 text-emerald-400">
                         · <CheckCheck className="w-3 h-3" />
-                        {ar ? "محطة مسجّلة" : "Milestone recorded"}
+                        {ar ? "يوجد سجل مهني" : "Career record found"}
                       </span>
                     )}
                   </div>
