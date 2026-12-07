@@ -88,6 +88,7 @@ export const setProfilePublic = createServerFn({ method: "POST" })
   });
 
 export const REFERRAL_POINTS = 100;
+const MAX_REFERRALS_PER_30_DAYS = 5;
 
 /** Records a referral once per new user (accounts younger than 7 days) and rewards both sides. */
 export const claimReferral = createServerFn({ method: "POST" })
@@ -99,8 +100,16 @@ export const claimReferral = createServerFn({ method: "POST" })
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     const created = u?.user?.created_at ? new Date(u.user.created_at).getTime() : 0;
     if (!created || Date.now() - created > 7 * 864e5) return { ok: false, reason: "not_new" };
+    // Throwaway accounts must not mint points: require a confirmed email and cap rewards per referrer.
+    if (!u?.user?.email_confirmed_at) return { ok: false, reason: "unverified" };
     const { data: ref } = await supabaseAdmin.from("profiles").select("id").eq("id", data.referrerId).maybeSingle();
     if (!ref) return { ok: false, reason: "unknown" };
+    const { count: recent } = await supabaseAdmin
+      .from("referrals")
+      .select("referred_id", { count: "exact", head: true })
+      .eq("referrer_id", data.referrerId)
+      .gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
+    if ((recent ?? 0) >= MAX_REFERRALS_PER_30_DAYS) return { ok: false, reason: "limit" };
     const { error } = await supabaseAdmin.from("referrals").insert({ referrer_id: data.referrerId, referred_id: context.userId });
     if (error) return { ok: false, reason: "exists" };
     const { awardPoints } = await import("@/lib/points.server");

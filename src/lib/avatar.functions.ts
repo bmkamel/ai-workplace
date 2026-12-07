@@ -14,6 +14,15 @@ const STYLE_PROMPTS: Record<string, string> = {
   executive: "Executive corporate portrait, formal business suit, dark elegant background, dramatic studio lighting, confident expression",
 };
 
+
+/** Deletes the caller's previous avatar files so links to replaced photos stop working. */
+async function removeOldAvatars(userId: string, keepPath: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: files } = await supabaseAdmin.storage.from("avatars").list(userId, { limit: 100 });
+  const stale = (files ?? []).map((f) => `${userId}/${f.name}`).filter((p) => p !== keepPath);
+  if (stale.length) await supabaseAdmin.storage.from("avatars").remove(stale);
+}
+
 export const generateAvatar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => GenInput.parse(d))
@@ -65,6 +74,7 @@ export const generateAvatar = createServerFn({ method: "POST" })
       .eq("id", context.userId);
     if (updErr) throw new Error(`فشل حفظ الملف: ${updErr.message}`);
 
+    await removeOldAvatars(context.userId, path);
     return { avatar_url: signed.signedUrl, path };
   });
 
@@ -74,7 +84,7 @@ export const saveUploadedAvatar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => SaveInput.parse(d))
   .handler(async ({ data, context }) => {
-    if (!data.path.startsWith(`${context.userId}/`)) {
+    if (!data.path.startsWith(`${context.userId}/`) || data.path.includes("..") || data.path.split("/").length !== 2) {
       throw new Error("مسار غير صالح.");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -89,5 +99,6 @@ export const saveUploadedAvatar = createServerFn({ method: "POST" })
       .eq("id", context.userId);
     if (updErr) throw new Error(`فشل حفظ الملف: ${updErr.message}`);
 
+    await removeOldAvatars(context.userId, data.path);
     return { avatar_url: signed.signedUrl };
   });

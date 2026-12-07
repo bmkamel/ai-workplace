@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type ContentStatus = "draft" | "published" | "hidden" | "scheduled" | "archived";
@@ -86,10 +87,48 @@ export const listContent = createServerFn({ method: "GET" })
     return (data ?? []) as unknown as ContentItem[];
   });
 
+const ts = z.string().max(40).nullable();
+const txt = (n: number) => z.string().max(n).nullable();
+// Only editor-controlled fields; id, version, timestamps and freshness are system-managed and stripped.
+const SaveContentInput = z.object({
+  id: z.string().uuid().optional(),
+  patch: z
+    .object({
+      content_type: z.string().max(50),
+      slug: z.string().trim().min(1).max(200),
+      title_ar: z.string().max(500),
+      title_en: z.string().max(500),
+      summary_ar: txt(5000),
+      summary_en: txt(5000),
+      body_ar: txt(200000),
+      body_en: txt(200000),
+      status: z.enum(["draft", "published", "hidden", "scheduled", "archived"]),
+      is_visible: z.boolean(),
+      is_featured: z.boolean(),
+      show_in_nav: z.boolean(),
+      show_on_homepage: z.boolean(),
+      search_index: z.boolean(),
+      ar_enabled: z.boolean(),
+      en_enabled: z.boolean(),
+      publish_at: ts,
+      unpublish_at: ts,
+      display_order: z.number().int().min(-100000).max(100000),
+      route_path: txt(500),
+      seo_title_ar: txt(300),
+      seo_title_en: txt(300),
+      seo_description_ar: txt(1000),
+      seo_description_en: txt(1000),
+      og_image_url: txt(1000),
+      standard_code: txt(100),
+      source_url: txt(1000),
+    })
+    .partial(),
+});
+
 /** Admin: create or update an item, snapshotting the previous version. */
 export const saveContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id?: string; patch: Partial<ContentItem> }) => d)
+  .inputValidator((d: unknown) => SaveContentInput.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never);
     const { supabase, userId } = context;

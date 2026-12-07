@@ -20,6 +20,7 @@ export function ExternalJobsFeed() {
   const ar = lang === "ar";
   const search = useServerFn(searchExternalJobs);
 
+  const [signInRequired, setSignInRequired] = useState(false);
   const [query, setQuery] = useState("accountant");
   const [country, setCountry] = useState("ae");
   const [jobs, setJobs] = useState<ExternalJob[]>([]);
@@ -34,6 +35,7 @@ export function ExternalJobsFeed() {
       const res = await search({ data: { query: q, country: c } });
       setJobs(res.jobs);
       setConfigured(res.configured);
+      setSignInRequired(Boolean(res.signInRequired));
     } catch {
       setError(true);
     } finally {
@@ -45,6 +47,14 @@ export function ExternalJobsFeed() {
     void run(query, country);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (signInRequired) {
+    return (
+      <div className="card-elevated p-6 text-sm text-cream/70">
+        {ar ? "سجّل الدخول لعرض الوظائف الحقيقية." : "Sign in to see live job listings."}
+      </div>
+    );
+  }
 
   if (!configured) {
     return (

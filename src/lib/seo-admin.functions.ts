@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type KeywordRow = {
@@ -59,7 +60,26 @@ export const listKeywords = createServerFn({ method: "GET" })
 
 export const saveKeyword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id?: string; patch: Partial<KeywordRow> }) => d)
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid().optional(),
+        // Only editable keyword fields; anything else is stripped.
+        patch: z
+          .object({
+            keyword: z.string().trim().min(1).max(200),
+            language: z.string().max(10),
+            intent: z.string().max(50),
+            difficulty: z.number().int().min(0).max(100).nullable(),
+            priority: z.string().max(20),
+            target_page: z.string().max(500).nullable(),
+            status: z.string().max(30),
+            notes: z.string().max(2000).nullable(),
+          })
+          .partial(),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never);
     const { supabase } = context;
@@ -243,7 +263,23 @@ export const getAutomationSettings = createServerFn({ method: "GET" })
 
 export const updateAutomationSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: Partial<AutomationSettings>) => d)
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        weekly_content_review: z.boolean(),
+        standards_monitoring: z.boolean(),
+        low_risk_auto_updates: z.boolean(),
+        auto_publish_standards: z.boolean(),
+        auto_translation: z.boolean(),
+        seo_improvements: z.boolean(),
+        weekly_report: z.boolean(),
+        notifications: z.boolean(),
+        is_paused: z.boolean(),
+        pause_reason: z.string().max(500).nullable(),
+      })
+      .partial()
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never);
     const { error } = await context.supabase.from("automation_settings").update(data as never).eq("id", 1);

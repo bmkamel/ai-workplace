@@ -27,11 +27,7 @@ function VoiceRealtime() {
       setStatus("connecting");
       setTranscript("");
       const session = (await callSession({
-        data: {
-          instructions: ar
-            ? "أنت مُحاوِر مالي خبير في منصة BMK. تحدّث بلهجة عربية مهنية. اسأل سؤالاً مهنياً واحداً، استمع، علّق باختصار، ثم اطرح السؤال التالي."
-            : "You are a senior finance interviewer for BMK. Ask one professional question at a time, listen, give brief feedback, then continue.",
-        },
+        data: { lang: ar ? "ar" : "en" },
       })) as { client_secret: string; model: string };
 
       const pc = new RTCPeerConnection();

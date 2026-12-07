@@ -57,11 +57,17 @@ export const upsertIntegration = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+const REALTIME_INSTRUCTIONS = {
+  ar: "أنت مُحاوِر مالي خبير في منصة BMK. تحدّث بلهجة عربية مهنية. اسأل سؤالاً مهنياً واحداً، استمع، علّق باختصار، ثم اطرح السؤال التالي.",
+  en: "You are a senior finance interviewer for BMK. Ask one professional question at a time, listen, give brief feedback, then continue.",
+} as const;
+
 // --- USER: mint ephemeral OpenAI Realtime session token for WebRTC ---
 export const createRealtimeSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ instructions: z.string().max(8000).optional() }).parse(d ?? {}),
+    // Caller-supplied instructions are not accepted: the interviewer prompt is fixed server-side.
+    z.object({ lang: z.enum(["ar", "en"]).optional() }).strip().parse(d ?? {}),
   )
   .handler(async ({ data }) => {
     const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
@@ -76,9 +82,7 @@ export const createRealtimeSession = createServerFn({ method: "POST" })
       body: JSON.stringify({
         model: cfg.model ?? "gpt-4o-realtime-preview-2024-12-17",
         voice: cfg.voice ?? "alloy",
-        instructions:
-          data.instructions ??
-          "You are a senior finance interviewer for the BMK platform. Be concise, professional, and probing.",
+        instructions: REALTIME_INSTRUCTIONS[data.lang ?? "en"],
       }),
     });
     if (!res.ok) {

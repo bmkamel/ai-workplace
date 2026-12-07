@@ -15,8 +15,20 @@ function slugify(s: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "co";
 }
+/**
+ * Company cash/xp/reputation/level are server-written only (DB trigger blocks client writes).
+ * Callers must first read the company through the user's RLS client to prove access.
+ */
+async function flAdmin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
 function code6(): string {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  // Cryptographically random so invite codes cannot be predicted.
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 }
 
 const STARTER_MISSIONS = [
@@ -223,7 +235,7 @@ async function completeMissionIfOpen(
       const newXp = (co.xp ?? 0) + (m.xp_reward ?? 0);
       const newCash = Number(co.cash ?? 0) + Number(m.cash_reward ?? 0);
       const newLevel = 1 + Math.floor(newXp / 200);
-      await sb.from("fl_companies").update({ xp: newXp, cash: newCash, level: newLevel }).eq("id", companyId);
+      await (await flAdmin()).from("fl_companies").update({ xp: newXp, cash: newCash, level: newLevel }).eq("id", companyId);
     }
   }
 }
@@ -243,7 +255,7 @@ export const flRecordSale = createServerFn({ method: "POST" })
 
     const { data: co } = await supabase.from("fl_companies").select("cash,reputation").eq("id", data.companyId).maybeSingle();
     if (co) {
-      await supabase.from("fl_companies").update({
+      await (await flAdmin()).from("fl_companies").update({
         cash: Number(co.cash) + revenue,
         reputation: Math.min(100, (co.reputation ?? 50) + 1),
       }).eq("id", data.companyId);
@@ -274,7 +286,7 @@ export const flRecordPurchase = createServerFn({ method: "POST" })
     if (Number(co.cash) < spend) throw new Error("Not enough cash");
 
     await supabase.from("fl_products").update({ stock: p.stock + data.quantity }).eq("id", data.productId);
-    await supabase.from("fl_companies").update({ cash: Number(co.cash) - spend }).eq("id", data.companyId);
+    await (await flAdmin()).from("fl_companies").update({ cash: Number(co.cash) - spend }).eq("id", data.companyId);
     await supabase.from("fl_transactions").insert({
       company_id: data.companyId, user_id: userId, txn_type: "purchase", product_id: data.productId,
       quantity: data.quantity, cash_delta: -spend, reputation_delta: 0,
@@ -297,7 +309,7 @@ export const flRunMarketing = createServerFn({ method: "POST" })
     // diminishing returns: roughly +1 reputation per $200 spent, max +10.
     const repGain = Math.min(10, Math.max(1, Math.floor(data.budget / 200)));
     const newRep = Math.min(100, (co.reputation ?? 50) + repGain);
-    await supabase.from("fl_companies").update({
+    await (await flAdmin()).from("fl_companies").update({
       cash: Number(co.cash) - data.budget,
       reputation: newRep,
     }).eq("id", data.companyId);

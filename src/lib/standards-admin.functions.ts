@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type StandardRow = {
@@ -184,7 +185,26 @@ export const listSources = createServerFn({ method: "GET" })
 
 export const saveSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id?: string; patch: Partial<SourceRow> }) => d)
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid().optional(),
+        // Only form-editable source fields; system fields such as last_success_at are stripped.
+        patch: z
+          .object({
+            organization: z.string().trim().min(1).max(200),
+            url: z.string().trim().max(1000),
+            source_type: z.string().max(50),
+            country: z.string().max(100).nullable(),
+            framework: z.string().max(50).nullable(),
+            language: z.string().max(10),
+            priority: z.number().int().min(0).max(1000),
+            is_active: z.boolean(),
+          })
+          .partial(),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never);
     if (data.patch.url && !/^https?:\/\//.test(data.patch.url)) throw new Error("Invalid URL");

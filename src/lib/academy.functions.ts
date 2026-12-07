@@ -15,6 +15,12 @@ export const submitQuiz = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: lesson } = await supabaseAdmin
+      .from("academy_lessons")
+      .select("id")
+      .eq("id", data.lesson_id)
+      .maybeSingle();
+    if (!lesson) throw new Error("Lesson not found");
     const { data: quizzes, error } = await supabaseAdmin
       .from("academy_quizzes")
       .select("id, position, correct_index, options, explanation_en, explanation_ar")
@@ -41,11 +47,12 @@ export const submitQuiz = createServerFn({ method: "POST" })
       score,
       total,
       passed,
-      review: list.map((q) => ({
+      // The answer key is revealed only after passing; otherwise only which picks were right.
+      review: list.map((q, i) => ({
         id: q.id,
-        correct_index: q.correct_index,
-        explanation_en: q.explanation_en,
-        explanation_ar: q.explanation_ar,
+        correct_index: passed ? q.correct_index : q.correct_index === data.answers[i] ? q.correct_index : -1,
+        explanation_en: passed ? q.explanation_en : null,
+        explanation_ar: passed ? q.explanation_ar : null,
       })),
     };
   });

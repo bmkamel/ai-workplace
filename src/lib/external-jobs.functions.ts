@@ -28,9 +28,12 @@ const cache = new Map<string, { at: number; jobs: ExternalJob[] }>();
  */
 export const searchExternalJobs = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => inputSchema.parse(input ?? {}))
-  .handler(async ({ data }): Promise<{ jobs: ExternalJob[]; configured: boolean; cached: boolean }> => {
+  .handler(async ({ data }): Promise<{ jobs: ExternalJob[]; configured: boolean; cached: boolean; signInRequired?: boolean }> => {
     const apiKey = process.env["RAPIDAPI_KEY"];
     if (!apiKey) return { jobs: [], configured: false, cached: false };
+    // The paid job-search API is only used for signed-in learners.
+    const { getSignedInUserId } = await import("@/lib/signed-in-caller.server");
+    if (!(await getSignedInUserId())) return { jobs: [], configured: true, cached: false, signInRequired: true };
 
     const key = `${data.query.toLowerCase()}|${data.country.toLowerCase()}`;
     const hit = cache.get(key);

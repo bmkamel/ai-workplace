@@ -31,7 +31,7 @@ const cache = new Map<string, { at: number; job: JobDetails | null }>();
  */
 export const getJobDetails = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => inputSchema.parse(input ?? {}))
-  .handler(async ({ data }): Promise<{ job: JobDetails | null; configured: boolean }> => {
+  .handler(async ({ data }): Promise<{ job: JobDetails | null; configured: boolean; signInRequired?: boolean }> => {
     if (UUID_RE.test(data.id)) {
       const { data: row, error } = await supabase
         .from("job_vacancies")
@@ -69,6 +69,9 @@ export const getJobDetails = createServerFn({ method: "GET" })
 
     const apiKey = process.env["RAPIDAPI_KEY"];
     if (!apiKey) return { job: null, configured: false };
+    // External (paid) job details are only fetched for signed-in learners.
+    const { getSignedInUserId } = await import("@/lib/signed-in-caller.server");
+    if (!(await getSignedInUserId())) return { job: null, configured: true, signInRequired: true };
 
     const hit = cache.get(data.id);
     if (hit && Date.now() - hit.at < TTL_MS) return { job: hit.job, configured: true };
