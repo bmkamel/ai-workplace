@@ -99,6 +99,13 @@
       "when": 1796641885180,
       "tag": "0013_restrict_business_units_read",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796643254273,
+      "tag": "0014_allow_multiple_ai_provider_keys",
+      "breakpoints": true
     }
   ]
 }

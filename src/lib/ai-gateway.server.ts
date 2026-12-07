@@ -189,26 +189,40 @@ async function logUsage(row: {
   }
 }
 
-async function resolveApiKey(providerCode: string, envKey: string | undefined): Promise<string | undefined> {
-  const fromEnv = envKey ? process.env[envKey] : undefined;
-  if (fromEnv) return fromEnv;
+export type ProviderCredentialSource = "env" | "db" | "none";
+
+/** Server-only credential resolution. Environment keys keep their existing precedence. */
+export async function resolveProviderCredential(
+  providerCode: string,
+): Promise<{ apiKey?: string; source: ProviderCredentialSource }> {
+  const cfg = PROVIDER_DEFAULTS[providerCode];
+  if (!cfg) return { source: "none" };
+  const fromEnv = cfg.envKey ? process.env[cfg.envKey] : undefined;
+  if (fromEnv) return { apiKey: fromEnv, source: "env" };
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("ai_provider_keys")
       .select("api_key")
       .eq("code", providerCode)
-      .maybeSingle();
-    return (data as { api_key?: string } | null)?.api_key ?? undefined;
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(1);
+    const apiKey = error ? undefined : (data?.[0] as { api_key?: string } | undefined)?.api_key;
+    return apiKey?.trim() ? { apiKey, source: "db" } : { source: "none" };
   } catch {
-    return undefined;
+    return { source: "none" };
   }
+}
+
+async function resolveApiKey(providerCode: string): Promise<string | undefined> {
+  return (await resolveProviderCredential(providerCode)).apiKey;
 }
 
 async function callProviderOnce(providerCode: string, opts: AIChatOptions, startedAt: number): Promise<AIChatResult> {
   const cfg = PROVIDER_DEFAULTS[providerCode];
   if (!cfg) throw new AIGatewayError({ code: "unknown_provider", message: `Unknown AI provider: ${providerCode}`, provider: providerCode });
-  const apiKey = await resolveApiKey(providerCode, cfg.envKey);
+  const apiKey = await resolveApiKey(providerCode);
   if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing API key for ${providerCode}`, provider: providerCode });
 
   const model = opts.model ?? cfg.model;
@@ -361,37 +375,70 @@ export function invalidateProviderChainCache(): void {
   _chainCache = null;
 }
 
-/** Live probe: send a 1-token ping to each provider that has a key configured. Returns per-provider status. */
-export async function probeAllProviders(): Promise<Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }>> {
-  const results: Array<{ provider: string; ok: boolean; latency_ms: number; status?: number; error?: string }> = [];
-  for (const [code, cfg] of Object.entries(PROVIDER_DEFAULTS)) {
-    const apiKey = await resolveApiKey(code, cfg.envKey);
-    if (cfg.envKey && !apiKey) {
-      results.push({ provider: code, ok: false, latency_ms: 0, error: "missing_key" });
-      continue;
-    }
-    const started = Date.now();
-    try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
-      const res = await fetch(cfg.url, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: cfg.model,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-          temperature: 0,
-        }),
-        signal: AbortSignal.timeout(8000),
-      });
-      const latency = Date.now() - started;
-      results.push({ provider: code, ok: res.ok, latency_ms: latency, status: res.status });
-    } catch (e) {
-      results.push({ provider: code, ok: false, latency_ms: Date.now() - started, error: (e as Error).message.slice(0, 120) });
-    }
+export type ProviderProbeResult = {
+  provider: string;
+  ok: boolean;
+  latency_ms: number;
+  status?: number;
+  error?: "missing_key" | "unknown_provider" | "timeout" | "network_error" | "invalid_response";
+  keySource: ProviderCredentialSource | "draft";
+};
+
+/** A bounded, small chat request. Only safe status codes are returned; response bodies and credentials never leak. */
+export async function probeProviderConnection(providerCode: string, draftKey = ""): Promise<ProviderProbeResult> {
+  const cfg = PROVIDER_DEFAULTS[providerCode];
+  if (!cfg) return { provider: providerCode, ok: false, latency_ms: 0, error: "unknown_provider", keySource: "none" };
+
+  const draft = draftKey.trim();
+  const stored = draft ? null : await resolveProviderCredential(providerCode);
+  const apiKey = draft || stored?.apiKey;
+  const keySource: ProviderProbeResult["keySource"] = draft ? "draft" : stored?.source ?? "none";
+  if (cfg.envKey && !apiKey) {
+    return { provider: providerCode, ok: false, latency_ms: 0, error: "missing_key", keySource };
   }
-  // Persist last-check status
+
+  const started = Date.now();
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
+    const res = await fetch(cfg.url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: "user", content: "Reply with OK." }],
+        max_tokens: 1,
+        temperature: 0,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const latency_ms = Date.now() - started;
+    if (!res.ok) {
+      return { provider: providerCode, ok: false, latency_ms, status: res.status, keySource };
+    }
+    const payload = await res.json().catch(() => null) as { choices?: unknown[] } | null;
+    if (!Array.isArray(payload?.choices)) {
+      return { provider: providerCode, ok: false, latency_ms: Date.now() - started, error: "invalid_response", keySource };
+    }
+    return { provider: providerCode, ok: true, latency_ms, status: res.status, keySource };
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    return {
+      provider: providerCode,
+      ok: false,
+      latency_ms: Date.now() - started,
+      error: name === "TimeoutError" || name === "AbortError" ? "timeout" : "network_error",
+      keySource,
+    };
+  }
+}
+
+/** Live probe for every provider, using the same safe connection test as the admin screen. */
+export async function probeAllProviders(): Promise<ProviderProbeResult[]> {
+  const results = await Promise.all(
+    Object.keys(PROVIDER_DEFAULTS).map((code) => probeProviderConnection(code)),
+  );
+  // Persist only non-secret health metadata.
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();

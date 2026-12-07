@@ -13,7 +13,7 @@ CREATE FUNCTION public.has_role(_u uuid, _r text) RETURNS boolean LANGUAGE sql S
   $$ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _u AND role = _r) $$;
 
 -- From 20260628153140 + 20260629073351
-CREATE TABLE public.ai_provider_keys (code text PRIMARY KEY, api_key text NOT NULL);
+CREATE TABLE public.ai_provider_keys (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code text NOT NULL, api_key text NOT NULL);
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_provider_keys TO authenticated;
 ALTER TABLE public.ai_provider_keys ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "admins manage provider keys" ON public.ai_provider_keys FOR ALL TO authenticated
@@ -26,7 +26,16 @@ ALTER TABLE public.ai_usage_daily ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "users read own ai usage" ON public.ai_usage_daily FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
 INSERT INTO public.user_roles VALUES ('22222222-2222-4222-8222-222222222222', 'admin');
-INSERT INTO public.ai_provider_keys VALUES ('openai', 'test-not-a-secret');
+INSERT INTO public.ai_provider_keys (code, api_key) VALUES
+  ('openai', 'test-not-a-secret-1'),
+  ('openai', 'test-not-a-secret-2'),
+  ('ollama', 'test-not-a-secret-3');
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.ai_provider_keys WHERE code = 'openai') <> 2 THEN
+    RAISE EXCEPTION 'FAIL: multiple keys per provider were not preserved';
+  END IF;
+  RAISE NOTICE 'PASS: multiple keys per provider are allowed';
+END $$;
 INSERT INTO public.ai_usage_daily VALUES ('11111111-1111-4111-8111-111111111111', '2026-10-20', 3), ('33333333-3333-4333-8333-333333333333', '2026-10-20', 9);
 
 CREATE FUNCTION expect_denied(p_name text, p_sql text) RETURNS void LANGUAGE plpgsql AS $$

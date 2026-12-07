@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PROVIDER_DEFAULTS, probeAllProviders, invalidateProviderChainCache } from "./ai-gateway.server";
+import {
+  PROVIDER_DEFAULTS,
+  probeAllProviders,
+  probeProviderConnection,
+  invalidateProviderChainCache,
+  type ProviderProbeResult,
+} from "./ai-gateway.server";
 import { z } from "zod";
 
 export type ProviderKeyStatus = {
@@ -8,6 +14,8 @@ export type ProviderKeyStatus = {
   envKey: string | null;
   configured: boolean;
   source: "env" | "db" | "none";
+  keyCount: number;
+  requiresKey: boolean;
   free: boolean;
   signupUrl: string | null;
   defaultModel: string;
@@ -28,18 +36,23 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: dbRows } = await supabaseAdmin.from("ai_provider_keys").select("code");
-    const dbSet = new Set((dbRows ?? []).map((r: { code: string }) => r.code));
+    const keyCounts = new Map<string, number>();
+    for (const row of (dbRows ?? []) as Array<{ code: string }>) {
+      keyCounts.set(row.code, (keyCounts.get(row.code) ?? 0) + 1);
+    }
 
     return Object.entries(PROVIDER_DEFAULTS).map(([code, cfg]) => {
       const inEnv = cfg.envKey ? Boolean(process.env[cfg.envKey]) : false;
-      const inDb = dbSet.has(code);
-      const configured = !cfg.envKey || inEnv || inDb;
-      const source: "env" | "db" | "none" = inEnv ? "env" : inDb ? "db" : "none";
+      const keyCount = keyCounts.get(code) ?? 0;
+      const configured = !cfg.envKey || inEnv || keyCount > 0;
+      const source: "env" | "db" | "none" = inEnv ? "env" : keyCount > 0 ? "db" : "none";
       return {
         code,
         envKey: cfg.envKey ?? null,
         configured,
         source,
+        keyCount,
+        requiresKey: Boolean(cfg.envKey),
         free: Boolean(cfg.free),
         signupUrl: cfg.signupUrl ?? null,
         defaultModel: cfg.model,
@@ -48,7 +61,7 @@ export const getProviderKeyStatus = createServerFn({ method: "GET" })
     });
   });
 
-/** Admin-only: upsert an API key for a provider into ai_provider_keys. */
+/** Admin-only: append an API key; existing keys for the same provider are preserved. */
 export const setProviderKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
@@ -61,17 +74,17 @@ export const setProviderKey = createServerFn({ method: "POST" })
     await assertAdmin(context);
     if (!PROVIDER_DEFAULTS[data.code]) throw new Error("Unknown provider");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("ai_provider_keys").upsert({
+    const { error } = await supabaseAdmin.from("ai_provider_keys").insert({
       code: data.code,
       api_key: data.apiKey.trim(),
       updated_by: context.userId,
       updated_at: new Date().toISOString(),
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not save provider key");
     return { ok: true };
   });
 
-/** Admin-only: delete an API key entry from ai_provider_keys. */
+/** Admin-only: delete every saved key for a provider. Environment keys are unaffected. */
 export const deleteProviderKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ code: z.string().min(1) }).parse(data))
@@ -79,7 +92,7 @@ export const deleteProviderKey = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("ai_provider_keys").delete().eq("code", data.code);
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Could not delete provider keys");
     return { ok: true };
   });
 
@@ -120,6 +133,27 @@ export const updateProviderStatus = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     invalidateProviderChainCache();
     return { ok: true };
+  });
+
+export type ProviderConnectionTestResult = ProviderProbeResult & {
+  model: string;
+};
+
+/** Admin-only: test a draft key without saving it, or the currently selected saved/environment key. */
+export const testProviderConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({
+      code: z.string().min(1),
+      draftKey: z.string().max(4096).optional(),
+    }).parse(data),
+  )
+  .handler(async ({ context, data }): Promise<ProviderConnectionTestResult> => {
+    await assertAdmin(context);
+    const cfg = PROVIDER_DEFAULTS[data.code];
+    if (!cfg) throw new Error("Unknown provider");
+    const result = await probeProviderConnection(data.code, data.draftKey ?? "");
+    return { ...result, model: cfg.model };
   });
 
 /** Admin-only: probe every provider with a 1-token ping; persists last-check status. */

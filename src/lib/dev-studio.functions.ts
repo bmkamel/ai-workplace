@@ -32,9 +32,11 @@ export const getStudioCapabilities = createServerFn({ method: "GET" })
     await assertStudioAdmin(context.supabase as never);
     const { readGithubConfig } = await import("./dev-studio-github");
     const { PROVIDER_DEFAULTS } = await import("./ai-gateway.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: savedKeys } = await supabaseAdmin.from("ai_provider_keys").select("code").limit(1);
     const gh = readGithubConfig(process.env) !== null;
     return {
-      ai: aiConfigured(PROVIDER_DEFAULTS),
+      ai: aiConfigured(PROVIDER_DEFAULTS) || Boolean(savedKeys?.length),
       repoRead: gh,
       applyPatch: gh,
       sandboxTests: gh,

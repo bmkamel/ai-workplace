@@ -9,10 +9,10 @@
 - `studioProvider()` (في `src/lib/dev-studio.ts`):
   - إن ضُبط `STUDIO_AI_PROVIDER` (مثل `groq`) → يثبّت ذلك المزوّد.
   - إن لم يُضبط → يُعيد `undefined`، فيتسلسل `aiChat` عبر **سلسلة المزوّدين المفعّلين** حسب الأولوية في `/admin/ai-providers` (آلية `getProviderChain` القائمة).
-- `getStudioCapabilities.ai` صار **مستقلاً عن مزوّد بعينه**: يُرجع `true` إذا توفّر مفتاح أي مزوّد في البيئة (`aiConfigured(PROVIDER_DEFAULTS)`)، بدل التحقق من `LOVABLE_API_KEY` فقط.
+- `getStudioCapabilities.ai` صار **مستقلاً عن مزوّد بعينه**: يتحقق من مفاتيح البيئة والمفاتيح المحفوظة دون قراءة قيمها إلى الواجهة، بدل التحقق من `LOVABLE_API_KEY` فقط.
 
 ## كيف تجعله مستقلاً عن Lovable فعلياً (إعداد المالك)
-1. **أضف مفتاح مزوّد مجاني** كسرّ مشروع (env)، مثلاً `GROQ_API_KEY` (وللموثوقية: `CEREBRAS_API_KEY`, `TOGETHER_API_KEY`, `MISTRAL_API_KEY`). لا تُدخَل المفاتيح داخل الواجهة.
+1. **أضف مفتاح مزوّد** من `/admin/ai-providers`؛ يمكن حفظ عدة مفاتيح للمزوّد نفسه، ولا تظهر قيمها للواجهة بعد الحفظ. يمكن بدلاً من ذلك استخدام أسرار البيئة مثل `GROQ_API_KEY`، وتبقى لمفاتيح البيئة الأولوية على المحفوظة.
 2. في `/admin/ai-providers`: اجعل المزوّدات المجانية `available` (لا `planned`)، ورتّبها بالأولوية المطلوبة.
 3. للاستقلال الكامل عن Lovable: إمّا اضبط `STUDIO_AI_PROVIDER=groq` (تثبيت صريح)، أو اجعل `lovable` بحالة `planned`/أدنى أولوية في الجدول حتى لا تقع عليه السلسلة.
 

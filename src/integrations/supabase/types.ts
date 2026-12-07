@@ -384,6 +384,7 @@ export type Database = {
         Row: {
           api_key: string
           code: string
+          id: string
           updated_at: string
           updated_by: string | null
         }
@@ -391,12 +392,14 @@ export type Database = {
         Insert: {
           api_key: string
           code: string
+          id?: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           api_key?: string
           code?: string
+          id?: string
           updated_at?: string
           updated_by?: string | null
         }
