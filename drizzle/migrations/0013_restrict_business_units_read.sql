@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "read bu" ON public.business_units;
