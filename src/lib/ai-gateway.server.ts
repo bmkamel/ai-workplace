@@ -225,7 +225,9 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
   const apiKey = await resolveApiKey(providerCode);
   if (cfg.envKey && !apiKey) throw new AIGatewayError({ code: "missing_key", message: `Missing API key for ${providerCode}`, provider: providerCode });
 
-  const model = opts.model ?? cfg.model;
+  // A requested model id belongs to the explicit provider (or the default Lovable gateway);
+  // fallback providers use their own default model so they don't reject an unknown id.
+  const model = opts.model && (opts.provider === providerCode || (!opts.provider && providerCode === "lovable")) ? opts.model : cfg.model;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
 
