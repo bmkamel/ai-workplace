@@ -25,7 +25,8 @@ export type ProviderKeyStatus = {
 async function assertAdmin(context: { supabase: { rpc: (...args: never[]) => unknown }; userId: string }): Promise<void> {
   void context.userId;
   const rpc = context.supabase.rpc as unknown as (fn: string) => PromiseLike<{ data: unknown }>;
-  const { data: isAdmin } = await rpc("am_i_admin");
+  // Supabase rpc uses the client instance as its receiver; keep that binding intact.
+  const { data: isAdmin } = await rpc.call(context.supabase, "am_i_admin");
   if (!isAdmin) throw new Error("Forbidden");
 }
 
