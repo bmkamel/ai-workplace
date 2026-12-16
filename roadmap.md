@@ -1,3 +1,26 @@
+# Transfer of GitHub PRs #47–#59 (2026-12-16) — no publish
+- [x] Source aligned to GitHub main (927e5182): PRs #47, #48, #49, #52–#55, #56, #57, #58, #59
+- [x] Completed here (not on GitHub): shared country-access gate in country hub/onboarding/simulators, /country-packs, /meetings, graded Excel course panel, AI allowance display + limit state
+- [ ] Waits on owner: review of the 11 new country packs' rates; decision on enforcing the per-plan AI credit model; sync the local additions back to GitHub
+- [ ] Not built: per-module videos for Excel/tracks (no real videos exist); server-saved progress for the 7 non-SAP simulators and track mock exams (device-only today)
+
+# Transfer of GitHub PRs #32–#38 (2026-12-16) — no publish
+- [x] Project source aligned to GitHub main (9d42a130): PRs #32, #33, #34, #35, #37, #38 plus the original Phase A/B code they build on; local re-implementations of PRs #25–#31 replaced by the merged originals
+- [x] standard_videos metadata migration applied (additive)
+- [x] 310/310 unit tests, typecheck clean; public and signed-in pages opened without errors
+- [ ] Sync gap: local-only fixes not yet on GitHub (StandardVideos typing, transcript cast, batch2 test vs Gulf packs, quest links, ERP button labels, catalog read policies migration 0015/0016); GitHub-only docs not copied here (COPYRIGHT.md, docs/legal drafts, docs/analytics-events.md)
+
+# Port of GitHub PRs #25–#30 (2026-12-16) — no publish
+- [x] Batch A (PR #25/#26/#29/#30): ERP VAT/AR/GR-IR correctness, honest content and claims, signup UX, contact, certificates/journey/navigation
+- [x] Batch B1: experience certificate with competency transcript (/transcript + dashboard link)
+- [x] Batch B2: UAE country pack + onboarding badge/preview
+- [x] Batch B3: virtual colleagues + manager morning brief
+- [x] Batch B4: pressure mechanics (virtual clock, month-end close, surprise audit)
+- [x] Batch B5: professional email training (Office Skills tab)
+- [x] Batch B6: practical Excel tasks with auto-checker
+- [x] Contact update: email + phone +971 55 927 6944 + WhatsApp on contact page and footer; notify recipient defaults to info@careersimulation.org
+- [x] Batch B7: Saudi country pack + onboarding badge/preview
+
 # Roadmap — growth batch
 - [x] 2026-10-21 Fixed /admin/standards with the admin-only registry read: 97 real rows (83 active/10 superseded/4 future), Arabic RTL/English LTR, filters/search, mobile and visitor + anonymous RPC denial verified; 18/18 targeted tests, automatic build OK. Report: docs/standards-registry-display-verification-2026-10-21.md. No publish/secrets/payments/database writes; authenticated non-admin runtime check awaits an identified second account.
 - [x] 2026-10-21 Post-publish verification: careersimulation.org HTTP 200; owner Studio Arabic/English + real main history; signed-out redirects + three server read denials; 97 registry rows confirmed, 83 active anonymously readable per existing policy; 56/56 targeted tests. Report: docs/post-publish-verification-2026-10-21.md. Display gap: /admin/standards shows seven legacy configuration entries, not registry; non-admin authenticated runtime check unverified. No secrets/payments/shared-data writes or republish.

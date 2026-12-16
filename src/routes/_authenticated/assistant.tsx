@@ -5,6 +5,8 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { AiQuotaBadge } from "@/components/AiQuotaBadge";
+import { isDailyLimitError } from "@/lib/ai-quota-status";
 import {
   listAgents,
   listConversations,
@@ -38,6 +40,8 @@ function AssistantPage() {
   const fetchConversations = useServerFn(listConversations);
   const fetchConversation = useServerFn(getConversation);
   const send = useServerFn(sendMessage);
+  const [quotaTick, setQuotaTick] = useState(0);
+  const [limitReached, setLimitReached] = useState(false);
   const removeConversation = useServerFn(deleteConversation);
   const [loadError, setLoadError] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -139,6 +143,7 @@ function AssistantPage() {
       });
       setActiveConvId(res.conversationId);
       setMessages((m) => [...m, res.message]);
+      setQuotaTick((n) => n + 1);
       if (autoSpeak && res.message.content) {
         speak(res.message.content).catch(() => {});
       }
@@ -152,7 +157,9 @@ function AssistantPage() {
         toast.error(ar ? "تم حفظ الرد، لكن تعذر تحديث قائمة المحادثات." : "Reply saved, but the conversation list could not refresh.");
       }
     } catch (e) {
-      toast.error((e as Error).message);
+      // A reached AI limit is shown as a lasting state in the chat, not only as a toast.
+      if (isDailyLimitError((e as Error).message)) setLimitReached(true);
+      else toast.error((e as Error).message);
       setMessages((m) => m.filter((x) => x.id !== optimistic.id));
       setInput(text);
     } finally {
@@ -312,6 +319,9 @@ function AssistantPage() {
                 {ar ? (autoSpeak ? "نطق تلقائي" : "صامت") : (autoSpeak ? "Auto voice" : "Muted")}
               </button>
             </header>
+            <div className="px-4 py-2 border-b border-border">
+              <AiQuotaBadge ar={ar} refreshKey={quotaTick} forceLimit={limitReached} detailed />
+            </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {loadingConv && (
