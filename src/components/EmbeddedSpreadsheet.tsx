@@ -25,7 +25,7 @@ export function EmbeddedSpreadsheet({ ar, starter, targetRef, expected, formulaP
         {ar ? "صحّح الإجابة" : "Check the answer"}</button>
     </div>
     <aside className="rounded border p-4" aria-live="polite">
-      <h3 className="font-semibold">{ar ? "المساعد التعليمي" : "Learning assistant"}</h3>
+      <h3 className="font-semibold">{ar ? "مساعدك الذكي" : "Your smart assistant"}</h3>
       <p className="mt-2 text-sm">{feedback ? (ar ? feedback.ar : feedback.en)
         : (ar ? `اعمل في الجدول، وضع النتيجة في ${targetRef} باستخدام الصيغة ${formulaPattern}، وسيتم الشرح والتصحيح خطوة بخطوة.`
               : `Work in the grid and place the result in ${targetRef} using ${formulaPattern}. Guidance and correction will follow step by step.`)}</p>

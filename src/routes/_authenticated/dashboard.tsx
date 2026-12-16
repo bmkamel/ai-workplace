@@ -8,7 +8,7 @@ import {
   TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail, Eye,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { loadPreferredAddress, formalAddress } from "@/lib/preferred-name";
+import { loadPreferredAddress, formalAddress, hasPreferredAddress } from "@/lib/preferred-name";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { getActiveWorkspace } from "@/lib/active-workspace";
@@ -144,6 +144,9 @@ function Dashboard() {
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
         <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
+          <Link to="/profile" className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold">
+            <UserIcon className="h-4 w-4" /> {ar ? "الملف الشخصي والإعدادات" : "Profile & settings"}
+          </Link>
           <button
             onClick={signOut}
             className="inline-flex items-center gap-2 rounded-md border border-border/60 px-3 py-1.5 text-sm text-cream hover:border-gold hover:text-gold"
@@ -153,6 +156,14 @@ function Dashboard() {
         </div>
 
       </div>
+
+      {!hasPreferredAddress() && (
+        <div className="mb-6 rounded-2xl border border-gold/50 bg-gold/10 p-5">
+          <h2 className="font-display text-lg text-cream">{ar ? "الاسم المفضّل للمخاطبة" : "Preferred form of address"}</h2>
+          <p className="mt-1 text-sm text-cream/75">{ar ? "يرجى تحديد الاسم الأول واللقب الرسمي (أستاذ / أستاذة) الذي تفضّل أن تخاطبك به المنصة." : "Please set the first name and formal title you prefer the platform to use when addressing you."}</p>
+          <Link to="/profile" className="mt-3 inline-flex rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft">{ar ? "تحديد الاسم المفضّل" : "Set preferred name"}</Link>
+        </div>
+      )}
 
       <LearnerNextStep />
 

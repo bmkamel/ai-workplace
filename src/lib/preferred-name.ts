@@ -32,3 +32,13 @@ export function formalGreeting(p: PreferredAddress, ar: boolean): string {
   const who = formalAddress(p, ar);
   return ar ? (who ? `مرحباً، ${who}` : "مرحباً بكم") : (who ? `Welcome, ${who}` : "Welcome");
 }
+
+/** True only when the learner has explicitly saved a preferred address. */
+export function hasPreferredAddress(): boolean {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    return !!(p && typeof p.preferredName === "string" && p.preferredName.trim());
+  } catch { return false; }
+}

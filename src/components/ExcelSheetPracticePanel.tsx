@@ -4,7 +4,7 @@ import { EXCEL_SHEET_TASKS } from "@/data/excel-sheet-tasks";
 import { excelLevelProgress } from "@/data/excel-curriculum";
 
 /** Excel/Sheets curriculum practice inside the platform: all 8 modules as
- * auto-checked grid tasks with the AI colleague beside the learner.
+ * auto-checked grid tasks with your smart assistant beside the learner.
  * Completion here is session evidence shown to the learner; certificate
  * evidence text comes from the curriculum itself. */
 export function ExcelSheetPracticePanel({ ar }: { ar: boolean }) {
@@ -17,7 +17,7 @@ export function ExcelSheetPracticePanel({ ar }: { ar: boolean }) {
   return (
     <section className="mb-8 rounded border border-border/40 p-4">
       <h2 className="font-display text-lg font-bold text-cream">
-        {ar ? "جدول Excel/Sheets داخل المنصة — مع زميلك الذكي" : "Excel/Sheets grid inside the platform — with your AI colleague"}
+        {ar ? "جدول Excel/Sheets داخل المنصة — مع مساعدك الذكي" : "Excel/Sheets grid inside the platform — with your smart assistant"}
       </h2>
       <p className="mt-1 text-sm text-cream/60">
         {ar
