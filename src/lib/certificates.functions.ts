@@ -239,7 +239,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
         kind: data.kind,
         title_en,
         title_ar,
-        recipient_name: profile?.full_name || profile?.email || "Recipient",
+        recipient_name: (await import("@/lib/erp-vat")).certificateRecipientName(profile?.full_name),
         metadata: metadata as never,
       })
       .select()
@@ -338,7 +338,15 @@ export const verifyCertificateByRef = createServerFn({ method: "GET" })
       .select(PUBLIC_CERTIFICATE_COLUMNS)
       .eq("reference_no", data.ref)
       .maybeSingle();
-    return cert;
+    if (!cert) return cert;
+    // Safe public summary: certificate kind only — no user id, email,
+    // metadata, scores or transcript details leave the server.
+    const summary = {
+      kind: (cert as { kind?: string }).kind ?? null,
+      skills_ar: "خبرة محاكاة موثقة داخل منصة BMK — التفاصيل الكاملة في سجل كفاءات صاحب الشهادة.",
+      skills_en: "Verified simulated experience inside BMK — full detail lives in the holder's competency transcript.",
+    };
+    return { ...cert, summary };
   });
 
 

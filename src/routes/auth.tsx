@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy } from "lucide-react";
+import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -55,6 +55,13 @@ const ar = {
   trackProDesc: "للموظفين والخريجين والمهنيين — شركات افتراضية ومحاكاة ERP عالمية وشهادات خبرة موثقة.",
   trackTeens: "Future Leaders · 15–18 سنة",
   trackTeensDesc: "للمراهقين — أنشئ شركتك مع أصدقائك، أديروا النقد والمبيعات، وارفعوا سمعتكم في تحديات أسبوعية.",
+  passRule: "6 أحرف على الأقل",
+  showPass: "إظهار كلمة المرور",
+  hidePass: "إخفاء كلمة المرور",
+  consent: "أوافق على استخدام المنصة للتدريب والمحاكاة، وأدرك أن الشهادات سجل خبرة محاكاة موثقة وليست اعتماداً خارجياً. الشروط والخصوصية النهائية قيد الاعتماد وستُنشر قبل أي اشتراك مدفوع.",
+  ipLink: "الملكية الفكرية",
+  consentRequired: "يرجى تأكيد الموافقة لإنشاء الحساب",
+  checkInbox: "تم إنشاء حسابك. إذا لم تدخل مباشرة، تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول.",
 };
 
 const en = {
@@ -79,6 +86,13 @@ const en = {
   trackProDesc: "For employees, graduates and professionals — virtual companies, world-class ERP simulators, verifiable experience certificates.",
   trackTeens: "Future Leaders · Ages 15–18",
   trackTeensDesc: "For teens — build a startup with friends, manage cash and sales, climb the leaderboard through weekly challenges.",
+  passRule: "At least 6 characters",
+  showPass: "Show password",
+  hidePass: "Hide password",
+  consent: "I agree to use the platform for training and simulation, and understand certificates are verified simulated-experience records, not external accreditation. Final terms and privacy policy are pending approval and will be published before any paid subscription.",
+  ipLink: "Intellectual property",
+  consentRequired: "Please confirm consent to create your account",
+  checkInbox: "Your account was created. If you are not signed in automatically, check your inbox to confirm, then sign in.",
 };
 
 
@@ -98,6 +112,9 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPass, setShowPass] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const redirectTo = search.redirect;
 
@@ -111,7 +128,9 @@ function AuthPage() {
   async function handleEmail(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setStatus(null);
     try {
+      if (mode === "signup" && !consent) throw new Error(t.consentRequired);
       const emailV = emailSchema.parse(email);
       const passV = passSchema.parse(password);
       if (mode === "signup") {
@@ -126,6 +145,7 @@ function AuthPage() {
         });
         if (error) throw error;
         toast.success(t.signUpOk);
+        setStatus({ kind: "ok", text: t.checkInbox });
         try { localStorage.setItem("bmk_track", track); } catch {}
         const { data } = await supabase.auth.getSession();
         if (data.session) {
@@ -151,6 +171,7 @@ function AuthPage() {
       }
     } catch (err) {
       const msg = err instanceof z.ZodError ? err.issues[0].message : (err as Error).message;
+      setStatus({ kind: "err", text: msg });
       toast.error(msg);
     } finally {
       setBusy(false);
@@ -303,17 +324,34 @@ function AuthPage() {
             <div className="relative">
               <Lock className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cream/50" />
               <input
-                type="password"
+                type={showPass ? "text" : "password"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={6}
                 maxLength={128}
-                className="w-full rounded-md bg-background/60 border border-border/60 ps-9 pe-3 py-2 text-sm text-cream outline-none focus:border-gold"
+                className="w-full rounded-md bg-background/60 border border-border/60 ps-9 pe-10 py-2 text-sm text-cream outline-none focus:border-gold"
               />
+              <button type="button" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hidePass : t.showPass} className="absolute end-3 top-1/2 -translate-y-1/2 text-cream/50 hover:text-gold">
+                {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
+            {mode === "signup" && <span className="text-[11px] text-cream/50">{t.passRule}</span>}
           </label>
+
+          {mode === "signup" && (
+            <label className="flex items-start gap-2 text-xs leading-relaxed text-cream/70">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-[#c9a227]" />
+              <span>{t.consent} <Link to="/intellectual-property" className="text-gold hover:underline">{t.ipLink}</Link></span>
+            </label>
+          )}
+
+          {status && (
+            <p role={status.kind === "err" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-xs leading-relaxed ${status.kind === "err" ? "border-red-500/40 bg-red-500/10 text-red-200" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"}`}>
+              {status.text}
+            </p>
+          )}
 
           <button
             type="submit"

@@ -60,8 +60,8 @@ export function ExternalJobsFeed() {
     return (
       <div className="card-elevated p-6 text-sm text-cream/70">
         {ar
-          ? "خدمة الوظائف الحقيقية غير مُفعّلة بعد — يلزم إضافة مفتاح RapidAPI."
-          : "Live job search is not enabled yet — a RapidAPI key is required."}
+          ? "لا توجد وظائف حقيقية معروضة حالياً. جرّب الوظائف الافتراضية لبناء خبرتك، وسنعلن هنا عند توفر وظائف حقيقية."
+          : "No live vacancies are listed right now. Try the virtual jobs to build experience — live openings will appear here when available."}
       </div>
     );
   }

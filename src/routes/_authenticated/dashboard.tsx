@@ -287,6 +287,7 @@ type ModuleItem = {
   params?: Record<string, string>;
   ar: string;
   en: string;
+  keywords?: string;
   Icon: React.ComponentType<{ className?: string }>;
   highlight?: boolean;
 };
@@ -312,7 +313,8 @@ const GROUPS: ModuleGroup[] = [
       { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
       { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
       { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
-      { to: "/transcript", ar: "شهادة الخبرة وسجل الكفاءات", en: "Experience Certificate", Icon: FileText, highlight: true },
+      { to: "/transcript", ar: "شهادة الخبرة وسجل الكفاءات", en: "Experience Certificate", Icon: FileText, highlight: true, keywords: "transcript certificate سجل كفاءات شهادة" },
+      { to: "/cv-builder", ar: "صانع السيرة الذاتية CV", en: "CV Builder", Icon: FileText, highlight: true, keywords: "cv resume سيرة ذاتية" },
     ],
   },
   {
@@ -363,7 +365,7 @@ const GROUPS: ModuleGroup[] = [
       { to: "/academy/$slug", params: { slug: "ifrs" }, ar: "أكاديمية IFRS", en: "IFRS Academy", Icon: BookOpen },
       { to: "/academy/$slug", params: { slug: "ipsas" }, ar: "أكاديمية IPSAS", en: "IPSAS Academy", Icon: BookOpen },
       { to: "/knowledge", ar: "قاعدة المعرفة", en: "Knowledge Base", Icon: Library, highlight: true },
-      { to: "/office-skills", ar: "مهارات Office", en: "Office Skills", Icon: GraduationCap },
+      { to: "/office-skills", ar: "مهارات Office وExcel والبريد المهني", en: "Office Skills, Excel & Email", Icon: GraduationCap, keywords: "excel email microsoft word powerpoint بريد إكسل" },
       { to: "/document-registry", ar: "أرشيف المستندات", en: "Doc Registry", Icon: Archive },
     ],
   },
@@ -422,7 +424,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
   const toggleFav = (k: string) => setFavs((f) => f.includes(k) ? f.filter((x) => x !== k) : [...f, k]);
 
   const q = query.trim().toLowerCase();
-  const matches = (it: ModuleItem) => !q || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q);
+  const matches = (it: ModuleItem) => !q || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q) || (it.keywords ?? "").toLowerCase().includes(q);
 
   const favItems = groups.flatMap((g) => g.items).filter((it) => favs.includes(keyOf(it)));
 
