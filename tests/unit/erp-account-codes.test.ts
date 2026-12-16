@@ -1,3 +1,4 @@
+import { createSeedState } from "../../src/lib/sap-posting";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -9,7 +10,11 @@ describe("ERP account codes", () => {
     expect(coa).toContain('{ code: "2015", en: "GR/IR Clearing"');
   });
   it("MIGO credits GR/IR clearing, never accounts payable", () => {
-    expect(sap).toContain('in("code", ["1200", "2015"])');
-    expect(sap).not.toContain('in("code", ["1200", "2010"])');
+    const receipt = createSeedState("2026-12-16").documents.find((d) => d.docType === "WE");
+    expect(receipt?.lines.map((l) => [l.account, l.dc])).toEqual([
+      ["1200", "D"],
+      ["2015", "C"],
+    ]);
+    expect(sap).not.toContain('from("erp_journal_entries").insert');
   });
 });

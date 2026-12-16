@@ -32,7 +32,7 @@ function TranscriptPage() {
     competencies: data.competencies as never,
     certificates: data.certificates as never,
     progression: data.progression,
-    practiceEvidence: (data as { practiceEvidence?: never }).practiceEvidence ?? null,
+    practiceEvidence: (data as { practiceEvidence?: Parameters<typeof buildExperienceCertificate>[0]["practiceEvidence"] }).practiceEvidence ?? null,
   });
 
   const stats = [

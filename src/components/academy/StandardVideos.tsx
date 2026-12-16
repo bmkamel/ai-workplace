@@ -60,7 +60,8 @@ export function StandardVideos({
       const base = "id,title,url,provider,language,sort_order";
       // Metadata columns arrive with the standard_videos metadata migration;
       // fall back to the base columns until it is applied on Lovable Cloud.
-      let { data, error } = await supabase
+      // Metadata columns are not in generated Supabase types yet; keep runtime fallback.
+      let { data, error } = await (supabase as any)
         .from("standard_videos")
         .select(`${base},duration_sec,transcript,source,rights,status`)
         .eq("academy_slug", academySlug)
