@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
+import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
 
 export const Route = createFileRoute("/_authenticated/office-skills")({
   head: () => ({ meta: [{ title: "مهارات Office — BMK" }] }),
@@ -36,7 +37,7 @@ function OfficeSkillsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
       <h1 className="font-display text-2xl font-bold text-cream mb-1">
-        {ar ? "أكاديمية Excel / Word / PowerPoint" : "Excel / Word / PowerPoint Academy"}
+        {ar ? "أكاديمية Microsoft 365 العملية" : "Microsoft 365 Practical Academy"}
       </h1>
       <p className="text-cream/60 text-sm mb-6">
         {ar
@@ -50,7 +51,7 @@ function OfficeSkillsPage() {
           { k: "learn", l: ar ? "تعلّم" : "Learn", I: GraduationCap },
           { k: "drills", l: ar ? "تدريبات" : "Drills", I: Dumbbell },
           { k: "cheats", l: ar ? "اختصارات" : "Cheatsheets", I: Keyboard },
-          { k: "practice", l: ar ? "بريد وExcel عملي" : "Email & Excel practice", I: Dumbbell },
+          { k: "practice", l: ar ? "تدريب عملي وMicrosoft" : "Practice & Microsoft suite", I: Dumbbell },
         ].map((t) => (
           <button
             key={t.k}
@@ -84,7 +85,7 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
-      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /></>)}
+      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
     </div>
   );
 }
