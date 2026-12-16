@@ -4,7 +4,8 @@
  * The submission is always saved to the database and visible in
  * /admin/contact-submissions. Email is a best-effort extra and is a
  * safe no-op unless every required env var is set:
- *   CONTACT_NOTIFY_EMAIL  recipient inbox (e.g. info@careersimulation.org)
+ *   CONTACT_NOTIFY_EMAIL  optional recipient override; defaults to
+ *                         info@careersimulation.org when unset
  *   RESEND_API_KEY        Resend connection key (Lovable connector)
  *   LOVABLE_API_KEY       Lovable connector gateway key
  * Optional:
@@ -15,6 +16,9 @@
  *                         sender is used and delivery is restricted.)
  */
 export const CONTACT_EMAIL = "info@careersimulation.org";
+export const CONTACT_PHONE = "+971559276944";
+export const CONTACT_PHONE_DISPLAY = "+971 55 927 6944";
+export const CONTACT_WHATSAPP_URL = "https://wa.me/971559276944";
 
 export interface ContactSubmissionData {
   name: string;
@@ -36,8 +40,8 @@ export interface ContactNotifyConfig {
 export function contactNotifyConfig(
   env: Record<string, string | undefined>,
 ): ContactNotifyConfig {
-  const to = env["CONTACT_NOTIFY_EMAIL"]?.trim() || null;
-  const enabled = Boolean(to && env["RESEND_API_KEY"] && env["LOVABLE_API_KEY"]);
+  const to = env["CONTACT_NOTIFY_EMAIL"]?.trim() || CONTACT_EMAIL;
+  const enabled = Boolean(env["RESEND_API_KEY"] && env["LOVABLE_API_KEY"]);
   return {
     enabled,
     to,

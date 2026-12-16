@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   CONTACT_EMAIL,
+  CONTACT_PHONE,
   buildContactNotifyPayload,
   contactNotifyConfig,
   notifyContactSubmission,
@@ -16,11 +17,20 @@ const data = {
 };
 
 describe("contactNotifyConfig", () => {
-  it("is a safe no-op when env is unset", () => {
+  it("is a safe no-op when keys are unset, defaulting to info@", () => {
     expect(contactNotifyConfig({}).enabled).toBe(false);
-    expect(contactNotifyConfig({ CONTACT_NOTIFY_EMAIL: CONTACT_EMAIL }).enabled).toBe(false);
+    expect(contactNotifyConfig({}).to).toBe("info@careersimulation.org");
+    expect(CONTACT_PHONE).toBe("+971559276944");
   });
-  it("enables only with recipient and both keys", () => {
+  it("enables with both keys even without CONTACT_NOTIFY_EMAIL", () => {
+    const cfg = contactNotifyConfig({
+      RESEND_API_KEY: "re_test",
+      LOVABLE_API_KEY: "lov_test",
+    });
+    expect(cfg.enabled).toBe(true);
+    expect(cfg.to).toBe("info@careersimulation.org");
+  });
+  it("enables with explicit recipient and both keys", () => {
     const cfg = contactNotifyConfig({
       CONTACT_NOTIFY_EMAIL: CONTACT_EMAIL,
       RESEND_API_KEY: "re_test",
