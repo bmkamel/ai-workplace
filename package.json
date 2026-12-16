@@ -10,7 +10,11 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && npm run test:unit",
+    "video:check": "node tools/video/scripts/check-tools.mjs",
+    "video:plan": "node tools/video/scripts/plan.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.0",

@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- HyperFrames template: SAP FB60 lesson. Original BMK training replica,
+     modelled on the real screen layout/codes; not SAP software, no vendor
+     assets. Params via query: ?country=EG|SA|AE&lang=ar|en . Browser text
+     shaping (HarfBuzz) keeps Arabic glyphs correct; dir follows language. -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>SAP FB60 — BMK training simulator</title>
+<style>
+ body{font-family:"Noto Kufi Arabic","Cairo",system-ui,sans-serif;background:#0b1220;color:#e8ecf4;margin:0}
+ .screen{width:1280px;height:720px;margin:auto;padding:48px;box-sizing:border-box}
+ .bar{background:#16233d;border-radius:12px;padding:16px 24px;display:flex;justify-content:space-between}
+ .code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;color:#f2c14e}
+ table{width:100%;border-collapse:collapse;margin-top:32px;font-size:28px}
+ td,th{border-bottom:1px solid #2a3a5c;padding:14px;text-align:start}
+ .num{direction:ltr;unicode-bidi:isolate;text-align:end;font-variant-numeric:tabular-nums}
+ [data-start]{opacity:0;animation:fade .4s forwards}
+ @keyframes fade{to{opacity:1}}
+</style></head><body><div class="screen">
+ <div class="bar" data-start="0"><span id="title">تسجيل فاتورة مورد</span><span class="code">/nFB60</span></div>
+ <table>
+  <tr data-start="1"><th id="h1">الحساب</th><th id="h2">مدين</th><th id="h3">دائن</th></tr>
+  <tr data-start="2"><td id="r1">مصروف إيجار</td><td class="num">1,000</td><td class="num"></td></tr>
+  <tr data-start="3"><td><span class="code">1150</span> <span id="r2">ضريبة مدخلات</span></td><td class="num" id="vat">140</td><td class="num"></td></tr>
+  <tr data-start="4"><td><span class="code">2010</span> <span id="r3">المورد</span></td><td class="num"></td><td class="num" id="total">1,140</td></tr>
+ </table>
+ <p data-start="5" id="foot">قيد متوازن — جاهز للترحيل</p>
+</div><script>
+ const q=new URLSearchParams(location.search),c=q.get("country")||"EG",lang=q.get("lang")||"ar";
+ const vat={EG:140,SA:150,AE:50}[c]??140;
+ document.getElementById("vat").textContent=vat.toLocaleString("en-US");
+ document.getElementById("total").textContent=(1000+vat).toLocaleString("en-US");
+ if(lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";
+  const t={title:"Enter vendor invoice",h1:"Account",h2:"Debit",h3:"Credit",r1:"Rent expense",r2:"Input VAT",r3:"Vendor",foot:"Balanced entry — ready to post"};
+  for(const k in t)document.getElementById(k).textContent=t[k];}
+ document.querySelectorAll("[data-start]").forEach(el=>el.style.animationDelay=el.dataset.start+"s");
+</script></body></html>
