@@ -82,7 +82,7 @@ export const JOURNEY_QUESTS: QuestStage[] = [
     titleEn: "Virtual Workspace",
     bonusXp: 200,
     tasks: [
-      { key: "open_workspace", ar: "افتح سطح المكتب لأول مرة", en: "Open the workspace for the first time", xp: 20, link: { to: "/workspace", ar: "لوحتي", en: "Dashboard" } },
+      { key: "open_workspace", ar: "افتح سطح المكتب لأول مرة", en: "Open the workspace for the first time", xp: 20, link: { to: "/dashboard", ar: "لوحتي", en: "Dashboard" } },
       { key: "read_email", ar: "اقرأ بريدًا داخليًا", en: "Read one internal email", xp: 15 },
       { key: "complete_task", ar: "أنجز مهمة يومية واحدة", en: "Complete one daily task", xp: 40 },
       { key: "use_erp", ar: "سجّل قيد محاسبي في الـ ERP", en: "Record a journal entry in the ERP", xp: 50, link: { to: "/erp", ar: "ERP", en: "ERP" } },

@@ -6,8 +6,6 @@ import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
 import { microsoftTaskById } from "@/data/microsoft-suite";
 import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
-import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
-import { EXCEL_COURSE_PREFIX, gradeExcelModule } from "@/lib/excel-course";
 import {
   PRACTICE_PASS_THRESHOLD,
   practiceChallengeKey,
@@ -36,7 +34,6 @@ const Input = z.discriminatedUnion("kind", [
     kind: z.literal("excel"),
     taskId: z.string().min(1).max(80),
     input: z.string().min(1).max(8000),
-    formula: z.string().max(500).optional(),
   }),
   z.object({
     kind: z.literal("microsoft"),
@@ -86,31 +83,6 @@ function grade(data: z.infer<typeof Input>): Graded {
         subject: data.subject.slice(0, 300),
         body_chars: data.body.length,
         checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })),
-      },
-    };
-  }
-  if (data.kind === "excel" && data.taskId.startsWith(EXCEL_COURSE_PREFIX)) {
-    // Graded Excel/Sheets course module: values + formula, re-scored here.
-    const mod = EXCEL_CURRICULUM.find((m) => `${EXCEL_COURSE_PREFIX}${m.id}` === data.taskId);
-    if (!mod) throw new Error("Unknown Excel course module");
-    const result = gradeExcelModule(mod, data.input, data.formula ?? "");
-    return {
-      kind: "excel",
-      itemId: data.taskId,
-      score: result.score,
-      title_ar: mod.title.ar,
-      title_en: mod.title.en,
-      detail: `Excel/Sheets course · ${mod.level}`,
-      strengths: [...result.values.filter((v) => v.passed).map((v) => v.key), ...(result.formulaOk ? ["formula"] : [])],
-      weakAreas: [...result.values.filter((v) => !v.passed).map((v) => v.key), ...(result.formulaOk ? [] : ["formula"])],
-      feedback: result.feedback.map((f) => f.en).join(" "),
-      payload: {
-        detail: `Excel/Sheets course · ${mod.level}`,
-        level: mod.level,
-        app: "excel-course",
-        formula: (data.formula ?? "").slice(0, 500),
-        formula_ok: result.formulaOk,
-        results: result.values,
       },
     };
   }

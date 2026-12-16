@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { AiQuotaBadge } from "@/components/AiQuotaBadge";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -488,8 +487,7 @@ function InterviewChatPage() {
           <Arrow className="h-3.5 w-3.5" /> {t.backToJobs}
         </button>
         <h1 className="font-display text-2xl md:text-3xl text-cream mb-2">{t.chooseMode}</h1>
-        <p className="text-cream/60 text-sm mb-3">{t.chooseModeDesc}</p>
-        <div className="mb-6"><AiQuotaBadge ar={lang === "ar"} /></div>
+        <p className="text-cream/60 text-sm mb-6">{t.chooseModeDesc}</p>
         <div className="grid sm:grid-cols-3 gap-3">
           <ModeCard
             icon={<Keyboard className="h-5 w-5" />}

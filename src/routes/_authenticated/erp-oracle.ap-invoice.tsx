@@ -80,7 +80,7 @@ function OracleApInvoicePage() {
       </div>
       <div className="flex justify-between items-center mt-4">
         <div className="text-sm text-cream/70">{ar ? "الإجمالي" : "Gross"}: <span className="text-gold font-semibold">{(parseFloat(amount || "0") + parseFloat(tax || "0")).toFixed(2)}</span></div>
-        <button disabled={busy} onClick={() => void submit()} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : ar ? "ترحيل" : "Save & Post"}</button>
+        <button disabled={busy} onClick={() => void submit()} className="rounded bg-gold px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : ar ? "ترحيل" : "Save & Post"}</button>
       </div>
 
       <h2 className="font-display text-lg text-cream mt-8 mb-2">{ar ? "آخر الفواتير" : "Recent Invoices"}</h2>

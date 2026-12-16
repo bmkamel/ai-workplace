@@ -77,7 +77,7 @@ function DynInvoicePage() {
       </div>
       <div className="flex justify-between items-center mt-4">
         <div className="text-sm text-cream/70">Total: <span className="text-sky-400 font-semibold">{(parseFloat(amount || "0") + parseFloat(tax || "0")).toFixed(2)}</span></div>
-        <button disabled={busy} onClick={() => void submit()} className="rounded bg-sky-500 px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : (ar ? "ترحيل" : "Post")}</button>
+        <button disabled={busy} onClick={() => void submit()} className="rounded bg-sky-500 px-6 py-2 text-navy-deep font-semibold disabled:opacity-50">{busy ? "…" : (ar ? "ترحيل" : "Post")}</button>
       </div>
 
       <h2 className="font-display text-lg text-cream mt-8 mb-2">{ar ? "الأخيرة" : "Recent"}</h2>

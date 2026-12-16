@@ -5,7 +5,6 @@ export type PageEntry = { path: string; labelAr: string; labelEn: string; catego
 export const PAGE_REGISTRY: PageEntry[] = [
   { path: "/about", labelAr: "من نحن", labelEn: "About", category: "public" },
   { path: "/academies", labelAr: "الأكاديميات", labelEn: "Academies", category: "public" },
-  { path: "/tracks", labelAr: "مسارات غير المحاسبين وCMA", labelEn: "Tracks", category: "public" },
   { path: "/assessment", labelAr: "التقييم", labelEn: "Assessment", category: "public" },
   { path: "/career-paths", labelAr: "المسارات المهنية", labelEn: "Career Paths", category: "public" },
   { path: "/coa-templates", labelAr: "قوالب دليل الحسابات", labelEn: "Coa Templates", category: "public" },
@@ -98,8 +97,6 @@ export const PAGE_REGISTRY: PageEntry[] = [
   { path: "/mentors", labelAr: "الموجهون", labelEn: "Mentors", category: "app" },
   { path: "/nft-certificates", labelAr: "الشهادات الرقمية", labelEn: "Nft Certificates", category: "app" },
   { path: "/notifications", labelAr: "الإشعارات", labelEn: "Notifications", category: "app" },
-  { path: "/country-packs", labelAr: "حزم الدول", labelEn: "Country Packs", category: "app" },
-  { path: "/meetings", labelAr: "الاجتماعات الافتراضية", labelEn: "Meetings", category: "app" },
   { path: "/office-skills", labelAr: "مهارات المكتب", labelEn: "Office Skills", category: "app" },
   { path: "/office", labelAr: "المكتب الرقمي", labelEn: "Office", category: "app" },
   { path: "/onboarding", labelAr: "التهيئة", labelEn: "Onboarding", category: "app" },

@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
 import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
-import { entitlementFromPrimary } from "@/lib/country-entitlement";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -365,7 +364,7 @@ function OnboardingPage() {
 
         {step === 1 && (
           <div>
-            {(() => { const pack = getCountryPack(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel pack={pack} entitlement={entitlementFromPrimary(pack.code)} /></div> : null; })()}
+            {(() => { const pack = getCountryPack(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel pack={pack} /></div> : null; })()}
             <div className="flex items-center gap-2 text-gold mb-2"><Upload className="h-5 w-5" /><h2 className="font-display text-xl">{t.cvTitle}</h2></div>
             <p className="text-cream/65 text-sm mb-4">{t.cvHint}</p>
             <div className="flex flex-wrap items-center gap-3 mb-3">
