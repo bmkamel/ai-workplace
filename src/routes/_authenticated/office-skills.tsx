@@ -10,6 +10,7 @@ import {
   Loader2, Sparkles, Table as TableIcon, FileText, Presentation,
   GraduationCap, Dumbbell, Keyboard, CheckCircle2, XCircle, ArrowLeft, Clock,
 } from "lucide-react";
+import { EmailPracticeTab, ExcelTasksTab } from "@/components/office/PracticeTabs";
 import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
 
 export const Route = createFileRoute("/_authenticated/office-skills")({
@@ -23,7 +24,7 @@ type Sub = { id: string; exercise_id: string; ai_score: number | null; ai_feedba
 const ICONS: Record<string, typeof TableIcon> = { excel: TableIcon, word: FileText, powerpoint: Presentation };
 const APP_LABEL: Record<OfficeApp, string> = { excel: "Excel", word: "Word", powerpoint: "PowerPoint" };
 
-type Tab = "learn" | "drills" | "cheats";
+type Tab = "learn" | "drills" | "cheats" | "email" | "excel";
 type AppFilter = "all" | OfficeApp;
 
 function OfficeSkillsPage() {
@@ -44,11 +45,13 @@ function OfficeSkillsPage() {
       </p>
 
       {/* Main tabs */}
-      <div className="mb-4 flex gap-1 border-b border-border/40">
+      <div className="mb-4 flex flex-wrap gap-1 border-b border-border/40">
         {[
           { k: "learn", l: ar ? "تعلّم" : "Learn", I: GraduationCap },
           { k: "drills", l: ar ? "تدريبات" : "Drills", I: Dumbbell },
           { k: "cheats", l: ar ? "اختصارات" : "Cheatsheets", I: Keyboard },
+          { k: "email", l: ar ? "تدريب البريد المهني" : "Email practice", I: FileText },
+          { k: "excel", l: ar ? "مهام Excel عملية" : "Excel tasks", I: TableIcon },
         ].map((t) => (
           <button
             key={t.k}
@@ -63,7 +66,7 @@ function OfficeSkillsPage() {
       </div>
 
       {/* App filter */}
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className={`mb-5 flex-wrap gap-2 ${tab === "email" || tab === "excel" ? "hidden" : "flex"}`}>
         {(["all", "excel", "word", "powerpoint"] as AppFilter[]).map((a) => (
           <button
             key={a}
@@ -82,6 +85,8 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
+      {tab === "email" && <EmailPracticeTab ar={ar} />}
+      {tab === "excel" && <ExcelTasksTab ar={ar} />}
     </div>
   );
 }

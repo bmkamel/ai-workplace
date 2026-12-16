@@ -55,6 +55,7 @@ export function LearnerNextStep() {
       <Button asChild variant="outline" size="sm"><Link to="/my-progress">{ar ? "تقدمي ومهاراتي" : "Progress & skills"}</Link></Button>
       <Button asChild variant="outline" size="sm"><Link to="/cv-builder">{ar ? "ملفي المهني" : "Career portfolio"}</Link></Button>
       <Button asChild variant="outline" size="sm"><Link to="/certificates">{ar ? "شهاداتي" : "Certificates"}</Link></Button>
+      <Button asChild variant="outline" size="sm"><Link to="/transcript">{ar ? "شهادة الخبرة وسجل الكفاءات" : "Experience certificate & transcript"}</Link></Button>
     </nav>
     {data.hasPlan && <Button asChild variant="link" className="mt-2"><Link to="/workspace">{ar ? "خطة التدريب في مكتبي" : "Training plan in my workspace"}</Link></Button>}
   </section>;

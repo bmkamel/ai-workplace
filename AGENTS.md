@@ -30,3 +30,8 @@
 - AI Dev Studio: proposals are untrusted and validated by `src/lib/dev-studio.ts`; repo access goes only through `src/lib/dev-studio-github.ts` (studio/* branches, safe paths, merge needs SHA-bound approval + green CI); deploy stays manual because the app has no publish API.
 - The admin standards screen reads standards_registry through the authenticated admin-only listStandards function; registry statuses never toggle legacy accounting rule configuration, keeping reference data separate from validation behavior.
 - Standards registry error and not-found views share an imported component outside the route module so automatic route splitting cannot remove a shared local binding.
+- ERP simulators take VAT/control accounts only from `src/lib/erp-vat.ts` (input VAT 1150, output VAT 2050, AR 1100, AP 2010, GR/IR 2015) and post through `src/lib/erp-posting.ts`; the same builders drive the on-screen preview and the server, so a missing account fails before any write and tax is never dropped or double-counted.
+- Certificate holder names go through `certificateHolderName` (never an email); public verification returns safe columns only.
+- Visitor analytics goes only through `src/lib/analytics-consent.ts`: no event without the enabled flag, a key and explicit consent; PII keys are stripped and page views are path-only.
+- Country packs, colleagues, pressure mechanics, the manager brief, email rubric and Excel checker are deterministic code/data modules (no migration, no AI call); country packs must stay dated with official-source links.
+- Marketing counts of standards come from `LEARNING_STANDARDS_COUNT` (academy learning entries), never the registry row count.

@@ -4,6 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { getExperienceTranscript } from "@/lib/progression.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { FileText, Award, Briefcase, TrendingUp } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ExperienceCertificateCard } from "@/components/ExperienceCertificateCard";
+import { buildExperienceCertificate } from "@/lib/experience-certificate";
 
 export const Route = createFileRoute("/_authenticated/transcript")({
   head: () => ({ meta: [{ title: "السجل المهني — BMK" }] }),
@@ -18,13 +22,36 @@ function TranscriptPage() {
   const fetchTranscript = useServerFn(getExperienceTranscript);
   const [data, setData] = useState<Transcript | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase.from("profiles").select("full_name").eq("id", u.user.id).maybeSingle();
+      setFullName(p?.full_name ?? null);
+    })();
+  }, []);
 
   useEffect(() => {
     fetchTranscript({} as never).then((d) => { setData(d as Transcript); setLoading(false); }).catch(() => setLoading(false));
   }, [fetchTranscript]);
 
-  if (loading) return <div className="p-10 text-cream/60">{ar ? "جاري التحميل..." : "Loading..."}</div>;
+  if (loading) return <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10" aria-busy="true"><span role="status" className="sr-only">{ar ? "جارٍ تحميل السجل" : "Loading transcript"}</span><Skeleton className="h-8 w-72 max-w-full" /><Skeleton className="mt-6 h-56 rounded-2xl" /><Skeleton className="mt-6 h-32 rounded-2xl" /></div>;
   if (!data) return <div className="p-10 text-cream/60">{ar ? "لا توجد بيانات" : "No data"}</div>;
+
+  const experience = buildExperienceCertificate({
+    fullName,
+    competencies: data.competencies.map((c) => {
+      const comp = c.competencies as unknown as { name_en?: string; name_ar?: string; category?: string } | null;
+      return { name_en: comp?.name_en ?? null, name_ar: comp?.name_ar ?? null, category: comp?.category ?? null, level: c.current_level, evidence: c.evidence_count };
+    }),
+    evidence: {
+      tasks: data.summary.completed_tasks, journalEntries: data.summary.journal_entries, invoices: data.summary.invoices,
+      meetings: data.summary.meetings, hours: data.summary.work_hours, promotions: data.progression.length,
+    },
+    certificates: data.certificates as unknown as Array<{ reference_no: string; title_en: string | null; title_ar: string | null }>,
+  });
 
   const stats = [
     { label: ar ? "المهام المنجزة" : "Tasks Completed", value: data.summary.completed_tasks },
@@ -43,6 +70,8 @@ function TranscriptPage() {
         <FileText className="h-6 w-6 text-gold" />
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "السجل المهني الكامل" : "Professional Experience Transcript"}</h1>
       </div>
+
+      <ExperienceCertificateCard cert={experience} ar={ar} />
 
       <section>
         <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "ملخص النشاط" : "Activity Summary"}</h2>

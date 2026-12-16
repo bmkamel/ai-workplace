@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { startWorkspaceSession } from "@/lib/workspace.functions";
 import { toast } from "sonner";
+import { SimulationPulse } from "@/components/SimulationPulse";
 
 export const Route = createFileRoute("/_authenticated/workspace/")({
   head: () => ({ meta: [{ title: "بيئة العمل الافتراضية — BMK" }] }),
@@ -99,6 +100,7 @@ function WorkspaceIndex() {
         <h1 className="font-display text-3xl text-cream flex items-center gap-2"><Briefcase className="h-6 w-6 text-gold" /> {t.title}</h1>
         <p className="mt-2 text-cream/70 text-sm leading-relaxed">{t.subtitle}</p>
       </header>
+      <SimulationPulse ar={ar} compact />
 
       {loading ? (
         <div className="text-cream/60 text-sm">…</div>

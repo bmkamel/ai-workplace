@@ -13,7 +13,7 @@ export function moduleMatches(item: SearchableModule, query: string): boolean {
 /** Learner tools that must always be findable from the dashboard search. */
 export const CAREER_TOOL_MODULES = [
   { to: "/cv-builder", ar: "صانع السيرة الذاتية", en: "CV Builder", keywords: ["cv", "resume", "سيرة", "السيرة الذاتية", "ملفي المهني", "portfolio"] },
-  { to: "/workspace", ar: "تدريب البريد المهني (داخل المكتب الافتراضي)", en: "Professional email training (in the virtual office)", keywords: ["email", "mail", "professional email", "بريد", "البريد المهني", "مراسلات", "ايميل", "إيميل"] },
+  { to: "/office-skills", ar: "تدريب البريد المهني", en: "Professional email training", keywords: ["email", "mail", "professional email", "بريد", "البريد المهني", "مراسلات", "ايميل", "إيميل"] },
   { to: "/office-skills", ar: "مهام وتمارين Excel", en: "Excel tasks & drills", keywords: ["excel", "إكسل", "اكسل", "spreadsheet", "جداول", "word", "powerpoint", "office"] },
   { to: "/transcript", ar: "سجل الخبرة والكفاءات", en: "Competency transcript", keywords: ["transcript", "competency", "competencies", "السجل المهني", "كفاءات", "الكفاءات", "سجل"] },
   { to: "/competencies", ar: "كفاءاتي", en: "My competencies", keywords: ["competency", "skills", "مهارات", "كفاءة"] },

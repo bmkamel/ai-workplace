@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { getActiveWorkspace } from "@/lib/active-workspace";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
+import { SimulationPulse } from "@/components/SimulationPulse";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -153,6 +154,7 @@ function Dashboard() {
       </div>
 
       <LearnerNextStep />
+      <SimulationPulse ar={ar} />
 
       {/* Beginners: one clear first step, before anything else */}
       {onboardingDone === false && (
@@ -282,7 +284,7 @@ const GROUPS: ModuleGroup[] = [
       { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
       { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
       { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
-      ...CAREER_TOOL_MODULES.map((m) => ({ ...m, Icon: m.to === "/cv-builder" ? FileText : m.to === "/workspace" ? Mail : m.to === "/office-skills" ? GraduationCap : Target })),
+      ...CAREER_TOOL_MODULES.map((m) => ({ ...m, Icon: m.to === "/cv-builder" ? FileText : m.en.includes("email") ? Mail : m.to === "/office-skills" ? GraduationCap : Target })),
     ],
   },
   {

@@ -9,6 +9,8 @@ import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
+import { getCountryPack } from "@/data/country-packs";
+import { CountryPackPreview } from "@/components/CountryPackPreview";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -298,6 +300,7 @@ function OnboardingPage() {
     setStep(Math.max(step - 1, 0));
   }
 
+  const selectedPack = getCountryPack(countries.find((c) => c.id === countryId)?.code);
   const canNext =
     (step === 0 && !!countryId) ||
     step === 1 ||
@@ -338,6 +341,7 @@ function OnboardingPage() {
       </ol>
 
       {saveError && <p role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذّر حفظ هذه الخطوة. بقيت اختياراتك؛ حاول مرة أخرى." : "This step could not be saved. Your choices remain; please try again."}</p>}
+      {selectedPack && step <= 1 && <CountryPackPreview pack={selectedPack} ar={ar} />}
       <fieldset disabled={saving} aria-busy={saving} className="min-w-0 rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
         {step === 0 && (
           <div>
@@ -354,6 +358,11 @@ function OnboardingPage() {
                 >
                   <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
                   <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}</div>
+                  {getCountryPack(c.code) && (
+                    <span data-testid={`country-pack-badge-${c.code}`} className="mt-2 inline-block rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 text-[11px] font-semibold text-gold">
+                      {ar ? "حزمة دولة متاحة" : "Country pack available"}
+                    </span>
+                  )}
                 </Button>
               ))}
             </div>

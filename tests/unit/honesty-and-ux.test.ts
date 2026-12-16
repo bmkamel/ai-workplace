@@ -110,8 +110,8 @@ describe("journey", () => {
     const find = (q: string) => CAREER_TOOL_MODULES.filter((m) => moduleMatches(m, q)).map((m) => m.to);
     expect(find("cv")).toContain("/cv-builder");
     expect(find("سيرة")).toContain("/cv-builder");
-    expect(find("email")).toContain("/workspace");
-    expect(find("بريد")).toContain("/workspace");
+    expect(find("email")).toContain("/office-skills");
+    expect(find("بريد")).toContain("/office-skills");
     expect(find("excel")).toContain("/office-skills");
     expect(find("إكسل")).toContain("/office-skills");
     expect(find("transcript")).toContain("/transcript");

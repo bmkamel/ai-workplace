@@ -87,9 +87,9 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
       supabase.from("internal_emails").select("id").eq("user_id", userId),
       supabase.from("weekly_meetings").select("id").eq("user_id", userId),
       supabase.from("performance_reviews").select("id, overall_score").eq("user_id", userId),
-      supabase.from("certificates").select("id, reference_no, title_en").eq("user_id", userId),
+      supabase.from("certificates").select("id, reference_no, title_en, title_ar").eq("user_id", userId),
       supabase.from("user_career_progression").select("level_code, promoted_at, reason").eq("user_id", userId).order("promoted_at"),
-      supabase.from("user_competency_scores").select("current_level, competencies(name_en, category)").eq("user_id", userId),
+      supabase.from("user_competency_scores").select("current_level, evidence_count, competencies(name_en, name_ar, category)").eq("user_id", userId),
     ]);
     return {
       summary: {

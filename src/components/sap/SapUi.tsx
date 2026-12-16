@@ -123,8 +123,11 @@ export function SapBtn({
   return (
     <button
       {...rest}
+      type={rest.type ?? "button"}
       className={`inline-flex items-center gap-1.5 h-8 px-3 text-[13px] rounded-sm border transition disabled:opacity-50 disabled:cursor-not-allowed ${cls} ${rest.className ?? ""}`}
-    />
+    >
+      {children}
+    </button>
   );
 }
 
