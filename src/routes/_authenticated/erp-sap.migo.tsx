@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { postGoodsReceipt } from "@/lib/erp-sap.functions";
+import { seedChartOfAccounts } from "@/lib/erp.functions";
+import { ERP_CONTROL, missingAccountMessage } from "@/lib/erp-vat";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Save } from "lucide-react";
@@ -22,6 +24,18 @@ function MigoPage() {
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<Array<{ gr_number: string; total_amount: number; receipt_date: string }>>([]);
   const post = useServerFn(postGoodsReceipt);
+  const seed = useServerFn(seedChartOfAccounts);
+  const [hasGrir, setHasGrir] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
+  async function checkGrir() {
+    const { data } = await supabase.from("erp_accounts").select("id").eq("code", ERP_CONTROL.GRIR).limit(1);
+    setHasGrir((data ?? []).length > 0);
+  }
+  async function addMissingAccounts() {
+    setBusy(true);
+    try { await seed(); await checkGrir(); setFormError(null); }
+    catch (e) { setFormError((e as Error).message); } finally { setBusy(false); }
+  }
 
   useEffect(() => { (async () => {
     const [{ data: p }, { data: r }] = await Promise.all([
@@ -29,18 +43,20 @@ function MigoPage() {
       supabase.from("erp_goods_receipts").select("gr_number,total_amount,receipt_date").order("created_at", { ascending: false }).limit(10),
     ]);
     setPos((p ?? []) as PO[]); setRecent((r ?? []) as typeof recent);
+    await checkGrir();
   })(); }, []);
 
   async function submit() {
     if (!po_id || parseFloat(amount) <= 0) return toast.error(ar ? "اختر PO وأدخل المبلغ" : "Select PO & enter amount");
-    setBusy(true);
+    setBusy(true); setFormError(null);
     try {
       const r = await post({ data: { po_id, receipt_date, amount: parseFloat(amount) } });
       toast.success(`${ar ? "تم استلام البضاعة" : "GR posted"} ${r.gr_number}`); setAmount("0");
       const { data: rr } = await supabase.from("erp_goods_receipts").select("gr_number,total_amount,receipt_date").order("created_at", { ascending: false }).limit(10);
       setRecent((rr ?? []) as typeof recent);
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { const m = (e as Error).message; setFormError(m); toast.error(m); } finally { setBusy(false); }
   }
+  const grirMsg = missingAccountMessage(ERP_CONTROL.GRIR);
 
   if (pos.length === 0) return (
     <>
@@ -59,12 +75,19 @@ function MigoPage() {
       <SapObjectHeader
         tcode="MIGO"
         title={ar ? "استلام البضاعة" : "Goods Receipt"}
-        subtitle={ar ? "مدين المخزون، دائن حساب GR/IR (الذمم المؤقتة)" : "Dr Inventory, Cr GR/IR clearing"}
+        subtitle={ar ? "مدين المخزون (1200)، دائن الحساب الوسيط GR/IR (2015) وليس حساب الموردين" : "Dr Inventory (1200), Cr GR/IR clearing (2015), not the supplier account"}
         backTo="/erp-sap"
         ar={ar}
-        actions={<SapBtn variant="emphasized" disabled={busy} onClick={submit}><Save className="h-4 w-4" />{busy ? "…" : (ar ? "ترحيل" : "Post")}</SapBtn>}
+        actions={<SapBtn variant="emphasized" aria-label={ar ? "ترحيل استلام البضاعة" : "Post goods receipt"} disabled={busy || !hasGrir} onClick={submit}><Save className="h-4 w-4" aria-hidden="true" /><span>{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : (ar ? "ترحيل" : "Post")}</span></SapBtn>}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+        {!hasGrir && (
+          <SapStatusStrip tone="error">
+            <div role="alert">{ar ? grirMsg.ar : grirMsg.en}</div>
+            <SapBtn className="mt-2" disabled={busy} onClick={addMissingAccounts}>{ar ? "إضافة الحسابات الناقصة" : "Add missing accounts"}</SapBtn>
+          </SapStatusStrip>
+        )}
+        {formError && <SapStatusStrip tone="error"><div role="alert">{formError}</div></SapStatusStrip>}
         <SapPanel title={ar ? "بيانات الاستلام" : "Goods Movement Data"}>
           <div className="grid md:grid-cols-2 gap-x-8">
             <div className="md:col-span-2">

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/for-organizations")({
       { property: "og:title", content: "BMK للمؤسسات" },
       {
         property: "og:description",
-        content: "اشتراكات مؤسسية وبرامج تدريب مخصصة.",
+        content: "مجانية خلال الإطلاق، وتجربة مؤسسية تجريبية بالاتفاق.",
       },
       { property: "og:url", content: "/for-organizations" },
     ],

@@ -58,7 +58,7 @@ const COPY = {
       { t: "شركة كاملة", d: "أقسام، عملاء، موردون، ميزانية." },
       { t: "مدير ذكي", d: "يوجّه، يقيّم، ويعطي ملاحظات يومية." },
       { t: "زملاء افتراضيون", d: "تعاون، اجتماعات، ورسائل." },
-      { t: "أنظمة ERP", d: "SAP و Oracle و Dynamics بشكل عملي." },
+      { t: "أنظمة ERP", d: "محاكيات BMK التدريبية على نمط SAP وOracle وDynamics." },
     ],
     philoEyebrow: "فلسفتنا",
     pairs: [
@@ -115,7 +115,7 @@ const COPY = {
       { t: "A full company", d: "Departments, clients, vendors, budget." },
       { t: "AI manager", d: "Guides, evaluates, and gives daily feedback." },
       { t: "Virtual colleagues", d: "Collaboration, meetings, and messages." },
-      { t: "ERP systems", d: "SAP, Oracle, and Dynamics hands-on." },
+      { t: "ERP systems", d: "BMK training simulators modelled on SAP, Oracle and Dynamics." },
     ],
     philoEyebrow: "Our philosophy",
     pairs: [
@@ -398,6 +398,7 @@ function Closing({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
       <div className="mt-12">
         <Link
           to="/auth"
+          search={{ mode: "signup" }}
           className="group inline-flex items-center gap-3 rounded-2xl bg-gold px-10 py-5 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
         >
           {t.ctaStart}

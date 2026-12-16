@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy } from "lucide-react";
+import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy, Eye, EyeOff, MailCheck } from "lucide-react";
+import { checkPassword, describeAuthError, PASSWORD_MIN } from "@/lib/signup-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -55,6 +56,24 @@ const ar = {
   trackProDesc: "للموظفين والخريجين والمهنيين — شركات افتراضية ومحاكاة ERP عالمية وشهادات خبرة موثقة.",
   trackTeens: "Future Leaders · 15–18 سنة",
   trackTeensDesc: "للمراهقين — أنشئ شركتك مع أصدقائك، أديروا النقد والمبيعات، وارفعوا سمعتكم في تحديات أسبوعية.",
+  pwRules: "كلمة المرور:",
+  pwLen: `${PASSWORD_MIN} أحرف على الأقل`,
+  pwLetter: "حرف واحد على الأقل",
+  pwDigit: "رقم واحد على الأقل",
+  showPw: "إظهار كلمة المرور",
+  hidePw: "إخفاء كلمة المرور",
+  consentA: "أوافق على إنشاء حساب تدريبي مجاني وعلى ",
+  consentLink: "شروط الملكية الفكرية",
+  consentB: ". الشروط وسياسة الخصوصية النهائية قيد الاعتماد وستُنشر قبل أي اشتراك مدفوع.",
+  needConsent: "يلزم تأكيد الموافقة لإنشاء الحساب.",
+  needName: "اكتب اسمك الكامل (حرفان على الأقل).",
+  needEmail: "اكتب بريدًا إلكترونيًا صحيحًا.",
+  needPw: "كلمة المرور لا تستوفي الشروط الموضحة.",
+  needPwSignIn: "اكتب كلمة المرور.",
+  verifyTitle: "تحقق من بريدك لتفعيل حسابك",
+  verifyBody: "أنشأنا حسابك. افتح الرسالة المرسلة إلى العنوان أدناه واضغط رابط التفعيل، ثم سجّل الدخول. إن لم تجدها فابحث في مجلد الرسائل غير المرغوبة.",
+  verifyGoSignIn: "فعّلت حسابي — تسجيل الدخول",
+  oauthNote: "بالمتابعة عبر Google أو Apple تُنشئ حسابًا تدريبيًا مجانيًا بالشروط نفسها.",
 };
 
 const en = {
@@ -79,6 +98,24 @@ const en = {
   trackProDesc: "For employees, graduates and professionals — virtual companies, world-class ERP simulators, verifiable experience certificates.",
   trackTeens: "Future Leaders · Ages 15–18",
   trackTeensDesc: "For teens — build a startup with friends, manage cash and sales, climb the leaderboard through weekly challenges.",
+  pwRules: "Password:",
+  pwLen: `At least ${PASSWORD_MIN} characters`,
+  pwLetter: "At least one letter",
+  pwDigit: "At least one number",
+  showPw: "Show password",
+  hidePw: "Hide password",
+  consentA: "I agree to create a free training account and to the ",
+  consentLink: "Intellectual Property terms",
+  consentB: ". Final Terms and Privacy Policy are pending approval and will be published before any paid subscription.",
+  needConsent: "Please confirm your agreement to create the account.",
+  needName: "Enter your full name (at least 2 characters).",
+  needEmail: "Enter a valid email address.",
+  needPw: "The password does not meet the rules shown.",
+  needPwSignIn: "Enter your password.",
+  verifyTitle: "Check your email to verify your account",
+  verifyBody: "Your account was created. Open the message sent to the address below and click the verification link, then sign in. If you can't find it, check your spam folder.",
+  verifyGoSignIn: "I've verified — sign in",
+  oauthNote: "Continuing with Google or Apple creates a free training account under the same terms.",
 };
 
 
@@ -98,8 +135,20 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formInfo, setFormInfo] = useState<string | null>(null);
+  const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const isAr = lang === "ar";
+  const pw = checkPassword(password);
 
   const redirectTo = search.redirect;
+
+  // Keep the form in step with the link that opened it (e.g. a "Start free" button).
+  useEffect(() => {
+    if (search.mode) setMode(search.mode);
+  }, [search.mode]);
 
   // If already signed in, bounce to redirect target or dashboard.
   useEffect(() => {
@@ -110,25 +159,30 @@ function AuthPage() {
 
   async function handleEmail(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    try {
-      const emailV = emailSchema.parse(email);
-      const passV = passSchema.parse(password);
-      if (mode === "signup") {
-        const nameV = nameSchema.parse(fullName);
-        const { error } = await supabase.auth.signUp({
+    setFormError(null);
+    setFormInfo(null);
+    const emailP = emailSchema.safeParse(email);
+    if (!emailP.success) return setFormError(t.needEmail);
+    const emailV = emailP.data;
+    if (mode === "signup") {
+      const nameP = nameSchema.safeParse(fullName);
+      if (!nameP.success) return setFormError(t.needName);
+      if (!pw.ok) return setFormError(t.needPw);
+      if (!consent) return setFormError(t.needConsent);
+      setBusy(true);
+      try {
+        const { data: created, error } = await supabase.auth.signUp({
           email: emailV,
-          password: passV,
+          password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: nameV, track },
+            data: { full_name: nameP.data, track },
           },
         });
         if (error) throw error;
-        toast.success(t.signUpOk);
         try { localStorage.setItem("bmk_track", track); } catch {}
-        const { data } = await supabase.auth.getSession();
-        if (data.session) {
+        if (created.session) {
+          toast.success(t.signInOk);
           router.invalidate();
           if (redirectTo) {
             navigate({ to: redirectTo, replace: true });
@@ -137,21 +191,36 @@ function AuthPage() {
           } else {
             navigate({ to: "/cv-builder", search: { welcome: "1" }, replace: true });
           }
+          return;
         }
-      } else {
-
-        const { error } = await supabase.auth.signInWithPassword({
-          email: emailV,
-          password: passV,
-        });
-        if (error) throw error;
-        toast.success(t.signInOk);
-        router.invalidate();
-        navigate({ to: redirectTo ?? "/dashboard", replace: true });
+        // An existing address comes back with no identities and no new email is sent.
+        if (created.user && (created.user.identities?.length ?? 0) === 0) {
+          const f = describeAuthError({ code: "user_already_exists" });
+          setFormError(isAr ? f.ar : f.en);
+          return;
+        }
+        // Email verification required: keep a persistent state in the form.
+        setVerifyEmail(emailV);
+        setPassword("");
+      } catch (err) {
+        const f = describeAuthError(err as { message?: string; status?: number; code?: string });
+        setFormError(isAr ? f.ar : f.en);
+      } finally {
+        setBusy(false);
       }
+      return;
+    }
+    if (password.length < 1) return setFormError(t.needPwSignIn);
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: emailV, password });
+      if (error) throw error;
+      toast.success(t.signInOk);
+      router.invalidate();
+      navigate({ to: redirectTo ?? "/dashboard", replace: true });
     } catch (err) {
-      const msg = err instanceof z.ZodError ? err.issues[0].message : (err as Error).message;
-      toast.error(msg);
+      const f = describeAuthError(err as { message?: string; status?: number; code?: string });
+      setFormError(isAr ? f.ar : f.en);
     } finally {
       setBusy(false);
     }
@@ -164,7 +233,8 @@ function AuthPage() {
         redirect_uri: window.location.origin,
       });
       if (result.error) {
-        toast.error(result.error.message ?? "OAuth failed");
+        const f = describeAuthError({ message: result.error.message ?? "OAuth failed" });
+        setFormError(isAr ? f.ar : f.en);
         return;
       }
       if (result.redirected) return;
@@ -176,17 +246,19 @@ function AuthPage() {
   }
 
   async function handleForgot() {
-    try {
-      const emailV = emailSchema.parse(email);
-      const { error } = await supabase.auth.resetPasswordForEmail(emailV, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (error) throw error;
-      toast.success(t.resetSent);
-    } catch (err) {
-      const msg = err instanceof z.ZodError ? t.enterEmailFirst : (err as Error).message;
-      toast.error(msg);
+    setFormError(null);
+    setFormInfo(null);
+    const emailP = emailSchema.safeParse(email);
+    if (!emailP.success) return setFormError(t.enterEmailFirst);
+    const { error } = await supabase.auth.resetPasswordForEmail(emailP.data, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      const f = describeAuthError(error);
+      setFormError(isAr ? f.ar : f.en);
+      return;
     }
+    setFormInfo(t.resetSent);
   }
 
   return (
@@ -202,6 +274,21 @@ function AuthPage() {
           </h1>
         </div>
 
+        {verifyEmail ? (
+          <div role="status" aria-live="polite" data-testid="signup-verify-state" className="rounded-lg border border-gold/50 bg-gold/10 p-5 text-center">
+            <MailCheck className="mx-auto h-8 w-8 text-gold" aria-hidden="true" />
+            <h2 className="mt-3 text-lg font-semibold text-cream">{t.verifyTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-cream/80">{t.verifyBody}</p>
+            <p className="mt-3 break-all text-sm font-semibold text-gold" dir="ltr">{verifyEmail}</p>
+            <button
+              type="button"
+              onClick={() => { setVerifyEmail(null); setMode("signin"); setFormError(null); }}
+              className="mt-5 inline-flex items-center justify-center rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+            >
+              {t.verifyGoSignIn}
+            </button>
+          </div>
+        ) : (<>
         {mode === "signup" && (
           <div className="mb-5">
             <div className="text-xs font-semibold uppercase tracking-wider text-cream/70 mb-2">
@@ -259,13 +346,15 @@ function AuthPage() {
           </button>
         </div>
 
+        {mode === "signup" && <p className="mt-2 text-[11px] leading-relaxed text-cream/60">{t.oauthNote}</p>}
+
         <div className="my-5 flex items-center gap-3 text-xs text-cream/50">
           <div className="h-px flex-1 bg-border/40" />
           {t.or}
           <div className="h-px flex-1 bg-border/40" />
         </div>
 
-        <form onSubmit={handleEmail} className="grid gap-3">
+        <form onSubmit={handleEmail} noValidate className="grid gap-3">
           {mode === "signup" && (
             <label className="grid gap-1.5">
               <span className="text-xs text-cream/80">{t.fullName}</span>
@@ -303,17 +392,60 @@ function AuthPage() {
             <div className="relative">
               <Lock className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cream/50" />
               <input
-                type="password"
+                type={showPw ? "text" : "password"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                minLength={6}
                 maxLength={128}
-                className="w-full rounded-md bg-background/60 border border-border/60 ps-9 pe-3 py-2 text-sm text-cream outline-none focus:border-gold"
+                aria-describedby={mode === "signup" ? "pw-rules" : undefined}
+                className="w-full rounded-md bg-background/60 border border-border/60 ps-9 pe-11 py-2 text-sm text-cream outline-none focus:border-gold"
               />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                aria-label={showPw ? t.hidePw : t.showPw}
+                aria-pressed={showPw}
+                title={showPw ? t.hidePw : t.showPw}
+                className="absolute end-1 top-1/2 -translate-y-1/2 grid h-8 w-9 place-items-center rounded text-cream/60 hover:text-gold"
+              >
+                {showPw ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              </button>
             </div>
           </label>
+          {mode === "signup" && (
+            <div id="pw-rules" className="text-xs text-cream/70">
+              <span>{t.pwRules}</span>
+              <ul className="mt-1 grid gap-0.5">
+                {([[pw.length, t.pwLen], [pw.letter, t.pwLetter], [pw.digit, t.pwDigit]] as const).map(([ok, label]) => (
+                  <li key={label} className={ok ? "text-emerald-300" : "text-cream/70"}>
+                    <span aria-hidden="true">{ok ? "✓" : "•"}</span> {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {mode === "signup" && (
+            <label className="flex items-start gap-2.5 text-xs leading-relaxed text-cream/80">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--gold)]"
+              />
+              <span>
+                {t.consentA}
+                <Link to="/intellectual-property" target="_blank" className="text-gold underline">{t.consentLink}</Link>
+                {t.consentB}
+              </span>
+            </label>
+          )}
+          {formError && (
+            <p role="alert" data-testid="auth-form-error" className="rounded-md border border-red-400/50 bg-red-500/10 px-3 py-2 text-sm text-red-200">{formError}</p>
+          )}
+          {formInfo && (
+            <p role="status" className="rounded-md border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-cream">{formInfo}</p>
+          )}
 
           <button
             type="submit"
@@ -328,7 +460,7 @@ function AuthPage() {
         <div className="mt-4 flex items-center justify-between text-xs">
           <button
             type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setFormError(null); setFormInfo(null); }}
             className="text-gold hover:underline"
           >
             {mode === "signin" ? t.switchToSignUp : t.switchToSignIn}
@@ -339,6 +471,8 @@ function AuthPage() {
             </button>
           )}
         </div>
+
+        </>)}
 
         <div className="mt-6 text-center">
           <Link to="/" className="text-xs text-cream/60 hover:text-gold">

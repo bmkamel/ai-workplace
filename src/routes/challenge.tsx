@@ -33,8 +33,8 @@ function ChallengePage() {
       <h1 className="font-display text-3xl text-cream mt-2">{ar ? "لوحة المتصدرين" : "Leaderboard"}</h1>
       <p className="mt-3 text-cream/70">
         {ar
-          ? "اجمع النقاط من المحاكيات ويوم العمل الافتراضي والتدريبات. يتصدر أفضل 3 متدربين في نهاية كل شهر بشهادة تميّز."
-          : "Earn points in simulators, virtual workdays and drills. The top 3 learners each month receive a distinction certificate."}
+          ? "اجمع النقاط من المحاكيات ويوم العمل الافتراضي والتدريبات. يظهر أعلى المتدربين نقاطًا في لوحة المتصدرين لهذا الشهر."
+          : "Earn points in simulators, virtual workdays and drills. The learners with the most points appear on this month's leaderboard."}
       </p>
       <ol className="mt-8 space-y-2">
         {rows.length === 0 && <p className="text-cream/60 text-sm">{ar ? "لا توجد نقاط هذا الشهر بعد — كن الأول!" : "No points yet this month — be the first!"}</p>}

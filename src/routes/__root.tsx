@@ -23,6 +23,8 @@ import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
+import { AnalyticsConsentBanner } from "@/components/site/AnalyticsConsentBanner";
+import { trackPageview } from "@/lib/analytics-consent";
 
 
 function NotFoundComponent() {
@@ -201,6 +203,23 @@ function RootComponent() {
     };
   }, [router, queryClient]);
 
+  // Scroll to the top when a new page opens (back/forward keeps its restored position),
+  // and record a path-only page view when analytics is enabled and consented.
+  useEffect(() => {
+    let viaHistory = false;
+    const onPop = () => { viaHistory = true; };
+    window.addEventListener("popstate", onPop);
+    trackPageview(window.location.href);
+    const unsubscribe = router.subscribe("onResolved", (evt) => {
+      if (evt.pathChanged) {
+        if (!viaHistory && !evt.toLocation.hash) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        trackPageview(evt.toLocation.href);
+      }
+      viaHistory = false;
+    });
+    return () => { window.removeEventListener("popstate", onPop); unsubscribe(); };
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider initialLanguage={initialLanguage}>
@@ -217,6 +236,7 @@ function RootComponent() {
           </div>
           <Toaster />
           <PreviewModeBanner />
+          <AnalyticsConsentBanner onChoice={(c) => { if (c === "granted") trackPageview(window.location.href); }} />
           <DiagOverlay />
           <SelectionReader />
         </ThemeProvider>

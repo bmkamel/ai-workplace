@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
 import { submitContact } from "@/lib/contact.functions";
+import { contactReceivedMessage } from "@/lib/contact-notify";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): { plan?: string } =>
@@ -32,13 +33,14 @@ function ContactPage() {
   const { plan } = Route.useSearch();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const send = useServerFn(submitContact);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || sent) return;
     const fd = new FormData(e.currentTarget);
-    setBusy(true);
+    setBusy(true); setFormError(null);
     try {
       await send({
         data: {
@@ -53,9 +55,11 @@ function ContactPage() {
         },
       });
       setSent(true);
-      toast.success(ar ? "تم إرسال رسالتك بنجاح." : "Your message was sent.");
+      toast.success(contactReceivedMessage(ar));
     } catch (err) {
-      toast.error((err as Error).message);
+      const m = (err as Error).message;
+      setFormError(ar ? `تعذر حفظ رسالتك. ${m}` : `Your message could not be saved. ${m}`);
+      toast.error(m);
     } finally {
       setBusy(false);
     }
@@ -137,19 +141,22 @@ function ContactPage() {
                 : "Sending…"
               : sent
                 ? ar
-                  ? "تم الإرسال"
-                  : "Sent"
+                  ? "تم الاستلام"
+                  : "Received"
                 : t.contact.send}
           </button>
 
           {sent && (
-            <p className="text-sm text-gold">
-              {ar ? "شكرًا لك، سيتواصل معك فريقنا قريبًا." : "Thank you — our team will get back to you shortly."}
-            </p>
+            <p className="text-sm text-gold" role="status">{contactReceivedMessage(ar)}</p>
           )}
+          {formError && <p className="text-sm text-red-300" role="alert">{formError}</p>}
 
           <p className="text-xs text-cream/50 italic">{t.contact.note}</p>
         </form>
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-cream/75">
+          {ar ? "أو راسلنا مباشرة على: " : "Or email us directly at: "}
+          <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold underline">info@careersimulation.org</a>
+        </p>
       </Section>
     </>
   );

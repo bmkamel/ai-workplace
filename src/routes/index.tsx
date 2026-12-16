@@ -92,7 +92,7 @@ const COPY = {
     day: [
       { time: "08:30", title: "بداية اليوم", desc: "سجّل الحضور، راجع أهداف اليوم وأولويات مديرك المباشر داخل لوحة الموظف.", tag: "Check-in" },
       { time: "09:00", title: "البريد والاجتماعات", desc: "افتح صندوق الوارد، ردّ على العملاء، وشارك في اجتماع الفريق الصباحي بالذكاء الاصطناعي.", tag: "Inbox" },
-      { time: "10:30", title: "مهام على ERP فعلي", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
+      { time: "10:30", title: "مهام على محاكيات ERP", desc: "نفّذ قيودًا يومية وأوامر شراء وفواتير داخل محاكيات BMK التدريبية المستوحاة من SAP وOracle وOdoo.", tag: "ERP" },
       { time: "12:00", title: "ورشة تدريب قصيرة", desc: "حضور ورشة IFRS أو ضريبة القيمة المضافة مع اختبار عملي فوري.", tag: "Workshop" },
       { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل حقيقي.", tag: "Project" },
       { time: "16:00", title: "تقييم الأداء", desc: "يقيّم مديرك الافتراضي أداءك اليومي ويمنحك ملاحظات ونقاط خبرة (XP).", tag: "Review" },
@@ -138,7 +138,7 @@ const COPY = {
     day: [
       { time: "08:30", title: "Start of day", desc: "Clock in, review daily goals and your manager's priorities on the employee dashboard.", tag: "Check-in" },
       { time: "09:00", title: "Email & standup", desc: "Open your inbox, reply to clients, and join the AI-moderated morning team meeting.", tag: "Inbox" },
-      { time: "10:30", title: "Real ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
+      { time: "10:30", title: "ERP simulator tasks", desc: "Post journal entries, purchase orders and invoices inside BMK training simulators modelled on SAP, Oracle and Odoo.", tag: "ERP" },
       { time: "12:00", title: "Micro workshop", desc: "Attend an IFRS or VAT workshop with an instant practical quiz.", tag: "Workshop" },
       { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a client financial analysis.", tag: "Project" },
       { time: "16:00", title: "Performance review", desc: "Your virtual manager evaluates your day and awards feedback and XP points.", tag: "Review" },

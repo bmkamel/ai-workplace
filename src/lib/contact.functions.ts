@@ -90,15 +90,16 @@ export const submitContact = createServerFn({ method: "POST" })
       // Notification failures must not break the submission.
     }
 
-    // Email the admin inbox via the Resend connector (best effort).
+    // Email notification hook (best effort). A safe no-op unless CONTACT_NOTIFY_EMAIL,
+    // RESEND_API_KEY, LOVABLE_API_KEY and RESEND_FROM_EMAIL are all configured.
     try {
-      const resendKey = process.env["RESEND_API_KEY"];
-      const lovableKey = process.env["LOVABLE_API_KEY"];
-      if (resendKey && lovableKey) {
+      const { contactNotifyConfig } = await import("@/lib/contact-notify");
+      const cfg = contactNotifyConfig(process.env);
+      if (cfg) {
         const ar = data.locale === "ar";
-        // Once careersimulation.org is verified in Resend, set RESEND_FROM_EMAIL
-        // (e.g. "CareerSimulation <notify@careersimulation.org>") to deliver to any inbox.
-        const from = process.env["RESEND_FROM_EMAIL"] ?? "CareerSimulation <onboarding@resend.dev>";
+        const resendKey = cfg.resendKey;
+        const lovableKey = cfg.lovableKey;
+        const from = cfg.from;
         const esc = (s: string) =>
           s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
@@ -110,7 +111,7 @@ export const submitContact = createServerFn({ method: "POST" })
           },
           body: JSON.stringify({
             from,
-            to: ["BMKAMEL@YMAIL.COM"],
+            to: [cfg.to],
             reply_to: data.email,
             subject: ar
               ? `رسالة تواصل جديدة من ${data.name}${data.planCode ? ` — خطة ${data.planCode}` : ""}`

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { certificateHolderName } from "@/lib/certificate-name";
 
 
 export type UpcomingCertificate = {
@@ -224,7 +225,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("full_name, email")
+      .select("full_name")
       .eq("id", userId)
       .maybeSingle();
 
@@ -239,7 +240,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
         kind: data.kind,
         title_en,
         title_ar,
-        recipient_name: profile?.full_name || profile?.email || "Recipient",
+        recipient_name: certificateHolderName(profile?.full_name),
         metadata: metadata as never,
       })
       .select()
@@ -338,7 +339,9 @@ export const verifyCertificateByRef = createServerFn({ method: "GET" })
       .select(PUBLIC_CERTIFICATE_COLUMNS)
       .eq("reference_no", data.ref)
       .maybeSingle();
-    return cert;
+    if (!cert) return null;
+    // Legacy certificates may hold an email as the name: never show it publicly.
+    return { ...cert, recipient_name: certificateHolderName(cert.recipient_name) };
   });
 
 

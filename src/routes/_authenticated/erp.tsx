@@ -76,7 +76,7 @@ function ErpPage() {
   async function handleSeed() {
     try {
       const r = await seed();
-      toast.success(r.seeded ? (ar ? "تم إنشاء شجرة الحسابات" : "Chart created") : (ar ? "موجودة مسبقاً" : "Already exists"));
+      toast.success(r.seeded ? (ar ? "تم إنشاء شجرة الحسابات" : "Chart created") : r.added > 0 ? (ar ? `أُضيفت ${r.added} حسابات رقابية ناقصة` : `Added ${r.added} missing control accounts`) : (ar ? "موجودة مسبقاً" : "Already exists"));
       refresh();
     } catch (e) { toast.error(String(e)); }
   }
@@ -222,7 +222,7 @@ function NewEntryTab({ accounts, t, ar, onPosted, postFn }: { accounts: Account[
               </td>
               <td className="px-2 py-1"><input type="number" min="0" step="0.01" value={l.debit} onChange={(e) => update(i, { debit: e.target.value, credit: e.target.value ? "" : l.credit })} className="w-28 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
               <td className="px-2 py-1"><input type="number" min="0" step="0.01" value={l.credit} onChange={(e) => update(i, { credit: e.target.value, debit: e.target.value ? "" : l.debit })} className="w-28 rounded bg-card/30 border border-border/40 px-2 py-1.5 text-end text-cream" /></td>
-              <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))} className="text-cream/40 hover:text-red-400"><Trash2 className="h-4 w-4" /></button></td>
+              <td className="px-2"><button type="button" aria-label={ar ? `حذف السطر ${i + 1}` : `Delete line ${i + 1}`} title={ar ? "حذف السطر" : "Delete line"} onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))} className="text-cream/40 hover:text-red-400"><Trash2 className="h-4 w-4" aria-hidden="true" /></button></td>
             </tr>
           ))}</tbody>
           <tfoot><tr className="border-t border-border/40 bg-card/30 font-semibold">
@@ -238,7 +238,7 @@ function NewEntryTab({ accounts, t, ar, onPosted, postFn }: { accounts: Account[
         <button onClick={() => setLines((ls) => [...ls, { account_id: "", debit: "", credit: "", line_description: "" }])} className="inline-flex items-center gap-1 rounded-md border border-border/40 px-3 py-1.5 text-sm text-cream/80 hover:border-gold hover:text-gold"><Plus className="h-4 w-4" /> {t.add}</button>
         <div className="flex items-center gap-3">
           <span className={`text-xs px-2 py-1 rounded ${totals.balanced ? "bg-green-500/15 text-green-300" : "bg-red-500/15 text-red-300"}`}>{totals.balanced ? t.balanced : t.unbalanced}</span>
-          <button disabled={!totals.balanced || !desc.trim() || busy} onClick={submit} className="rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep disabled:opacity-50 hover:bg-gold-soft">{busy ? "…" : t.post}</button>
+          <button disabled={!totals.balanced || !desc.trim() || busy} onClick={submit} className="rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep disabled:opacity-50 hover:bg-gold-soft">{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : t.post}</button>
         </div>
       </div>
     </div>

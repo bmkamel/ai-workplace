@@ -5,15 +5,16 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
 import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { ExternalJobsFeed } from "@/components/jobs/ExternalJobsFeed";
-import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Briefcase, Building2, Users, ArrowLeft, ArrowRight } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
-      { title: "Accounting Jobs Marketplace — Virtual & Real Openings | BMK" },
+      { title: "Accounting Jobs — Virtual Vacancies for Practice | BMK" },
       {
         name: "description",
-        content: "Browse accounting jobs in simulated companies and real openings across MENA — سوق وظائف المحاسبة.",
+        content: "Practise applying for accounting jobs in simulated companies — سوق وظائف المحاسبة الافتراضية للتدريب.",
       },
       { property: "og:title", content: "Accounting Jobs Marketplace | BMK" },
       {
@@ -77,7 +78,7 @@ function JobsPage() {
             <div className="flex justify-center">
               <Link
                 to={user ? "/vacancies" : "/auth"}
-                search={user ? undefined : { redirect: "/vacancies" }}
+                search={user ? undefined : { mode: "signup", redirect: "/vacancies" }}
                 className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
               >
                 <Briefcase className="h-4 w-4" />
@@ -90,20 +91,30 @@ function JobsPage() {
           <div className="mb-4 flex items-center gap-2 text-cream/70 text-sm">
             <Users className="h-4 w-4 text-gold" />
             <span>
-              {isAr
-                ? `الشواغر المتاحة الآن (${vacancies.length})`
-                : `Open vacancies right now (${vacancies.length})`}
+              {isAr ? "الشواغر الافتراضية المتاحة" : "Open virtual vacancies"}
+              {!loading && vacancies.length > 0 ? ` (${vacancies.length})` : ""}
             </span>
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-10">
-              <Loader2 className="h-6 w-6 animate-spin text-gold" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label={isAr ? "جارٍ التحميل" : "Loading"}>
+              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-xl" />)}
             </div>
           ) : vacancies.length === 0 ? (
-            <p className="text-cream/60 text-sm text-center py-6">
-              {isAr ? "لا توجد شواغر مفتوحة حالياً" : "No open vacancies right now"}
-            </p>
+            <div className="card-elevated p-6 text-center">
+              <p className="text-cream/80 text-sm">
+                {isAr
+                  ? "لا توجد شواغر معروضة هنا الآن. يمكنك التدرّب على وظيفة افتراضية داخل شركة محاكاة."
+                  : "No vacancies are listed here right now. You can still practise in a virtual job inside a simulated company."}
+              </p>
+              <Link
+                to={user ? "/virtual-jobs" : "/auth"}
+                search={user ? undefined : { mode: "signup", redirect: "/virtual-jobs" }}
+                className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+              >
+                {isAr ? "استكشف الوظائف الافتراضية" : "Explore virtual jobs"} <Arrow className="h-4 w-4" />
+              </Link>
+            </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {vacancies.map((v) => {

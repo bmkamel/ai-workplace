@@ -19,6 +19,8 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CAREER_TOOL_MODULES, moduleMatches } from "@/lib/module-search";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -101,7 +103,6 @@ function Dashboard() {
         admin: "Manage users",
       };
 
-  const [showAllTools, setShowAllTools] = useState(false);
   const autoIssueCerts = useServerFn(autoIssueEligibleCertificates);
   useEffect(() => { autoIssueCerts().catch(() => {}); }, [autoIssueCerts]);
 
@@ -136,7 +137,7 @@ function Dashboard() {
         <div className="min-w-0">
           <p className="text-sm text-gold">{t.welcome}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-all">
-            {profile?.full_name || profile?.email || "—"}
+            {profile === null ? <Skeleton className="h-8 w-56" /> : (profile?.full_name || profile?.email || (ar ? "متدرب BMK" : "BMK Learner"))}
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
@@ -192,10 +193,9 @@ function Dashboard() {
         )}
       </div>
 
-      {/* Quest details stay secondary until onboarding is complete. */}
-      {(onboardingDone || isAdmin || showAllTools) && <div className="mb-8">
+      <div className="mb-8">
         <JourneyProgressPanel />
-      </div>}
+      </div>
 
       {onboardingDone && (
         <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
@@ -243,16 +243,8 @@ function Dashboard() {
         <span className="text-gold text-sm">{ar ? "ابدأ" : "Start"}</span>
       </Link>
 
-      {onboardingDone === false && !isAdmin && !showAllTools ? (
-        <button
-          onClick={() => setShowAllTools(true)}
-          className="w-full rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-cream/70 hover:border-gold hover:text-gold"
-        >
-          {ar ? "عرض كل الأدوات المتقدمة" : "Show all advanced tools"}
-        </button>
-      ) : (
-        <ModulesHub ar={ar} isAdmin={isAdmin} />
-      )}
+      {/* Tools are always available, including before onboarding is finished. */}
+      <ModulesHub ar={ar} isAdmin={isAdmin} />
     </div>
   );
 }
@@ -266,6 +258,7 @@ type ModuleItem = {
   en: string;
   Icon: React.ComponentType<{ className?: string }>;
   highlight?: boolean;
+  keywords?: readonly string[];
 };
 
 type ModuleGroup = {
@@ -289,6 +282,7 @@ const GROUPS: ModuleGroup[] = [
       { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
       { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
       { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
+      ...CAREER_TOOL_MODULES.map((m) => ({ ...m, Icon: m.to === "/cv-builder" ? FileText : m.to === "/workspace" ? Mail : m.to === "/office-skills" ? GraduationCap : Target })),
     ],
   },
   {
@@ -398,7 +392,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
   const toggleFav = (k: string) => setFavs((f) => f.includes(k) ? f.filter((x) => x !== k) : [...f, k]);
 
   const q = query.trim().toLowerCase();
-  const matches = (it: ModuleItem) => !q || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q);
+  const matches = (it: ModuleItem) => moduleMatches(it, q);
 
   const favItems = groups.flatMap((g) => g.items).filter((it) => favs.includes(keyOf(it)));
 
@@ -428,6 +422,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label={ar ? "ابحث عن وحدة" : "Search modules"}
             placeholder={ar ? "ابحث عن وحدة…" : "Search modules…"}
             className="w-full rounded-lg border border-border/50 bg-background/60 ps-9 pe-3 py-2 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
           />
@@ -468,7 +463,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
                   const isFav = favs.includes(k);
                   const Icon = it.Icon;
                   return (
-                    <div key={k} className="group relative">
+                    <div key={`${k}|${it.en}`} className="group relative">
                       <Link
                         to={it.to}
                         params={it.params as never}

@@ -51,8 +51,9 @@ const FEATURE_LABELS: Record<string, { ar: string; en: string }> = {
   community_access: { ar: "وصول للمجتمع", en: "Community access" },
   all_stages: { ar: "جميع مراحل التدريب", en: "All training stages" },
   all_erp_sims: { ar: "8 محاكيات ERP", en: "8 ERP simulators" },
-  unlimited_ai: { ar: "مساعد ذكي بدون حدود", en: "Unlimited AI assistant" },
-  nft_certificates: { ar: "شهادات NFT قابلة للتحقق", en: "Verifiable NFT certificates" },
+  // Legacy database feature keys stay unchanged; only the wording shown to visitors is honest.
+  unlimited_ai: { ar: "مساعد ذكي بحدود يومية سخية", en: "AI assistant with generous daily limits" },
+  nft_certificates: { ar: "شهادات رقمية يمكن التحقق منها على المنصة", en: "Digital certificates verifiable on the platform" },
   priority_support: { ar: "دعم فني ذو أولوية", en: "Priority support" },
   everything_in_pro: { ar: "كل مزايا الاحترافي", en: "Everything in Pro" },
   admin_dashboard: { ar: "لوحة إدارة المشرفين", en: "Admin dashboard" },
@@ -71,10 +72,16 @@ function FreeLaunchPage() {
       <PageHeader
         title={ar ? "المنصة مجانية خلال الإطلاق الحالي" : "Free access during launch"}
         subtitle={ar
-          ? "تدرّب على المحاكاة المهنية دون اشتراك أو بطاقة دفع. سنعلن عن الاشتراكات المدفوعة عند اعتماد إطلاقها."
-          : "Practise career simulations without a subscription or payment card. We will announce paid plans when their launch is approved."}
+          ? "تدرّب على المحاكاة المهنية الآن دون اشتراك أو بطاقة دفع. سنعلن عن الخطط المدفوعة عند اعتماد إطلاقها."
+          : "Practise career simulations now with no subscription and no payment card. Paid plans will be announced when they are approved."}
       />
       <Section>
+        <ul className="mb-6 max-w-2xl list-disc space-y-2 ps-5 text-sm text-muted-foreground">
+          <li>{ar ? "مجانًا خلال فترة الإطلاق: لا يلزم اشتراك ولا بطاقة دفع الآن." : "Free during launch: no subscription or payment card is required now."}</li>
+          <li>{ar ? "المساعد الذكي متاح بحدود يومية سخية، وليس بلا حدود." : "The AI assistant has generous daily limits; it is not unlimited."}</li>
+          <li>{ar ? "الشهادات رقمية وتوثّق خبرة محاكاة، ويمكن التحقق منها على المنصة؛ وليست اعتمادًا خارجيًا." : "Certificates are digital records of simulated experience, verifiable on the platform; they are not external accreditation."}</li>
+          <li>{ar ? "للمؤسسات: تجربة تجريبية (Pilot) بالاتفاق." : "Organisations: an institutional pilot by agreement."} <a className="underline" href="/for-organizations">{ar ? "التفاصيل" : "Details"}</a></li>
+        </ul>
         <div className="flex flex-wrap gap-3">
           <Button asChild><a href={user ? "/dashboard" : "/auth?mode=signup&redirect=/onboarding"}>
             {user ? (ar ? "افتح لوحة المتدرب" : "Open learner dashboard") : (ar ? "أنشئ حسابًا مجانيًا" : "Create a free account")}

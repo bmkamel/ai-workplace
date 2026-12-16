@@ -898,8 +898,8 @@ export const academies: AcademyDetail[] = [
       en: "Master the International Financial Reporting Standards by doing",
     },
     overview: {
-      ar: "برنامج شامل لتغطية معايير IFRS النشطة (40+ معياراً) مع شرح عميق لكل معيار (النطاق، الإثبات، القياس، الإفصاح، أمثلة عملية، أخطاء شائعة)، وتطبيقات داخل بيئة محاكاة لشركات افتراضية متعددة القطاعات (تجارة، صناعة، مقاولات، خدمات، مالية)، واختبارات تقييم مرحلية. مناسب للمحاسبين والمراجعين والمحللين الماليين الراغبين في الحصول على مهارة معترف بها دولياً.",
-      en: "A comprehensive program covering all active IFRS standards (40+) with deep per-standard explanations (scope, recognition, measurement, disclosure, worked examples, pitfalls), simulation-based applications across multi-sector virtual companies (trading, manufacturing, construction, services, financial) and milestone assessments. Suited for accountants, auditors and analysts seeking an internationally recognised skill.",
+      ar: "برنامج شامل لتغطية 41 مدخلاً تعليمياً لمعايير IFRS وIAS مع شرح عميق لكل معيار (النطاق، الإثبات، القياس، الإفصاح، أمثلة عملية، أخطاء شائعة)، وتطبيقات داخل بيئة محاكاة لشركات افتراضية متعددة القطاعات (تجارة، صناعة، مقاولات، خدمات، مالية)، واختبارات تقييم مرحلية. مناسب للمحاسبين والمراجعين والمحللين الماليين الراغبين في الحصول على مهارة معترف بها دولياً.",
+      en: "A comprehensive program covering 41 IFRS and IAS learning entries with deep per-standard explanations (scope, recognition, measurement, disclosure, worked examples, pitfalls), simulation-based applications across multi-sector virtual companies (trading, manufacturing, construction, services, financial) and milestone assessments. Suited for accountants, auditors and analysts seeking an internationally recognised skill.",
     },
     duration: { ar: "16 أسبوعاً", en: "16 weeks" },
     modules: [
@@ -1065,8 +1065,8 @@ export const academies: AcademyDetail[] = [
       en: "Specialised in International Public Sector Accounting Standards",
     },
     overview: {
-      ar: "برنامج موجه للعاملين في الجهات الحكومية والوحدات شبه الحكومية والمنظمات الدولية. يغطي جميع معايير IPSAS النشطة (40+ معياراً) مع شرح عميق لكل معيار وتطبيقات عملية على وحدة حكومية افتراضية: إعداد الموازنة، تنفيذها، إعداد التقارير، إدارة الأصول الحكومية، الإيرادات الضريبية وغير الضريبية، والمنافع الاجتماعية.",
-      en: "Targeted at staff in government entities, semi-governmental units and international organisations. Covers all active IPSAS standards (40+) with deep per-standard explanations and practical applications on a virtual government unit: budget preparation, execution, reporting, government asset management, tax and non-tax revenue, and social benefits.",
+      ar: "برنامج موجه للعاملين في الجهات الحكومية والوحدات شبه الحكومية والمنظمات الدولية. يغطي 38 مدخلاً تعليمياً لمعايير IPSAS مع شرح عميق لكل معيار وتطبيقات عملية على وحدة حكومية افتراضية: إعداد الموازنة، تنفيذها، إعداد التقارير، إدارة الأصول الحكومية، الإيرادات الضريبية وغير الضريبية، والمنافع الاجتماعية.",
+      en: "Targeted at staff in government entities, semi-governmental units and international organisations. Covers 38 IPSAS learning entries with deep per-standard explanations and practical applications on a virtual government unit: budget preparation, execution, reporting, government asset management, tax and non-tax revenue, and social benefits.",
     },
     duration: { ar: "14 أسبوعاً", en: "14 weeks" },
     modules: [
@@ -1223,3 +1223,6 @@ export const academies: AcademyDetail[] = [
 export function getAcademyBySlug(slug: string) {
   return academies.find((a) => a.slug === slug);
 }
+
+/** Standards taught as learning entries across the academies. Marketing counts must use this, never the registry row count (which also holds superseded and not-yet-effective standards). */
+export const LEARNING_STANDARDS_COUNT = academies.reduce((n, a) => n + a.standards.length, 0);

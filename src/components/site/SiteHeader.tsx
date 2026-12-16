@@ -121,6 +121,7 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
+              search={{ mode: "signup" }}
               className="inline-flex items-center rounded-md bg-gold px-3 md:px-4 py-1.5 text-xs md:text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors whitespace-nowrap"
             >
               {lang === "ar" ? "ابدأ مجاناً" : "Start free"}

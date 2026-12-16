@@ -64,7 +64,7 @@ function AssessmentPage() {
             </p>
             <Link
               to={user ? "/onboarding" : "/auth"}
-              search={user ? undefined : { redirect: "/onboarding" }}
+              search={user ? undefined : { mode: "signup", redirect: "/onboarding" }}
               className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
             >
               <Gauge className="h-4 w-4" />

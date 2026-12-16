@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpTrademarkNotice } from "@/components/site/ErpTrademarkNotice";
 import bmkLogo from "@/assets/bmk-logo.png";
 
 export function SiteFooter() {
@@ -71,7 +72,14 @@ export function SiteFooter() {
           <p className="mt-4 text-sm text-cream/70 leading-relaxed">
             {t.about.intro.slice(0, 160)}…
           </p>
+          <p className="mt-4 text-sm text-cream/70">
+            {lang === "ar" ? "للتواصل: " : "Contact: "}
+            <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold hover:underline">info@careersimulation.org</a>
+          </p>
         </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 lg:px-8 pb-6">
+        <ErpTrademarkNotice />
       </div>
       <div className="border-t border-border/40">
         <div className="mx-auto max-w-7xl px-4 lg:px-8 py-4 text-xs text-cream/50 flex flex-wrap justify-between gap-2">

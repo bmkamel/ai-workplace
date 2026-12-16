@@ -83,7 +83,7 @@ function Me21nPage() {
         actions={
           <>
             <SapBtn onClick={() => { setLines([{ material: "", quantity: "1", unit_price: "0", tax_rate: "0", gl_account_id: "" }]); setNotes(""); setVendor(""); }}>{ar ? "إلغاء" : "Cancel"}</SapBtn>
-            <SapBtn variant="emphasized" disabled={busy} onClick={submit}><Save className="h-4 w-4" />{busy ? "…" : (ar ? "حفظ" : "Save")}</SapBtn>
+            <SapBtn variant="emphasized" disabled={busy} onClick={submit}><Save className="h-4 w-4" aria-hidden="true" /><span>{busy ? (ar ? "جارٍ الحفظ…" : "Saving…") : (ar ? "حفظ" : "Save")}</span></SapBtn>
           </>
         }
       />
@@ -159,7 +159,7 @@ function Me21nPage() {
                     <td className="px-2 py-1"><input type="number" step="0.1" className={`${sapInput} text-end w-16`} value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} /></td>
                     <td className="px-2 py-1"><select className={sapSelect} value={l.gl_account_id} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, gl_account_id: e.target.value } : x))}><option value="">—</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.code}</option>)}</select></td>
                     <td className="px-2 py-1 text-end tabular-nums font-semibold text-[#32363a]">{((parseFloat(l.quantity) || 0) * (parseFloat(l.unit_price) || 0)).toFixed(2)}</td>
-                    <td className="px-2"><button onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-[#89919a] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" /></button></td>
+                    <td className="px-2"><button type="button" aria-label={ar ? `حذف البند ${i + 1}` : `Delete item ${i + 1}`} title={ar ? "حذف البند" : "Delete item"} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-[#89919a] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" aria-hidden="true" /></button></td>
                   </tr>
                 ))}
               </tbody>

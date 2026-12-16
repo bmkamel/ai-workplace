@@ -69,10 +69,10 @@ function Fb70Page() {
       <SapObjectHeader
         tcode="FB70"
         title={ar ? "إدخال فاتورة عميل" : "Enter Customer Invoice"}
-        subtitle={ar ? "مدين الذمم المدينة، دائن الإيرادات، دائن ضريبة المخرجات" : "Dr AR, Cr Revenue, Cr Output VAT"}
+        subtitle={ar ? "مدين الذمم المدينة (1100)، دائن الإيرادات، دائن ضريبة المخرجات (2050)" : "Dr AR (1100), Cr Revenue, Cr Output VAT (2050)"}
         backTo="/erp-sap"
         ar={ar}
-        actions={<SapBtn variant="emphasized" disabled={busy || net <= 0} onClick={submit}><Save className="h-4 w-4" />{busy ? "…" : (ar ? "ترحيل" : "Post")}</SapBtn>}
+        actions={<SapBtn variant="emphasized" aria-label={ar ? "ترحيل فاتورة العميل" : "Post customer invoice"} disabled={busy || net <= 0} onClick={submit}><Save className="h-4 w-4" aria-hidden="true" /><span>{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : (ar ? "ترحيل" : "Post")}</span></SapBtn>}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
         <SapPanel title={ar ? "بيانات الفاتورة" : "Invoice Data"}>

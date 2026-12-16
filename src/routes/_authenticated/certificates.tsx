@@ -1,4 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { certificateHolderName } from "@/lib/certificate-name";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { Award, Download, ShieldCheck, Plus, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,8 +30,8 @@ function CertsPage() {
   const [loading, setLoading] = useState(true);
 
   const t = ar
-    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات معتمدة بأرقام تحقق فريدة قابلة للتحقق علناً.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", upcomingTitle: "شهادات قريبة", upcomingSub: "أكمل الخطوة المقترحة لتصبح مؤهلاً للإصدار.", progressLbl: (a: number, b: number) => `أنجزت ${a} من ${b}`, nextStep: "الخطوة التالية", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
-    : { back: "← Back", title: "Experience Certificates", subtitle: "Verifiable certificates with unique reference numbers, publicly verifiable.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", upcomingTitle: "Upcoming certificates", upcomingSub: "Complete the suggested next step to become eligible.", progressLbl: (a: number, b: number) => `Completed ${a} of ${b}`, nextStep: "Next step", workReq: (n: number) => `Complete ${n} workspace tasks` };
+    ? { back: "← العودة", title: "شهادات الخبرة", subtitle: "شهادات رقمية توثّق خبرة محاكاة، بأرقام تحقق فريدة يمكن التحقق منها على المنصة. ليست اعتمادًا مهنيًا خارجيًا.", none: "لا توجد شهادات بعد. أكمل أكاديمية أو وظيفة افتراضية لإصدار شهادتك.", ref: "رقم التحقق", issued: "تاريخ الإصدار", download: "تحميل PDF", verify: "صفحة التحقق", request: "اطلب شهادة", upcomingTitle: "شهادات قريبة", upcomingSub: "أكمل الخطوة المقترحة لتصبح مؤهلاً للإصدار.", progressLbl: (a: number, b: number) => `أنجزت ${a} من ${b}`, nextStep: "الخطوة التالية", workReq: (n: number) => `إتمام ${n} مهام في المكتب الافتراضي` }
+    : { back: "← Back", title: "Experience Certificates", subtitle: "Digital certificates of simulated experience with unique reference numbers, verifiable on the platform. Not external professional accreditation.", none: "No certificates yet. Complete an academy or virtual workplace to earn one.", ref: "Reference #", issued: "Issued", download: "Download PDF", verify: "Verify page", request: "Request certificate", upcomingTitle: "Upcoming certificates", upcomingSub: "Complete the suggested next step to become eligible.", progressLbl: (a: number, b: number) => `Completed ${a} of ${b}`, nextStep: "Next step", workReq: (n: number) => `Complete ${n} workspace tasks` };
 
   async function refresh() {
     const { data: u } = await supabase.auth.getUser();
@@ -98,7 +100,7 @@ function CertsPage() {
     } catch (e) { toast.error(String(e)); }
   }
 
-  if (loading) return <div className="mx-auto max-w-5xl px-4 py-12 text-cream/60">…</div>;
+  if (loading) return <div className="mx-auto max-w-5xl px-4 lg:px-8 py-10" aria-busy="true"><span role="status" className="sr-only">{ar ? "جارٍ تحميل الشهادات" : "Loading certificates"}</span><Skeleton className="h-9 w-64" /><Skeleton className="mt-3 h-4 w-96 max-w-full" /><div className="mt-8 grid gap-4"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" /></div></div>;
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-10">
@@ -164,7 +166,7 @@ function CertsPage() {
               <div className="absolute top-3 end-3 opacity-10"><Award className="h-32 w-32 text-gold" /></div>
               <div className="flex items-center gap-2 text-gold mb-2"><ShieldCheck className="h-4 w-4" /><span className="text-xs uppercase tracking-wider">{c.kind}</span></div>
               <h3 className="font-display text-xl font-bold text-cream mb-1">{ar ? c.title_ar : c.title_en}</h3>
-              <p className="text-cream/70 text-sm mb-3">{c.recipient_name}</p>
+              <p className="text-cream/70 text-sm mb-3">{certificateHolderName(c.recipient_name)}</p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-cream/60">
                 <span>{t.ref}: <strong className="text-gold font-mono">{c.reference_no}</strong></span>
                 <span>{t.issued}: {new Date(c.issued_at).toLocaleDateString(ar ? "ar" : "en")}</span>

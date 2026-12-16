@@ -8,6 +8,7 @@ import {
   MessagesSquare,
   Building2,
 } from "lucide-react";
+import { ErpTrademarkNotice } from "@/components/site/ErpTrademarkNotice";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, SectionHeading, BulletList } from "@/components/site/Section";
 
@@ -46,6 +47,9 @@ function SimulationPage() {
   return (
     <>
       <PageHeader title={t.simulation.title} subtitle={t.simulation.subtitle} />
+      <Section>
+        <ErpTrademarkNotice showDepth className="card-elevated p-5" />
+      </Section>
 
       <Section>
         <SectionHeading title={t.simulation.sectorsTitle} />
