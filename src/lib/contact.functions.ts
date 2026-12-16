@@ -90,7 +90,8 @@ export const submitContact = createServerFn({ method: "POST" })
       // Notification failures must not break the submission.
     }
 
-    // Email notification hook (best effort). A safe no-op unless CONTACT_NOTIFY_EMAIL,
+    // Email notification hook (best effort). A safe no-op unless the sending keys are set; recipient = CONTACT_NOTIFY_EMAIL or the default.
+    //
     // RESEND_API_KEY, LOVABLE_API_KEY and RESEND_FROM_EMAIL are all configured.
     try {
       const { contactNotifyConfig } = await import("@/lib/contact-notify");

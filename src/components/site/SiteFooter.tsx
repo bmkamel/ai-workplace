@@ -76,6 +76,13 @@ export function SiteFooter() {
             {lang === "ar" ? "للتواصل: " : "Contact: "}
             <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold hover:underline">info@careersimulation.org</a>
           </p>
+          <p className="mt-1 text-sm text-cream/70">
+            {lang === "ar" ? "الهاتف: " : "Phone: "}
+            <a href="tel:+971559276944" dir="ltr" className="text-gold hover:underline">+971 55 927 6944</a>
+          </p>
+          <p className="mt-1 text-sm text-cream/70">
+            <a href="https://wa.me/971559276944" target="_blank" rel="noreferrer noopener" className="text-gold hover:underline">{lang === "ar" ? "راسلنا على واتساب" : "Message us on WhatsApp"}</a>
+          </p>
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-4 lg:px-8 pb-6">

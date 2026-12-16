@@ -157,6 +157,12 @@ function ContactPage() {
           {ar ? "أو راسلنا مباشرة على: " : "Or email us directly at: "}
           <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold underline">info@careersimulation.org</a>
         </p>
+        <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-cream/75">
+          {ar ? "الهاتف: " : "Phone: "}
+          <a href="tel:+971559276944" dir="ltr" className="text-gold underline">+971 55 927 6944</a>
+          <span className="mx-2" aria-hidden="true">·</span>
+          <a href="https://wa.me/971559276944" target="_blank" rel="noreferrer noopener" className="text-gold underline">{ar ? "واتساب" : "WhatsApp"}</a>
+        </p>
       </Section>
     </>
   );

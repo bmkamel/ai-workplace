@@ -61,9 +61,11 @@ describe("certificates", () => {
 
 describe("contact notification hook", () => {
   const full = { CONTACT_NOTIFY_EMAIL: "info@careersimulation.org", RESEND_API_KEY: "k", LOVABLE_API_KEY: "l", RESEND_FROM_EMAIL: "BMK <notify@careersimulation.org>" };
-  it("is a no-op unless all four variables are set", () => {
+  it("is a no-op unless the sending variables are set; recipient defaults to info@careersimulation.org", () => {
     expect(contactNotifyConfig({})).toBeNull();
-    for (const k of Object.keys(full)) expect(contactNotifyConfig({ ...full, [k]: "" })).toBeNull();
+    for (const k of ["RESEND_API_KEY", "LOVABLE_API_KEY", "RESEND_FROM_EMAIL"]) expect(contactNotifyConfig({ ...full, [k]: "" })).toBeNull();
+    expect(contactNotifyConfig({ ...full, CONTACT_NOTIFY_EMAIL: "" })?.to).toBe("info@careersimulation.org");
+    expect(contactNotifyConfig({ ...full, CONTACT_NOTIFY_EMAIL: "owner@example.org" })?.to).toBe("owner@example.org");
     expect(contactNotifyConfig(full)?.to).toBe("info@careersimulation.org");
   });
   it("tells the visitor the message was received, never that an email was sent", () => {

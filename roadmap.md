@@ -6,6 +6,7 @@
 - [x] Batch B4: pressure mechanics (virtual clock, month-end close, surprise audit)
 - [x] Batch B5: professional email training (Office Skills tab)
 - [x] Batch B6: practical Excel tasks with auto-checker
+- [x] Contact update: email + phone +971 55 927 6944 + WhatsApp on contact page and footer; notify recipient defaults to info@careersimulation.org
 - [x] Batch B7: Saudi country pack + onboarding badge/preview
 
 # Roadmap — growth batch
