@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { SageTopBar, SageCard, SagePage } from "@/components/sage/SageUi";
 
 export const Route = createFileRoute("/_authenticated/erp-sage")({
@@ -37,6 +38,7 @@ function SageHub() {
           <div className="mt-5 text-[10px] text-[#6b7280]">Simulated Environment — BMK Training</div>
         </div>
       </SagePage>
+      <ErpSimulatorWorkbench system="sage" ar={ar} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { OracleTopBar, OracleInfolet, OracleBadge } from "@/components/oracle/OracleUi";
 
 export const Route = createFileRoute("/_authenticated/erp-oracle")({
@@ -34,6 +35,7 @@ function OracleHub() {
           <OracleInfolet to="/erp" title={ar ? "شجرة الحسابات" : "General Ledger"} kpi="—" sub={ar ? "الأستاذ العام" : "COA"} accent="#3A7A00" />
           <OracleInfolet to="/financial-reports" title={ar ? "التقارير" : "Reports"} kpi="—" sub={ar ? "تقارير مالية" : "Financial reports"} accent="#8A4BA0" />
         </div>
+      <ErpSimulatorWorkbench system="oracle" ar={ar} />
       </div>
     </div>
   );
