@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { QboShell, QboCard, QboPill } from "@/components/qbo/QboUi";
 
 export const Route = createFileRoute("/_authenticated/erp-qb")({
@@ -37,6 +38,7 @@ function QboHub() {
             ))}
           </div>
         </div>
+      <ErpSimulatorWorkbench system="quickbooks" ar={ar} />
       </div>
     </QboShell>
   );

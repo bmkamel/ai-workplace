@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { NsTopBar, NsPortlet } from "@/components/netsuite/NsUi";
 
 export const Route = createFileRoute("/_authenticated/erp-netsuite")({
@@ -55,6 +56,7 @@ function NsHub() {
           </NsPortlet>
           <div className="text-[10px] text-[#666] px-1">Simulated Environment — BMK Training</div>
         </div>
+      <ErpSimulatorWorkbench system="netsuite" ar={ar} />
       </div>
     </div>
   );
