@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { D365TopBar, D365CommandBar, D365Page, D365Tile } from "@/components/d365/D365Ui";
 
 export const Route = createFileRoute("/_authenticated/erp-dynamics")({
@@ -29,6 +30,7 @@ function D365Hub() {
           <D365Tile to="/erp" title={ar ? "دفتر الأستاذ" : "General ledger"} kpi="—" />
           <D365Tile to="/financial-reports" title={ar ? "التقارير المالية" : "Financial reports"} kpi="—" />
         </div>
+      <ErpSimulatorWorkbench system="dynamics" ar={ar} />
       </D365Page>
     </div>
   );

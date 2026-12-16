@@ -1,3 +1,9 @@
+# Transfer of GitHub PRs #47–#59 (2026-12-16) — no publish
+- [x] Source aligned to GitHub main (927e5182): PRs #47, #48, #49, #52–#55, #56, #57, #58, #59
+- [x] Completed here (not on GitHub): shared country-access gate in country hub/onboarding/simulators, /country-packs, /meetings, graded Excel course panel, AI allowance display + limit state
+- [ ] Waits on owner: review of the 11 new country packs' rates; decision on enforcing the per-plan AI credit model; sync the local additions back to GitHub
+- [ ] Not built: per-module videos for Excel/tracks (no real videos exist); server-saved progress for the 7 non-SAP simulators and track mock exams (device-only today)
+
 # Transfer of GitHub PRs #32–#38 (2026-12-16) — no publish
 - [x] Project source aligned to GitHub main (9d42a130): PRs #32, #33, #34, #35, #37, #38 plus the original Phase A/B code they build on; local re-implementations of PRs #25–#31 replaced by the merged originals
 - [x] standard_videos metadata migration applied (additive)

@@ -15,6 +15,7 @@ import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { ManagerDailyBrief } from "@/components/ManagerDailyBrief";
+import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { PressurePanel } from "@/components/PressurePanel";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -155,6 +156,7 @@ function Dashboard() {
       <LearnerNextStep />
 
       <ManagerDailyBrief hasWorkspace={!!activeWorkspaceId} />
+      <MeetingsPanel />
       <PressurePanel />
 
       {/* Beginners: one clear first step, before anything else */}
@@ -366,6 +368,9 @@ const GROUPS: ModuleGroup[] = [
       { to: "/academy/$slug", params: { slug: "ipsas" }, ar: "أكاديمية IPSAS", en: "IPSAS Academy", Icon: BookOpen },
       { to: "/knowledge", ar: "قاعدة المعرفة", en: "Knowledge Base", Icon: Library, highlight: true },
       { to: "/office-skills", ar: "مهارات Office وExcel والبريد المهني", en: "Office Skills, Excel & Email", Icon: GraduationCap, keywords: "excel email microsoft word powerpoint بريد إكسل" },
+      { to: "/tracks", ar: "المحاسبة لغير المحاسبين وأساسيات CMA", en: "Non-Accountants & CMA Foundation", Icon: GraduationCap, keywords: "cma non accountant tracks مسارات غير المحاسبين" },
+      { to: "/country-packs", ar: "حزم الدول (18 دولة)", en: "Country Packs (18 countries)", Icon: BookOpen, keywords: "country vat tax payroll egypt saudi uae دولة ضريبة رواتب" },
+      { to: "/meetings", ar: "الاجتماعات الافتراضية", en: "Virtual Meetings", Icon: GraduationCap, keywords: "meeting minutes action items اجتماع محضر" },
       { to: "/document-registry", ar: "أرشيف المستندات", en: "Doc Registry", Icon: Archive },
     ],
   },

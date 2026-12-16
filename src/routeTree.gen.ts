@@ -29,6 +29,7 @@ import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as TracksRouteImport } from './routes/tracks'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedAgingReportsRouteImport } from './routes/_authenticated/aging-reports'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
@@ -48,6 +49,7 @@ import { Route as AuthenticatedCohortsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenticated/commitments'
 import { Route as AuthenticatedCompetenciesRouteImport } from './routes/_authenticated/competencies'
 import { Route as AuthenticatedContractsRouteImport } from './routes/_authenticated/contracts'
+import { Route as AuthenticatedCountryPacksRouteImport } from './routes/_authenticated/country-packs'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedCurrenciesRouteImport } from './routes/_authenticated/currencies'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -86,6 +88,7 @@ import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authen
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedManufacturingRouteImport } from './routes/_authenticated/manufacturing'
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
+import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
 import { Route as AuthenticatedMentorsRouteImport } from './routes/_authenticated/mentors'
 import { Route as AuthenticatedMobileSsoRouteImport } from './routes/_authenticated/mobile-sso'
 import { Route as AuthenticatedMyProgressRouteImport } from './routes/_authenticated/my-progress'
@@ -128,6 +131,8 @@ import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
 import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
+import { Route as TracksIndexRouteImport } from './routes/tracks.index'
+import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as VerifyRefRouteImport } from './routes/verify.$ref'
 import { Route as AuthenticatedAcademySlugRouteImport } from './routes/_authenticated/academy.$slug'
@@ -305,6 +310,11 @@ const ToolsRoute = ToolsRouteImport.update({
   path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TracksRoute = TracksRouteImport.update({
+  id: '/tracks',
+  path: '/tracks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAchievementsRoute =
   AuthenticatedAchievementsRouteImport.update({
     id: '/achievements',
@@ -410,6 +420,12 @@ const AuthenticatedContractsRoute = AuthenticatedContractsRouteImport.update({
   path: '/contracts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCountryPacksRoute =
+  AuthenticatedCountryPacksRouteImport.update({
+    id: '/country-packs',
+    path: '/country-packs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -620,6 +636,11 @@ const AuthenticatedMarketplaceRoute =
     path: '/marketplace',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMeetingsRoute = AuthenticatedMeetingsRouteImport.update({
+  id: '/meetings',
+  path: '/meetings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMentorsRoute = AuthenticatedMentorsRouteImport.update({
   id: '/mentors',
   path: '/mentors',
@@ -839,6 +860,16 @@ const PracticeSlugRoute = PracticeSlugRouteImport.update({
   id: '/practice/$slug',
   path: '/practice/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TracksIndexRoute = TracksIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TracksRoute,
+} as any)
+const TracksTrackIdRoute = TracksTrackIdRouteImport.update({
+  id: '/$trackId',
+  path: '/$trackId',
+  getParentRoute: () => TracksRoute,
 } as any)
 const UIdRoute = UIdRouteImport.update({
   id: '/u/$id',
@@ -1306,6 +1337,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/tools': typeof ToolsRoute
+  '/tracks': typeof TracksRouteWithChildren
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1325,6 +1357,7 @@ export interface FileRoutesByFullPath {
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
+  '/country-packs': typeof AuthenticatedCountryPacksRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -1363,6 +1396,7 @@ export interface FileRoutesByFullPath {
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/meetings': typeof AuthenticatedMeetingsRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mobile-sso': typeof AuthenticatedMobileSsoRoute
   '/my-progress': typeof AuthenticatedMyProgressRoute
@@ -1401,12 +1435,14 @@ export interface FileRoutesByFullPath {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/tracks/$trackId': typeof TracksTrackIdRoute
   '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/library/': typeof LibraryIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1520,6 +1556,7 @@ export interface FileRoutesByTo {
   '/commitments': typeof AuthenticatedCommitmentsRoute
   '/competencies': typeof AuthenticatedCompetenciesRoute
   '/contracts': typeof AuthenticatedContractsRoute
+  '/country-packs': typeof AuthenticatedCountryPacksRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/currencies': typeof AuthenticatedCurrenciesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -1557,6 +1594,7 @@ export interface FileRoutesByTo {
   '/loans': typeof AuthenticatedLoansRoute
   '/manufacturing': typeof AuthenticatedManufacturingRoute
   '/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/meetings': typeof AuthenticatedMeetingsRoute
   '/mentors': typeof AuthenticatedMentorsRoute
   '/mobile-sso': typeof AuthenticatedMobileSsoRoute
   '/my-progress': typeof AuthenticatedMyProgressRoute
@@ -1595,12 +1633,14 @@ export interface FileRoutesByTo {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/tracks/$trackId': typeof TracksTrackIdRoute
   '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies': typeof AcademiesIndexRoute
   '/career-paths': typeof CareerPathsIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/library': typeof LibraryIndexRoute
+  '/tracks': typeof TracksIndexRoute
   '/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1699,6 +1739,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/tools': typeof ToolsRoute
+  '/tracks': typeof TracksRouteWithChildren
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/aging-reports': typeof AuthenticatedAgingReportsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1718,6 +1759,7 @@ export interface FileRoutesById {
   '/_authenticated/commitments': typeof AuthenticatedCommitmentsRoute
   '/_authenticated/competencies': typeof AuthenticatedCompetenciesRoute
   '/_authenticated/contracts': typeof AuthenticatedContractsRoute
+  '/_authenticated/country-packs': typeof AuthenticatedCountryPacksRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/currencies': typeof AuthenticatedCurrenciesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -1756,6 +1798,7 @@ export interface FileRoutesById {
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/manufacturing': typeof AuthenticatedManufacturingRoute
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRouteWithChildren
+  '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/mentors': typeof AuthenticatedMentorsRoute
   '/_authenticated/mobile-sso': typeof AuthenticatedMobileSsoRoute
   '/_authenticated/my-progress': typeof AuthenticatedMyProgressRoute
@@ -1794,12 +1837,14 @@ export interface FileRoutesById {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/practice/$slug': typeof PracticeSlugRoute
+  '/tracks/$trackId': typeof TracksTrackIdRoute
   '/u/$id': typeof UIdRoute
   '/verify/$ref': typeof VerifyRefRoute
   '/academies/': typeof AcademiesIndexRoute
   '/career-paths/': typeof CareerPathsIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/library/': typeof LibraryIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/_authenticated/academy/$slug': typeof AuthenticatedAcademySlugRoute
   '/_authenticated/admin/ai-agents': typeof AuthenticatedAdminAiAgentsRoute
   '/_authenticated/admin/ai-content': typeof AuthenticatedAdminAiContentRoute
@@ -1898,6 +1943,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/status'
     | '/tools'
+    | '/tracks'
     | '/achievements'
     | '/aging-reports'
     | '/analytics'
@@ -1917,6 +1963,7 @@ export interface FileRouteTypes {
     | '/commitments'
     | '/competencies'
     | '/contracts'
+    | '/country-packs'
     | '/crm'
     | '/currencies'
     | '/dashboard'
@@ -1955,6 +2002,7 @@ export interface FileRouteTypes {
     | '/loans'
     | '/manufacturing'
     | '/marketplace'
+    | '/meetings'
     | '/mentors'
     | '/mobile-sso'
     | '/my-progress'
@@ -1993,12 +2041,14 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/tracks/$trackId'
     | '/u/$id'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
     | '/jobs/'
     | '/library/'
+    | '/tracks/'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-content'
@@ -2112,6 +2162,7 @@ export interface FileRouteTypes {
     | '/commitments'
     | '/competencies'
     | '/contracts'
+    | '/country-packs'
     | '/crm'
     | '/currencies'
     | '/dashboard'
@@ -2149,6 +2200,7 @@ export interface FileRouteTypes {
     | '/loans'
     | '/manufacturing'
     | '/marketplace'
+    | '/meetings'
     | '/mentors'
     | '/mobile-sso'
     | '/my-progress'
@@ -2187,12 +2239,14 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/tracks/$trackId'
     | '/u/$id'
     | '/verify/$ref'
     | '/academies'
     | '/career-paths'
     | '/jobs'
     | '/library'
+    | '/tracks'
     | '/academy/$slug'
     | '/admin/ai-agents'
     | '/admin/ai-content'
@@ -2290,6 +2344,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/status'
     | '/tools'
+    | '/tracks'
     | '/_authenticated/achievements'
     | '/_authenticated/aging-reports'
     | '/_authenticated/analytics'
@@ -2309,6 +2364,7 @@ export interface FileRouteTypes {
     | '/_authenticated/commitments'
     | '/_authenticated/competencies'
     | '/_authenticated/contracts'
+    | '/_authenticated/country-packs'
     | '/_authenticated/crm'
     | '/_authenticated/currencies'
     | '/_authenticated/dashboard'
@@ -2347,6 +2403,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loans'
     | '/_authenticated/manufacturing'
     | '/_authenticated/marketplace'
+    | '/_authenticated/meetings'
     | '/_authenticated/mentors'
     | '/_authenticated/mobile-sso'
     | '/_authenticated/my-progress'
@@ -2385,12 +2442,14 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/$slug'
     | '/practice/$slug'
+    | '/tracks/$trackId'
     | '/u/$id'
     | '/verify/$ref'
     | '/academies/'
     | '/career-paths/'
     | '/jobs/'
     | '/library/'
+    | '/tracks/'
     | '/_authenticated/academy/$slug'
     | '/_authenticated/admin/ai-agents'
     | '/_authenticated/admin/ai-content'
@@ -2489,6 +2548,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   ToolsRoute: typeof ToolsRoute
+  TracksRoute: typeof TracksRouteWithChildren
   JobsJobIdRoute: typeof JobsJobIdRoute
   LibrarySlugRoute: typeof LibrarySlugRoute
   PracticeSlugRoute: typeof PracticeSlugRoute
@@ -2649,6 +2709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tracks': {
+      id: '/tracks'
+      path: '/tracks'
+      fullPath: '/tracks'
+      preLoaderRoute: typeof TracksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/achievements': {
       id: '/_authenticated/achievements'
       path: '/achievements'
@@ -2780,6 +2847,13 @@ declare module '@tanstack/react-router' {
       path: '/contracts'
       fullPath: '/contracts'
       preLoaderRoute: typeof AuthenticatedContractsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/country-packs': {
+      id: '/_authenticated/country-packs'
+      path: '/country-packs'
+      fullPath: '/country-packs'
+      preLoaderRoute: typeof AuthenticatedCountryPacksRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/crm': {
@@ -3046,6 +3120,13 @@ declare module '@tanstack/react-router' {
       path: '/marketplace'
       fullPath: '/marketplace'
       preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meetings': {
+      id: '/_authenticated/meetings'
+      path: '/meetings'
+      fullPath: '/meetings'
+      preLoaderRoute: typeof AuthenticatedMeetingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mentors': {
@@ -3341,6 +3422,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/practice/$slug'
       preLoaderRoute: typeof PracticeSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/tracks/': {
+      id: '/tracks/'
+      path: '/'
+      fullPath: '/tracks/'
+      preLoaderRoute: typeof TracksIndexRouteImport
+      parentRoute: typeof TracksRoute
+    }
+    '/tracks/$trackId': {
+      id: '/tracks/$trackId'
+      path: '/$trackId'
+      fullPath: '/tracks/$trackId'
+      preLoaderRoute: typeof TracksTrackIdRouteImport
+      parentRoute: typeof TracksRoute
     }
     '/u/$id': {
       id: '/u/$id'
@@ -4126,6 +4221,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCommitmentsRoute: typeof AuthenticatedCommitmentsRoute
   AuthenticatedCompetenciesRoute: typeof AuthenticatedCompetenciesRoute
   AuthenticatedContractsRoute: typeof AuthenticatedContractsRoute
+  AuthenticatedCountryPacksRoute: typeof AuthenticatedCountryPacksRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedCurrenciesRoute: typeof AuthenticatedCurrenciesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -4164,6 +4260,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedManufacturingRoute: typeof AuthenticatedManufacturingRoute
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRouteWithChildren
+  AuthenticatedMeetingsRoute: typeof AuthenticatedMeetingsRoute
   AuthenticatedMentorsRoute: typeof AuthenticatedMentorsRoute
   AuthenticatedMobileSsoRoute: typeof AuthenticatedMobileSsoRoute
   AuthenticatedMyProgressRoute: typeof AuthenticatedMyProgressRoute
@@ -4257,6 +4354,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCommitmentsRoute: AuthenticatedCommitmentsRoute,
   AuthenticatedCompetenciesRoute: AuthenticatedCompetenciesRoute,
   AuthenticatedContractsRoute: AuthenticatedContractsRoute,
+  AuthenticatedCountryPacksRoute: AuthenticatedCountryPacksRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedCurrenciesRoute: AuthenticatedCurrenciesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
@@ -4295,6 +4393,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedManufacturingRoute: AuthenticatedManufacturingRoute,
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRouteWithChildren,
+  AuthenticatedMeetingsRoute: AuthenticatedMeetingsRoute,
   AuthenticatedMentorsRoute: AuthenticatedMentorsRoute,
   AuthenticatedMobileSsoRoute: AuthenticatedMobileSsoRoute,
   AuthenticatedMyProgressRoute: AuthenticatedMyProgressRoute,
@@ -4412,6 +4511,19 @@ const CvBuilderRouteWithChildren = CvBuilderRoute._addFileChildren(
   CvBuilderRouteChildren,
 )
 
+interface TracksRouteChildren {
+  TracksTrackIdRoute: typeof TracksTrackIdRoute
+  TracksIndexRoute: typeof TracksIndexRoute
+}
+
+const TracksRouteChildren: TracksRouteChildren = {
+  TracksTrackIdRoute: TracksTrackIdRoute,
+  TracksIndexRoute: TracksIndexRoute,
+}
+
+const TracksRouteWithChildren =
+  TracksRoute._addFileChildren(TracksRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -4433,6 +4545,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   ToolsRoute: ToolsRoute,
+  TracksRoute: TracksRouteWithChildren,
   JobsJobIdRoute: JobsJobIdRoute,
   LibrarySlugRoute: LibrarySlugRoute,
   PracticeSlugRoute: PracticeSlugRoute,

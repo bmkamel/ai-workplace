@@ -8,3 +8,4 @@
 - Honest claims: no NFT minting, accreditation, real-jobs or points claims until actually built and proven. Build missing parts; do not delete features to fake completeness.
 - Lovable is not synced to GitHub: a merge is not live. Batch Lovable transfers to save credits; verify live after publish.
 - CI status may be unreadable via connector: state that honestly, add unit tests, never claim green without evidence.
+- Non-SAP simulators (#40-#46): screens/codes/fields/workflows live in `src/lib/erp-simulators.ts` over one balanced engine; UI is `ErpSimulatorWorkbench` inside each hub. Training ledger is browser-local per system (not the shared ERP ledger, no points) — do not claim server persistence. Bank is 1020, depreciation 6030/1501; control accounts (1100/2010/1150/2050) and 2100 are blocked for manual journals.

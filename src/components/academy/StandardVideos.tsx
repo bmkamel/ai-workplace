@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { filterVideosForLanguage, formatDuration } from "@/lib/video-catalog";
+import { formatDuration } from "@/lib/video-catalog";
+import { resolveVideoLanguage, type VideoLanguage } from "@/lib/video-language";
 
 export type StandardVideo = {
   id: string;
@@ -51,6 +52,8 @@ export function StandardVideos({
   showInProduction?: boolean;
 }) {
   const [videos, setVideos] = useState<StandardVideo[] | null>(null);
+  // Default follows UI language; user may override per video (AR/EN toggle).
+  const [langOverride, setLangOverride] = useState<VideoLanguage | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -82,7 +85,9 @@ export function StandardVideos({
 
   if (videos === null) return null; // loading: no claim either way
 
-  const shown = filterVideosForLanguage(videos, isAr);
+  const available = [...new Set(videos.map((v) => (v.language === "en" ? "en" : "ar") as VideoLanguage))];
+  const lang = resolveVideoLanguage(isAr, langOverride, available);
+  const shown = videos.filter((v) => (v.language === "en" ? "en" : "ar") === lang);
 
   if (shown.length === 0) {
     if (!showInProduction) return null;
@@ -106,6 +111,16 @@ export function StandardVideos({
       <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-3 flex items-center gap-2">
         <Video className="h-3.5 w-3.5" />
         {isAr ? `فيديوهات شرح (${shown.length})` : `Explanation videos (${shown.length})`}
+        {available.length > 1 ? (
+          <span className="ms-auto flex gap-1" role="group" aria-label="Video language">
+            {(["ar", "en"] as VideoLanguage[]).map((l) => (
+              <button key={l} type="button" onClick={() => setLangOverride(l)} aria-pressed={lang === l}
+                className={`px-2 py-0.5 rounded border ${lang === l ? "border-gold text-gold" : "border-border/40 text-cream/60"}`}>
+                {l === "ar" ? "عربي" : "EN"}
+              </button>
+            ))}
+          </span>
+        ) : null}
       </h5>
       <div className="grid sm:grid-cols-2 gap-4">
         {shown.map((v) => {

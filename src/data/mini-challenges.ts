@@ -1,6 +1,7 @@
 // BMK Mini-Challenges Catalog
 // Short, in-journey drills: IFRS MCQs, quick journal entries, interview snippets.
 // MCQ + journal entries are graded locally. Interview snippets are graded by AI.
+import { COUNTRY_TASK_MCQS } from "./country-tasks";
 
 export type ChallengeTopic =
   | "IFRS"
@@ -64,7 +65,7 @@ export type InterviewChallenge = {
 
 export type MiniChallenge = MCQChallenge | JournalChallenge | InterviewChallenge;
 
-export const MINI_CHALLENGES: MiniChallenge[] = [
+const BASE_MINI_CHALLENGES: MiniChallenge[] = [
   // ---------------- IFRS / IAS MCQs ----------------
   {
     type: "mcq",
@@ -257,6 +258,13 @@ export const MINI_CHALLENGES: MiniChallenge[] = [
     ],
     xp: 50,
   },
+];
+
+/** Base drills plus the 72 country-specific simulation tasks (18 packs x 4),
+ * so country tasks are playable/graded through the same engine. */
+export const MINI_CHALLENGES: MiniChallenge[] = [
+  ...BASE_MINI_CHALLENGES,
+  ...COUNTRY_TASK_MCQS,
 ];
 
 export function getChallenge(key: string): MiniChallenge | undefined {

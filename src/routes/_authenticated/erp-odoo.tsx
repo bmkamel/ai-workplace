@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { OdooTopBar, OdooAppTile, OdooKanbanColumn, OdooKanbanCard } from "@/components/odoo/OdooUi";
 import { Calculator, Receipt, ShoppingBag, Users, Package, BarChart3, CreditCard, Truck } from "lucide-react";
 
@@ -52,6 +53,7 @@ function OdooHub() {
             <OdooKanbanCard title="Orascom" sub="INV-0006" amount="$8,900" />
           </OdooKanbanColumn>
         </div>
+      <ErpSimulatorWorkbench system="odoo" ar={ar} />
       </div>
     </div>
   );

@@ -1,11 +1,37 @@
 import { Globe2 } from "lucide-react";
 import { COUNTRY_PACK_DISCLAIMER, type CountryPack } from "@/data/country-packs";
 import { useLang } from "@/i18n/LanguageProvider";
+import { Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { countryAccess, countryAccessLabel, countryLocaleDefaults, entitlementFromPrimary, type CountryEntitlement } from "@/lib/country-entitlement";
+import { getCountryTasks } from "@/data/country-tasks";
 
-export function CountryPackPanel({ pack }: { pack: CountryPack }) {
+/**
+ * `entitlement` defaults to "this pack is the learner's primary country"
+ * (the onboarding choice). Pass the learner's real entitlement elsewhere so
+ * a non-entitled pack shows the locked state instead of its content.
+ */
+export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPack; entitlement?: CountryEntitlement }) {
   const { lang } = useLang();
   const ar = lang === "ar";
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
+  const entitlement = given ?? entitlementFromPrimary(pack.code);
+  if (!countryAccess(entitlement, pack.code).allowed) {
+    return (
+      <section className="mt-4 rounded-2xl border border-border/50 bg-card/30 p-5 text-start" data-testid="country-pack-locked">
+        <div className="flex items-center gap-2 text-cream mb-2">
+          <Lock className="h-5 w-5 text-gold" />
+          <h3 className="font-display text-lg">{ar ? `حزمة ${pack.name.ar} غير مضمّنة في اشتراكك` : `The ${pack.name.en} pack is not included in your plan`}</h3>
+        </div>
+        <p className="text-sm text-cream/70 leading-relaxed">
+          {ar
+            ? "اشتراكك يتضمن دولتك الأساسية. الدول الإضافية تُضاف لاحقاً كإضافة مدفوعة؛ شراء الإضافات لم يُفتح بعد ولن يُسجَّل أي دفع من هنا."
+            : "Your plan includes your primary country. Extra countries are a paid add-on later; add-on purchase is not open yet and no payment is taken from here."}
+        </p>
+        <Link to="/pricing" className="mt-3 inline-block text-sm text-gold underline">{ar ? "تفاصيل الخطط" : "Plan details"}</Link>
+      </section>
+    );
+  }
   return (
     <section className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-5 text-start">
       <div className="flex items-center gap-2 text-gold mb-1">
@@ -15,7 +41,7 @@ export function CountryPackPanel({ pack }: { pack: CountryPack }) {
         </h3>
       </div>
       <p className="text-xs text-cream/60 mb-4">
-        {pack.currency.code} {pack.currency.symbol} · {L(pack.workWeek)} · {ar ? "آخر مراجعة" : "Reviewed"} {pack.reviewedAt}
+        {pack.currency.code} {pack.currency.symbol} · {L(pack.workWeek)} · {ar ? "آخر مراجعة" : "Reviewed"} {pack.reviewedAt} · {L(countryAccessLabel(entitlement, pack.code))}{countryLocaleDefaults(pack.code) ? ` · ${ar ? "اللهجة" : "Dialect"}: ${L(countryLocaleDefaults(pack.code)!.dialect)}` : ""}
       </p>
       <div className="grid gap-4 md:grid-cols-3">
         {pack.sections.map((s) => (
@@ -42,6 +68,23 @@ export function CountryPackPanel({ pack }: { pack: CountryPack }) {
             ))}
           </ul>
         </div>
+      </div>
+      <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 p-4">
+        <h4 className="text-sm font-semibold text-gold mb-2">
+          {ar ? "مهام محاكاة خاصة بهذه الدولة" : "Simulation tasks unique to this country"}
+        </h4>
+        <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
+          {getCountryTasks(pack.code).map((t) => (
+            <li key={t.id}>
+              <strong className="text-cream">{L(t.title)}</strong> — {L(t.scenario)} ({t.xp} XP)
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[11px] text-cream/50">
+          {ar
+            ? "تظهر في التحديات المصغرة بنقاط خبرة وحفظ محاولات، وتعود للمراجعة بعد 1 و3 و7 و21 يوماً حتى لا تُنسى القاعدة المحلية."
+            : "Playable in mini-challenges with XP and saved attempts, resurfacing for review after 1, 3, 7 and 21 days so the local rule sticks."}
+        </p>
       </div>
       <p className="mt-3 text-[11px] text-cream/50">
         {L(COUNTRY_PACK_DISCLAIMER)}{" "}

@@ -4,6 +4,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { EMAIL_SCENARIOS, scoreEmailReply } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-tasks";
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
+import { microsoftTaskById } from "@/data/microsoft-suite";
+import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
+import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
+import { EXCEL_COURSE_PREFIX, gradeExcelModule } from "@/lib/excel-course";
 import {
   PRACTICE_PASS_THRESHOLD,
   practiceChallengeKey,
@@ -32,6 +36,13 @@ const Input = z.discriminatedUnion("kind", [
     kind: z.literal("excel"),
     taskId: z.string().min(1).max(80),
     input: z.string().min(1).max(8000),
+    formula: z.string().max(500).optional(),
+  }),
+  z.object({
+    kind: z.literal("microsoft"),
+    taskId: z.string().min(1).max(80),
+    text: z.string().min(1).max(20000),
+    fileName: z.string().max(200).optional(),
   }),
   z.object({
     kind: z.literal("pressure"),
@@ -78,6 +89,31 @@ function grade(data: z.infer<typeof Input>): Graded {
       },
     };
   }
+  if (data.kind === "excel" && data.taskId.startsWith(EXCEL_COURSE_PREFIX)) {
+    // Graded Excel/Sheets course module: values + formula, re-scored here.
+    const mod = EXCEL_CURRICULUM.find((m) => `${EXCEL_COURSE_PREFIX}${m.id}` === data.taskId);
+    if (!mod) throw new Error("Unknown Excel course module");
+    const result = gradeExcelModule(mod, data.input, data.formula ?? "");
+    return {
+      kind: "excel",
+      itemId: data.taskId,
+      score: result.score,
+      title_ar: mod.title.ar,
+      title_en: mod.title.en,
+      detail: `Excel/Sheets course · ${mod.level}`,
+      strengths: [...result.values.filter((v) => v.passed).map((v) => v.key), ...(result.formulaOk ? ["formula"] : [])],
+      weakAreas: [...result.values.filter((v) => !v.passed).map((v) => v.key), ...(result.formulaOk ? [] : ["formula"])],
+      feedback: result.feedback.map((f) => f.en).join(" "),
+      payload: {
+        detail: `Excel/Sheets course · ${mod.level}`,
+        level: mod.level,
+        app: "excel-course",
+        formula: (data.formula ?? "").slice(0, 500),
+        formula_ok: result.formulaOk,
+        results: result.values,
+      },
+    };
+  }
   if (data.kind === "excel") {
     const task = EXCEL_TASKS.find((t) => t.id === data.taskId);
     if (!task) throw new Error("Unknown Excel task");
@@ -103,6 +139,23 @@ function grade(data: z.infer<typeof Input>): Graded {
           passed: r.passed,
         })),
       },
+    };
+  }
+  if (data.kind === "microsoft") {
+    const task = microsoftTaskById(data.taskId);
+    if (!task) throw new Error("Unknown Microsoft task");
+    const result = gradeMicrosoftTask(task, { text: data.text, fileName: data.fileName });
+    return {
+      kind: "microsoft", itemId: task.id, score: result.score,
+      title_ar: task.title.ar, title_en: task.title.en,
+      detail: `${task.app} · ${task.level}`,
+      strengths: result.checks.filter((c) => c.passed).map((c) => c.label.en),
+      weakAreas: result.checks.filter((c) => !c.passed).map((c) => c.label.en),
+      feedback: result.feedback.map((f) => f.en).join(" "),
+      // Metadata only; submitted file content is not stored.
+      payload: { detail: `${task.app} · ${task.level}`, level: task.level, app: task.app,
+        file_name: (data.fileName ?? "").slice(0, 200), chars: data.text.length,
+        checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })) },
     };
   }
   // Pressure: rebuild the same deterministic event the panel showed.

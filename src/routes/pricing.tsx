@@ -84,6 +84,7 @@ function FreeLaunchPage() {
             {ar ? "جرّب تمرينًا مجانيًا" : "Try a free exercise"}
           </a></Button>
         </div>
+        <p className="mt-6 text-sm text-cream/70">{ar ? "تختار دولة أساسية تتعلم بنظامها الضريبي والتأميني ولهجتها. خلال الإطلاق كل حزم الدول مجانية؛ وعند إطلاق الاشتراكات ستكون دولة واحدة ضمن الاشتراك والدول الإضافية بإضافة مدفوعة." : "Choose a primary country and learn under its tax, social-insurance and dialect rules. During launch every country pack is free; when subscriptions launch, one country will be included and additional countries will be paid add-ons."}</p>
         {user && <PaypalSubscriptions />}
       </Section>
     </>
@@ -273,7 +274,8 @@ function PricingPage() {
           </ul>
           <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={accepted} disabled={loadState !== "loaded" || !paypal?.ready} onChange={(e) => setAccepted(e.target.checked)} /><span>{ar ? "أوافق على التفعيل بعد التأكيد والتجديد التلقائي وطريقة الإلغاء وسياسة عدم الاسترداد باستثناء الحقوق الإلزامية." : "I agree to activation after confirmation, automatic renewal, cancellation terms and the no-refund policy except mandatory rights."}</span></label>
           <Button asChild variant="outline"><a href="/contact?plan=pro">{ar ? "الاستفسار عن الاشتراك" : "Enquire about subscriptions"}</a></Button>
-          {user && <PaypalSubscriptions />}
+          <p className="mt-6 text-sm text-cream/70">{ar ? "تختار دولة أساسية تتعلم بنظامها الضريبي والتأميني ولهجتها. خلال الإطلاق كل حزم الدول مجانية؛ وعند إطلاق الاشتراكات ستكون دولة واحدة ضمن الاشتراك والدول الإضافية بإضافة مدفوعة." : "Choose a primary country and learn under its tax, social-insurance and dialect rules. During launch every country pack is free; when subscriptions launch, one country will be included and additional countries will be paid add-ons."}</p>
+        {user && <PaypalSubscriptions />}
         </section>
       </Section>
     </>

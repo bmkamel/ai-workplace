@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ErpSimulatorWorkbench } from "@/components/erp/ErpSimulatorWorkbench";
 import { WdTopBar, WdWorklet, WdSection } from "@/components/workday/WorkdayUi";
 import { Receipt, Wallet, Users, BarChart3, ClipboardList, Building2 } from "lucide-react";
 
@@ -40,6 +41,7 @@ function WdHub() {
             <WdWorklet to="/branches" title={ar ? "الشركة" : "Organization"} icon={Building2} color="#F5A623" />
           </div>
         </WdSection>
+      <ErpSimulatorWorkbench system="workday" ar={ar} />
       </div>
     </div>
   );
