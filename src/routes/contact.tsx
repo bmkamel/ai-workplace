@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Send, Check, Loader2 } from "lucide-react";
+import { Send, Check, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
 import { submitContact } from "@/lib/contact.functions";
+import { CONTACT_EMAIL } from "@/lib/contact-notify";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): { plan?: string } =>
@@ -53,7 +54,7 @@ function ContactPage() {
         },
       });
       setSent(true);
-      toast.success(ar ? "تم إرسال رسالتك بنجاح." : "Your message was sent.");
+      toast.success(ar ? "تم استلام رسالتك بنجاح." : "Your message was received.");
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -65,6 +66,15 @@ function ContactPage() {
     <>
       <PageHeader title={t.contact.title} subtitle={t.contact.subtitle} />
       <Section>
+        <div className="card-elevated p-6 max-w-2xl mx-auto mb-6 flex items-center gap-3">
+          <Mail className="h-5 w-5 text-gold shrink-0" />
+          <p className="text-sm text-cream/80">
+            {ar ? "يمكنك مراسلتنا مباشرة على " : "You can also email us directly at "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold hover:underline" dir="ltr">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+        </div>
         <form
           onSubmit={onSubmit}
           className="card-elevated p-8 max-w-2xl mx-auto space-y-5"
@@ -138,13 +148,13 @@ function ContactPage() {
               : sent
                 ? ar
                   ? "تم الإرسال"
-                  : "Sent"
+                  : "Received"
                 : t.contact.send}
           </button>
 
           {sent && (
             <p className="text-sm text-gold">
-              {ar ? "شكرًا لك، سيتواصل معك فريقنا قريبًا." : "Thank you — our team will get back to you shortly."}
+              {ar ? "شكرًا لك، تم استلام رسالتك وسيتواصل معك فريقنا قريبًا." : "Thank you — your message was received and our team will get back to you shortly."}
             </p>
           )}
 
