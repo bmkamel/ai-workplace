@@ -13,6 +13,7 @@ import {
 import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
+import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
 
 export const Route = createFileRoute("/_authenticated/office-skills")({
   head: () => ({ meta: [{ title: "مهارات Office — BMK" }] }),
@@ -41,8 +42,8 @@ function OfficeSkillsPage() {
       </h1>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "دروس منظّمة، اختصارات احترافية، وتدريبات بتقييم ذكي — كل ما تحتاجه لإتقان حزمة Office."
-          : "Structured lessons, pro shortcuts, and AI-graded drills."}
+          ? "دروس منظّمة، اختصارات احترافية، وتدريبات مُقيَّمة. محاكاة تدريبية أصلية من BMK — غير تابعة لـ Microsoft وليست شهادة منها."
+          : "Structured lessons, pro shortcuts and graded practice. An original BMK training simulation — not affiliated with Microsoft and not a Microsoft certification."}
       </p>
 
       {/* Main tabs */}
@@ -85,7 +86,7 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
-      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
+      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
     </div>
   );
 }

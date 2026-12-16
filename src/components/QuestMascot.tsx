@@ -62,7 +62,7 @@ const QUESTS: Quest[] = [
     match: (p) => p.startsWith("/workspace"),
     tipAr: "أنجز ٣ مهام يومية لفتح شارة 'موظف اليوم'",
     tipEn: "Complete 3 daily tasks to unlock the 'Employee of the Day' badge",
-    cta: { to: "/dashboard", ar: "مهامي", en: "My tasks" },
+    cta: { to: "/workspace", ar: "مهامي", en: "My tasks" },
     xp: 200,
   },
 ];
@@ -109,7 +109,7 @@ const DAILY_TASKS: DailyTask[] = [
     key: "workspace_task",
     ar: "أنجز مهمة في سطح المكتب الافتراضي",
     en: "Knock out a virtual workspace task",
-    to: "/dashboard",
+    to: "/workspace",
     xp: 60,
   },
 ];

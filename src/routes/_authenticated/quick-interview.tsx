@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AiQuotaBadge } from "@/components/AiQuotaBadge";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Mic, Square, Volume2, Loader2, RotateCcw } from "lucide-react";
@@ -95,6 +96,7 @@ function QuickInterview() {
       <p className="text-xs uppercase tracking-widest text-gold">{ar ? "مقابلة صوتية سريعة" : "Quick voice interview"}</p>
       <h1 className="font-display text-3xl text-cream mt-2">{ar ? "جرّب سؤالين صوتيين الآن" : "Try two spoken questions now"}</h1>
       <p className="text-cream/60 text-sm mt-2">{ar ? "استمع للسؤال، ثم اضغط سجّل وأجب بصوتك، ثم إيقاف." : "Listen to the question, press Record, answer aloud, then Stop."}</p>
+      <div className="mt-3"><AiQuotaBadge ar={ar} /></div>
 
       {!done ? (
         <section className="mt-6 rounded-xl border border-gold/20 bg-card/40 p-6">

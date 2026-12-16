@@ -80,8 +80,8 @@ function CoATemplatesPage() {
       </h1>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? "اختر القطاع لمشاهدة شجرة الحسابات وقوالب القيود الجاهزة، مع تحقق لحظي بمعايير IFRS/IPSAS."
-          : "Pick an industry to view its chart of accounts and ready journal templates, validated live against IFRS/IPSAS."}
+          ? "اختر القطاع لمشاهدة شجرة الحسابات وقوالب القيود الجاهزة، مع التحقق من توازن كل قيد."
+          : "Pick an industry to view its chart of accounts and ready journal templates, each checked to balance."}
       </p>
 
       <div className="mb-6 flex flex-wrap gap-2">

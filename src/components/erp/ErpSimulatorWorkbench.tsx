@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getCountrySimulationProfile } from "@/data/country-packs";
+import { COUNTRY_PACKS, getCountryPack } from "@/data/country-packs";
+import { countryAccess, entitledSimulationProfile } from "@/lib/country-entitlement";
+import { useCountryEntitlement } from "@/hooks/use-country-entitlement";
 import {
   aging, emptySimState, getSimSystem, guidedProgress, postSimDocument,
   trialBalance, vatPosition, type SimState, type SimSystemId,
 } from "@/lib/erp-simulators";
 
-const COUNTRIES = ["EG", "SA", "AE", "KW", "QA", "OM", "BH"];
+const COUNTRIES = COUNTRY_PACKS.map((p) => p.code);
 const money = (cents: number) => (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
@@ -29,7 +31,13 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
   }, [key]);
   const persist = (next: SimState) => { setState(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode */ } };
 
-  const profile = getCountrySimulationProfile(country);
+  // Country tax injection goes through the shared entitlement gate.
+  const { entitlement } = useCountryEntitlement();
+  const countryPicked = useRef(false);
+  useEffect(() => {
+    if (entitlement.primaryCountryCode && !countryPicked.current) setCountry(entitlement.primaryCountryCode);
+  }, [entitlement.primaryCountryCode]);
+  const profile = entitledSimulationProfile(entitlement, country).profile;
   const countryRate = profile?.vatRatePercent ?? 0;
   const tb = useMemo(() => trialBalance(state, system), [state, system]);
   const vat = useMemo(() => vatPosition(state, system), [state, system]);
@@ -63,8 +71,11 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
             </p>
           </div>
           <label className="text-xs">{ar ? "حزمة الدولة (ضريبة/عملة)" : "Country pack (tax/currency)"}
-            <select value={country} onChange={(e) => setCountry(e.target.value)} className={`${inputCls} mt-1`}>
-              {COUNTRIES.map((c) => <option key={c} value={c}>{c} — VAT {getCountrySimulationProfile(c)?.vatRatePercent ?? 0}% {getCountrySimulationProfile(c)?.currency.code ?? ""}</option>)}
+            <select value={country} onChange={(e) => { countryPicked.current = true; setCountry(e.target.value); }} className={`${inputCls} mt-1`}>
+              {COUNTRIES.map((c) => {
+                const allowed = countryAccess(entitlement, c).allowed;
+                return <option key={c} value={c} disabled={!allowed}>{c} — VAT {getCountryPack(c)?.simulation?.vatRatePercent ?? 0}% {getCountryPack(c)?.currency.code ?? ""}{allowed ? "" : ar ? " — دولة إضافية (مقفلة)" : " — add-on country (locked)"}</option>;
+              })}
             </select>
           </label>
         </div>
