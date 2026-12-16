@@ -100,7 +100,11 @@ function ErpPage() {
         <a href="/erp-netsuite" className="text-xs px-3 py-1.5 rounded-full border border-emerald-700/40 text-emerald-300 hover:bg-emerald-700/10">NetSuite</a>
         <a href="/erp-sage" className="text-xs px-3 py-1.5 rounded-full border border-green-700/40 text-green-300 hover:bg-green-700/10">Sage X3</a>
       </div>
-
+      <p className="mb-6 max-w-3xl text-xs leading-relaxed text-cream/60">
+        {ar
+          ? "محاكيات تدريبية من BMK وليست برامج الشركات نفسها؛ أسماء SAP وOracle وDynamics وOdoo وQuickBooks وWorkday وNetSuite وSage علامات لأصحابها وتُستخدم وصفياً فقط. محاكي SAP هو الأعمق (مشتريات ومبيعات ومطابقة ثلاثية)، وبقية المحاكيات تركز حالياً على دورة الفواتير والترحيل لدفتر الأستاذ."
+          : "BMK training simulators, not the vendors' own software; SAP, Oracle, Dynamics, Odoo, QuickBooks, Workday, NetSuite and Sage are trademarks of their owners, used descriptively only. The SAP simulator is the deepest (procurement, sales, three-way match); the others currently focus on the invoice cycle and ledger posting."}
+      </p>
 
       <div className="flex flex-wrap gap-2 border-b border-border/40 mb-6">
         {([["coa", t.coa, Database], ["new", t.newEntry, Plus], ["journal", t.journal, BookOpen], ["tb", t.tb, BarChart3]] as const).map(([k, l, Icon]) => (

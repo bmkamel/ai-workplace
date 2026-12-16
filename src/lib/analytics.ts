@@ -46,6 +46,20 @@ export function hasAnalyticsConsent(storage?: Pick<Storage, "getItem">): boolean
   }
 }
 
+export function analyticsEnabled(): boolean {
+  return analyticsConfig().enabled;
+}
+
+export function hasAnalyticsConsentDecision(storage?: Pick<Storage, "getItem">): boolean {
+  try {
+    const store = storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined);
+    const value = store?.getItem(CONSENT_KEY);
+    return value === "granted" || value === "denied";
+  } catch {
+    return false;
+  }
+}
+
 export function setAnalyticsConsent(granted: boolean): void {
   try {
     localStorage.setItem(CONSENT_KEY, granted ? "granted" : "denied");

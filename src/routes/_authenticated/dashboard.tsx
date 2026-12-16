@@ -101,7 +101,6 @@ function Dashboard() {
         admin: "Manage users",
       };
 
-  const [showAllTools, setShowAllTools] = useState(false);
   const autoIssueCerts = useServerFn(autoIssueEligibleCertificates);
   useEffect(() => { autoIssueCerts().catch(() => {}); }, [autoIssueCerts]);
 
@@ -192,10 +191,37 @@ function Dashboard() {
         )}
       </div>
 
-      {/* Quest details stay secondary until onboarding is complete. */}
-      {(onboardingDone || isAdmin || showAllTools) && <div className="mb-8">
+      {/* Virtual-employment journey: where you are and what is next. */}
+      <div className="mb-6 rounded-2xl border border-border/50 bg-card/30 p-4">
+        <p className="text-xs uppercase tracking-widest text-gold mb-3">
+          {ar ? "رحلة التوظيف الافتراضي" : "Virtual-employment journey"}
+        </p>
+        <ol className="grid gap-2 sm:grid-cols-5 text-xs text-cream/80">
+          {(ar
+            ? ["الدولة والوظيفة والمستوى", "مقابلة وعقد", "مكتب ومهام", "تقييم وشهادة خبرة", "وظيفة حقيقية"]
+            : ["Country, job & level", "Interview & contract", "Office & tasks", "Assessment & experience certificate", "Real job"]
+          ).map((s, i) => {
+            const current = onboardingDone === false ? 0 : activeWorkspaceId ? 2 : 1;
+            return (
+              <li key={s} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${i === current ? "border-gold/60 bg-gold/10 text-cream" : "border-border/40"}`}>
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-navy-deep text-[11px] font-bold">{i + 1}</span>
+                {s}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-3 text-xs text-cream/60">
+          {onboardingDone === false
+            ? (ar ? "خطوتك التالية: أكمل الإعداد لاختيار دولتك ووظيفتك ومستواك — أو استكشف كل الأدوات بالأسفل بحرية." : "Next step: finish setup to choose your country, job and level — or explore all tools below freely.")
+            : activeWorkspaceId
+              ? (ar ? "خطوتك التالية: أكمل مهام مكتبك الافتراضي اليوم." : "Next step: continue today's virtual-office tasks.")
+              : (ar ? "خطوتك التالية: قدّم على عرض وظيفة افتراضية ووقّع عقدك." : "Next step: apply for a virtual job offer and sign your contract.")}
+        </p>
+      </div>
+
+      <div className="mb-8">
         <JourneyProgressPanel />
-      </div>}
+      </div>
 
       {onboardingDone && (
         <div className="mb-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-navy-deep to-background p-6">
@@ -243,16 +269,8 @@ function Dashboard() {
         <span className="text-gold text-sm">{ar ? "ابدأ" : "Start"}</span>
       </Link>
 
-      {onboardingDone === false && !isAdmin && !showAllTools ? (
-        <button
-          onClick={() => setShowAllTools(true)}
-          className="w-full rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-cream/70 hover:border-gold hover:text-gold"
-        >
-          {ar ? "عرض كل الأدوات المتقدمة" : "Show all advanced tools"}
-        </button>
-      ) : (
-        <ModulesHub ar={ar} isAdmin={isAdmin} />
-      )}
+      {/* Tools are never hidden: onboarding guides, it does not gate. */}
+      <ModulesHub ar={ar} isAdmin={isAdmin} />
     </div>
   );
 }

@@ -52,6 +52,7 @@ const DEFAULT_COA: Array<AccountSeed> = [
   // ===== LIABILITIES (2000-2999) =====
   { code: "2010", en: "Accounts Payable", ar: "الذمم الدائنة - موردون", type: "liability", ifrs: "IFRS 9" },
   { code: "2011", en: "Notes Payable", ar: "أوراق الدفع", type: "liability", ifrs: "IFRS 9" },
+  { code: "2015", en: "GR/IR Clearing", ar: "حساب تسوية استلام البضاعة والفواتير", type: "liability", ifrs: "IFRS 9" },
   { code: "2020", en: "Accrued Expenses", ar: "مصروفات مستحقة", type: "liability" },
   { code: "2030", en: "Advance Payments from Customers", ar: "دفعات مقدمة من العملاء", type: "liability", ifrs: "IFRS 15" },
   { code: "2040", en: "Deferred Revenue", ar: "الإيرادات المؤجلة", type: "liability", ifrs: "IFRS 15" },

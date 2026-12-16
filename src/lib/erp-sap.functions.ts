@@ -192,10 +192,10 @@ export const postGoodsReceipt = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: accs } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["1200", "2010"]);
+    const { data: accs } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["1200", "2015"]);
     const inv = accs?.find((a) => a.code === "1200");
-    const ap = accs?.find((a) => a.code === "2010");
-    if (!inv || !ap) throw new Error("Inventory/AP accounts missing");
+    const grir = accs?.find((a) => a.code === "2015");
+    if (!inv || !grir) throw new Error("Inventory/GR-IR clearing (2015) accounts missing — seed Chart of Accounts first");
     const { data: entry } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.receipt_date, description: "MIGO Goods Receipt",
       status: "posted", total_amount: data.amount, posted_at: new Date().toISOString(),
@@ -203,7 +203,7 @@ export const postGoodsReceipt = createServerFn({ method: "POST" })
     if (!entry) throw new Error("JE failed");
     await supabase.from("erp_journal_lines").insert([
       { entry_id: entry.id, account_id: inv.id, debit: data.amount, credit: 0, line_description: "Inventory In", position: 0 },
-      { entry_id: entry.id, account_id: ap.id, debit: 0, credit: data.amount, line_description: "GR/IR Clearing", position: 1 },
+      { entry_id: entry.id, account_id: grir.id, debit: 0, credit: data.amount, line_description: "GR/IR Clearing", position: 1 },
     ]);
     const { count } = await supabase.from("erp_goods_receipts").select("*", { count: "exact", head: true }).eq("user_id", userId);
     const gr_number = `50${String((count ?? 0) + 1).padStart(8, "0")}`;
