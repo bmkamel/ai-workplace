@@ -44,7 +44,7 @@ export type TutorFeedback={ok:boolean;ar:string;en:string;hintAr:string;hintEn:s
 export function tutorCheck(sheet:Sheet,ref:string,expected:number,formulaPattern:string):TutorFeedback{
   const v=cellValue(sheet,ref), raw=(sheet[ref]??"").toUpperCase();
   const valueOk=Math.abs(v-expected)<0.01, formulaOk=raw.startsWith("=")&&raw.includes(formulaPattern.toUpperCase());
-  if(valueOk&&formulaOk) return {ok:true,ar:"ممتاز، صح وبصيغة سليمة. كمل للخطوة اللي بعدها.",en:"Excellent — correct value and formula. Next step.",hintAr:"",hintEn:""};
-  if(valueOk) return {ok:false,ar:"النتيجة صح لكن كتبتها رقم ثابت. في الشغل الحقيقي لازم صيغة عشان تتحدث لو البيانات اتغيرت.",en:"Value is right but typed as a constant. Use a formula so it updates.",hintAr:`استخدم ${formulaPattern}`,hintEn:`Use ${formulaPattern}`};
-  return {ok:false,ar:"قريب، بس النتيجة مش مظبوطة. راجع النطاق والمراجع خطوة خطوة.",en:"Close, but the result is off. Check range and references step by step.",hintAr:`جرّب ${formulaPattern} على النطاق الصح`,hintEn:`Try ${formulaPattern} on the correct range`};
+  if(valueOk&&formulaOk) return {ok:true,ar:"أحسنت، الإجابة صحيحة وبصيغة سليمة. تابع إلى الخطوة التالية.",en:"Excellent — correct value and formula. Next step.",hintAr:"",hintEn:""};
+  if(valueOk) return {ok:false,ar:"النتيجة صحيحة، لكنها مدخلة كقيمة ثابتة. في العمل الفعلي يجب استخدام صيغة لكي تتحدث النتيجة عند تغيّر البيانات.",en:"Value is right but typed as a constant. Use a formula so it updates.",hintAr:`استخدم ${formulaPattern}`,hintEn:`Use ${formulaPattern}`};
+  return {ok:false,ar:"الإجابة قريبة، لكن النتيجة غير صحيحة. راجع النطاق والمراجع خطوة بخطوة.",en:"Close, but the result is off. Check range and references step by step.",hintAr:`استخدم ${formulaPattern} على النطاق الصحيح`,hintEn:`Try ${formulaPattern} on the correct range`};
 }

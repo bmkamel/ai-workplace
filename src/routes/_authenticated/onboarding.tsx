@@ -12,6 +12,7 @@ import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-n
 import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
 import { entitlementFromPrimary } from "@/lib/country-entitlement";
+import { loadPreferredAddress, savePreferredAddress, type AddressTitle } from "@/lib/preferred-name";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -60,6 +61,8 @@ function OnboardingPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<CvAnalysis | null>(null);
   const [saving, setSaving] = useState(false);
+  const [preferredName, setPreferredName] = useState(() => loadPreferredAddress().preferredName);
+  const [addressTitle, setAddressTitle] = useState<AddressTitle>(() => loadPreferredAddress().title);
   const [saveError, setSaveError] = useState(false);
 
   const t = ar
@@ -282,6 +285,7 @@ function OnboardingPage() {
       } catch (err) {
         console.warn("points award skipped", (err as Error).message);
       }
+      savePreferredAddress({ preferredName, title: addressTitle });
       toast.success(ar ? "تم حفظ الإعداد" : "Setup saved");
       navigate({ to: "/journey" });
     } catch (e) {
@@ -346,6 +350,18 @@ function OnboardingPage() {
           <div>
             <div className="flex items-center gap-2 text-gold mb-2"><Globe2 className="h-5 w-5" /><h2 className="font-display text-xl">{t.chooseCountry}</h2></div>
             <p className="text-cream/65 text-sm mb-6">{t.chooseCountryHint}</p>
+            <div className="mb-6 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm text-cream">{ar ? "الاسم المفضل للمخاطبة (الاسم الأول فقط)" : "Preferred name for address (first name only)"}
+                <input value={preferredName} onChange={(e) => setPreferredName(e.target.value)} placeholder={ar ? "مثال: أحمد" : "e.g. Ahmed"} className="mt-1 w-full rounded-lg border border-border/40 bg-background/40 p-3 text-cream focus:border-gold focus:outline-none" />
+              </label>
+              <label className="text-sm text-cream">{ar ? "لقب المخاطبة" : "Form of address"}
+                <select value={addressTitle} onChange={(e) => setAddressTitle(e.target.value as AddressTitle)} className="mt-1 w-full rounded-lg border border-border/40 bg-background/40 p-3 text-cream focus:border-gold focus:outline-none">
+                  <option value="ustadh">{ar ? "أستاذ" : "Mr. (أستاذ)"}</option>
+                  <option value="ustadha">{ar ? "أستاذة" : "Ms. (أستاذة)"}</option>
+                  <option value="none">{ar ? "الاسم الأول فقط" : "First name only"}</option>
+                </select>
+              </label>
+            </div>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
               {countries.map((c) => (
                 <Button variant="outline"

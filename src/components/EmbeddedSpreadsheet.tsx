@@ -22,13 +22,13 @@ export function EmbeddedSpreadsheet({ ar, starter, targetRef, expected, formulaP
       </tbody></table>
       <button className="mt-3 rounded bg-primary px-4 py-2 text-primary-foreground"
         onClick={() => { const f = tutorCheck(sheet, targetRef, expected, formulaPattern); setFeedback(f); onCheck?.(f.ok); }}>
-        {ar ? "صحّح لي يا زميلي" : "Check my work, colleague"}</button>
+        {ar ? "صحّح الإجابة" : "Check the answer"}</button>
     </div>
     <aside className="rounded border p-4" aria-live="polite">
-      <h3 className="font-semibold">{ar ? "زميلك الذكي جنبك" : "Your AI colleague beside you"}</h3>
+      <h3 className="font-semibold">{ar ? "المساعد التعليمي" : "Learning assistant"}</h3>
       <p className="mt-2 text-sm">{feedback ? (ar ? feedback.ar : feedback.en)
-        : (ar ? `اشتغل في الجدول، وحط النتيجة في ${targetRef} بصيغة ${formulaPattern}، وأنا أشرح وأصحح خطوة خطوة.`
-              : `Work in the grid, put the result in ${targetRef} using ${formulaPattern}, and I will explain and correct step by step.`)}</p>
+        : (ar ? `اعمل في الجدول، وضع النتيجة في ${targetRef} باستخدام الصيغة ${formulaPattern}، وسيتم الشرح والتصحيح خطوة بخطوة.`
+              : `Work in the grid and place the result in ${targetRef} using ${formulaPattern}. Guidance and correction will follow step by step.`)}</p>
       {feedback && !feedback.ok && <p className="mt-2 text-sm opacity-80">💡 {ar ? feedback.hintAr : feedback.hintEn}</p>}
     </aside>
   </div>);

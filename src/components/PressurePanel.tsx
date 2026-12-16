@@ -25,7 +25,7 @@ export function PressurePanel() {
     <section className="mb-6 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
       <div className="flex items-center gap-2 text-amber-500 mb-1">
         <AlarmClock className="h-5 w-5" />
-        <h2 className="font-display text-lg text-cream">{ar ? "ضغط الشغل الحقيقي" : "Real-work pressure"}</h2>
+        <h2 className="font-display text-lg text-cream">{ar ? "ضغط العمل الفعلي" : "Real-work pressure"}</h2>
       </div>
       <p className="text-xs text-cream/60 mb-2">{L(clock.label)} · {ar ? `الاستحقاق خلال ${task.dueInVirtualDays} يوم افتراضي` : `Due in ${task.dueInVirtualDays} virtual day(s)`}</p>
       <p className="text-cream/90 text-sm font-semibold">{L(task.title)}</p>
