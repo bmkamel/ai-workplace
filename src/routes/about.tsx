@@ -142,7 +142,7 @@ const COPY = {
       "Smart career mentor",
       "Multiplayer teams",
       "Expanded virtual enterprises",
-      "Integrated hiring marketplace",
+      "Integrated hiring marketplace (future — not live today)",
       "Blockchain certificates",
       "Enterprise partnerships",
       "Global tournaments",
