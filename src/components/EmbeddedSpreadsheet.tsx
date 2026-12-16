@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { cellValue, tutorCheck, type Sheet } from "@/lib/spreadsheet-engine";
 /** Embedded Excel/Sheets workspace inside platform + AI colleague tutor beside learner.
  * Video per lesson: AR/EN, dialect by country, medium pace, BMK watermark (docs/excel-sheets-curriculum.md). */
-export function EmbeddedSpreadsheet({ ar, starter, targetRef, expected, formulaPattern, videoTitle }: {
+export function EmbeddedSpreadsheet({ ar, starter, targetRef, expected, formulaPattern, videoTitle, onCheck }: {
   ar: boolean; starter: Sheet; targetRef: string; expected: number; formulaPattern: string; videoTitle: string;
+  onCheck?: (ok: boolean) => void;
 }) {
   const [sheet, setSheet] = useState<Sheet>(starter);
   const [feedback, setFeedback] = useState<ReturnType<typeof tutorCheck> | null>(null);
@@ -20,7 +21,7 @@ export function EmbeddedSpreadsheet({ ar, starter, targetRef, expected, formulaP
             {sheet[ref]?.startsWith("=") && <div className="px-2 text-xs opacity-70">= {display[ref]}</div>}</td>);})}</tr>)}
       </tbody></table>
       <button className="mt-3 rounded bg-primary px-4 py-2 text-primary-foreground"
-        onClick={() => setFeedback(tutorCheck(sheet, targetRef, expected, formulaPattern))}>
+        onClick={() => { const f = tutorCheck(sheet, targetRef, expected, formulaPattern); setFeedback(f); onCheck?.(f.ok); }}>
         {ar ? "صحّح لي يا زميلي" : "Check my work, colleague"}</button>
     </div>
     <aside className="rounded border p-4" aria-live="polite">

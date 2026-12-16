@@ -14,6 +14,7 @@ import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/da
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
 import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
+import { ExcelSheetPracticePanel } from "@/components/ExcelSheetPracticePanel";
 
 export const Route = createFileRoute("/_authenticated/office-skills")({
   head: () => ({ meta: [{ title: "مهارات Office — BMK" }] }),
@@ -86,7 +87,7 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
-      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
+      {tab === "practice" && (<><ExcelSheetPracticePanel ar={ar} /><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
     </div>
   );
 }
