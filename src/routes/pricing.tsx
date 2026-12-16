@@ -51,8 +51,9 @@ const FEATURE_LABELS: Record<string, { ar: string; en: string }> = {
   community_access: { ar: "وصول للمجتمع", en: "Community access" },
   all_stages: { ar: "جميع مراحل التدريب", en: "All training stages" },
   all_erp_sims: { ar: "8 محاكيات ERP", en: "8 ERP simulators" },
-  unlimited_ai: { ar: "مساعد ذكي بدون حدود", en: "Unlimited AI assistant" },
-  nft_certificates: { ar: "شهادات NFT قابلة للتحقق", en: "Verifiable NFT certificates" },
+  // Legacy plan-feature keys kept for DB compatibility; labels must stay honest (AI has daily limits, certificates are digital/on-platform until on-chain minting is proven).
+  unlimited_ai: { ar: "مساعد ذكي بحدود استخدام يومية سخية حسب الخطة", en: "AI assistant with generous daily usage limits by plan" },
+  nft_certificates: { ar: "شهادات رقمية قابلة للتحقق عبر المنصة", en: "Digital certificates verifiable on the platform" },
   priority_support: { ar: "دعم فني ذو أولوية", en: "Priority support" },
   everything_in_pro: { ar: "كل مزايا الاحترافي", en: "Everything in Pro" },
   admin_dashboard: { ar: "لوحة إدارة المشرفين", en: "Admin dashboard" },
