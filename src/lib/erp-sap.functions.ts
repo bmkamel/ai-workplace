@@ -94,10 +94,11 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     const gross = net + tax;
 
     // Find AP and VAT accounts
-    const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "2100"]);
+    const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "1150"]);
     const ap = accounts?.find((a) => a.code === "2010");
-    const vat = accounts?.find((a) => a.code === "2100");
+    const vat = accounts?.find((a) => a.code === "1150");
     if (!ap) throw new Error("Account 2010 (AP) missing — seed Chart of Accounts first");
+    if (tax > 0 && !vat) throw new Error("Account 1150 (Input VAT) missing — seed Chart of Accounts first");
 
     // Create JE
     const { data: entry, error: eJE } = await supabase.from("erp_journal_entries").insert({
@@ -151,10 +152,11 @@ export const postCustomerInvoice = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const tax = data.net_amount * (data.tax_rate / 100);
     const gross = data.net_amount + tax;
-    const { data: accs } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["1100", "2100"]);
+    const { data: accs } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["1100", "2050"]);
     const ar = accs?.find((a) => a.code === "1100");
-    const vat = accs?.find((a) => a.code === "2100");
+    const vat = accs?.find((a) => a.code === "2050");
     if (!ar) throw new Error("Account 1100 (AR) missing");
+    if (tax > 0 && !vat) throw new Error("Account 2050 (Output VAT) missing — seed Chart of Accounts first");
 
     const { data: entry } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.posting_date, description: `FB70 Customer Invoice ${data.description ?? ""}`.trim(),

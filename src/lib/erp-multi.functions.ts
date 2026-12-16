@@ -23,7 +23,8 @@ export const postOracleApInvoice = createServerFn({ method: "POST" })
 
     const { data: ap } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2010").maybeSingle();
     if (!ap) throw new Error("Account 2010 (AP) missing. Seed Chart of Accounts in /erp first.");
-    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "1150").maybeSingle();
+    if (data.tax > 0 && !vat) throw new Error("Account 1150 (Input VAT) missing — seed Chart of Accounts.");
 
     const { data: entry, error: eJE } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.invoice_date,
@@ -68,9 +69,11 @@ export const postQbBill = createServerFn({ method: "POST" })
     const isBill = data.type === "bill";
 
     const { data: counter } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId)
-      .eq("code", isBill ? "2010" : "1200").maybeSingle();
-    if (!counter) throw new Error(`Account ${isBill ? "2010 (AP)" : "1200 (AR)"} missing — seed Chart of Accounts.`);
-    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+      .eq("code", isBill ? "2010" : "1100").maybeSingle();
+    if (!counter) throw new Error(`Account ${isBill ? "2010 (AP)" : "1100 (AR)"} missing — seed Chart of Accounts.`);
+    const vatCode = isBill ? "1150" : "2050";
+    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", vatCode).maybeSingle();
+    if (data.tax > 0 && !vat) throw new Error(`Account ${vatCode} (${isBill ? "Input" : "Output"} VAT) missing — seed Chart of Accounts.`);
 
     const { data: entry } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.txn_date,
@@ -119,7 +122,8 @@ export const postDynamicsInvoice = createServerFn({ method: "POST" })
     const gross = data.amount + data.tax;
     const { data: ap } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2010").maybeSingle();
     if (!ap) throw new Error("Account 2010 (AP) missing. Seed Chart of Accounts in /erp first.");
-    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "1150").maybeSingle();
+    if (data.tax > 0 && !vat) throw new Error("Account 1150 (Input VAT) missing — seed Chart of Accounts.");
 
     const { data: entry } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.invoice_date,
@@ -165,9 +169,11 @@ export const postOdooInvoice = createServerFn({ method: "POST" })
     const isBill = data.move_type === "in_invoice";
 
     const { data: counter } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId)
-      .eq("code", isBill ? "2010" : "1200").maybeSingle();
-    if (!counter) throw new Error(`Account ${isBill ? "2010 (AP)" : "1200 (AR)"} missing — seed Chart of Accounts.`);
-    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", "2100").maybeSingle();
+      .eq("code", isBill ? "2010" : "1100").maybeSingle();
+    if (!counter) throw new Error(`Account ${isBill ? "2010 (AP)" : "1100 (AR)"} missing — seed Chart of Accounts.`);
+    const vatCode = isBill ? "1150" : "2050";
+    const { data: vat } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).eq("code", vatCode).maybeSingle();
+    if (data.tax > 0 && !vat) throw new Error(`Account ${vatCode} (${isBill ? "Input" : "Output"} VAT) missing — seed Chart of Accounts.`);
 
     const { data: entry } = await supabase.from("erp_journal_entries").insert({
       user_id: userId, entry_date: data.invoice_date,

@@ -19,6 +19,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { installClientTelemetry } from "@/lib/client-telemetry";
+import { trackPageview } from "@/lib/analytics";
 import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
@@ -172,6 +173,7 @@ function RootComponent() {
 
   useEffect(() => {
     installClientTelemetry();
+    trackPageview(window.location.pathname);
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
       if (ref && /^[0-9a-f-]{36}$/i.test(ref)) localStorage.setItem("bmk:ref", ref);
