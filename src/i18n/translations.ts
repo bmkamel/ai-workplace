@@ -140,13 +140,13 @@ const _translations = {
     academies: {
       title: "أكاديمية المعايير الدولية",
       subtitle:
-        "شرح مبسّط وتطبيقي للمعايير المهنية مع أمثلة واقعية واختبارات تقييم وتطبيقات داخل النظام.",
+        "شرح مبسّط وتطبيقي للمعايير المهنية مع أمثلة عملية واختبارات تقييم وتطبيقات داخل النظام. يختلف عمق الشرح من معيار لآخر: أغلب المعايير تشمل النطاق والقياس وأمثلة، وبعضها ملخصات مركزة يجري تعميقها تباعاً.",
       ifrsTitle: "أكاديمية IFRS",
       ifrsText:
-        "تغطية شاملة لمعايير التقارير المالية الدولية مع شرح تفاعلي لكل معيار، أمثلة عملية، حالات واقعية، اختبارات تقييم، وتطبيقات داخل بيئة المحاكاة.",
+        "تغطية لمعايير التقارير المالية الدولية (41 مدخلاً تعليمياً شاملاً الإطار المفاهيمي) بشرح تطبيقي يختلف عمقه بحسب المعيار، أمثلة عملية، اختبارات تقييم، وتطبيقات داخل بيئة المحاكاة.",
       ifrsFeatures: [
-        "شرح تفاعلي لكل معيار",
-        "أمثلة عملية وحالات واقعية",
+        "شرح تطبيقي بعمق متفاوت بحسب المعيار",
+        "أمثلة عملية وحالات تدريبية",
         "اختبارات تقييم تفصيلية",
         "تطبيق المعايير داخل النظام",
       ],
@@ -244,20 +244,21 @@ const _translations = {
       experienceTitle: "نظام الخبرة الافتراضية",
       experienceText:
         "خبرة عملية رقمية قابلة للقياس — عدد القيود المنفذة، الفواتير المعالجة، عمليات الإقفال، حالات IFRS المنجزة، وساعات المحاكاة. سجل مهني يعكس مستواك الفعلي.",
-      certsTitle: "الشهادات المهنية",
+      certsTitle: "الشهادات الرقمية (ليست اعتماداً خارجياً)",
       certs: [
         "شهادات إتمام المسارات",
         "شهادات المهارات",
         "شهادات التخصص",
         "تقارير الأداء التفصيلية",
         "سجل الخبرة الافتراضية",
+        "شهادة رقمية من BMK توثّق إنجاز المحاكاة وقابلة للتحقق على المنصة، وليست اعتماداً مهنياً خارجياً",
       ],
     },
     jobs: {
       title: "سوق الوظائف",
       subtitle:
-        "منصة توظيف تربط الشركات بالمستخدمين بناءً على الأداء الحقيقي وليس السيرة الذاتية فقط.",
-      employerSees: "ما يطّلع عليه أصحاب العمل:",
+        "شواغر افتراضية تدريبية داخل شركات محاكاة، وروابط بحث في وظائف خارجية. ربط الشركات الحقيقية بالمستخدمين بناءً على الأداء هدف مستقبلي يجري بناؤه، ولا يوجد ضمان توظيف.",
+      employerSees: "ما يوثّقه سجل أدائك (ويُعرض لأصحاب العمل عند إطلاق الربط المؤسسي):",
       list: [
         "المهارات المكتسبة فعلياً",
         "نتائج الاختبارات",
@@ -265,7 +266,7 @@ const _translations = {
         "الإنجازات العملية",
         "مستوى الكفاءة الموثّق",
       ],
-      tagline: "توظيف مبني على الأداء، لا على الورق.",
+      tagline: "خبرة افتراضية موثّقة بالأداء، لا بالورق — دون ضمان توظيف فعلي.",
     },
     organizations: {
       title: "للمؤسسات",
@@ -443,13 +444,13 @@ const _translations = {
     academies: {
       title: "International Standards Academies",
       subtitle:
-        "Simplified, applied teaching of professional standards with real cases, assessments and in-system practice.",
+        "Simplified, applied teaching of professional standards with worked examples, assessments and in-system practice. Depth varies by standard: most include scope, measurement and examples; some are focused summaries being deepened over time.",
       ifrsTitle: "IFRS Academy",
       ifrsText:
-        "Full coverage of International Financial Reporting Standards with interactive explanations, practical examples, real cases, detailed assessments and in-system application.",
+        "Coverage of International Financial Reporting Standards (41 learning entries including the Conceptual Framework) with applied explanations whose depth varies by standard, practical examples, assessments and in-system application.",
       ifrsFeatures: [
-        "Interactive walkthrough per standard",
-        "Practical examples and real cases",
+        "Applied walkthroughs, depth varies by standard",
+        "Practical examples and training cases",
         "Detailed assessments",
         "Applying standards inside the system",
       ],
@@ -547,20 +548,21 @@ const _translations = {
       experienceTitle: "Virtual experience system",
       experienceText:
         "Measurable digital experience — entries posted, invoices processed, closing cycles, IFRS cases completed and simulation hours. A professional record that reflects your real level.",
-      certsTitle: "Professional certificates",
+      certsTitle: "Digital certificates (not external accreditation)",
       certs: [
         "Path completion certificates",
         "Skill certificates",
         "Specialisation certificates",
         "Detailed performance reports",
         "Virtual experience transcript",
+        "A BMK digital certificate documenting simulated achievement, verifiable on the platform — not external professional accreditation",
       ],
     },
     jobs: {
       title: "Job Market",
       subtitle:
-        "A hiring marketplace that connects companies with users based on real performance, not just résumés.",
-      employerSees: "What employers can see:",
+        "Virtual training vacancies inside simulated companies, plus external job-search links. Connecting real companies with users based on performance is a future goal being built — there is no guarantee of employment.",
+      employerSees: "What your performance record documents (shown to employers once institutional matching launches):",
       list: [
         "Skills genuinely acquired",
         "Assessment results",
@@ -568,7 +570,7 @@ const _translations = {
         "Practical achievements",
         "Documented competency level",
       ],
-      tagline: "Hiring built on performance, not paper.",
+      tagline: "Virtual experience documented by performance, not paper — with no guarantee of actual employment.",
     },
     organizations: {
       title: "For Organizations",

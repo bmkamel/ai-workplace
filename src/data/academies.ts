@@ -506,7 +506,7 @@ const ipsasStandards: StandardItem[] = [
   {
     code: "IPSAS 17",
     title: { ar: "الممتلكات والآلات والمعدات", en: "Property, Plant and Equipment" },
-    summary: { ar: "الإثبات والقياس والإهلاك للأصول المادية الحكومية بما فيها البنية التحتية والأصول التراثية.", en: "Recognition, measurement and depreciation of public-sector tangible assets including infrastructure and heritage." },
+    summary: { ar: "⚠️ مستبدَل بـ IPSAS 45 — يُعرض للمرجع التاريخي والانتقالي. الإثبات والقياس والإهلاك للأصول المادية الحكومية بما فيها البنية التحتية والأصول التراثية.", en: "⚠️ Superseded by IPSAS 45 — shown for historical/transition reference. Recognition, measurement and depreciation of public-sector tangible assets including infrastructure and heritage." },
     scope: {
       ar: "يشمل: (1) الأصول التشغيلية العادية (مباني، أجهزة)، (2) البنية التحتية (طرق، جسور، شبكات صرف، مياه)، (3) المعدات العسكرية والدفاعية، (4) الأصول التراثية (متاحف، آثار، مباني تاريخية) إن اختارت الجهة الاعتراف بها.",
       en: "Covers: (1) ordinary operational assets (buildings, equipment), (2) infrastructure (roads, bridges, sewage, water), (3) military and defence equipment, (4) heritage assets (museums, artefacts, historic buildings) if entity elects recognition.",
@@ -583,7 +583,7 @@ const ipsasStandards: StandardItem[] = [
   {
     code: "IPSAS 23",
     title: { ar: "الإيراد من المعاملات اللاتبادلية (الضرائب والتحويلات)", en: "Revenue from Non-Exchange Transactions (Taxes and Transfers)" },
-    summary: { ar: "أهم معايير القطاع العام: يعالج الضرائب والمنح والتحويلات بدون مقابل مكافئ.", en: "The most distinctive public-sector standard: addresses taxes, grants and transfers without equivalent consideration." },
+    summary: { ar: "⚠️ مستبدَل بـ IPSAS 47 — يُعرض للمرجع التاريخي والانتقالي. يعالج الضرائب والمنح والتحويلات بدون مقابل مكافئ.", en: "⚠️ Superseded by IPSAS 47 — shown for historical/transition reference. Addresses taxes, grants and transfers without equivalent consideration." },
     scope: {
       ar: "يشمل: الضرائب (دخل، VAT، جمارك، عقارية)، الغرامات، التبرعات، المنح من الحكومات الأجنبية والمنظمات الدولية، الخدمات العينية، الاشتراكات الإلزامية. المستقبل يعطي قيمة أعلى مما يعطيه مباشرة أو لا يعطي شيئاً بالمقابل.",
       en: "Covers: taxes (income, VAT, customs, property), fines, donations, grants from foreign governments and international organisations, services in kind, mandatory contributions. Recipient gives value less than received, or nothing at all.",
@@ -898,8 +898,8 @@ export const academies: AcademyDetail[] = [
       en: "Master the International Financial Reporting Standards by doing",
     },
     overview: {
-      ar: "برنامج شامل لتغطية معايير IFRS النشطة (40+ معياراً) مع شرح عميق لكل معيار (النطاق، الإثبات، القياس، الإفصاح، أمثلة عملية، أخطاء شائعة)، وتطبيقات داخل بيئة محاكاة لشركات افتراضية متعددة القطاعات (تجارة، صناعة، مقاولات، خدمات، مالية)، واختبارات تقييم مرحلية. مناسب للمحاسبين والمراجعين والمحللين الماليين الراغبين في الحصول على مهارة معترف بها دولياً.",
-      en: "A comprehensive program covering all active IFRS standards (40+) with deep per-standard explanations (scope, recognition, measurement, disclosure, worked examples, pitfalls), simulation-based applications across multi-sector virtual companies (trading, manufacturing, construction, services, financial) and milestone assessments. Suited for accountants, auditors and analysts seeking an internationally recognised skill.",
+      ar: "برنامج لتغطية معايير IFRS (41 مدخلاً تعليمياً شاملاً الإطار المفاهيمي) بشرح تطبيقي يختلف عمقه بحسب المعيار — أغلب المعايير تشمل النطاق والإثبات والقياس والإفصاح وأمثلة عملية وأخطاء شائعة، وبعضها ملخصات مركزة يجري تعميقها — وتطبيقات داخل بيئة محاكاة لشركات افتراضية متعددة القطاعات (تجارة، صناعة، مقاولات، خدمات، مالية)، واختبارات تقييم مرحلية. مناسب للمحاسبين والمراجعين والمحللين الماليين الراغبين في بناء مهارة مطلوبة في أسواق تستخدم IFRS. شهادة الأكاديمية رقمية من BMK وليست اعتماداً مهنياً خارجياً.",
+      en: "A program covering IFRS standards (41 learning entries including the Conceptual Framework) with applied explanations whose depth varies by standard — most include scope, recognition, measurement, disclosure, worked examples and pitfalls, some are focused summaries being deepened — plus simulation-based applications across multi-sector virtual companies (trading, manufacturing, construction, services, financial) and milestone assessments. Suited for accountants, auditors and analysts building a skill in demand in markets that use IFRS. The academy certificate is a BMK digital certificate, not external professional accreditation.",
     },
     duration: { ar: "16 أسبوعاً", en: "16 weeks" },
     modules: [
@@ -1065,8 +1065,8 @@ export const academies: AcademyDetail[] = [
       en: "Specialised in International Public Sector Accounting Standards",
     },
     overview: {
-      ar: "برنامج موجه للعاملين في الجهات الحكومية والوحدات شبه الحكومية والمنظمات الدولية. يغطي جميع معايير IPSAS النشطة (40+ معياراً) مع شرح عميق لكل معيار وتطبيقات عملية على وحدة حكومية افتراضية: إعداد الموازنة، تنفيذها، إعداد التقارير، إدارة الأصول الحكومية، الإيرادات الضريبية وغير الضريبية، والمنافع الاجتماعية.",
-      en: "Targeted at staff in government entities, semi-governmental units and international organisations. Covers all active IPSAS standards (40+) with deep per-standard explanations and practical applications on a virtual government unit: budget preparation, execution, reporting, government asset management, tax and non-tax revenue, and social benefits.",
+      ar: "برنامج موجه للعاملين في الجهات الحكومية والوحدات شبه الحكومية والمنظمات الدولية. يغطي معايير IPSAS حتى IPSAS 44 (38 مدخلاً تعليمياً؛ المعايير الأحدث IPSAS 45–49 يجري إضافتها، وIPSAS 17 و23 موسومان كمستبدَلين ويُعرضان للمرجع) بشرح تطبيقي يختلف عمقه بحسب المعيار وتطبيقات عملية على وحدة حكومية افتراضية: إعداد الموازنة، تنفيذها، إعداد التقارير، إدارة الأصول الحكومية، الإيرادات الضريبية وغير الضريبية، والمنافع الاجتماعية. شهادة الأكاديمية رقمية من BMK وليست اعتماداً مهنياً خارجياً.",
+      en: "Targeted at staff in government entities, semi-governmental units and international organisations. Covers IPSAS up to IPSAS 44 (38 learning entries; the newer IPSAS 45–49 are being added, and IPSAS 17 and 23 are labelled superseded and shown for reference) with applied explanations whose depth varies by standard and practical applications on a virtual government unit: budget preparation, execution, reporting, government asset management, tax and non-tax revenue, and social benefits. The academy certificate is a BMK digital certificate, not external professional accreditation.",
     },
     duration: { ar: "14 أسبوعاً", en: "14 weeks" },
     modules: [

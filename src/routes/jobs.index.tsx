@@ -10,15 +10,15 @@ import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "luc
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
-      { title: "Accounting Jobs Marketplace — Virtual & Real Openings | BMK" },
+      { title: "Accounting Jobs — Virtual Training Vacancies & External Search | BMK" },
       {
         name: "description",
-        content: "Browse accounting jobs in simulated companies and real openings across MENA — سوق وظائف المحاسبة.",
+        content: "Practice vacancies in simulated companies plus external job-search links. Employer matching is being built; no employment guarantee. — شواغر افتراضية تدريبية وروابط بحث خارجية.",
       },
       { property: "og:title", content: "Accounting Jobs Marketplace | BMK" },
       {
         property: "og:description",
-        content: "Get hired based on proven practical accounting experience, not just a CV.",
+        content: "Build documented virtual experience; real-employer matching is a future goal, with no guarantee of employment.",
       },
       { property: "og:url", content: "/jobs" },
     ],
@@ -92,7 +92,7 @@ function JobsPage() {
             <span>
               {vacancies.length > 0
                 ? (isAr ? `الشواغر المتاحة الآن (${vacancies.length})` : `Open vacancies right now (${vacancies.length})`)
-                : (isAr ? "الشواغر الحقيقية" : "Real vacancies")}
+                : (isAr ? "شواغر الشركات الافتراضية (تدريبية)" : "Virtual-company vacancies (training)")}
             </span>
           </div>
 
@@ -104,8 +104,8 @@ function JobsPage() {
             <div className="text-center py-8">
               <p className="text-cream/70 text-sm max-w-xl mx-auto">
                 {isAr
-                  ? "لا توجد شواغر حقيقية مفتوحة حالياً، ولن نعرض وظائف وهمية. ابدأ وظيفتك الافتراضية الآن وابنِ خبرتك وشهادتك، وستظهر الشواغر الحقيقية هنا فور توفرها."
-                  : "No real vacancies are open right now, and we will not show fake jobs. Start your virtual job now, build experience and your certificate, and real vacancies will appear here as soon as they exist."}
+                  ? "لا توجد شواغر افتراضية مفتوحة حالياً. ابدأ وظيفتك الافتراضية الآن وابنِ خبرتك وشهادتك الرقمية. ربط الشركات الحقيقية هدف مستقبلي يجري بناؤه، ولا يوجد ضمان توظيف؛ روابط البحث في الوظائف الخارجية بالأسفل."
+                  : "No virtual vacancies are open right now. Start your virtual job now and build experience and your digital certificate. Real-employer matching is a future goal being built, with no guarantee of employment; external job-search links are below."}
               </p>
               <Link
                 to="/virtual-offers"

@@ -8,7 +8,7 @@ import { mintCertificateNFT } from "@/lib/integrations.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_authenticated/nft-certificates")({
-  head: () => ({ meta: [{ title: "شهادات NFT — BMK" }] }),
+  head: () => ({ meta: [{ title: "سجل الشهادات الرقمية — BMK" }] }),
   component: NftCerts,
 });
 
@@ -68,18 +68,18 @@ function NftCerts() {
     <div className="mx-auto max-w-4xl px-4 lg:px-8 py-10">
       <header className="mb-6">
         <h1 className="font-display text-2xl text-cream flex items-center gap-2">
-          <Award className="h-6 w-6 text-gold" /> {ar ? "شهادات NFT على البلوكتشين" : "Blockchain NFT Certificates"}
+          <Award className="h-6 w-6 text-gold" /> {ar ? "سجل الشهادات الرقمية" : "Digital Certificate Records"}
         </h1>
         <p className="text-cream/60 text-sm mt-2">
           {ar
-            ? "اسكَّ شهاداتك على شبكة Polygon. يرفع النظام البيانات الوصفية على IPFS، ثم يرسلها للسك بمجرد إعداد محفظة Polygon من قِبل الأدمن."
-            : "Mint your certificates on Polygon. Metadata is pinned to IPFS; on-chain mint runs once an admin configures a Polygon wallet."}
+            ? "أنشئ سجلاً رقمياً لشهادتك: تُرفع البيانات الوصفية إلى IPFS حالياً. السكّ على شبكة Polygon (NFT) قيد الإعداد ولم يُفعَّل بعد، فلا يُدَّعى أي سكّ على السلسلة حتى يكتمل ويُتحقق منه."
+            : "Create a digital record of your certificate: metadata is pinned to IPFS today. On-chain minting on Polygon (NFT) is being set up and is not active yet, so no on-chain mint is claimed until it is completed and verified."}
         </p>
       </header>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="rounded-xl border border-border/40 bg-card/40 p-5">
-          <h2 className="font-display text-cream mb-3">{ar ? "سكّ شهادة جديدة" : "Mint a certificate"}</h2>
+          <h2 className="font-display text-cream mb-3">{ar ? "إنشاء سجل شهادة رقمية" : "Create a digital certificate record"}</h2>
           {certs.length === 0 ? (
             <p className="text-cream/60 text-sm">{ar ? "لا توجد شهادات بعد." : "No certificates yet."}</p>
           ) : (
@@ -92,14 +92,14 @@ function NftCerts() {
               <button onClick={mint} disabled={loading || !selected}
                 className="inline-flex items-center gap-2 self-start rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft disabled:opacity-60">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                {ar ? "سكّ NFT" : "Mint NFT"}
+                {ar ? "إنشاء السجل الرقمي" : "Create digital record"}
               </button>
             </div>
           )}
         </div>
 
         <div className="rounded-xl border border-border/40 bg-card/40 p-5">
-          <h2 className="font-display text-cream mb-3">{ar ? "شهاداتك المسكوكة" : "Your minted certificates"}</h2>
+          <h2 className="font-display text-cream mb-3">{ar ? "سجلات شهاداتك الرقمية" : "Your digital certificate records"}</h2>
           {nfts.length === 0 ? (
             <p className="text-cream/60 text-sm">{ar ? "لا يوجد بعد." : "None yet."}</p>
           ) : (
