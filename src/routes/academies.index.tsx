@@ -125,6 +125,22 @@ function AcademiesPage() {
             );
           })}
         </div>
+        <div className="card-elevated p-8 mt-6 flex flex-col md:flex-row md:items-center gap-4">
+          <div className="flex-1">
+            <h3 className="font-display text-2xl font-bold text-cream">
+              {isAr ? "المحاسبة لغير المحاسبين وأساسيات CMA" : "Accounting for Non-Accountants & CMA Foundation"}
+            </h3>
+            <p className="mt-2 text-cream/75 leading-relaxed">
+              {isAr
+                ? "مساران بمحتوى أصلي وبنك أسئلة وامتحان تجريبي وبوابة جاهزية. BMK غير منتسبة إلى IMA ولا تضمن نتيجة أي امتحان خارجي."
+                : "Two tracks with original content, a question bank, mock exams and a readiness gate. BMK is not affiliated with IMA and guarantees no external exam result."}
+            </p>
+          </div>
+          <a href="/tracks" className="inline-flex items-center gap-2 bg-gold text-navy-deep px-5 py-2.5 rounded-md font-semibold text-sm hover:bg-gold/90 transition-colors">
+            {isAr ? "افتح المسارات" : "Open tracks"}
+            <ArrowRight className={`h-4 w-4 ${isAr ? "rotate-180" : ""}`} />
+          </a>
+        </div>
       </Section>
     </>
   );

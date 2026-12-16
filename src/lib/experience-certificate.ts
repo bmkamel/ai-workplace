@@ -5,6 +5,7 @@
  */
 import type { PracticeEvidenceSummary } from "@/lib/practice-evidence";
 import { practiceCompetencyRows } from "@/lib/practice-evidence";
+import type { TrackEvidenceRow } from "@/lib/career-tracks";
 
 export type TranscriptSummary = {
   completed_tasks: number; journal_entries: number; invoices: number;
@@ -35,6 +36,7 @@ export function buildExperienceCertificate(input: {
   certificates: CertificateRow[];
   progression: { level_code: string; promoted_at: string }[];
   practiceEvidence?: PracticeEvidenceSummary | null;
+  trackEvidence?: TrackEvidenceRow[];
 }) {
   const tested = input.competencies
     .filter((c) => c.current_level > 0)
@@ -72,6 +74,8 @@ export function buildExperienceCertificate(input: {
       practiceItemsPassed: input.practiceEvidence?.itemsPassed ?? 0,
       practiceItemsAttempted: input.practiceEvidence?.itemsAttempted ?? 0,
       currentLevel: input.progression.at(-1)?.level_code ?? "graduate",
+      trackMockAttempts: (input.trackEvidence ?? []).reduce((n, t) => n + t.mockAttempts, 0),
+      trackReadinessGatesPassed: (input.trackEvidence ?? []).filter((t) => t.readinessGatePassed).length,
     },
     testedCompetencies: tested,
     practiceCompetencies: input.practiceEvidence
@@ -83,6 +87,7 @@ export function buildExperienceCertificate(input: {
           items: input.practiceEvidence.items,
         }
       : { byKind: [], items: [] },
+    trackEvidence: input.trackEvidence ?? [],
     certificates: input.certificates.map((c) => ({
       title_en: c.title_en,
       title_ar: c.title_ar ?? c.title_en,
