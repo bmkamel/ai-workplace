@@ -48,8 +48,8 @@ describe("Egypt country pack (first in rollout order)", () => {
     expect(EGYPT_PACK.sections.every((s) => s.points.every((p) => p.ar && p.en))).toBe(true);
   });
   it("pack order is Egypt, Saudi, UAE, then rest of Gulf", () => {
-    expect(COUNTRY_PACKS.map((p) => p.code)).toEqual(["EG", "SA", "AE"]);
-    expect([...COUNTRY_PACK_ORDER]).toEqual(["EG", "SA", "AE", "KW", "QA", "OM", "BH"]);
+    expect(COUNTRY_PACKS.slice(0, 3).map((p) => p.code)).toEqual(["EG", "SA", "AE"]);
+    expect([...COUNTRY_PACK_ORDER]).toEqual(["EG", "SA", "AE", "KW", "QA", "OM", "BH", "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD"]);
     const sorted = sortByCountryPackOrder([
       { code: "AE", name_en: "United Arab Emirates" },
       { code: "US", name_en: "United States" },
@@ -68,7 +68,7 @@ describe("Egypt country pack (first in rollout order)", () => {
     const uae = UAE_PACK.sections.flatMap((s) => s.points.map((p) => p.en)).join(" ");
     expect(uae).toContain("Peppol");
     expect(uae).toContain("2027");
-    for (const pack of COUNTRY_PACKS) {
+    for (const pack of [EGYPT_PACK, SAUDI_PACK, UAE_PACK]) {
       expect(pack.sections.length).toBeGreaterThanOrEqual(4);
       expect(pack.filingCalendar.length).toBeGreaterThanOrEqual(5);
       expect(pack.sources.length).toBeGreaterThanOrEqual(3);

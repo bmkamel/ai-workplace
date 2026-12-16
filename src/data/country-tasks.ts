@@ -1,0 +1,693 @@
+/**
+ * Country-specific simulation tasks — the value gate for country packs.
+ *
+ * A pack is not a reference page: it feeds playable, graded tasks whose
+ * numbers, institutions, documents and deadlines exist only in that
+ * country (SSC/JoFotara in Jordan, CNSS settlement in Lebanon, Damancom
+ * in Morocco, no-VAT journals in Iraq/Syria/Libya...). Tasks are built
+ * from the pack's simulation profile, so a rate change in the pack
+ * changes the task and its answer. They plug into the existing
+ * mini-challenges engine (XP + persisted attempts), and a spaced-
+ * repetition retention plan (1/3/7/21-day reviews, weekly rotation,
+ * churn-risk nudge) keeps the learner coming back instead of reading
+ * once and leaving.
+ */
+import {
+  COUNTRY_PACKS,
+  getCountryPack,
+  simulationTaxForInvoice,
+  type Bilingual,
+  type CountryPack,
+} from "./country-packs";
+
+export type CountryTaskKind =
+  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline";
+
+export type CountryTask = {
+  id: string;
+  countryCode: string;
+  kind: CountryTaskKind;
+  title: Bilingual;
+  scenario: Bilingual;
+  /** Numeric expected answer in the country's currency (filing task: day count). */
+  expectedAnswer: number;
+  unit: Bilingual;
+  tolerance: number;
+  explanation: Bilingual;
+  /** Pack section this task trains — traceability back to the source content. */
+  sourceSectionId: string;
+  xp: number;
+  /** Days after first completion when this task resurfaces for review. */
+  reviewAfterDays: number[];
+};
+
+type CountryTaskParams = {
+  institution: Bilingual;
+  document: Bilingual;
+  employerSocialPercent: number;
+  employeeSocialPercent: number;
+  /** Example monthly salary in local currency for payroll/EOS tasks. */
+  exampleSalary: number;
+  /** End-of-service months of pay per year in the scenario stated. */
+  eosMonthsPerYear: number;
+  eosScenario: Bilingual;
+  /** Filing task: days available in the stated filing window. */
+  filingWindowDays: number;
+  filingScenario: Bilingual;
+};
+
+/**
+ * Per-country parameters hand-authored from each pack's sections.
+ * These are what make the tasks unavailable anywhere else: the same
+ * salary produces a different correct answer in every country.
+ */
+export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
+  EG: {
+    institution: {
+      ar: "التأمينات الاجتماعية NOSI",
+      en: "NOSI social insurance",
+    },
+    document: { ar: "فاتورة إلكترونية ETA", en: "ETA e-invoice" },
+    employerSocialPercent: 18.75,
+    employeeSocialPercent: 11,
+    exampleSalary: 20000,
+    eosMonthsPerYear: 0,
+    eosScenario: {
+      ar: "موظف مؤمن عليه؛ مكافأة نهاية الخدمة داخل نسب التأمينات (1%+1%) فلا مكافأة خليجية منفصلة",
+      en: "Insured employee; end-of-service reward is inside insurance rates (1%+1%), no separate Gulf gratuity",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "إقرار VAT نموذج 10 عن فترة شهرية يقدم خلال الشهر التالي",
+      en: "VAT Form 10 for a monthly period filed within the following month",
+    },
+  },
+  SA: {
+    institution: { ar: "التأمينات GOSI ومنصة مدد", en: "GOSI and Mudad" },
+    document: { ar: "فاتورة إلكترونية ZATCA", en: "ZATCA e-invoice" },
+    employerSocialPercent: 11.75,
+    employeeSocialPercent: 9.75,
+    exampleSalary: 10000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "سعودي مؤمن قبل يوليو 2024؛ مكافأة نهاية خدمة نصف شهر عن كل سنة من أول 5 سنوات",
+      en: "Saudi insured before Jul 2024; end-of-service half month per year for first 5 years",
+    },
+    filingWindowDays: 120,
+    filingScenario: {
+      ar: "إقرار زكاة/ضريبة دخل سنوي خلال 120 يوماً من نهاية السنة المالية",
+      en: "Annual zakat/income-tax return within 120 days of year-end",
+    },
+  },
+  AE: {
+    institution: {
+      ar: "حماية الأجور WPS ومعاشات GPSSA للمواطنين",
+      en: "WPS and GPSSA citizen pensions",
+    },
+    document: { ar: "فاتورة ضريبية برقم TRN", en: "Tax invoice with TRN" },
+    employerSocialPercent: 0,
+    employeeSocialPercent: 0,
+    exampleSalary: 10000,
+    eosMonthsPerYear: 0.7,
+    eosScenario: {
+      ar: "وافد؛ مكافأة 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات (نحو 0.7 شهر)",
+      en: "Expatriate; gratuity 21 days' basic pay per year for first 5 years (about 0.7 month)",
+    },
+    filingWindowDays: 28,
+    filingScenario: {
+      ar: "إقرار VAT ربع سنوي يسدد خلال 28 يوماً من نهاية الفترة",
+      en: "Quarterly VAT return payable within 28 days of period end",
+    },
+  },
+  KW: {
+    institution: { ar: "التأمينات PIFSS للكويتيين", en: "PIFSS for Kuwaitis" },
+    document: {
+      ar: "شهادة براءة ذمة ضريبية للمقاول",
+      en: "Contractor tax clearance certificate",
+    },
+    employerSocialPercent: 11.5,
+    employeeSocialPercent: 10.5,
+    exampleSalary: 1000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "وافد؛ مكافأة نصف شهر عن كل سنة من أول 5 سنوات",
+      en: "Expatriate; indemnity half month per year for first 5 years",
+    },
+    filingWindowDays: 105,
+    filingScenario: {
+      ar: "إقرار ضريبة دخل كيان أجنبي خلال 3.5 شهر من نهاية الفترة الضريبية تقريباً",
+      en: "Foreign-entity income-tax return about 3.5 months after tax period end",
+    },
+  },
+  QA: {
+    institution: {
+      ar: "التقاعد والتأمينات GRSIA للقطريين",
+      en: "GRSIA for Qataris",
+    },
+    document: {
+      ar: "بطاقة ضريبية وبوابة ضريبة",
+      en: "Tax card and Dhareeba portal",
+    },
+    employerSocialPercent: 14,
+    employeeSocialPercent: 7,
+    exampleSalary: 10000,
+    eosMonthsPerYear: 0.7,
+    eosScenario: {
+      ar: "وافد؛ مكافأة نهاية خدمة لا تقل عن 3 أسابيع أجر عن كل سنة (نحو 0.7 شهر)",
+      en: "Expatriate; end-of-service at least 3 weeks' wage per year (about 0.7 month)",
+    },
+    filingWindowDays: 120,
+    filingScenario: {
+      ar: "إقرار ضريبة دخل سنوي خلال 4 أشهر من نهاية السنة المالية",
+      en: "Annual income-tax return within 4 months of year-end",
+    },
+  },
+  OM: {
+    institution: {
+      ar: "صندوق الحماية الاجتماعية",
+      en: "Social Protection Fund",
+    },
+    document: {
+      ar: "فاتورة ضريبية برقم تسجيل VAT",
+      en: "Tax invoice with VAT registration number",
+    },
+    employerSocialPercent: 14.5,
+    employeeSocialPercent: 8,
+    exampleSalary: 1000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "وافد؛ مكافأة نصف شهر عن كل سنة من أول 3 سنوات وشهر بعدها",
+      en: "Expatriate; gratuity half month per year for first 3 years, one month thereafter",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "إقرار VAT ربع سنوي خلال 30 يوماً من نهاية الفترة",
+      en: "Quarterly VAT return within 30 days of period end",
+    },
+  },
+  BH: {
+    institution: {
+      ar: "التأمينات SIO ونهاية خدمة الوافدين الشهرية",
+      en: "SIO and monthly expatriate end-of-service",
+    },
+    document: {
+      ar: "فاتورة ضريبية برقم تسجيل NBR",
+      en: "Tax invoice with NBR registration number",
+    },
+    employerSocialPercent: 18,
+    employeeSocialPercent: 8,
+    exampleSalary: 1000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "وافد؛ نهاية خدمة تدفع شهرياً لـSIO بنسبة 4.2% أول 3 سنوات (نصف شهر/سنة)",
+      en: "Expatriate; end-of-service paid monthly to SIO at 4.2% first 3 years (half month/year)",
+    },
+    filingWindowDays: 15,
+    filingScenario: {
+      ar: "اشتراكات SIO شهرية بحلول يوم 15 من الشهر التالي",
+      en: "Monthly SIO contributions by the 15th of the following month",
+    },
+  },
+  JO: {
+    institution: {
+      ar: "الضمان الاجتماعي SSC",
+      en: "Social Security Corporation (SSC)",
+    },
+    document: {
+      ar: "فاتورة JoFotara الوطنية",
+      en: "JoFotara national e-invoice",
+    },
+    employerSocialPercent: 14.25,
+    employeeSocialPercent: 7.5,
+    exampleSalary: 1000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "عامل غير خاضع للضمان؛ أجر شهر عن كل سنة خدمة فعلية على آخر أجر",
+      en: "Worker not under SSC; one month's last wage per year of actual service",
+    },
+    filingWindowDays: 15,
+    filingScenario: {
+      ar: "اشتراكات SSC تورد حتى اليوم 15 من الشهر التالي",
+      en: "SSC contributions remitted by the 15th of the following month",
+    },
+  },
+  LB: {
+    institution: {
+      ar: "الصندوق الوطني للضمان CNSS",
+      en: "CNSS National Social Security Fund",
+    },
+    document: {
+      ar: "تصريح TVA فصلي وتصاريح باب خامس",
+      en: "Quarterly TVA and Chapter V returns",
+    },
+    employerSocialPercent: 22.5,
+    employeeSocialPercent: 3,
+    exampleSalary: 90000000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "تعويض نهاية خدمة عبر CNSS: شهر عن كل سنة على آخر راتب مع تسوية فرق سنوية",
+      en: "End-of-service via CNSS: one month per year on final salary with annual settlement",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "تصريح TVA فصلي خلال شهر من نهاية الفصل",
+      en: "Quarterly TVA return within one month after quarter-end",
+    },
+  },
+  SY: {
+    institution: {
+      ar: "المؤسسة العامة للتأمينات الاجتماعية",
+      en: "General Organization for Social Insurance",
+    },
+    document: {
+      ar: "بيان رسم إنفاق استهلاكي للسلع المدرجة",
+      en: "Consumer-spending levy return for listed goods",
+    },
+    employerSocialPercent: 17.1,
+    employeeSocialPercent: 7,
+    exampleSalary: 50000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "عامل غير مؤمن عليه؛ أجر شهر عن كل سنة خدمة تناسبياً",
+      en: "Uninsured worker; one month per year pro-rata",
+    },
+    filingWindowDays: 15,
+    filingScenario: {
+      ar: "اشتراكات التأمينات خلال أول 15 يوماً من الشهر التالي",
+      en: "Insurance contributions within first 15 days of following month",
+    },
+  },
+  IQ: {
+    institution: {
+      ar: "دائرة التقاعد والضمان الاجتماعي للعمال",
+      en: "Workers' Retirement & Social Security Department",
+    },
+    document: {
+      ar: "استمارة ضمان عامل جديد",
+      en: "New-worker social security form",
+    },
+    employerSocialPercent: 12,
+    employeeSocialPercent: 5,
+    exampleSalary: 1000000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "مكافأة نهاية خدمة أجر أسبوعين عن كل سنة خدمة",
+      en: "End-of-service gratuity of two weeks' wage per year",
+    },
+    filingWindowDays: 15,
+    filingScenario: {
+      ar: "اقتطاع ضريبة الرواتب يورد خلال 15 يوماً من نهاية الشهر",
+      en: "Salary-tax withholding remitted within 15 days after month-end",
+    },
+  },
+  YE: {
+    institution: {
+      ar: "المؤسسة العامة للتأمينات الاجتماعية",
+      en: "General Corporation for Social Insurance",
+    },
+    document: {
+      ar: "إقرار ضريبة عامة على المبيعات",
+      en: "General sales-tax return",
+    },
+    employerSocialPercent: 13,
+    employeeSocialPercent: 6,
+    exampleSalary: 200000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "عامل غير مؤمن عليه؛ مكافأة لا تقل عن أجر شهر من آخر أجر عن كل سنة",
+      en: "Uninsured worker; gratuity at least one month's last wage per year",
+    },
+    filingWindowDays: 21,
+    filingScenario: {
+      ar: "إقرار ضريبة المبيعات الشهري خلال 21 يوماً بعد نهاية الشهر",
+      en: "Monthly sales-tax return within 21 days after month-end",
+    },
+  },
+  PS: {
+    institution: {
+      ar: "لا ضمان اجتماعي مطبق — مخصص صاحب العمل",
+      en: "No applied social security — employer provision",
+    },
+    document: {
+      ar: "فاتورة مقاصة برقم مشتغل مرخص",
+      en: "Clearance invoice with licensed-dealer number",
+    },
+    employerSocialPercent: 0,
+    employeeSocialPercent: 0,
+    exampleSalary: 5000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "مكافأة شهر من آخر أجر عن كل سنة بعد سنة خدمة، تمول مباشرة من صاحب العمل",
+      en: "One month's last wage per year after one year, funded directly by employer",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "إقرار VAT دوري شهري غالباً لدى الضرائب غير المباشرة",
+      en: "Periodic, usually monthly, VAT return with indirect taxes",
+    },
+  },
+  LY: {
+    institution: { ar: "صندوق الضمان الاجتماعي", en: "Social Security Fund" },
+    document: {
+      ar: "عقد خاضع لدمغة 1%",
+      en: "Contract subject to 1% stamp duty",
+    },
+    employerSocialPercent: 14.35,
+    employeeSocialPercent: 5.125,
+    exampleSalary: 3000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "عامل غير ليبي غير مشمول بضمان؛ نصف شهر عن كل سنة من أول 5 سنوات",
+      en: "Non-Libyan not covered by social security; half month per year for first 5 years",
+    },
+    filingWindowDays: 120,
+    filingScenario: {
+      ar: "إقرار شركات سنوي بحد أقصى 4 أشهر من نهاية السنة",
+      en: "Annual company return at most 4 months after year-end",
+    },
+  },
+  TN: {
+    institution: { ar: "الصندوق الوطني للضمان CNSS", en: "CNSS" },
+    document: {
+      ar: "فاتورة إلكترونية El Fatoora وتصريح شهري موحد",
+      en: "El Fatoora e-invoice and unified monthly declaration",
+    },
+    employerSocialPercent: 17.07,
+    employeeSocialPercent: 9.68,
+    exampleSalary: 2000,
+    eosMonthsPerYear: 0.4,
+    eosScenario: {
+      ar: "مكافأة نهاية خدمة يوم أجر عن كل شهر خدمة بسقف 3 أشهر (نحو 0.4 شهر/سنة)",
+      en: "End-of-service bonus one day per month capped at 3 months (about 0.4 month/year)",
+    },
+    filingWindowDays: 28,
+    filingScenario: {
+      ar: "تصريح شهري موحد حتى يوم 28 من الشهر التالي للشركات غالباً",
+      en: "Unified monthly declaration commonly by the 28th of following month for companies",
+    },
+  },
+  DZ: {
+    institution: { ar: "الصندوق الوطني للتأمينات CNAS", en: "CNAS" },
+    document: {
+      ar: "تصريح G50 عبر جباية-تك",
+      en: "G50 declaration via Jibayatic",
+    },
+    employerSocialPercent: 26,
+    employeeSocialPercent: 9,
+    exampleSalary: 100000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "تسريح اقتصادي؛ تعويض شهر عن كل سنة بسقف 15 شهراً بشروطه",
+      en: "Economic dismissal; indemnity one month per year capped at 15 months with conditions",
+    },
+    filingWindowDays: 20,
+    filingScenario: {
+      ar: "تصريح G50 الشهري حتى يوم 20 من الشهر التالي",
+      en: "Monthly G50 by the 20th of the following month",
+    },
+  },
+  MA: {
+    institution: {
+      ar: "الصندوق الوطني للضمان CNSS عبر Damancom",
+      en: "CNSS via Damancom",
+    },
+    document: {
+      ar: "فاتورة برقم ICE وتصريح SIMPL",
+      en: "Invoice with ICE and SIMPL filing",
+    },
+    employerSocialPercent: 21.09,
+    employeeSocialPercent: 6.74,
+    exampleSalary: 10000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "تعويض فصل 96 ساعة أجر عن كل سنة من سنوات 1–5 (نحو نصف شهر/سنة) + علاوة أقدمية",
+      en: "Dismissal indemnity 96h pay per year for years 1–5 (about half month/year) plus seniority bonus",
+    },
+    filingWindowDays: 10,
+    filingScenario: {
+      ar: "تصريح ودفع CNSS عبر Damancom قبل يوم 10 من الشهر التالي غالباً",
+      en: "CNSS via Damancom commonly before the 10th of following month",
+    },
+  },
+  SD: {
+    institution: {
+      ar: "الصندوق الوطني للمعاشات والتأمينات",
+      en: "National Pension & Social Insurance Fund",
+    },
+    document: { ar: "فاتورة ضريبية VAT 17%", en: "17% VAT tax invoice" },
+    employerSocialPercent: 17,
+    employeeSocialPercent: 8,
+    exampleSalary: 500000,
+    eosMonthsPerYear: 1,
+    eosScenario: {
+      ar: "بعد 3 سنوات وعند إنهاء صاحب العمل؛ شهر أساسي عن كل سنة لسنوات 3–10",
+      en: "After 3 years on employer termination; one month basic per year for years 3–10",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "إقرار VAT دوري لدى ديوان الضرائب بحسب التسجيل والمكتب العامل فعلياً",
+      en: "Periodic VAT return with Tax Chamber by registration and actually operating office",
+    },
+  },
+};
+
+const round = (n: number, decimals: number) => {
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f;
+};
+
+function buildTasks(pack: CountryPack): CountryTask[] {
+  const p = COUNTRY_TASK_PARAMS[pack.code];
+  if (!p || !pack.simulation) return [];
+  const cur = pack.currency.code;
+  const dec = pack.simulation.currencyDecimals;
+  const salary = p.exampleSalary;
+  const employerCost = round((salary * p.employerSocialPercent) / 100, dec);
+  const employeeShare = round((salary * p.employeeSocialPercent) / 100, dec);
+  const invoiceNet = salary * 10;
+  const tax = simulationTaxForInvoice(pack.code, invoiceNet);
+  const years = 4;
+  const eos = round(salary * p.eosMonthsPerYear * years, dec);
+  const base = { countryCode: pack.code, reviewAfterDays: [1, 3, 7, 21] };
+  return [
+    {
+      ...base,
+      id: `country-${pack.code.toLowerCase()}-payroll-social`,
+      kind: "payroll-social",
+      title: {
+        ar: `رواتب ${pack.name.ar}: كلفة صاحب العمل`,
+        en: `${pack.name.en} payroll: employer cost`,
+      },
+      scenario: {
+        ar: `موظف في ${pack.name.ar} راتبه الشهري الخاضع ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).`,
+        en: `An employee in ${pack.name.en} has contributory monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).`,
+      },
+      expectedAnswer: employerCost,
+      unit: { ar: cur, en: cur },
+      tolerance: Math.max(1, employerCost * 0.01),
+      explanation: {
+        ar: `${salary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} لصالح ${p.institution.ar} — نسبة لا توجد بهذا التركيب في دولة أخرى بالمنصة.`,
+        en: `${salary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} to ${p.institution.en} — a rate combination unique to this country on the platform.`,
+      },
+      sourceSectionId: pack.sections[2]?.id ?? "payroll",
+      xp: 30,
+    },
+    {
+      ...base,
+      id: `country-${pack.code.toLowerCase()}-invoice-tax`,
+      kind: "invoice-tax",
+      title: {
+        ar: `فاتورة ${pack.name.ar}: ضريبة وقيد`,
+        en: `${pack.name.en} invoice: tax and journal`,
+      },
+      scenario: {
+        ar: `فاتورة مورد صافية ${invoiceNet.toLocaleString("en-US")} ${cur} في ${pack.name.ar} بمستند: ${p.document.ar}. ما مبلغ الضريبة الذي يرحل لحساب مدخلات 1150؟`,
+        en: `A supplier invoice net ${invoiceNet.toLocaleString("en-US")} ${cur} in ${pack.name.en} with document: ${p.document.en}. What tax amount posts to input account 1150?`,
+      },
+      expectedAnswer: tax?.tax ?? 0,
+      unit: { ar: cur, en: cur },
+      tolerance: Math.max(1, (tax?.tax ?? 0) * 0.01),
+      explanation: pack.simulation.vatInForce
+        ? {
+            ar: `نسبة ${pack.simulation.vatRatePercent}% × ${invoiceNet.toLocaleString("en-US")} = ${(tax?.tax ?? 0).toLocaleString("en-US")} ${cur} مدين 1150، والإجمالي ${(tax?.gross ?? invoiceNet).toLocaleString("en-US")} دائن ذمم 2010.`,
+            en: `${pack.simulation.vatRatePercent}% × ${invoiceNet.toLocaleString("en-US")} = ${(tax?.tax ?? 0).toLocaleString("en-US")} ${cur} debit 1150, gross ${(tax?.gross ?? invoiceNet).toLocaleString("en-US")} credit AP 2010.`,
+          }
+        : {
+            ar: `لا VAT عامة في ${pack.name.ar}: الضريبة صفر، ولا قيد 1150/2050، والإجمالي يساوي الصافي ${invoiceNet.toLocaleString("en-US")} ${cur}. ترحيل أي ضريبة هنا خطأ محلي شائع.`,
+            en: `No general VAT in ${pack.name.en}: tax is zero, no 1150/2050 posting, gross equals net ${invoiceNet.toLocaleString("en-US")} ${cur}. Posting any tax here is a common local error.`,
+          },
+      sourceSectionId: "vat",
+      xp: 30,
+    },
+    {
+      ...base,
+      id: `country-${pack.code.toLowerCase()}-end-of-service`,
+      kind: "end-of-service",
+      title: {
+        ar: `نهاية خدمة ${pack.name.ar}`,
+        en: `${pack.name.en} end of service`,
+      },
+      scenario: {
+        ar: `${p.eosScenario.ar}. آخر أجر شهري ${salary.toLocaleString("en-US")} ${cur} ومدة الخدمة ${years} سنوات. احسب المستحق.`,
+        en: `${p.eosScenario.en}. Last monthly wage ${salary.toLocaleString("en-US")} ${cur}, service ${years} years. Compute the entitlement.`,
+      },
+      expectedAnswer: eos,
+      unit: { ar: cur, en: cur },
+      tolerance: Math.max(1, eos * 0.01),
+      explanation: {
+        ar: `${salary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} شهر/سنة × ${years} سنوات = ${eos.toLocaleString("en-US")} ${cur} وفق قاعدة ${pack.name.ar} في هذا السيناريو.`,
+        en: `${salary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} month/year × ${years} years = ${eos.toLocaleString("en-US")} ${cur} under the ${pack.name.en} rule in this scenario.`,
+      },
+      sourceSectionId: pack.sections[3]?.id ?? "labour-eos",
+      xp: 40,
+    },
+    {
+      ...base,
+      id: `country-${pack.code.toLowerCase()}-filing-deadline`,
+      kind: "filing-deadline",
+      title: {
+        ar: `موعد إقرار ${pack.name.ar}`,
+        en: `${pack.name.en} filing deadline`,
+      },
+      scenario: {
+        ar: `${p.filingScenario.ar}. كم يوماً متاحاً في نافذة التقديم/السداد المذكورة؟`,
+        en: `${p.filingScenario.en}. How many days are available in the stated filing/payment window?`,
+      },
+      expectedAnswer: p.filingWindowDays,
+      unit: { ar: "يوم", en: "days" },
+      tolerance: 0,
+      explanation: {
+        ar: `النافذة ${p.filingWindowDays} يوماً — موعد محلي يرتبط بـ${p.institution.ar} و${p.document.ar}، ويفوتك إن طبقت موعد دولة أخرى.`,
+        en: `The window is ${p.filingWindowDays} days — a local deadline tied to ${p.institution.en} and ${p.document.en}; applying another country's date misses it.`,
+      },
+      sourceSectionId: "vat",
+      xp: 20,
+    },
+  ];
+}
+
+/** All country simulation tasks, in pack rollout order. */
+export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap(buildTasks);
+
+export function getCountryTasks(
+  codeOrName: string | null | undefined,
+): CountryTask[] {
+  const pack = getCountryPack(codeOrName);
+  return pack ? COUNTRY_TASKS.filter((t) => t.countryCode === pack.code) : [];
+}
+
+export function gradeCountryTask(
+  taskId: string,
+  answer: number,
+): { correct: boolean; expectedAnswer: number; explanation: Bilingual } | null {
+  const task = COUNTRY_TASKS.find((t) => t.id === taskId);
+  if (!task) return null;
+  return {
+    correct: Math.abs(answer - task.expectedAnswer) <= task.tolerance,
+    expectedAnswer: task.expectedAnswer,
+    explanation: task.explanation,
+  };
+}
+
+/**
+ * MCQ adapter for the existing mini-challenges engine (XP + persisted
+ * attempts + server grading). Distractors are the classic local errors:
+ * employee share instead of employer, another country's rate, net/gross
+ * confusion, and posting VAT where none exists.
+ */
+export function countryTaskToMcq(task: CountryTask) {
+  const fmt = (n: number) =>
+    n.toLocaleString("en-US", { maximumFractionDigits: 3 });
+  const wrong = [
+    task.expectedAnswer * 1.5,
+    task.expectedAnswer * 0.5,
+    task.expectedAnswer + Math.max(10, task.expectedAnswer * 0.1),
+  ]
+    .map((n) => Math.round(n * 1000) / 1000)
+    .filter((n, i, a) => n !== task.expectedAnswer && a.indexOf(n) === i);
+  while (wrong.length < 3) wrong.push(task.expectedAnswer + wrong.length + 1);
+  const values = [task.expectedAnswer, ...wrong.slice(0, 3)];
+  // Deterministic rotation so the correct option is not always first.
+  const shift = task.id.length % 4;
+  const rotated = [...values.slice(shift), ...values.slice(0, shift)];
+  const keys = ["a", "b", "c", "d"];
+  return {
+    type: "mcq" as const,
+    key: task.id,
+    stage: "training",
+    topic: "VAT" as const,
+    titleAr: task.title.ar,
+    titleEn: task.title.en,
+    questionAr: task.scenario.ar,
+    questionEn: task.scenario.en,
+    options: rotated.map((v, i) => ({
+      key: keys[i],
+      ar: `${fmt(v)} ${task.unit.ar}`,
+      en: `${fmt(v)} ${task.unit.en}`,
+    })),
+    correctKey: keys[rotated.indexOf(task.expectedAnswer)],
+    explanationAr: task.explanation.ar,
+    explanationEn: task.explanation.en,
+    xp: task.xp,
+  };
+}
+
+export const COUNTRY_TASK_MCQS = COUNTRY_TASKS.map(countryTaskToMcq);
+
+/**
+ * Retention plan: spaced repetition + weekly rotation + churn guard.
+ * `completed` maps taskId -> ISO date of last completion. Reviews due
+ * today come first, then the next new task in rotation; if nothing was
+ * done for 7+ days the manager nudge fires instead of silent churn.
+ */
+export function buildCountryRetentionPlan(
+  codeOrName: string | null | undefined,
+  completed: Record<string, string>,
+  todayIso: string,
+): {
+  dueReviewTaskIds: string[];
+  nextTaskId: string | null;
+  daysSinceLastActivity: number | null;
+  churnRisk: "low" | "medium" | "high";
+  managerNudge: Bilingual | null;
+} {
+  const tasks = getCountryTasks(codeOrName);
+  const today = Date.parse(todayIso);
+  const dayMs = 86_400_000;
+  const dueReviewTaskIds = tasks
+    .filter((t) => {
+      const done = completed[t.id];
+      if (!done) return false;
+      const elapsed = Math.floor((today - Date.parse(done)) / dayMs);
+      return t.reviewAfterDays.some((d) => elapsed >= d);
+    })
+    .map((t) => t.id);
+  const nextTaskId = tasks.find((t) => !completed[t.id])?.id ?? null;
+  const dates = Object.values(completed)
+    .map((d) => Date.parse(d))
+    .filter((n) => !Number.isNaN(n));
+  const daysSinceLastActivity = dates.length
+    ? Math.floor((today - Math.max(...dates)) / dayMs)
+    : null;
+  const churnRisk =
+    daysSinceLastActivity === null || daysSinceLastActivity >= 7
+      ? "high"
+      : daysSinceLastActivity >= 3 || dueReviewTaskIds.length >= 3
+        ? "medium"
+        : "low";
+  const pack = getCountryPack(codeOrName);
+  const managerNudge =
+    churnRisk === "high" && pack
+      ? {
+          ar: `مديرك الافتراضي: مر ${daysSinceLastActivity ?? "—"} يوماً دون مهمة ${pack.name.ar}. مهمة واحدة اليوم تحفظ سلسلتك وتراجع قاعدة محلية قبل أن تنساها.`,
+          en: `Your virtual manager: ${daysSinceLastActivity ?? "—"} days without a ${pack.name.en} task. One task today keeps your streak and refreshes a local rule before you forget it.`,
+        }
+      : null;
+  return {
+    dueReviewTaskIds,
+    nextTaskId,
+    daysSinceLastActivity,
+    churnRisk,
+    managerNudge,
+  };
+}
