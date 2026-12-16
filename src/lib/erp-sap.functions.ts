@@ -89,9 +89,12 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const net = data.lines.reduce((s, l) => s + l.amount, 0);
-    const tax = data.lines.reduce((s, l) => s + l.amount * (l.tax_rate / 100), 0);
-    const gross = net + tax;
+    // Resolve line account codes so a manual Input VAT (1150) line overrides
+    // the auto-computed tax instead of double-counting it.
+    const { data: lineAccounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("id", data.lines.map((l) => l.gl_account_id));
+    const codeOf = new Map((lineAccounts ?? []).map((a) => [a.id, a.code]));
+    const { vendorInvoiceTotals } = await import("@/lib/erp-vat");
+    const { net, tax, gross } = vendorInvoiceTotals(data.lines.map((l) => ({ account_code: codeOf.get(l.gl_account_id), amount: l.amount, tax_rate: l.tax_rate })));
 
     // Find AP and VAT accounts
     const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "1150"]);
@@ -111,6 +114,7 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     const jeLines: Array<{ entry_id: string; account_id: string; debit: number; credit: number; line_description: string | null; position: number }> = [];
     let pos = 0;
     for (const l of data.lines) {
+      if (codeOf.get(l.gl_account_id) === "1150") continue; // manual VAT: posted once below
       jeLines.push({ entry_id: entry.id, account_id: l.gl_account_id, debit: l.amount, credit: 0, line_description: l.description ?? null, position: pos++ });
     }
     if (tax > 0 && vat) jeLines.push({ entry_id: entry.id, account_id: vat.id, debit: tax, credit: 0, line_description: "Input VAT", position: pos++ });

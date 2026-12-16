@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
+  useRouterState,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -168,6 +169,10 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.location.hash) window.scrollTo({ top: 0 });
+  }, [pathname]);
   const { queryClient } = Route.useRouteContext();
   const { initialLanguage } = Route.useLoaderData();
   const router = useRouter();

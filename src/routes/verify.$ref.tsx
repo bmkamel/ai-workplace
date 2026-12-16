@@ -20,7 +20,7 @@ export const Route = createFileRoute("/verify/$ref")({
   component: VerifyPage,
 });
 
-type Cert = { reference_no: string; kind: string; title_en: string; title_ar: string; recipient_name: string; issued_at: string };
+type Cert = { reference_no: string; kind: string; title_en: string; title_ar: string; recipient_name: string; issued_at: string; summary?: { skills_ar: string; skills_en: string } };
 
 function VerifyPage() {
   const { ref } = Route.useParams();
@@ -43,7 +43,7 @@ function VerifyPage() {
     })();
   }, [ref]);
 
-  if (cert === undefined) return <div className="min-h-screen grid place-items-center text-cream/60">…</div>;
+  if (cert === undefined) return <div className="min-h-screen grid place-items-center px-4" aria-busy="true"><div className="w-full max-w-3xl space-y-4"><div className="h-8 w-1/2 mx-auto rounded bg-muted/40 animate-pulse" /><div className="h-64 rounded-2xl bg-muted/30 animate-pulse" /><p role="status" className="text-center text-cream/60 text-sm">{ar ? "جارٍ التحقق من الشهادة…" : "Verifying certificate…"}</p></div></div>;
 
   if (cert === null) {
     return (
@@ -78,7 +78,7 @@ function VerifyPage() {
           </h1>
 
           <p className="text-cream/80 text-sm mb-1 relative print:text-gray-700">{ar ? "تُمنح هذه الشهادة إلى" : "This is awarded to"}</p>
-          <p className="font-display text-2xl lg:text-3xl font-bold text-gold mb-6 relative print:text-amber-800">{cert.recipient_name}</p>
+          <p className="font-display text-2xl lg:text-3xl font-bold text-gold mb-6 relative print:text-amber-800">{cert.recipient_name.includes("@") ? (ar ? "متدرب BMK" : "BMK Learner") : cert.recipient_name}</p>
 
           <p className="text-cream/80 text-sm mb-1 relative print:text-gray-700">{ar ? "تقديراً لإتمام" : "in recognition of completing"}</p>
           <p className="font-display text-xl lg:text-2xl font-semibold text-cream mb-8 relative print:text-black">{ar ? cert.title_ar : cert.title_en}</p>
@@ -94,6 +94,11 @@ function VerifyPage() {
             </div>
           </div>
 
+          {cert.summary && (
+            <p className="text-cream/70 text-sm max-w-xl mx-auto mb-2 relative print:text-gray-700">
+              {ar ? cert.summary.skills_ar : cert.summary.skills_en}
+            </p>
+          )}
           <div className="mt-10 pt-6 border-t border-gold/30 relative print:border-amber-700">
             <p className="inline-flex items-center gap-2 text-cream/70 text-xs print:text-gray-600"><ShieldCheck className="h-4 w-4 text-gold print:text-amber-700" /> {ar ? "هذه الشهادة قابلة للتحقق علناً على" : "Publicly verifiable at"} <span className="font-mono text-gold print:text-amber-800">/verify/{cert.reference_no}</span></p>
           </div>

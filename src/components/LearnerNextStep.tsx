@@ -22,7 +22,7 @@ export function LearnerNextStep() {
     practice: ar ? "تابع تدريب المحاسب العام" : "Continue general accountant practice",
     portfolio: ar ? "راجع إنجازاتك وشهاداتك" : "Review your achievements and certificates",
   }[data.step];
-  const target = { onboarding: "/onboarding", assessment: "/virtual-jobs", plan: "/virtual-offers", practice: "/practice/$slug", portfolio: "/certificates" } as const;
+  const target = { onboarding: "/onboarding", assessment: "/assessment", plan: "/virtual-offers", practice: "/practice/$slug", portfolio: "/certificates" } as const;
   return <section className="mb-6 border-y border-border py-6" dir={ar ? "rtl" : "ltr"}>
     <div className="flex items-center gap-2 text-primary"><Target className="h-5 w-5" /><h2 className="text-lg font-semibold">{ar ? "خطوتك التالية" : "Your next step"}</h2></div>
     <p className="mt-2 text-sm text-muted-foreground">{ar ? "الوظيفة المستهدفة: " : "Career target: "}{data.target || (ar ? "لم تحدد بعد" : "Not selected yet")}</p>

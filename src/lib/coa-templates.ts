@@ -79,8 +79,8 @@ export function resolveLines(lines: TemplateLine[], accounts: IndustryAccount[])
     const a = byCode.get(l.account_code);
     return {
       ...l,
-      account_name_en: a?.account_name_en ?? "(account not in industry CoA)",
-      account_name_ar: a?.account_name_ar ?? "(الحساب غير موجود في شجرة القطاع)",
+      account_name_en: a?.account_name_en ?? `Account ${l.account_code}`,
+      account_name_ar: a?.account_name_ar ?? `حساب ${l.account_code}`,
       account_type: a?.account_type ?? "unknown",
       resolved: Boolean(a),
     };
