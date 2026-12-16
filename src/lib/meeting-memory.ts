@@ -4,7 +4,8 @@
  * Pure functions only — no paid AI call, no I/O. A meeting is a fixed agenda
  * template spoken by the declared fictional colleagues; the learner picks a
  * decision per agenda item and confirms action items. Minutes, colleague
- * memory (tasks/decisions they remember) and the manager's follow-up are all
+ * memory (tasks, decisions and the learner's risky/error decisions they
+ * remember) and the manager's follow-up are all
  * derived deterministically from those choices and from previously stored
  * meeting records, so colleagues genuinely recall earlier commitments.
  *
@@ -299,7 +300,7 @@ export type ActionStatus = "open" | "done" | "overdue";
 export type MemoryEntry = {
   id: string;
   colleagueId: string;
-  kind: "task" | "decision";
+  kind: "task" | "decision" | "error";
   text: Bilingual;
   status: ActionStatus;
   dueAt: string | null;
@@ -434,6 +435,21 @@ export function foldMeetingMemory(
         at: m.heldAt,
         meetingInstanceId: m.instanceId,
       });
+      if (d.quality === "risky") {
+        memory.push({
+          id: `${m.instanceId}:error:${d.itemId}`,
+          colleagueId: item.speakerId,
+          kind: "error",
+          text: {
+            ar: `في «${item.topic.ar}» اخترت سابقاً: ${option.label.ar}. ${option.consequence.ar}`,
+            en: `On "${item.topic.en}" you previously chose: ${option.label.en}. ${option.consequence.en}`,
+          },
+          status: "open",
+          dueAt: null,
+          at: m.heldAt,
+          meetingInstanceId: m.instanceId,
+        });
+      }
     }
     for (const a of m.actionItems) {
       const done = Boolean(completedActions[a.actionId]);
@@ -471,6 +487,19 @@ export function colleagueRecall(colleagueId: string, state: MeetingMemoryState):
     return {
       ar: `أتابع معك بندنا المفتوح: «${open.text.ar}».`,
       en: `Following up our open item: "${open.text.en}".`,
+    };
+  }
+  const errors = mine.filter((e) => e.kind === "error");
+  if (errors.length >= 2) {
+    return {
+      ar: `لاحظت نمطاً: ${errors.length} قرارات محفوفة بالمخاطر في اجتماعاتنا. آخرها: ${errors[0].text.ar} لنراجعها معاً قبل قرار جديد.`,
+      en: `I notice a pattern: ${errors.length} risky decisions in our meetings. Latest: ${errors[0].text.en} Let us review before a new decision.`,
+    };
+  }
+  if (errors.length === 1) {
+    return {
+      ar: `أتذكر من اجتماعنا السابق: ${errors[0].text.ar} دعنا لا نكررها.`,
+      en: `I remember from our last meeting: ${errors[0].text.en} Let us not repeat it.`,
     };
   }
   const decision = mine.find((e) => e.kind === "decision");

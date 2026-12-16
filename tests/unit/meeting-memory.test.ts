@@ -163,3 +163,42 @@ describe("manager follow-up", () => {
     expect(clear.doneCount).toBe(3);
   });
 });
+
+describe("colleague error memory", () => {
+  function riskyMeeting(instanceId: string, heldAt: string) {
+    const decisions = getMeetingTemplate("weekly")!.agenda.map((item) => ({
+      itemId: item.id,
+      optionId: item.options.find((o) => o.quality === "risky")!.id,
+    }));
+    return buildMinutes({ instanceId, kind: "weekly", heldAt, decisions, confirmedItemIds: [] })!.meeting;
+  }
+
+  it("records risky decisions as per-colleague error memory and recalls them", () => {
+    const state = foldMeetingMemory([riskyMeeting("e1", HELD)], {}, "2026-12-17T09:00:00.000Z");
+    const errors = state.memory.filter((e) => e.kind === "error");
+    expect(errors).toHaveLength(3);
+    expect(errors.every((e) => e.text.ar && e.text.en)).toBe(true);
+    const speaker = getMeetingTemplate("weekly")!.agenda[0].speakerId;
+    const recall = colleagueRecall(speaker, state)!;
+    // Manager-review actions belong to ai-manager, so the speaker's recall is the error.
+    expect(recall.en).toContain("previously chose");
+    expect(recall.ar).toContain("اخترت سابقاً");
+  });
+
+  it("flags a repeated-error pattern after two risky meetings, good meetings add none", () => {
+    const state = foldMeetingMemory(
+      [riskyMeeting("e1", HELD), riskyMeeting("e2", "2026-12-23T09:00:00.000Z")],
+      {},
+      "2026-12-24T09:00:00.000Z",
+    );
+    const speaker = getMeetingTemplate("weekly")!.agenda[0].speakerId;
+    expect(state.memory.filter((e) => e.kind === "error" && e.colleagueId === speaker)).toHaveLength(2);
+    expect(colleagueRecall(speaker, state)!.en).toContain("pattern");
+    const good = foldMeetingMemory(
+      [buildMinutes({ instanceId: "g1", kind: "weekly", heldAt: HELD, decisions: goodDecisions("weekly"), confirmedItemIds: [] })!.meeting],
+      {},
+      HELD,
+    );
+    expect(good.memory.some((e) => e.kind === "error")).toBe(false);
+  });
+});
