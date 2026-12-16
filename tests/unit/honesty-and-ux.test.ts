@@ -100,7 +100,7 @@ describe("journey", () => {
     expect(["onboarding", "assessment", "plan", "task", "practice", "portfolio"].map((s) => journeyStageIndex(s as never))).toEqual([0, 1, 2, 3, 3, 4]);
   });
   it("quest links point to pages that exist and never loop back to the dashboard for work tasks", () => {
-    const routes = new Set([...read("src/routeTree.gen.ts").matchAll(/fullPath: '([^']+)'/g)].map((m) => m[1]));
+    const routes = new Set([...read("src/routeTree.gen.ts").matchAll(/fullPath: '([^']+)'/g)].flatMap((m) => [m[1], m[1]!.replace(/\/$/, "")]));
     for (const p of ["src/data/journey-quests.ts", "src/components/QuestMascot.tsx"]) {
       for (const m of read(p).matchAll(/to: "(\/[^"]*)"/g)) expect(routes.has(m[1]!), `${p} → ${m[1]}`).toBe(true);
     }

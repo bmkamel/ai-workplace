@@ -1,3 +1,13 @@
+# Port of GitHub PRs #25–#30 (2026-12-16) — no publish
+- [x] Batch A (PR #25/#26/#29/#30): ERP VAT/AR/GR-IR correctness, honest content and claims, signup UX, contact, certificates/journey/navigation
+- [ ] Batch B1: experience certificate with competency transcript (/transcript + dashboard link)
+- [ ] Batch B2: UAE country pack + onboarding badge/preview
+- [ ] Batch B3: virtual colleagues + manager morning brief
+- [ ] Batch B4: pressure mechanics (virtual clock, month-end close, surprise audit)
+- [ ] Batch B5: professional email training (Office Skills tab)
+- [ ] Batch B6: practical Excel tasks with auto-checker
+- [ ] Batch B7: Saudi country pack + onboarding badge/preview
+
 # Roadmap — growth batch
 - [x] 2026-10-21 Fixed /admin/standards with the admin-only registry read: 97 real rows (83 active/10 superseded/4 future), Arabic RTL/English LTR, filters/search, mobile and visitor + anonymous RPC denial verified; 18/18 targeted tests, automatic build OK. Report: docs/standards-registry-display-verification-2026-10-21.md. No publish/secrets/payments/database writes; authenticated non-admin runtime check awaits an identified second account.
 - [x] 2026-10-21 Post-publish verification: careersimulation.org HTTP 200; owner Studio Arabic/English + real main history; signed-out redirects + three server read denials; 97 registry rows confirmed, 83 active anonymously readable per existing policy; 56/56 targeted tests. Report: docs/post-publish-verification-2026-10-21.md. Display gap: /admin/standards shows seven legacy configuration entries, not registry; non-admin authenticated runtime check unverified. No secrets/payments/shared-data writes or republish.
