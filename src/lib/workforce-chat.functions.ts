@@ -63,7 +63,7 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
       { role: "user", content: data.message },
     ];
 
-    const result = await aiChat({ provider: "lovable", messages, temperature: 0.7, userId, agentCode: role, operation: "workforce_chat" });
+    const result = await aiChat({ messages, temperature: 0.7, userId, agentCode: role, operation: "workforce_chat" });
 
     const newMessages: AIMessage[] = [
       ...history,

@@ -82,8 +82,8 @@ export const CHAPTERS: Chapter[] = [
       en: "IFRS, IPSAS, Tax, Audit and more academies",
     },
     narration: {
-      ar: "خطتك التدريبية ليست قائمة كورسات جاهزة، بل رحلة ديناميكية تتكيّف معك. ستدخل أكاديميات متخصصة في المعايير الدولية للتقرير المالي، معايير القطاع العام، الضرائب، المراجعة، والحوكمة. كل درس يتبعه تطبيق عملي، وكل معيار له فيديوهات شرح مرئية وأمثلة من الواقع.",
-      en: "Your training plan is not a static list of courses, it is a dynamic journey that adapts to you. You will enter specialized academies covering IFRS, IPSAS, tax, audit, and governance. Every lesson is followed by hands-on practice, and every standard has video explanations and real-world examples.",
+      ar: "خطتك التدريبية ليست قائمة كورسات جاهزة، بل رحلة ديناميكية تتكيّف معك. ستدخل أكاديميات متخصصة في المعايير الدولية للتقرير المالي، معايير القطاع العام، الضرائب، المراجعة، والحوكمة. كل درس يتبعه تطبيق عملي وأمثلة من الواقع، وفيديوهات شرح المعايير قيد الإنتاج وتُضاف تباعاً.",
+      en: "Your training plan is not a static list of courses, it is a dynamic journey that adapts to you. You will enter specialized academies covering IFRS, IPSAS, tax, audit, and governance. Every lesson is followed by hands-on practice and real-world examples; standard explanation videos are in production and being added progressively.",
     },
   },
   {
