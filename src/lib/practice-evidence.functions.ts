@@ -4,6 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { EMAIL_SCENARIOS, scoreEmailReply } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-tasks";
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
+import { microsoftTaskById } from "@/data/microsoft-suite";
+import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
 import {
   PRACTICE_PASS_THRESHOLD,
   practiceChallengeKey,
@@ -32,6 +34,12 @@ const Input = z.discriminatedUnion("kind", [
     kind: z.literal("excel"),
     taskId: z.string().min(1).max(80),
     input: z.string().min(1).max(8000),
+  }),
+  z.object({
+    kind: z.literal("microsoft"),
+    taskId: z.string().min(1).max(80),
+    text: z.string().min(1).max(20000),
+    fileName: z.string().max(200).optional(),
   }),
   z.object({
     kind: z.literal("pressure"),
@@ -103,6 +111,23 @@ function grade(data: z.infer<typeof Input>): Graded {
           passed: r.passed,
         })),
       },
+    };
+  }
+  if (data.kind === "microsoft") {
+    const task = microsoftTaskById(data.taskId);
+    if (!task) throw new Error("Unknown Microsoft task");
+    const result = gradeMicrosoftTask(task, { text: data.text, fileName: data.fileName });
+    return {
+      kind: "microsoft", itemId: task.id, score: result.score,
+      title_ar: task.title.ar, title_en: task.title.en,
+      detail: `${task.app} · ${task.level}`,
+      strengths: result.checks.filter((c) => c.passed).map((c) => c.label.en),
+      weakAreas: result.checks.filter((c) => !c.passed).map((c) => c.label.en),
+      feedback: result.feedback.map((f) => f.en).join(" "),
+      // Metadata only; submitted file content is not stored.
+      payload: { detail: `${task.app} · ${task.level}`, level: task.level, app: task.app,
+        file_name: (data.fileName ?? "").slice(0, 200), chars: data.text.length,
+        checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })) },
     };
   }
   // Pressure: rebuild the same deterministic event the panel showed.
