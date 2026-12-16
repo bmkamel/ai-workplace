@@ -1,12 +1,32 @@
 /**
  * Country packs — structured, dated, source-labelled local rules that plug
- * into the same simulation engine. Foundation pack: UAE (approved first,
- * then Saudi, then Egypt). Content is educational summary, not tax advice;
+ * into the same simulation engine. Country order (Bassem): Egypt, Saudi,
+ * UAE, rest of Gulf (Kuwait, Qatar, Oman, Bahrain), remaining Arab,
+ * Europe, USA, Canada. Content is educational summary, not tax advice;
  * every figure carries a source label and review date so stale content is
  * visible instead of silently wrong.
  */
+import { KUWAIT_PACK } from "./country-packs/kuwait";
+import { QATAR_PACK } from "./country-packs/qatar";
+import { OMAN_PACK } from "./country-packs/oman";
+import { BAHRAIN_PACK } from "./country-packs/bahrain";
+
 export type Bilingual = { ar: string; en: string };
 export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
+/**
+ * Simulation injection profile: the rates/accounts ERP simulators must use
+ * for this country instead of hard-coded defaults. vatRatePercent 0 with
+ * vatInForce false (Kuwait, Qatar) means no tax line and no VAT posting.
+ */
+export type CountrySimulationProfile = {
+  vatRatePercent: number;
+  vatInForce: boolean;
+  inputVatAccount: string | null; // model COA 1150 when VAT is in force
+  outputVatAccount: string | null; // model COA 2050 when VAT is in force
+  corporateTaxRatePercent: number;
+  corporateTaxNote: Bilingual;
+  currencyDecimals: number;
+};
 export type CountryPack = {
   code: string; // ISO-ish code as stored in countries.code (AE, SA, EG...)
   aliases: string[];
@@ -18,7 +38,12 @@ export type CountryPack = {
   coaNotes: Bilingual[];
   sections: CountryPackSection[];
   filingCalendar: { item: Bilingual; cadence: Bilingual; note: Bilingual }[];
+  simulation?: CountrySimulationProfile;
 };
+
+export { KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK };
+/** Rest-of-Gulf batch, in Bassem's country order after Egypt/Saudi/UAE. */
+export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK];
 
 export const UAE_PACK: CountryPack = {
   code: "AE",
@@ -134,7 +159,7 @@ export const SAUDI_PACK: CountryPack = {
   ],
 };
 
-export const COUNTRY_PACKS: CountryPack[] = [UAE_PACK, SAUDI_PACK];
+export const COUNTRY_PACKS: CountryPack[] = [UAE_PACK, SAUDI_PACK, ...GULF_PACKS];
 
 export function getCountryPack(codeOrName: string | null | undefined): CountryPack | null {
   if (!codeOrName) return null;
@@ -146,3 +171,32 @@ export const COUNTRY_PACK_DISCLAIMER: Bilingual = {
   ar: "محتوى تعليمي ملخص بمصادر رسمية وتاريخ مراجعة، وليس استشارة ضريبية أو قانونية. تحقق من المصدر الرسمي قبل التطبيق العملي.",
   en: "Educational summary with official sources and a review date — not tax or legal advice. Verify with the official source before applying in practice.",
 };
+
+/** Simulation profile for a country code/name, or null when no deep pack. */
+export function getCountrySimulationProfile(
+  codeOrName: string | null | undefined,
+): CountrySimulationProfile | null {
+  return getCountryPack(codeOrName)?.simulation ?? null;
+}
+
+/**
+ * Tax on a net invoice amount under the country's simulation profile.
+ * Countries without VAT in force (KW, QA) return zero tax and null VAT
+ * accounts, so simulators never post tax to 1150/2050 there.
+ */
+export function simulationTaxForInvoice(
+  codeOrName: string | null | undefined,
+  net: number,
+): { ratePercent: number; tax: number; gross: number; inputVatAccount: string | null; outputVatAccount: string | null } | null {
+  const profile = getCountrySimulationProfile(codeOrName);
+  if (!profile) return null;
+  const factor = 10 ** profile.currencyDecimals;
+  const tax = Math.round(net * (profile.vatRatePercent / 100) * factor) / factor;
+  return {
+    ratePercent: profile.vatRatePercent,
+    tax,
+    gross: Math.round((net + tax) * factor) / factor,
+    inputVatAccount: profile.inputVatAccount,
+    outputVatAccount: profile.outputVatAccount,
+  };
+}
