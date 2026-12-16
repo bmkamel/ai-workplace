@@ -7,7 +7,8 @@ describe("UAE country pack", () => {
   it("resolves by code and aliases, null for unknown", () => {
     expect(getCountryPack("AE")?.code).toBe("AE");
     expect(getCountryPack("uae")?.currency.code).toBe("AED");
-    expect(getCountryPack("SA")).toBeNull();
+    expect(getCountryPack("SA")?.currency.code).toBe("SAR");
+    expect(getCountryPack("XX")).toBeNull();
     expect(getCountryPack(null)).toBeNull();
   });
   it("carries VAT 5%, review date and official sources", () => {

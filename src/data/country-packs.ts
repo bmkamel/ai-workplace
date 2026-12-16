@@ -75,7 +75,66 @@ export const UAE_PACK: CountryPack = {
   ],
 };
 
-export const COUNTRY_PACKS: CountryPack[] = [UAE_PACK];
+
+export const SAUDI_PACK: CountryPack = {
+  code: "SA",
+  aliases: ["SA", "SAU", "KSA", "Saudi", "السعودية", "المملكة العربية السعودية"],
+  name: { ar: "المملكة العربية السعودية", en: "Kingdom of Saudi Arabia" },
+  currency: { code: "SAR", symbol: "ر.س" },
+  workWeek: { ar: "الأحد–الخميس غالباً، عطلة الجمعة والسبت", en: "Sunday–Thursday for most employers; Fri–Sat weekend" },
+  reviewedAt: "2026-12-16",
+  sources: [
+    { label: "Zakat, Tax and Customs Authority (ZATCA)", url: "https://zatca.gov.sa" },
+    { label: "General Organization for Social Insurance (GOSI)", url: "https://www.gosi.gov.sa" },
+    { label: "Saudi Labour Law — Ministry of Human Resources and Social Development", url: "https://www.hrsd.gov.sa" },
+    { label: "SOCPA — Saudi Organization for Chartered and Professional Accountants", url: "https://socpa.org.sa" },
+  ],
+  coaNotes: [
+    { ar: "قوائم مالية وفق IFRS المعتمدة من SOCPA مع تعديلات محلية؛ دليل حسابات الشركة متوافق معها، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "Financial statements under IFRS as endorsed by SOCPA with local amendments; company COA aligned to it. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
+    { ar: "حسابات مستقلة لضريبة القيمة المضافة والزكاة وضريبة الدخل والتأمينات الاجتماعية ومكافأة نهاية الخدمة.", en: "Separate accounts for VAT, zakat, income tax, GOSI contributions and end-of-service benefits." },
+    { ar: "الفوترة الإلكترونية (فاتورة) إلزامية على مراحل ربط وتكامل مع ZATCA؛ الفاتورة الضريبية تحمل الرقم الضريبي للطرفين.", en: "E-invoicing (Fatoora) is mandatory in integration phases with ZATCA; tax invoices carry both parties' VAT numbers." },
+  ],
+  sections: [
+    {
+      id: "vat",
+      title: { ar: "ضريبة القيمة المضافة VAT", en: "Value Added Tax (VAT)" },
+      points: [
+        { ar: "النسبة القياسية 15% على معظم السلع والخدمات، مع إعفاءات ونسبة صفر لقطاعات محددة.", en: "Standard rate 15% on most goods/services, with exemptions and zero-rating for specific sectors." },
+        { ar: "التسجيل إلزامي عند تجاوز التوريدات الخاضعة 375,000 ريال خلال 12 شهراً، واختياري من 187,500 ريال.", en: "Mandatory registration above SAR 375,000 taxable supplies in 12 months; voluntary from SAR 187,500." },
+        { ar: "الإقرار شهري للمنشآت الكبيرة وربع سنوي لغيرها عبر بوابة ZATCA، والسداد بنهاية الشهر التالي للفترة.", en: "Monthly returns for large taxpayers, quarterly otherwise via ZATCA, payable by end of the month after the period." },
+        { ar: "فواتير إلكترونية متوافقة مع متطلبات ZATCA وحفظ السجلات 6 سنوات على الأقل.", en: "ZATCA-compliant e-invoices and records retained at least 6 years." },
+      ],
+    },
+    {
+      id: "zakat-income-tax",
+      title: { ar: "الزكاة وضريبة الدخل", en: "Zakat & Income Tax" },
+      points: [
+        { ar: "الزكاة 2.5% على الوعاء الزكوي للمنشآت السعودية والخليجية المملوكة لمواطنين، وفق لائحة ZATCA.", en: "Zakat at 2.5% on the zakat base for Saudi/GCC-owned entities under ZATCA rules." },
+        { ar: "ضريبة دخل 20% على حصة الشريك الأجنبي في الأرباح الخاضعة، مع قواعد خاصة لقطاعات محددة.", en: "Income tax at 20% on the foreign partner's share of taxable profit, with sector-specific rules." },
+        { ar: "إقرار سنوي خلال 120 يوماً من نهاية السنة المالية، وقوائم مالية مدققة ترفع عبر منصة قوائم.", en: "Annual return within 120 days of financial year-end; audited statements filed via the Qawaem platform." },
+        { ar: "ضريبة استقطاع على مدفوعات لغير مقيمين بنسب تختلف حسب نوع الدفع.", en: "Withholding tax on payments to non-residents at rates varying by payment type." },
+      ],
+    },
+    {
+      id: "payroll-gosi",
+      title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, GOSI & End of Service" },
+      points: [
+        { ar: "التأمينات الاجتماعية GOSI: للسعودي مساهمة صاحب عمل وموظف في فرع المعاشات، ولغير السعودي فرع الأخطار المهنية على صاحب العمل؛ النسب الدقيقة من جدول GOSI الساري.", en: "GOSI: pension branch contributions (employer + employee) for Saudis; occupational-hazards branch on the employer for non-Saudis — exact rates per the current GOSI table." },
+        { ar: "نظام حماية الأجور يلزم تحويل الرواتب عبر البنوك ورفع ملفات الأجور على منصة مدد.", en: "Wage Protection System requires bank salary transfers and wage-file uploads via Mudad." },
+        { ar: "مكافأة نهاية الخدمة: أجر نصف شهر عن كل سنة من أول 5 سنوات، وأجر شهر عما زاد، بشروط نظام العمل وحالات الاستقالة.", en: "End-of-service award: half a month's wage per year for the first 5 years, one month thereafter, per Labour Law and resignation rules." },
+        { ar: "إجازة سنوية 21 يوماً ترتفع إلى 30 بعد 5 سنوات، وساعات عمل 8 يومياً / 48 أسبوعياً.", en: "Annual leave 21 days rising to 30 after 5 years; 8h/day and 48h/week standard hours." },
+      ],
+    },
+  ],
+  filingCalendar: [
+    { item: { ar: "إقرار VAT", en: "VAT return" }, cadence: { ar: "شهري أو ربع سنوي حسب الحجم", en: "Monthly or quarterly by size" }, note: { ar: "بنهاية الشهر التالي للفترة", en: "By end of month after period" } },
+    { item: { ar: "إقرار الزكاة/ضريبة الدخل", en: "Zakat / income-tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 120 يوماً من نهاية السنة المالية", en: "Within 120 days of year-end" } },
+    { item: { ar: "اشتراكات GOSI", en: "GOSI contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "سداد شهري وفق جدول GOSI", en: "Monthly payment per GOSI schedule" } },
+    { item: { ar: "رواتب وحماية أجور", en: "Payroll & WPS" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "تحويل بنكي وملف مدد", en: "Bank transfer and Mudad wage file" } },
+  ],
+};
+
+export const COUNTRY_PACKS: CountryPack[] = [UAE_PACK, SAUDI_PACK];
 
 export function getCountryPack(codeOrName: string | null | undefined): CountryPack | null {
   if (!codeOrName) return null;
