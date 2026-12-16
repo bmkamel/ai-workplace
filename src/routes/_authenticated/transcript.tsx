@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getExperienceTranscript } from "@/lib/progression.functions";
 import { useLang } from "@/i18n/LanguageProvider";
-import { FileText, Award, Briefcase, TrendingUp } from "lucide-react";
+import { FileText, Award, Briefcase, TrendingUp, ShieldCheck } from "lucide-react";
+import { buildExperienceCertificate } from "@/lib/experience-certificate";
 
 export const Route = createFileRoute("/_authenticated/transcript")({
   head: () => ({ meta: [{ title: "السجل المهني — BMK" }] }),
@@ -26,6 +27,13 @@ function TranscriptPage() {
   if (loading) return <div className="p-10 text-cream/60">{ar ? "جاري التحميل..." : "Loading..."}</div>;
   if (!data) return <div className="p-10 text-cream/60">{ar ? "لا توجد بيانات" : "No data"}</div>;
 
+  const experience = buildExperienceCertificate({
+    summary: data.summary,
+    competencies: data.competencies as never,
+    certificates: data.certificates as never,
+    progression: data.progression,
+  });
+
   const stats = [
     { label: ar ? "المهام المنجزة" : "Tasks Completed", value: data.summary.completed_tasks },
     { label: ar ? "قيود اليومية" : "Journal Entries", value: data.summary.journal_entries },
@@ -43,6 +51,22 @@ function TranscriptPage() {
         <FileText className="h-6 w-6 text-gold" />
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "السجل المهني الكامل" : "Professional Experience Transcript"}</h1>
       </div>
+
+      <section className="rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 to-navy-deep p-6">
+        <h2 className="font-display text-xl text-cream mb-1 flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-gold" />{ar ? experience.headline.ar : experience.headline.en}</h2>
+        <p className="text-sm text-cream/70 leading-relaxed mb-4">{ar ? experience.honesty.ar : experience.honesty.en}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-4">
+          <div><div className="text-xs text-cream/55">{ar ? "المستوى الحالي" : "Current level"}</div><div className="text-gold font-semibold">{experience.evidence.currentLevel}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "ساعات عمل موثقة" : "Documented work hours"}</div><div className="text-gold font-semibold">{experience.evidence.workHours}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "كفاءات مختبرة" : "Tested competencies"}</div><div className="text-gold font-semibold">{experience.testedCompetencies.length}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "جاهز لمراجعة صاحب عمل" : "Ready for employer review"}</div><div className="text-gold font-semibold">{experience.readyForEmployerReview ? (ar ? "نعم" : "Yes") : (ar ? "قيد البناء" : "Building")}</div></div>
+        </div>
+        {experience.certificates.map((c) => (
+          <a key={c.reference_no} href={c.verifyPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-gold/50 px-3 py-1.5 text-xs text-gold hover:bg-gold/10 me-2">
+            <ShieldCheck className="h-3.5 w-3.5" /> {ar ? "تحقق" : "Verify"} {c.reference_no}
+          </a>
+        ))}
+      </section>
 
       <section>
         <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "ملخص النشاط" : "Activity Summary"}</h2>
