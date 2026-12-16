@@ -9,6 +9,8 @@ import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
+import { getCountryPack } from "@/data/country-packs";
+import { CountryPackPanel } from "@/components/CountryPackPanel";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -353,7 +355,7 @@ function OnboardingPage() {
                   }`}
                 >
                   <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
-                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}</div>
+                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}{getCountryPack(c.code) ? (ar ? " · حزمة دولة عميقة متاحة" : " · deep country pack available") : ""}</div>
                 </Button>
               ))}
             </div>
@@ -362,6 +364,7 @@ function OnboardingPage() {
 
         {step === 1 && (
           <div>
+            {(() => { const pack = getCountryPack(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel pack={pack} /></div> : null; })()}
             <div className="flex items-center gap-2 text-gold mb-2"><Upload className="h-5 w-5" /><h2 className="font-display text-xl">{t.cvTitle}</h2></div>
             <p className="text-cream/65 text-sm mb-4">{t.cvHint}</p>
             <div className="flex flex-wrap items-center gap-3 mb-3">

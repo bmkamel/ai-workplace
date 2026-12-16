@@ -1,0 +1,69 @@
+/**
+ * Experience certificate / competency transcript builder (pure).
+ * Honest wording: documented simulated experience with tested competencies,
+ * verifiable on the platform — not external accreditation, no job guarantee.
+ */
+export type TranscriptSummary = {
+  completed_tasks: number; journal_entries: number; invoices: number;
+  emails: number; meetings: number; reviews: number; certificates: number;
+  work_hours: string | number;
+};
+export type CompetencyRow = {
+  current_level: number;
+  competencies: { name_en?: string; name_ar?: string; category?: string } | null;
+};
+export type CertificateRow = { id: string; title_en: string; title_ar?: string; reference_no: string };
+
+export function competencyBand(level: number): "foundation" | "practising" | "advanced" {
+  if (level >= 4) return "advanced";
+  if (level >= 2) return "practising";
+  return "foundation";
+}
+
+export function buildExperienceCertificate(input: {
+  summary: TranscriptSummary;
+  competencies: CompetencyRow[];
+  certificates: CertificateRow[];
+  progression: { level_code: string; promoted_at: string }[];
+}) {
+  const tested = input.competencies
+    .filter((c) => c.current_level > 0)
+    .map((c) => ({
+      name_en: c.competencies?.name_en ?? "—",
+      name_ar: c.competencies?.name_ar ?? c.competencies?.name_en ?? "—",
+      category: c.competencies?.category ?? "",
+      level: Math.min(5, Math.max(0, c.current_level)),
+      band: competencyBand(c.current_level),
+    }))
+    .sort((a, b) => b.level - a.level);
+  const workHours = Number(input.summary.work_hours) || 0;
+  return {
+    headline: {
+      ar: "شهادة خبرة افتراضية موثقة — BMK Career Simulation",
+      en: "Documented Virtual Experience Certificate — BMK Career Simulation",
+    },
+    honesty: {
+      ar: "خبرة محاكاة موثقة داخل منصة BMK بكفاءات مختبرة، قابلة للتحقق برقم الشهادة. ليست اعتماداً خارجياً ولا تضمن توظيفاً.",
+      en: "Documented simulation experience inside BMK with tested competencies, verifiable by certificate reference. Not external accreditation and no employment guarantee.",
+    },
+    evidence: {
+      completedTasks: input.summary.completed_tasks,
+      journalEntries: input.summary.journal_entries,
+      invoices: input.summary.invoices,
+      emails: input.summary.emails,
+      meetings: input.summary.meetings,
+      reviews: input.summary.reviews,
+      workHours,
+      promotions: input.progression.length,
+      currentLevel: input.progression.at(-1)?.level_code ?? "graduate",
+    },
+    testedCompetencies: tested,
+    certificates: input.certificates.map((c) => ({
+      title_en: c.title_en,
+      title_ar: c.title_ar ?? c.title_en,
+      reference_no: c.reference_no,
+      verifyPath: `/verify/${c.reference_no}`,
+    })),
+    readyForEmployerReview: tested.length > 0 && input.summary.completed_tasks >= 3,
+  };
+}

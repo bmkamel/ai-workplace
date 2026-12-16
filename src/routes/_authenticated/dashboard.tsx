@@ -14,6 +14,7 @@ import { getActiveWorkspace } from "@/lib/active-workspace";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
+import { ManagerDailyBrief } from "@/components/ManagerDailyBrief";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { useServerFn } from "@tanstack/react-start";
@@ -151,6 +152,8 @@ function Dashboard() {
       </div>
 
       <LearnerNextStep />
+
+      <ManagerDailyBrief hasWorkspace={!!activeWorkspaceId} />
 
       {/* Beginners: one clear first step, before anything else */}
       {onboardingDone === false && (
@@ -307,6 +310,7 @@ const GROUPS: ModuleGroup[] = [
       { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
       { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
       { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
+      { to: "/transcript", ar: "شهادة الخبرة وسجل الكفاءات", en: "Experience Certificate", Icon: FileText, highlight: true },
     ],
   },
   {
