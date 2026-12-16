@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
 import { Mail, Table as TableIcon } from "lucide-react";
 import { EMAIL_SCENARIOS, scoreEmailReply, type EmailScore } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, type ExcelCheck } from "@/data/excel-tasks";
@@ -9,6 +11,8 @@ export function EmailTrainingPanel({ ar }: { ar: boolean }) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [result, setResult] = useState<EmailScore | null>(null);
+  const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const saveEvidence = useServerFn(submitPracticeEvidence);
   const s = EMAIL_SCENARIOS[idx];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   return (
@@ -31,9 +35,22 @@ export function EmailTrainingPanel({ ar }: { ar: boolean }) {
       </div>
       <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={ar ? "موضوع ردك" : "Your reply subject"} className="w-full rounded-lg border border-border/40 bg-card/40 px-3 py-2 text-sm text-cream mb-2" />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={8} placeholder={ar ? "اكتب ردك هنا: تحية، مضمون بأرقام، طلب محدد، خاتمة مهنية" : "Write your reply: greeting, body with numbers, specific ask, professional closing"} className="w-full rounded-lg border border-border/40 bg-card/40 px-3 py-2 text-sm text-cream" />
-      <button onClick={() => setResult(scoreEmailReply(s, subject, body))} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
-        {ar ? "قيّم الرد" : "Score my reply"}
+      <button onClick={() => {
+          setResult(scoreEmailReply(s, subject, body));
+          setSaved("saving");
+          saveEvidence({ data: { kind: "email", scenarioId: s.id, subject, body } })
+            .then(() => setSaved("saved"))
+            .catch(() => setSaved("failed"));
+        }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
+        {ar ? "قيّم الرد واحفظ الدليل" : "Score & save evidence"}
       </button>
+      {saved !== "idle" && (
+        <p className="mt-2 text-xs text-cream/60">
+          {saved === "saving" ? (ar ? "جاري حفظ الدليل في سجل كفاءاتك..." : "Saving evidence to your competency record...")
+            : saved === "saved" ? (ar ? "حُفظ الدليل — سيظهر في شهادة خبرتك وسجل كفاءاتك." : "Evidence saved — it will appear on your experience certificate transcript.")
+            : (ar ? "ظهرت نتيجتك لكن تعذر حفظ الدليل الآن؛ أعد المحاولة لاحقاً." : "Your score is shown but evidence could not be saved now; retry later.")}
+        </p>
+      )}
       {result && (
         <div className="mt-4 text-sm">
           <p className="text-gold font-semibold">{result.score}%</p>
@@ -53,6 +70,8 @@ export function ExcelTasksPanel({ ar }: { ar: boolean }) {
   const [idx, setIdx] = useState(0);
   const [input, setInput] = useState("");
   const [result, setResult] = useState<ExcelCheck | null>(null);
+  const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const saveEvidence = useServerFn(submitPracticeEvidence);
   const t = EXCEL_TASKS[idx];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   return (
@@ -77,9 +96,22 @@ export function ExcelTasksPanel({ ar }: { ar: boolean }) {
         {t.expected.map((e) => `${e.key} (${L(e.label)})`).join(" · ")}
       </p>
       <textarea dir="ltr" value={input} onChange={(e) => setInput(e.target.value)} rows={5} placeholder={t.expected.map((e) => `${e.key},`).join("\n")} className="mt-2 w-full rounded-lg border border-border/40 bg-card/40 px-3 py-2 text-sm text-cream" />
-      <button onClick={() => setResult(checkExcelTask(t, input))} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
-        {ar ? "صحّح المهمة" : "Check my work"}
+      <button onClick={() => {
+          setResult(checkExcelTask(t, input));
+          setSaved("saving");
+          saveEvidence({ data: { kind: "excel", taskId: t.id, input } })
+            .then(() => setSaved("saved"))
+            .catch(() => setSaved("failed"));
+        }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
+        {ar ? "صحّح المهمة واحفظ الدليل" : "Check & save evidence"}
       </button>
+      {saved !== "idle" && (
+        <p className="mt-2 text-xs text-cream/60">
+          {saved === "saving" ? (ar ? "جاري حفظ الدليل في سجل كفاءاتك..." : "Saving evidence to your competency record...")
+            : saved === "saved" ? (ar ? "حُفظ الدليل — سيظهر في شهادة خبرتك وسجل كفاءاتك." : "Evidence saved — it will appear on your experience certificate transcript.")
+            : (ar ? "ظهرت نتيجتك لكن تعذر حفظ الدليل الآن؛ أعد المحاولة لاحقاً." : "Your score is shown but evidence could not be saved now; retry later.")}
+        </p>
+      )}
       {result && (
         <div className="mt-4 text-sm">
           <p className="text-gold font-semibold">{result.score}%</p>

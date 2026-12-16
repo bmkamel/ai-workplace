@@ -9,7 +9,7 @@ import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
-import { getCountryPack } from "@/data/country-packs";
+import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -143,7 +143,7 @@ function OnboardingPage() {
               .maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
-      setCountries((c ?? []) as Country[]);
+      setCountries(sortByCountryPackOrder((c ?? []) as Country[]));
       setIndustries((i ?? []) as Industry[]);
       setLevels((l ?? []) as JobLevel[]);
       if (u) {

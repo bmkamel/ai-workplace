@@ -32,6 +32,7 @@ function TranscriptPage() {
     competencies: data.competencies as never,
     certificates: data.certificates as never,
     progression: data.progression,
+    practiceEvidence: (data as { practiceEvidence?: never }).practiceEvidence ?? null,
   });
 
   const stats = [
@@ -43,6 +44,8 @@ function TranscriptPage() {
     { label: ar ? "التقييمات" : "Reviews", value: data.summary.reviews },
     { label: ar ? "الشهادات" : "Certificates", value: data.summary.certificates },
     { label: ar ? "ساعات العمل" : "Work Hours", value: data.summary.work_hours },
+    { label: ar ? "أدلة تدريب محفوظة" : "Saved Practice Evidence", value: experience.evidence.practiceAttempts },
+    { label: ar ? "مهام تدريب ناجحة" : "Practice Items Passed", value: `${experience.evidence.practiceItemsPassed}/${experience.evidence.practiceItemsAttempted}` },
   ];
 
   return (
@@ -110,14 +113,51 @@ function TranscriptPage() {
       </section>
 
       <section>
+        <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "أدلة التدريب العملي (بريد / Excel / ضغط وإقفال وتدقيق)" : "Practice Evidence (Email / Excel / Pressure, Close & Audit)"}</h2>
+        {experience.practiceEvidence.items.length === 0 && (
+          <p className="text-cream/50 text-sm">{ar ? "لا توجد أدلة محفوظة بعد — أكمل تدريب بريد أو مهمة Excel أو حدث ضغط وسيظهر هنا بدرجته وتاريخه." : "No saved evidence yet — complete an email drill, Excel task or pressure event and it will appear here with its score and date."}</p>
+        )}
+        <div className="grid sm:grid-cols-3 gap-3 mb-3">
+          {experience.practiceCompetencies.map((c) => (
+            <div key={c.kind} className="rounded-lg border border-border/40 bg-card/40 p-3">
+              <div className="text-cream font-semibold text-sm">{ar ? c.name_ar : c.name_en}</div>
+              <div className="text-xs text-cream/55 mt-1">{ar ? c.category_ar : c.category_en}{c.selfReported ? (ar ? " · إقرار ذاتي" : " · self-reported") : ""}</div>
+              <div className="text-gold font-display text-xl mt-1">{c.bestScore ?? "—"}%</div>
+              <div className="text-xs text-cream/60">
+                {ar ? `ناجح ${c.itemsPassed}/${c.itemsAttempted} · محاولات ${c.attempts}` : `Passed ${c.itemsPassed}/${c.itemsAttempted} · ${c.attempts} attempts`}
+                {c.lastAttemptAt ? ` · ${new Date(c.lastAttemptAt).toLocaleDateString()}` : ""}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          {experience.practiceEvidence.items.map((i) => (
+            <div key={`${i.kind}:${i.itemId}`} className="rounded-lg border border-border/40 bg-card/40 p-3 flex flex-wrap justify-between gap-2">
+              <div>
+                <div className="text-cream font-semibold text-sm">{ar ? i.title.ar : i.title.en}</div>
+                <div className="text-xs text-cream/50">
+                  {i.kind}{i.detail ? ` · ${i.detail}` : ""}{i.selfReported ? (ar ? " · إقرار ذاتي بقائمة تحقق" : " · self-reported checklist") : ""}
+                  {` · ${ar ? "محاولات" : "attempts"} ${i.attempts}`}
+                </div>
+              </div>
+              <div className="text-end">
+                <div className="text-gold font-semibold">{i.bestScore}%{i.passed ? (ar ? " · ناجح" : " · passed") : ""}</div>
+                <div className="text-xs text-cream/60 font-mono">{new Date(i.lastAttemptAt).toLocaleDateString()}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
         <h2 className="font-display text-lg text-gold mb-3">{ar ? "الكفاءات المكتسبة" : "Acquired Competencies"}</h2>
         <div className="grid sm:grid-cols-3 gap-2">
           {data.competencies.map((c, i) => {
-            const comp = c.competencies as unknown as { name_en?: string; category?: string } | null;
+            const comp = c.competencies as unknown as { name_en?: string; name_ar?: string; category?: string } | null;
             return (
               <div key={i} className="rounded border border-border/40 bg-card/40 p-2 flex justify-between">
                 <div>
-                  <div className="text-sm text-cream">{comp?.name_en ?? "—"}</div>
+                  <div className="text-sm text-cream">{(ar ? comp?.name_ar : comp?.name_en) ?? comp?.name_en ?? "—"}</div>
                   <div className="text-xs text-cream/50">{comp?.category}</div>
                 </div>
                 <div className="text-gold font-display">{c.current_level}/5</div>
