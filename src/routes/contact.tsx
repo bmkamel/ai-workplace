@@ -1,12 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Send, Check, Loader2, Mail } from "lucide-react";
+import { Send, Check, Loader2, Mail, Phone, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
 import { submitContact } from "@/lib/contact.functions";
-import { CONTACT_EMAIL } from "@/lib/contact-notify";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from "@/lib/contact-notify";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): { plan?: string } =>
@@ -66,14 +71,35 @@ function ContactPage() {
     <>
       <PageHeader title={t.contact.title} subtitle={t.contact.subtitle} />
       <Section>
-        <div className="card-elevated p-6 max-w-2xl mx-auto mb-6 flex items-center gap-3">
-          <Mail className="h-5 w-5 text-gold shrink-0" />
-          <p className="text-sm text-cream/80">
-            {ar ? "يمكنك مراسلتنا مباشرة على " : "You can also email us directly at "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold hover:underline" dir="ltr">
-              {CONTACT_EMAIL}
-            </a>
-          </p>
+        <div className="card-elevated p-6 max-w-2xl mx-auto mb-6 space-y-3">
+          <div className="flex items-center gap-3">
+            <Mail className="h-5 w-5 text-gold shrink-0" />
+            <p className="text-sm text-cream/80">
+              {ar ? "يمكنك مراسلتنا مباشرة على " : "You can also email us directly at "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold hover:underline" dir="ltr">
+                {CONTACT_EMAIL}
+              </a>
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Phone className="h-5 w-5 text-gold shrink-0" />
+            <p className="text-sm text-cream/80">
+              {ar ? "رقم التواصل: " : "Phone: "}
+              <a href={`tel:${CONTACT_PHONE}`} className="text-gold hover:underline" dir="ltr">
+                {CONTACT_PHONE_DISPLAY}
+              </a>
+              {" · "}
+              <a
+                href={CONTACT_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-gold hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {ar ? "واتساب" : "WhatsApp"}
+              </a>
+            </p>
+          </div>
         </div>
         <form
           onSubmit={onSubmit}

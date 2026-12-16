@@ -1,7 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
 import bmkLogo from "@/assets/bmk-logo.png";
-import { CONTACT_EMAIL } from "@/lib/contact-notify";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from "@/lib/contact-notify";
 
 export function SiteFooter() {
   const { t, lang } = useLang();
@@ -46,8 +51,24 @@ export function SiteFooter() {
             {t.site.taglineEn}
           </p>
           <p className="mt-4 text-sm">
+            <span className="text-cream/50">{lang === "ar" ? "البريد: " : "Email: "}</span>
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-cream/70 hover:text-gold transition-colors" dir="ltr">
               {CONTACT_EMAIL}
+            </a>
+          </p>
+          <p className="mt-2 text-sm">
+            <span className="text-cream/50">{lang === "ar" ? "الهاتف: " : "Phone: "}</span>
+            <a href={`tel:${CONTACT_PHONE}`} className="text-cream/70 hover:text-gold transition-colors" dir="ltr">
+              {CONTACT_PHONE_DISPLAY}
+            </a>
+            {" · "}
+            <a
+              href={CONTACT_WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-cream/70 hover:text-gold transition-colors"
+            >
+              {lang === "ar" ? "واتساب" : "WhatsApp"}
             </a>
           </p>
         </div>
