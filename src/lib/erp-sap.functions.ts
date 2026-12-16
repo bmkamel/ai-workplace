@@ -236,25 +236,21 @@ export const seedSapDemoData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
+    // Fictional training master data for company code 1000 — invented
+    // names and tax numbers, never real companies.
     const vendors = [
-      { code: "V100001", name: "Siemens AG",              tax_id: "DE129273398",  country: "DE", payment_terms: "NET30" },
-      { code: "V100002", name: "Al-Futtaim Trading LLC",  tax_id: "100234567800003", country: "AE", payment_terms: "NET45" },
-      { code: "V100003", name: "Almarai Company",         tax_id: "300012345600003", country: "SA", payment_terms: "NET60" },
-      { code: "V100004", name: "Dell Technologies",       tax_id: "US742210593",  country: "US", payment_terms: "NET30" },
-      { code: "V100005", name: "Schneider Electric SE",   tax_id: "FR31542048574", country: "FR", payment_terms: "NET45" },
-      { code: "V100006", name: "Orascom Construction",    tax_id: "EG204321987",  country: "EG", payment_terms: "NET30" },
-      { code: "V100007", name: "Emirates Steel Arkan",    tax_id: "100112223300003", country: "AE", payment_terms: "NET60" },
-      { code: "V100008", name: "SABIC",                   tax_id: "300088776600003", country: "SA", payment_terms: "NET45" },
+      { code: "V100001", name: "Desert Falcon Trading LLC", tax_id: "100000000000001", country: "AE", payment_terms: "NET30" },
+      { code: "V100002", name: "Palm Oasis Supplies LLC",   tax_id: "100000000000002", country: "AE", payment_terms: "NET45" },
+      { code: "V100003", name: "North Dune Logistics LLC",  tax_id: "300000000000003", country: "SA", payment_terms: "NET60" },
+      { code: "V100004", name: "Blue Harbor Equipment LLC", tax_id: "100000000000004", country: "AE", payment_terms: "NET30" },
+      { code: "V100005", name: "Cedar Gate Industrial LLC", tax_id: "300000000000005", country: "SA", payment_terms: "NET45" },
     ];
     const customers = [
-      { code: "C200001", name: "Emaar Properties PJSC",   tax_id: "100987654300003", country: "AE", credit_limit: 500000 },
-      { code: "C200002", name: "Aramco Trading",          tax_id: "300055443300003", country: "SA", credit_limit: 1000000 },
-      { code: "C200003", name: "Talabat MENA",            tax_id: "100554433200003", country: "AE", credit_limit: 250000 },
-      { code: "C200004", name: "Vodafone Egypt",          tax_id: "EG100223344",     country: "EG", credit_limit: 300000 },
-      { code: "C200005", name: "Carrefour Hypermarkets",  tax_id: "100776655400003", country: "AE", credit_limit: 400000 },
-      { code: "C200006", name: "STC Group",               tax_id: "300099887700003", country: "SA", credit_limit: 800000 },
-      { code: "C200007", name: "Majid Al Futtaim Retail", tax_id: "100443322100003", country: "AE", credit_limit: 600000 },
-      { code: "C200008", name: "Orange Business Services", tax_id: "EG204778899",   country: "EG", credit_limit: 200000 },
+      { code: "C200001", name: "Coral Bay Retail LLC",      tax_id: "100000000000101", country: "AE", credit_limit: 500000 },
+      { code: "C200002", name: "Sahara Gate Hotels LLC",    tax_id: "300000000000102", country: "SA", credit_limit: 1000000 },
+      { code: "C200003", name: "Oasis Food Delivery LLC",   tax_id: "100000000000103", country: "AE", credit_limit: 250000 },
+      { code: "C200004", name: "Nile Bridge Telecom LLC",   tax_id: "EG000000104",     country: "EG", credit_limit: 300000 },
+      { code: "C200005", name: "Marina Mall Retail LLC",    tax_id: "100000000000105", country: "AE", credit_limit: 400000 },
     ];
     const vIn = vendors.map((v) => ({ ...v, user_id: userId }));
     const cIn = customers.map((c) => ({ ...c, user_id: userId }));

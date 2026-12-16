@@ -3,9 +3,9 @@ import { Search, Bell, User, Grid3x3, ArrowLeft } from "lucide-react";
 import { type ReactNode } from "react";
 
 /**
- * SAP Fiori 3 look & feel primitives.
- * Colors: shell #354a5f · action #0a6ed1 · bg #f7f7f7 · border #e5e5e5
- * · positive #107e3e · critical #e9730c · negative #bb0000 · accent bar #d04a02
+ * BMK original training-simulator UI primitives.
+ * T-codes and field labels are nominative functional identifiers only;
+ * layout, styling and branding are BMK's own (no vendor trade dress).
  */
 
 export function SapShellBar({ title, ar }: { title: string; ar: boolean }) {
@@ -14,7 +14,7 @@ export function SapShellBar({ title, ar }: { title: string; ar: boolean }) {
       <div className="flex items-center gap-3">
         <Link to="/erp-sap" className="inline-flex items-center gap-2 hover:bg-white/10 rounded px-2 py-1">
           <Grid3x3 className="h-4 w-4" />
-          <span className="font-bold tracking-tight text-[15px]" style={{ fontFamily: "Arial, sans-serif" }}>SAP</span>
+          <span className="font-bold tracking-tight text-[15px]">BMK</span>
         </Link>
         <span className="text-white/40">|</span>
         <span className="text-[13px] text-white/90">{title}</span>
@@ -68,9 +68,9 @@ export function SapObjectHeader({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-mono px-2 py-0.5 rounded text-white" style={{ background: "#0a6ed1" }}>{tcode}</span>
-              <span className="text-[11px] text-[#6a6d70]">{ar ? "معاملة SAP" : "SAP Transaction"}</span>
+              <span className="text-[11px] text-[#6a6d70]">{ar ? "معاملة تدريبية" : "Training Transaction"}</span>
             </div>
-            <h1 className="text-[22px] font-normal text-[#32363a] mt-1 leading-tight" style={{ fontFamily: '"72", Arial, sans-serif' }}>{title}</h1>
+            <h1 className="text-[22px] font-normal text-[#32363a] mt-1 leading-tight" >{title}</h1>
             {subtitle && <p className="text-[13px] text-[#6a6d70] mt-0.5">{subtitle}</p>}
           </div>
         </div>
@@ -85,7 +85,7 @@ export function SapPanel({ title, children }: { title?: string; children: ReactN
     <section className="bg-white border border-[#e5e5e5] rounded-sm">
       {title && (
         <header className="px-4 py-2 border-b border-[#e5e5e5]">
-          <h2 className="text-[14px] font-semibold text-[#32363a]" style={{ fontFamily: '"72", Arial, sans-serif' }}>{title}</h2>
+          <h2 className="text-[14px] font-semibold text-[#32363a]" >{title}</h2>
         </header>
       )}
       <div className="p-4">{children}</div>
