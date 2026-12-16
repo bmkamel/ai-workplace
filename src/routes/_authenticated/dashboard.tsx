@@ -8,6 +8,7 @@ import {
   TrendingUp, Network, Target, Cog, Database, Settings2, BadgeCheck, Mail, Eye,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { loadPreferredAddress, formalAddress } from "@/lib/preferred-name";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { getActiveWorkspace } from "@/lib/active-workspace";
@@ -138,7 +139,7 @@ function Dashboard() {
         <div className="min-w-0">
           <p className="text-sm text-gold">{t.welcome}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-all">
-            {profile?.full_name || profile?.email || "—"}
+            {formalAddress(loadPreferredAddress(profile?.full_name), ar) || "—"}
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>

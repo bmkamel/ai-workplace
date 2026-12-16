@@ -5,6 +5,7 @@ import { Briefcase, Users } from "lucide-react";
 import { getExperienceTranscript } from "@/lib/progression.functions";
 import { AI_MANAGER, VIRTUAL_COLLEAGUES, buildManagerDailyBrief } from "@/data/virtual-colleagues";
 import { useLang } from "@/i18n/LanguageProvider";
+import { loadPreferredAddress, formalGreeting } from "@/lib/preferred-name";
 
 /** AI-manager daily brief + virtual colleagues. Deterministic from the
  *  learner's own progress — no paid AI call by default. */
@@ -38,7 +39,7 @@ export function ManagerDailyBrief({ hasWorkspace }: { hasWorkspace: boolean }) {
     <section className="mb-6 rounded-2xl border border-border/50 bg-card/30 p-5">
       <div className="flex items-center gap-2 text-gold mb-1">
         <Briefcase className="h-5 w-5" />
-        <h2 className="font-display text-lg text-cream">{ar ? "اجتماع الصباح مع مديرك" : "Morning stand-up with your manager"}</h2>
+        <h2 className="font-display text-lg text-cream">{formalGreeting(loadPreferredAddress(), ar)} — {ar ? "اجتماع الصباح مع المدير" : "Morning stand-up with the manager"}</h2>
       </div>
       <p className="text-xs text-cream/55 mb-3">{ar ? AI_MANAGER.function.ar : AI_MANAGER.function.en}</p>
       <p className="text-cream/90 text-sm font-medium mb-3">{ar ? brief.focus.ar : brief.focus.en}</p>
@@ -62,8 +63,8 @@ export function ManagerDailyBrief({ hasWorkspace }: { hasWorkspace: boolean }) {
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-3 text-xs">
-        <Link to="/office" className="text-gold underline">{ar ? "افتح مكتبك الافتراضي" : "Open your virtual office"}</Link>
-        <Link to="/transcript" className="text-gold underline">{ar ? "شهادة خبرتك وسجل كفاءاتك" : "Your experience certificate & competency transcript"}</Link>
+        <Link to="/office" className="text-gold underline">{ar ? "فتح المكتب الافتراضي" : "Open the virtual office"}</Link>
+        <Link to="/transcript" className="text-gold underline">{ar ? "شهادة الخبرة وسجل الكفاءات" : "Experience certificate & competency transcript"}</Link>
       </div>
     </section>
   );

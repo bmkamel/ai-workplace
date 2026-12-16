@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Upload, User } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { loadPreferredAddress, savePreferredAddress, formalAddress, type AddressTitle } from "@/lib/preferred-name";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -71,6 +72,8 @@ function ProfilePage() {
   const [profile, setProfile] = useState<{ id: string; full_name: string | null; email: string | null; avatar_url: string | null } | null>(null);
   const [style, setStyle] = useState<"professional" | "creative" | "friendly" | "executive">("professional");
   const [prompt, setPrompt] = useState("");
+  const [preferredName, setPreferredName] = useState(() => loadPreferredAddress().preferredName);
+  const [addressTitle, setAddressTitle] = useState<AddressTitle>(() => loadPreferredAddress().title);
 
   useEffect(() => {
     (async () => {
@@ -150,6 +153,21 @@ function ProfilePage() {
               <div className="font-semibold text-lg">{profile?.full_name || "—"}</div>
               <div className="text-sm text-muted-foreground">{profile?.email}</div>
             </div>
+          </div>
+
+          <div className="space-y-3 border-t pt-6">
+            <div className="font-semibold">{lang === "ar" ? "الاسم المفضل للمخاطبة" : "Preferred form of address"}</div>
+            <p className="text-sm text-muted-foreground">{lang === "ar" ? "تخاطبك المنصة بالاسم الأول أو باللقب الرسمي فقط." : "The platform addresses you by first name or formal title only."}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><Label>{lang === "ar" ? "الاسم الأول" : "First name"}</Label><Input value={preferredName} onChange={(e) => setPreferredName(e.target.value)} className="mt-1" /></div>
+              <div><Label>{lang === "ar" ? "اللقب" : "Title"}</Label>
+                <select value={addressTitle} onChange={(e) => setAddressTitle(e.target.value as AddressTitle)} className="mt-1 w-full rounded-md border bg-background p-2">
+                  <option value="ustadh">{lang === "ar" ? "أستاذ" : "Mr. (أستاذ)"}</option>
+                  <option value="ustadha">{lang === "ar" ? "أستاذة" : "Ms. (أستاذة)"}</option>
+                  <option value="none">{lang === "ar" ? "الاسم الأول فقط" : "First name only"}</option>
+                </select></div>
+            </div>
+            <Button onClick={() => { savePreferredAddress({ preferredName, title: addressTitle }); toast.success(lang === "ar" ? `تم الحفظ: ${formalAddress({ preferredName, title: addressTitle }, true)}` : "Saved"); }}>{lang === "ar" ? "حفظ" : "Save"}</Button>
           </div>
 
           <div className="space-y-3 border-t pt-6">
