@@ -17,6 +17,7 @@ type AccountSeed = {
 const DEFAULT_COA: Array<AccountSeed> = [
   // ===== ASSETS (1000-1999) =====
   { code: "1010", en: "Cash on Hand", ar: "النقدية بالصندوق", type: "asset", ifrs: "IAS 7" },
+  { code: "1015", en: "Bank Clearing", ar: "حساب مقاصة بنكية", type: "asset", ifrs: "IAS 7" },
   { code: "1020", en: "Cash at Bank - Current", ar: "البنك - حساب جاري", type: "asset", ifrs: "IAS 7" },
   { code: "1021", en: "Cash at Bank - Savings", ar: "البنك - حساب توفير", type: "asset", ifrs: "IAS 7" },
   { code: "1030", en: "Petty Cash", ar: "العهدة النقدية", type: "asset" },
@@ -98,6 +99,7 @@ const DEFAULT_COA: Array<AccountSeed> = [
   { code: "5011", en: "Direct Materials", ar: "مواد خام مباشرة", type: "expense", ifrs: "IAS 2" },
   { code: "5012", en: "Direct Labor", ar: "أجور مباشرة", type: "expense" },
   { code: "5013", en: "Manufacturing Overhead", ar: "مصاريف تصنيع غير مباشرة", type: "expense" },
+  { code: "5090", en: "GR/IR Price Difference", ar: "فرق سعر استلام البضاعة والفاتورة", type: "expense", ifrs: "IAS 2" },
   { code: "5020", en: "Purchases", ar: "المشتريات", type: "expense" },
   { code: "5021", en: "Purchase Returns", ar: "مردودات المشتريات", type: "expense" },
   { code: "5022", en: "Purchase Discounts", ar: "خصم المشتريات", type: "expense" },
@@ -141,7 +143,21 @@ export const seedChartOfAccounts = createServerFn({ method: "POST" })
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId);
     if (countError) throw new Error(countError.message);
-    if ((count ?? 0) > 0) return { seeded: false, count };
+    if ((count ?? 0) > 0) {
+      // Existing charts of accounts: add any missing simulator accounts
+      // (e.g. 1015 bank clearing, 2015 GR/IR, 5090 price difference).
+      const { data: existing } = await supabase.from("erp_accounts").select("code").eq("user_id", userId);
+      const have = new Set((existing ?? []).map((a) => a.code));
+      const missing = DEFAULT_COA.filter((a) => !have.has(a.code)).map((a) => ({
+        user_id: userId, code: a.code, name_en: a.en, name_ar: a.ar, type: a.type,
+        ifrs_reference: a.ifrs ?? null, ipsas_reference: a.ipsas ?? null,
+      }));
+      if (missing.length > 0) {
+        const { error } = await supabase.from("erp_accounts").insert(missing);
+        if (error) throw new Error(error.message);
+      }
+      return { seeded: missing.length > 0, count: (count ?? 0) + missing.length };
+    }
     const rows = DEFAULT_COA.map((a) => ({
       user_id: userId,
       code: a.code,
