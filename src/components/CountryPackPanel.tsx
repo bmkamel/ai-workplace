@@ -2,6 +2,7 @@ import { Globe2 } from "lucide-react";
 import { COUNTRY_PACK_DISCLAIMER, type CountryPack } from "@/data/country-packs";
 import { useLang } from "@/i18n/LanguageProvider";
 import { countryAccessLabel, countryLocaleDefaults } from "@/lib/country-entitlement";
+import { getCountryTasks } from "@/data/country-tasks";
 
 export function CountryPackPanel({ pack }: { pack: CountryPack }) {
   const { lang } = useLang();
@@ -43,6 +44,23 @@ export function CountryPackPanel({ pack }: { pack: CountryPack }) {
             ))}
           </ul>
         </div>
+      </div>
+      <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 p-4">
+        <h4 className="text-sm font-semibold text-gold mb-2">
+          {ar ? "مهام محاكاة خاصة بهذه الدولة" : "Simulation tasks unique to this country"}
+        </h4>
+        <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
+          {getCountryTasks(pack.code).map((t) => (
+            <li key={t.id}>
+              <strong className="text-cream">{L(t.title)}</strong> — {L(t.scenario)} ({t.xp} XP)
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[11px] text-cream/50">
+          {ar
+            ? "تظهر في التحديات المصغرة بنقاط خبرة وحفظ محاولات، وتعود للمراجعة بعد 1 و3 و7 و21 يوماً حتى لا تُنسى القاعدة المحلية."
+            : "Playable in mini-challenges with XP and saved attempts, resurfacing for review after 1, 3, 7 and 21 days so the local rule sticks."}
+        </p>
       </div>
       <p className="mt-3 text-[11px] text-cream/50">
         {L(COUNTRY_PACK_DISCLAIMER)}{" "}

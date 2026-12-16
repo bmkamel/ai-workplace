@@ -24,5 +24,6 @@ Final prices are set at paid launch with the legal entity; these figures
 are the working model, not a published offer.
 
 ## Rollout order
-Egypt → Saudi → UAE → Kuwait/Qatar/Oman/Bahrain → remaining Arab →
-Europe → USA → Canada.
+Egypt → Saudi → UAE → Kuwait/Qatar/Oman/Bahrain → remaining Arab
+(Jordan, Lebanon, Syria, Iraq, Yemen, Palestine, Libya, Tunisia, Algeria,
+Morocco, Sudan — deep packs merged 2026-12-16) → Europe → USA → Canada.

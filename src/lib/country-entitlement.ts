@@ -40,6 +40,17 @@ export const COUNTRY_LOCALE_DEFAULTS: Record<string, { dialect: { ar: string; en
   QA: { dialect: { ar: "قطرية/خليجية", en: "Qatari/Gulf" }, voiceLocale: "ar-QA", defaultLang: "ar" },
   OM: { dialect: { ar: "عمانية", en: "Omani" }, voiceLocale: "ar-OM", defaultLang: "ar" },
   BH: { dialect: { ar: "بحرينية/خليجية", en: "Bahraini/Gulf" }, voiceLocale: "ar-BH", defaultLang: "ar" },
+  JO: { dialect: { ar: "أردنية شامية", en: "Jordanian Levantine" }, voiceLocale: "ar-JO", defaultLang: "ar" },
+  LB: { dialect: { ar: "لبنانية شامية", en: "Lebanese Levantine" }, voiceLocale: "ar-LB", defaultLang: "ar" },
+  SY: { dialect: { ar: "سورية شامية", en: "Syrian Levantine" }, voiceLocale: "ar-SY", defaultLang: "ar" },
+  IQ: { dialect: { ar: "عراقية", en: "Iraqi" }, voiceLocale: "ar-IQ", defaultLang: "ar" },
+  YE: { dialect: { ar: "يمنية", en: "Yemeni" }, voiceLocale: "ar-YE", defaultLang: "ar" },
+  PS: { dialect: { ar: "فلسطينية شامية", en: "Palestinian Levantine" }, voiceLocale: "ar-PS", defaultLang: "ar" },
+  LY: { dialect: { ar: "ليبية", en: "Libyan" }, voiceLocale: "ar-LY", defaultLang: "ar" },
+  TN: { dialect: { ar: "تونسية", en: "Tunisian" }, voiceLocale: "ar-TN", defaultLang: "ar" },
+  DZ: { dialect: { ar: "جزائرية", en: "Algerian" }, voiceLocale: "ar-DZ", defaultLang: "ar" },
+  MA: { dialect: { ar: "مغربية دارجة", en: "Moroccan Darija" }, voiceLocale: "ar-MA", defaultLang: "ar" },
+  SD: { dialect: { ar: "سودانية", en: "Sudanese" }, voiceLocale: "ar-SD", defaultLang: "ar" },
 };
 
 export function countryLocaleDefaults(code: string | null | undefined) {

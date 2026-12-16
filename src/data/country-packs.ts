@@ -8,6 +8,17 @@ import { KUWAIT_PACK } from "./country-packs/kuwait";
 import { QATAR_PACK } from "./country-packs/qatar";
 import { OMAN_PACK } from "./country-packs/oman";
 import { BAHRAIN_PACK } from "./country-packs/bahrain";
+import { JORDAN_PACK } from "./country-packs/jordan";
+import { LEBANON_PACK } from "./country-packs/lebanon";
+import { SYRIA_PACK } from "./country-packs/syria";
+import { IRAQ_PACK } from "./country-packs/iraq";
+import { YEMEN_PACK } from "./country-packs/yemen";
+import { PALESTINE_PACK } from "./country-packs/palestine";
+import { LIBYA_PACK } from "./country-packs/libya";
+import { TUNISIA_PACK } from "./country-packs/tunisia";
+import { ALGERIA_PACK } from "./country-packs/algeria";
+import { MOROCCO_PACK } from "./country-packs/morocco";
+import { SUDAN_PACK } from "./country-packs/sudan";
 
 export type Bilingual = { ar: string; en: string };
 export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
@@ -39,9 +50,18 @@ export type CountryPack = {
   simulation?: CountrySimulationProfile;
 };
 
-export { KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK };
+export {
+  KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK,
+  JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
+  PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
+};
 /** Rest-of-Gulf batch, in rollout order after Egypt/Saudi/UAE. */
 export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK];
+/** Remaining-Arab batch, after Egypt/Saudi/UAE and the rest of Gulf. */
+export const REMAINING_ARAB_PACKS: CountryPack[] = [
+  JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
+  PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
+];
 
 export const UAE_PACK: CountryPack = {
   code: "AE",
@@ -59,6 +79,12 @@ export const UAE_PACK: CountryPack = {
     { ar: "لا دليل حسابات إلزامي موحد؛ الشركات تبني COA خاصاً متوافقاً مع IFRS، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "No single mandatory COA; companies build an IFRS-aligned chart. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
     { ar: "حسابات مستقلة لضريبة القيمة المضافة وضريبة الشركات ومكافأة نهاية الخدمة لسهولة الإقرار والتدقيق.", en: "Separate accounts for VAT, corporate tax and end-of-service gratuity to ease filing and audit." },
   ],
+  simulation: {
+    vatRatePercent: 5, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 9,
+    corporateTaxNote: { ar: "9% فوق 375,000 درهم أرباح خاضعة", en: "9% above AED 375,000 taxable profit" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",
@@ -127,6 +153,12 @@ export const SAUDI_PACK: CountryPack = {
     { ar: "حسابات مستقلة لضريبة القيمة المضافة والزكاة وضريبة الدخل والتأمينات الاجتماعية ومكافأة نهاية الخدمة.", en: "Separate accounts for VAT, zakat, income tax, GOSI contributions and end-of-service benefits." },
     { ar: "الفوترة الإلكترونية (فاتورة) إلزامية على مراحل ربط وتكامل مع ZATCA؛ الفاتورة الضريبية تحمل الرقم الضريبي للطرفين.", en: "E-invoicing (Fatoora) is mandatory in integration phases with ZATCA; tax invoices carry both parties' VAT numbers." },
   ],
+  simulation: {
+    vatRatePercent: 15, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 20,
+    corporateTaxNote: { ar: "ضريبة دخل 20% على حصة الأجنبي؛ زكاة 2.5% للسعودي/الخليجي", en: "20% income tax on foreign share; 2.5% zakat for Saudi/GCC" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",
@@ -197,6 +229,12 @@ export const EGYPT_PACK: CountryPack = {
     { ar: "حسابات مستقلة لضريبة القيمة المضافة (مدخلات/مخرجات)، وضريبة الدخل على المرتبات، والتأمينات الاجتماعية (حصة الشركة/الموظف)، والخصم والتحصيل تحت حساب الضريبة.", en: "Separate accounts for VAT (input/output), salary income tax, social insurance (employer/employee shares) and withholding tax collected at source." },
     { ar: "كل فاتورة B2B إلكترونية عبر منظومة ETA برقم تسجيل ضريبي للطرفين وتكويد أصناف GS1/EGS؛ احتفظ برقم/UUID الفاتورة الإلكترونية مع القيد لدعم خصم المدخلات.", en: "Every B2B invoice is electronic via the ETA system with both parties' tax registration numbers and GS1/EGS item codes; keep the e-invoice UUID with the journal to support input-VAT deduction." },
   ],
+  simulation: {
+    vatRatePercent: 14, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 22.5,
+    corporateTaxNote: { ar: "22.5% سعر عام لضريبة الشركات", en: "22.5% general corporate tax rate" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",
@@ -256,9 +294,10 @@ export const EGYPT_PACK: CountryPack = {
  */
 export const COUNTRY_PACK_ORDER = [
   "EG", "SA", "AE", "KW", "QA", "OM", "BH",
+  "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD",
 ] as const;
 
-export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS];
+export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS, ...REMAINING_ARAB_PACKS];
 
 /** Sort country rows by pack rollout order; unknown codes keep name order after. */
 export function sortByCountryPackOrder<T extends { code: string; name_en?: string }>(
@@ -295,7 +334,7 @@ export function getCountrySimulationProfile(
 
 /**
  * Tax on a net invoice amount under the country's simulation profile.
- * Countries without VAT in force (KW, QA) return zero tax and null VAT
+ * Countries without VAT in force (KW, QA, SY, IQ, LY) return zero tax and null VAT
  * accounts, so simulators never post tax to 1150/2050 there.
  */
 export function simulationTaxForInvoice(
