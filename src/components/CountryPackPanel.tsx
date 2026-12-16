@@ -1,6 +1,7 @@
 import { Globe2 } from "lucide-react";
 import { COUNTRY_PACK_DISCLAIMER, type CountryPack } from "@/data/country-packs";
 import { useLang } from "@/i18n/LanguageProvider";
+import { countryAccessLabel, countryLocaleDefaults } from "@/lib/country-entitlement";
 
 export function CountryPackPanel({ pack }: { pack: CountryPack }) {
   const { lang } = useLang();
@@ -15,7 +16,7 @@ export function CountryPackPanel({ pack }: { pack: CountryPack }) {
         </h3>
       </div>
       <p className="text-xs text-cream/60 mb-4">
-        {pack.currency.code} {pack.currency.symbol} · {L(pack.workWeek)} · {ar ? "آخر مراجعة" : "Reviewed"} {pack.reviewedAt}
+        {pack.currency.code} {pack.currency.symbol} · {L(pack.workWeek)} · {ar ? "آخر مراجعة" : "Reviewed"} {pack.reviewedAt} · {L(countryAccessLabel({ primaryCountryCode: pack.code, addonCountryCodes: [] }, pack.code))}{countryLocaleDefaults(pack.code) ? ` · ${ar ? "اللهجة" : "Dialect"}: ${L(countryLocaleDefaults(pack.code)!.dialect)}` : ""}
       </p>
       <div className="grid gap-4 md:grid-cols-3">
         {pack.sections.map((s) => (
