@@ -1,0 +1,4 @@
+# Why pay BMK vs generic ChatGPT — value & retention
+ChatGPT answers; BMK makes you DO the job: faithful ERP/Office screens, embedded spreadsheet/document/deck practice, AI colleague beside you explaining/correcting, pressure/month-end/audit, graded evidence, experience certificate with transcript, country tax/zakat/insurance packs, job-readiness loop.
+Retention/no-churn: daily manager brief, colleague memory/meetings, streaks+quests, progressive levels (beginner->professional), new country/program packs as add-ons, institutional cohorts/reporting, certificate progress always visible. Pricing gate: subscriptions only when completion evidence proves value; free during launch.
+Tracks: src/data/suite-tracks.ts (Excel/Sheets, Word/Docs, PowerPoint/Slides, Outlook/Gmail, Teams/Meet, Power BI/Looker, 8 ERP simulators).
