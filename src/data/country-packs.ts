@@ -8,6 +8,17 @@ import { KUWAIT_PACK } from "./country-packs/kuwait";
 import { QATAR_PACK } from "./country-packs/qatar";
 import { OMAN_PACK } from "./country-packs/oman";
 import { BAHRAIN_PACK } from "./country-packs/bahrain";
+import { JORDAN_PACK } from "./country-packs/jordan";
+import { LEBANON_PACK } from "./country-packs/lebanon";
+import { SYRIA_PACK } from "./country-packs/syria";
+import { IRAQ_PACK } from "./country-packs/iraq";
+import { YEMEN_PACK } from "./country-packs/yemen";
+import { PALESTINE_PACK } from "./country-packs/palestine";
+import { LIBYA_PACK } from "./country-packs/libya";
+import { TUNISIA_PACK } from "./country-packs/tunisia";
+import { ALGERIA_PACK } from "./country-packs/algeria";
+import { MOROCCO_PACK } from "./country-packs/morocco";
+import { SUDAN_PACK } from "./country-packs/sudan";
 
 export type Bilingual = { ar: string; en: string };
 export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
@@ -39,9 +50,18 @@ export type CountryPack = {
   simulation?: CountrySimulationProfile;
 };
 
-export { KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK };
+export {
+  KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK,
+  JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
+  PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
+};
 /** Rest-of-Gulf batch, in rollout order after Egypt/Saudi/UAE. */
 export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK];
+/** Remaining-Arab batch, after Egypt/Saudi/UAE and the rest of Gulf. */
+export const REMAINING_ARAB_PACKS: CountryPack[] = [
+  JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
+  PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
+];
 
 export const UAE_PACK: CountryPack = {
   code: "AE",
@@ -256,9 +276,10 @@ export const EGYPT_PACK: CountryPack = {
  */
 export const COUNTRY_PACK_ORDER = [
   "EG", "SA", "AE", "KW", "QA", "OM", "BH",
+  "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD",
 ] as const;
 
-export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS];
+export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS, ...REMAINING_ARAB_PACKS];
 
 /** Sort country rows by pack rollout order; unknown codes keep name order after. */
 export function sortByCountryPackOrder<T extends { code: string; name_en?: string }>(
@@ -295,7 +316,7 @@ export function getCountrySimulationProfile(
 
 /**
  * Tax on a net invoice amount under the country's simulation profile.
- * Countries without VAT in force (KW, QA) return zero tax and null VAT
+ * Countries without VAT in force (KW, QA, SY, IQ, LY) return zero tax and null VAT
  * accounts, so simulators never post tax to 1150/2050 there.
  */
 export function simulationTaxForInvoice(
