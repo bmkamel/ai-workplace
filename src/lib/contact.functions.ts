@@ -18,7 +18,7 @@ export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => contactSchema.parse(d))
   .handler(async ({ data }) => {
     // Silent bot rejection.
-    if (data.website && data.website.trim().length > 0) return { ok: true as const };
+    if (data.website && data.website.trim().length > 0) return { ok: true as const, id: null, emailNotification: "skipped" as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -90,55 +90,19 @@ export const submitContact = createServerFn({ method: "POST" })
       // Notification failures must not break the submission.
     }
 
-    // Email notification hook (best effort). A safe no-op unless the sending keys are set; recipient = CONTACT_NOTIFY_EMAIL or the default.
-    //
-    // RESEND_API_KEY, LOVABLE_API_KEY and RESEND_FROM_EMAIL are all configured.
-    try {
-      const { contactNotifyConfig } = await import("@/lib/contact-notify");
-      const cfg = contactNotifyConfig(process.env);
-      if (cfg) {
-        const ar = data.locale === "ar";
-        const resendKey = cfg.resendKey;
-        const lovableKey = cfg.lovableKey;
-        const from = cfg.from;
-        const esc = (s: string) =>
-          s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${lovableKey}`,
-            "X-Connection-Api-Key": resendKey,
-          },
-          body: JSON.stringify({
-            from,
-            to: [cfg.to],
-            reply_to: data.email,
-            subject: ar
-              ? `رسالة تواصل جديدة من ${data.name}${data.planCode ? ` — خطة ${data.planCode}` : ""}`
-              : `New contact message from ${data.name}${data.planCode ? ` — plan ${data.planCode}` : ""}`,
-            html: `
-              <div style="font-family:Arial,sans-serif;direction:${ar ? "rtl" : "ltr"};text-align:${ar ? "right" : "left"}">
-                <h2>${ar ? "رسالة تواصل جديدة" : "New contact message"}</h2>
-                <p><strong>${ar ? "الاسم" : "Name"}:</strong> ${esc(data.name)}</p>
-                <p><strong>${ar ? "البريد" : "Email"}:</strong> ${esc(data.email)}</p>
-                ${data.organization ? `<p><strong>${ar ? "الجهة" : "Organization"}:</strong> ${esc(data.organization)}</p>` : ""}
-                ${data.planCode ? `<p><strong>${ar ? "الخطة" : "Plan"}:</strong> ${esc(data.planCode)}</p>` : ""}
-                <hr/>
-                <p style="white-space:pre-wrap">${esc(data.message)}</p>
-              </div>`,
-          }),
-        });
-        if (!res.ok) {
-          const body = await res.text();
-          console.error(`Resend contact notify failed [${res.status}]: ${body}`);
-        }
-      }
-    } catch {
-      // Email failures must not break the submission.
-    }
+    // Email notification is env-gated and best-effort; the submission is
+    // already saved above and visible in /admin/contact-submissions.
+    const { notifyContactSubmission } = await import("@/lib/contact-notify");
+    const emailNotification = await notifyContactSubmission({
+      name: data.name,
+      email: data.email,
+      organization: data.organization ?? null,
+      message: data.message,
+      planCode: data.planCode ?? null,
+      locale: data.locale,
+    });
 
-    return { ok: true as const, id: row.id };
+    return { ok: true as const, id: row.id, emailNotification };
   });
 
 /** Admin diagnostic: verify the Resend connector credentials via the gateway. */

@@ -10,8 +10,8 @@ import {
   Loader2, Sparkles, Table as TableIcon, FileText, Presentation,
   GraduationCap, Dumbbell, Keyboard, CheckCircle2, XCircle, ArrowLeft, Clock,
 } from "lucide-react";
-import { EmailPracticeTab, ExcelTasksTab } from "@/components/office/PracticeTabs";
 import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
+import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 
 export const Route = createFileRoute("/_authenticated/office-skills")({
   head: () => ({ meta: [{ title: "مهارات Office — BMK" }] }),
@@ -24,7 +24,7 @@ type Sub = { id: string; exercise_id: string; ai_score: number | null; ai_feedba
 const ICONS: Record<string, typeof TableIcon> = { excel: TableIcon, word: FileText, powerpoint: Presentation };
 const APP_LABEL: Record<OfficeApp, string> = { excel: "Excel", word: "Word", powerpoint: "PowerPoint" };
 
-type Tab = "learn" | "drills" | "cheats" | "email" | "excel";
+type Tab = "learn" | "drills" | "cheats" | "practice";
 type AppFilter = "all" | OfficeApp;
 
 function OfficeSkillsPage() {
@@ -45,13 +45,12 @@ function OfficeSkillsPage() {
       </p>
 
       {/* Main tabs */}
-      <div className="mb-4 flex flex-wrap gap-1 border-b border-border/40">
+      <div className="mb-4 flex gap-1 border-b border-border/40">
         {[
           { k: "learn", l: ar ? "تعلّم" : "Learn", I: GraduationCap },
           { k: "drills", l: ar ? "تدريبات" : "Drills", I: Dumbbell },
           { k: "cheats", l: ar ? "اختصارات" : "Cheatsheets", I: Keyboard },
-          { k: "email", l: ar ? "تدريب البريد المهني" : "Email practice", I: FileText },
-          { k: "excel", l: ar ? "مهام Excel عملية" : "Excel tasks", I: TableIcon },
+          { k: "practice", l: ar ? "بريد وExcel عملي" : "Email & Excel practice", I: Dumbbell },
         ].map((t) => (
           <button
             key={t.k}
@@ -66,7 +65,7 @@ function OfficeSkillsPage() {
       </div>
 
       {/* App filter */}
-      <div className={`mb-5 flex-wrap gap-2 ${tab === "email" || tab === "excel" ? "hidden" : "flex"}`}>
+      <div className="mb-5 flex flex-wrap gap-2">
         {(["all", "excel", "word", "powerpoint"] as AppFilter[]).map((a) => (
           <button
             key={a}
@@ -85,8 +84,7 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
-      {tab === "email" && <EmailPracticeTab ar={ar} />}
-      {tab === "excel" && <ExcelTasksTab ar={ar} />}
+      {tab === "practice" && (<><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /></>)}
     </div>
   );
 }

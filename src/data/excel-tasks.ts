@@ -1,104 +1,145 @@
 /**
- * Practical Excel tasks. Original BMK data with fictional names. The learner
- * works in any spreadsheet, then enters the results (or pastes a small CSV)
- * and the checker compares them with the expected values. No spreadsheet
- * file is parsed.
+ * Excel/Microsoft practical file tasks — values/CSV first.
+ * Learners build the sheet in Excel, then submit resulting values (paste CSV
+ * or type values); deterministic checker compares values and required
+ * formula patterns. No binary parsing dependency; .xlsx upload can layer on
+ * later using the existing xlsx dependency.
  */
-import type { Bi } from "@/data/country-packs";
-import { parseLearnerNumber } from "@/lib/number-parse";
+export type Bilingual = { ar: string; en: string };
 
-export type ExcelAnswer = { key: string; label: Bi; expected: number; hint: Bi; unit?: "%" };
-export type ExcelTask = { id: string; title: Bi; brief: Bi; starterCsv: string; filename: string; answers: ExcelAnswer[] };
+export type ExcelTask = {
+  id: string;
+  app: "excel" | "word" | "powerpoint" | "outlook";
+  level: "foundation" | "intermediate" | "advanced";
+  title: Bilingual;
+  brief: Bilingual;
+  /** Starter data as CSV the learner copies into Excel. */
+  starterCsv: string;
+  instructions: Bilingual[];
+  /** Expected submitted values by cell/label key. */
+  expected: { key: string; label: Bilingual; value: number; tolerance: number }[];
+  /** Formula patterns the learner should use (checked if they paste formulas). */
+  formulaHints: string[];
+};
 
-export const EXCEL_TASKS: readonly ExcelTask[] = [
+export const EXCEL_TASKS: ExcelTask[] = [
   {
-    id: "vat-summary",
-    title: { ar: "ملخص ضريبة القيمة المضافة", en: "VAT summary" },
-    brief: { ar: "احسب ضريبة المخرجات والمدخلات بنسبة 5% وصافي الضريبة المستحقة عن الفترة.", en: "Calculate output and input VAT at 5% and the net VAT payable for the period." },
-    filename: "bmk-vat-summary.csv",
-    starterCsv: "Type,Document,Net amount\nSale,INV-101,12000\nSale,INV-102,8500\nSale,INV-103,4300\nPurchase,BILL-201,6000\nPurchase,BILL-202,3200\n",
-    answers: [
-      { key: "total_sales", label: { ar: "إجمالي المبيعات الصافية", en: "Total net sales" }, expected: 24800, hint: { ar: '=SUMIF(A:A,"Sale",C:C)', en: '=SUMIF(A:A,"Sale",C:C)' } },
-      { key: "output_vat", label: { ar: "ضريبة المخرجات (2050)", en: "Output VAT (2050)" }, expected: 1240, hint: { ar: "= إجمالي المبيعات × 5%", en: "= total sales × 5%" } },
-      { key: "input_vat", label: { ar: "ضريبة المدخلات (1150)", en: "Input VAT (1150)" }, expected: 460, hint: { ar: '=SUMIF(A:A,"Purchase",C:C)*5%', en: '=SUMIF(A:A,"Purchase",C:C)*5%' } },
-      { key: "net_vat", label: { ar: "صافي الضريبة المستحقة", en: "Net VAT payable" }, expected: 780, hint: { ar: "= ضريبة المخرجات − ضريبة المدخلات", en: "= output VAT − input VAT" } },
+    id: "sales-vat-summary",
+    app: "excel",
+    level: "foundation",
+    title: { ar: "ملخص مبيعات وضريبة قيمة مضافة", en: "Sales & VAT summary" },
+    brief: { ar: "احسب إجمالي المبيعات قبل الضريبة، ضريبة 5%، والإجمالي شامل الضريبة.", en: "Calculate sales before VAT, 5% VAT, and total including VAT." },
+    starterCsv: "invoice,amount\nINV-1,10000\nINV-2,25000\nINV-3,7500\nINV-4,17500",
+    instructions: [
+      { ar: "استخدم SUM لجمع المبالغ", en: "Use SUM for the amounts" },
+      { ar: "الضريبة = الإجمالي × 5% بصيغة لا برقم ثابت", en: "VAT = total × 5% as a formula, not a typed constant" },
+      { ar: "نسّق النتائج كعملة برقمين عشريين", en: "Format results as currency with 2 decimals" },
     ],
+    expected: [
+      { key: "subtotal", label: { ar: "قبل الضريبة", en: "Subtotal" }, value: 60000, tolerance: 0.01 },
+      { key: "vat", label: { ar: "الضريبة 5%", en: "VAT 5%" }, value: 3000, tolerance: 0.01 },
+      { key: "total", label: { ar: "شامل الضريبة", en: "Total incl. VAT" }, value: 63000, tolerance: 0.01 },
+    ],
+    formulaHints: ["SUM", "*5%", "*0.05"],
   },
   {
     id: "receivables-ageing",
-    title: { ar: "أعمار الذمم المدينة", en: "Receivables ageing" },
-    brief: { ar: "صنّف الفواتير المفتوحة حسب عدد أيام عمرها حتى 31 ديسمبر 2026.", en: "Bucket the open invoices by age in days as at 31 December 2026." },
-    filename: "bmk-receivables-ageing.csv",
-    starterCsv: "Invoice,Customer,Invoice date,Amount\nINV-1,Al Nakheel Trading,2026-12-10,5000\nINV-2,Al Waha Services,2026-11-15,3000\nINV-3,Gulf Star Supplies,2026-10-20,2500\nINV-4,Al Nakheel Trading,2026-08-30,4000\nINV-5,Desert Line Logistics,2026-12-01,1500\n",
-    answers: [
-      { key: "bucket_0_30", label: { ar: "0–30 يومًا", en: "0–30 days" }, expected: 6500, hint: { ar: '=SUMIFS(D:D,E:E,"<=30") حيث E = DATE(2026,12,31) − تاريخ الفاتورة', en: '=SUMIFS(D:D,E:E,"<=30") where E = DATE(2026,12,31) − invoice date' } },
-      { key: "bucket_31_60", label: { ar: "31–60 يومًا", en: "31–60 days" }, expected: 3000, hint: { ar: '=SUMIFS(D:D,E:E,">30",E:E,"<=60")', en: '=SUMIFS(D:D,E:E,">30",E:E,"<=60")' } },
-      { key: "bucket_61_90", label: { ar: "61–90 يومًا", en: "61–90 days" }, expected: 2500, hint: { ar: '=SUMIFS(D:D,E:E,">60",E:E,"<=90")', en: '=SUMIFS(D:D,E:E,">60",E:E,"<=90")' } },
-      { key: "bucket_over_90", label: { ar: "أكثر من 90 يومًا", en: "Over 90 days" }, expected: 4000, hint: { ar: '=SUMIFS(D:D,E:E,">90")', en: '=SUMIFS(D:D,E:E,">90")' } },
-      { key: "total", label: { ar: "إجمالي الذمم", en: "Total receivables" }, expected: 15000, hint: { ar: "=SUM(D:D) ويجب أن يساوي مجموع الفئات", en: "=SUM(D:D), which must equal the sum of the buckets" } },
+    app: "excel",
+    level: "intermediate",
+    title: { ar: "تقادم الذمم المدينة", en: "Receivables ageing" },
+    brief: { ar: "صنّف الذمم: حالية، 31-60، 61-90، أكثر من 90 يوماً، واحسب المخصص 10% لما فوق 90.", en: "Age receivables: current, 31-60, 61-90, over 90 days; allowance 10% on over-90." },
+    starterCsv: "customer,amount,days_overdue\nA,20000,0\nB,15000,45\nC,8000,75\nD,12000,120\nE,5000,10",
+    instructions: [
+      { ar: "استخدم SUMIFS لكل شريحة تقادم", en: "Use SUMIFS per ageing bucket" },
+      { ar: "تحقق أن مجموع الشرائح يساوي إجمالي الذمم", en: "Check buckets sum to total receivables" },
     ],
+    expected: [
+      { key: "current", label: { ar: "حالية (0-30)", en: "Current (0-30)" }, value: 25000, tolerance: 0.01 },
+      { key: "d31_60", label: { ar: "31-60 يوماً", en: "31-60 days" }, value: 15000, tolerance: 0.01 },
+      { key: "d61_90", label: { ar: "61-90 يوماً", en: "61-90 days" }, value: 8000, tolerance: 0.01 },
+      { key: "over90", label: { ar: "أكثر من 90", en: "Over 90" }, value: 12000, tolerance: 0.01 },
+      { key: "allowance", label: { ar: "مخصص 10%", en: "Allowance 10%" }, value: 1200, tolerance: 0.01 },
+    ],
+    formulaHints: ["SUMIFS"],
   },
   {
-    id: "net-payroll",
+    id: "payroll-net",
+    app: "excel",
+    level: "intermediate",
     title: { ar: "صافي الرواتب", en: "Net payroll" },
-    brief: { ar: "احسب إجمالي الرواتب والاستقطاعات وصافي المستحق للموظفين.", en: "Calculate gross pay, deductions and net pay for the employees." },
-    filename: "bmk-net-payroll.csv",
-    starterCsv: "Employee,Basic,Housing allowance,Deductions\nEmployee A,8000,2000,500\nEmployee B,6000,1500,250\nEmployee C,10000,2500,1000\n",
-    answers: [
-      { key: "gross", label: { ar: "إجمالي الرواتب", en: "Total gross pay" }, expected: 30000, hint: { ar: "=SUM(B:B)+SUM(C:C)", en: "=SUM(B:B)+SUM(C:C)" } },
-      { key: "deductions", label: { ar: "إجمالي الاستقطاعات", en: "Total deductions" }, expected: 1750, hint: { ar: "=SUM(D:D)", en: "=SUM(D:D)" } },
-      { key: "net", label: { ar: "صافي الرواتب", en: "Total net pay" }, expected: 28250, hint: { ar: "= الإجمالي − الاستقطاعات", en: "= gross − deductions" } },
-      { key: "net_employee_c", label: { ar: "صافي الموظف C", en: "Net pay of Employee C" }, expected: 11500, hint: { ar: "=B4+C4-D4", en: "=B4+C4-D4" } },
+    brief: { ar: "احسب إجمالي الرواتب، التأمينات 10% من الأساسي للمواطن فقط، وصافي المستحق.", en: "Calculate gross payroll, 10% social insurance on basic for the national employee only, and net payable." },
+    starterCsv: "employee,basic,allowances,national\nSara,12000,3000,yes\nOmar,9000,2000,no\nLina,15000,4000,no",
+    instructions: [
+      { ar: "الإجمالي لكل موظف = أساسي + بدلات بصيغة", en: "Gross per employee = basic + allowances by formula" },
+      { ar: "التأمينات بصيغة IF على عمود المواطنة", en: "Insurance via IF on the national column" },
     ],
+    expected: [
+      { key: "gross", label: { ar: "إجمالي الرواتب", en: "Gross payroll" }, value: 45000, tolerance: 0.01 },
+      { key: "insurance", label: { ar: "التأمينات", en: "Social insurance" }, value: 1200, tolerance: 0.01 },
+      { key: "net", label: { ar: "صافي المستحق", en: "Net payable" }, value: 43800, tolerance: 0.01 },
+    ],
+    formulaHints: ["IF", "SUM"],
   },
   {
     id: "budget-variance",
+    app: "excel",
+    level: "advanced",
     title: { ar: "انحراف الموازنة", en: "Budget variance" },
-    brief: { ar: "احسب الانحراف (الفعلي − الموازنة) ونسبته لكل بند.", en: "Calculate the variance (actual − budget) and its percentage for each line." },
-    filename: "bmk-budget-variance.csv",
-    starterCsv: "Line,Budget,Actual\nRevenue,100000,92000\nSalaries,40000,42000\nRent,12000,12000\nMarketing,8000,6400\n",
-    answers: [
-      { key: "revenue_variance", label: { ar: "انحراف الإيرادات", en: "Revenue variance" }, expected: -8000, hint: { ar: "=C2-B2", en: "=C2-B2" } },
-      { key: "revenue_pct", label: { ar: "نسبة انحراف الإيرادات", en: "Revenue variance %" }, expected: -8, unit: "%", hint: { ar: "=(C2-B2)/B2", en: "=(C2-B2)/B2" } },
-      { key: "salaries_pct", label: { ar: "نسبة انحراف الرواتب", en: "Salaries variance %" }, expected: 5, unit: "%", hint: { ar: "=(C3-B3)/B3", en: "=(C3-B3)/B3" } },
-      { key: "marketing_pct", label: { ar: "نسبة انحراف التسويق", en: "Marketing variance %" }, expected: -20, unit: "%", hint: { ar: "=(C5-B5)/B5", en: "=(C5-B5)/B5" } },
-      { key: "expense_variance", label: { ar: "إجمالي انحراف المصروفات", en: "Total expense variance" }, expected: 400, hint: { ar: "=SUM(C3:C5)-SUM(B3:B5)", en: "=SUM(C3:C5)-SUM(B3:B5)" } },
+    brief: { ar: "احسب انحراف كل بند ونسبته، وحدد أكبر انحراف سلبي بالقيمة.", en: "Calculate each line variance and %, and identify the largest adverse variance by value." },
+    starterCsv: "item,budget,actual\nRent,30000,30000\nSalaries,120000,132000\nMarketing,20000,26000\nUtilities,8000,7600",
+    instructions: [
+      { ar: "الانحراف = فعلي - موازنة، والنسبة = انحراف / موازنة", en: "Variance = actual - budget; % = variance / budget" },
+      { ar: "استخدم MAX لتحديد أكبر انحراف", en: "Use MAX for the largest variance" },
     ],
+    expected: [
+      { key: "total_budget", label: { ar: "إجمالي الموازنة", en: "Total budget" }, value: 178000, tolerance: 0.01 },
+      { key: "total_actual", label: { ar: "إجمالي الفعلي", en: "Total actual" }, value: 195600, tolerance: 0.01 },
+      { key: "total_variance", label: { ar: "إجمالي الانحراف", en: "Total variance" }, value: 17600, tolerance: 0.01 },
+      { key: "largest", label: { ar: "أكبر انحراف بند", en: "Largest line variance" }, value: 12000, tolerance: 0.01 },
+    ],
+    formulaHints: ["MAX"],
   },
 ];
 
-export type ExcelCheckLine = { key: string; label: Bi; entered: number | null; correct: boolean; hint: Bi };
-export type ExcelCheck = { lines: ExcelCheckLine[]; correct: number; total: number; passed: boolean };
+export type ExcelCheck = {
+  score: number;
+  results: { key: string; label: Bilingual; expected: number; submitted: number | null; passed: boolean }[];
+  feedback: Bilingual[];
+};
 
-const TOLERANCE = 0.01;
-const normKey = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
-
-/** A percentage may be entered as 5, 5% or 0.05. */
-function matches(answer: ExcelAnswer, entered: number): boolean {
-  if (Math.abs(entered - answer.expected) <= TOLERANCE) return true;
-  return answer.unit === "%" && Math.abs(entered * 100 - answer.expected) <= TOLERANCE;
-}
-
-export function checkExcelTask(task: ExcelTask, entered: Record<string, string | number | null | undefined>): ExcelCheck {
-  const lines = task.answers.map((a) => {
-    const value = parseLearnerNumber(entered[a.key]);
-    return { key: a.key, label: a.label, entered: value, correct: value !== null && matches(a, value), hint: a.hint };
-  });
-  const correct = lines.filter((l) => l.correct).length;
-  return { lines, correct, total: lines.length, passed: correct === lines.length };
-}
-
-/** Reads a pasted CSV of "name,value" rows; the name may be the answer key or its label in either language. */
-export function parseAnswersCsv(task: ExcelTask, csv: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const row of csv.split(/\r?\n/)) {
-    const cells = row.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
-    if (cells.length < 2) continue;
-    const name = normKey(cells[0] ?? "");
-    if (!name) continue;
-    const answer = task.answers.find((a) => [a.key, a.label.en, a.label.ar].some((n) => normKey(n) === name));
-    // A thousands separator splits the value across cells, so join the rest back together.
-    if (answer) out[answer.key] = cells.slice(1).join("");
+/** Parse "key,value" lines or plain numbers in expected order. */
+export function parseSubmittedValues(input: string, task: ExcelTask): Record<string, number> {
+  const out: Record<string, number> = {};
+  const plain: number[] = [];
+  for (const line of input.split(/\r?\n/)) {
+    const parts = line.split(/[,\t;]/).map((p) => p.trim()).filter(Boolean);
+    if (parts.length >= 2 && task.expected.some((e) => e.key === parts[0].toLowerCase())) {
+      const n = Number(parts[1].replace(/[^0-9.\-]/g, ""));
+      if (Number.isFinite(n)) out[parts[0].toLowerCase()] = n;
+    } else {
+      for (const p of parts) {
+        const n = Number(p.replace(/[^0-9.\-]/g, ""));
+        if (p !== "" && Number.isFinite(n) && /\d/.test(p)) plain.push(n);
+      }
+    }
   }
+  task.expected.forEach((e, i) => {
+    if (out[e.key] === undefined && plain[i] !== undefined) out[e.key] = plain[i];
+  });
   return out;
+}
+
+export function checkExcelTask(task: ExcelTask, submittedInput: string): ExcelCheck {
+  const submitted = parseSubmittedValues(submittedInput, task);
+  const results = task.expected.map((e) => {
+    const value = submitted[e.key] ?? null;
+    return { key: e.key, label: e.label, expected: e.value, submitted: value, passed: value !== null && Math.abs(value - e.value) <= e.tolerance };
+  });
+  const score = Math.round((results.filter((r) => r.passed).length / results.length) * 100);
+  const feedback: Bilingual[] = results.filter((r) => !r.passed).map((r) => ({
+    ar: `${r.label.ar}: المتوقع ${r.expected.toLocaleString("en-US")} — راجع الصيغة لا الرقم فقط.`,
+    en: `${r.label.en}: expected ${r.expected.toLocaleString("en-US")} — review the formula, not just the number.`,
+  }));
+  if (!feedback.length) feedback.push({ ar: "كل القيم صحيحة. احفظ الملف بصيغ حية لا قيم ثابتة.", en: "All values correct. Keep live formulas in the file, not hard-coded values." });
+  return { score, results, feedback };
 }

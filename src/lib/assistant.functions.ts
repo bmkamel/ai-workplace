@@ -125,8 +125,9 @@ export const sendMessage = createServerFn({ method: "POST" })
 
     // Call gateway
     const result = await aiChat({
-      provider: agent.provider ?? "lovable",
-      model: agent.model ?? undefined,
+      // No pinned provider → free-first fallback chain; a DB-pinned agent keeps its model.
+      provider: agent.provider ?? undefined,
+      model: agent.provider ? (agent.model ?? undefined) : undefined,
       messages,
       temperature: 0.6,
       userId, agentCode: agent.id, operation: "assistant_message",

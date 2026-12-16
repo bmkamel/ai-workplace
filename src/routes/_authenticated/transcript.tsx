@@ -3,10 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getExperienceTranscript } from "@/lib/progression.functions";
 import { useLang } from "@/i18n/LanguageProvider";
-import { FileText, Award, Briefcase, TrendingUp } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ExperienceCertificateCard } from "@/components/ExperienceCertificateCard";
+import { FileText, Award, Briefcase, TrendingUp, ShieldCheck } from "lucide-react";
 import { buildExperienceCertificate } from "@/lib/experience-certificate";
 
 export const Route = createFileRoute("/_authenticated/transcript")({
@@ -22,35 +19,20 @@ function TranscriptPage() {
   const fetchTranscript = useServerFn(getExperienceTranscript);
   const [data, setData] = useState<Transcript | null>(null);
   const [loading, setLoading] = useState(true);
-  const [fullName, setFullName] = useState<string | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
-      const { data: p } = await supabase.from("profiles").select("full_name").eq("id", u.user.id).maybeSingle();
-      setFullName(p?.full_name ?? null);
-    })();
-  }, []);
 
   useEffect(() => {
     fetchTranscript({} as never).then((d) => { setData(d as Transcript); setLoading(false); }).catch(() => setLoading(false));
   }, [fetchTranscript]);
 
-  if (loading) return <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10" aria-busy="true"><span role="status" className="sr-only">{ar ? "جارٍ تحميل السجل" : "Loading transcript"}</span><Skeleton className="h-8 w-72 max-w-full" /><Skeleton className="mt-6 h-56 rounded-2xl" /><Skeleton className="mt-6 h-32 rounded-2xl" /></div>;
+  if (loading) return <div className="p-10 text-cream/60">{ar ? "جاري التحميل..." : "Loading..."}</div>;
   if (!data) return <div className="p-10 text-cream/60">{ar ? "لا توجد بيانات" : "No data"}</div>;
 
   const experience = buildExperienceCertificate({
-    fullName,
-    competencies: data.competencies.map((c) => {
-      const comp = c.competencies as unknown as { name_en?: string; name_ar?: string; category?: string } | null;
-      return { name_en: comp?.name_en ?? null, name_ar: comp?.name_ar ?? null, category: comp?.category ?? null, level: c.current_level, evidence: c.evidence_count };
-    }),
-    evidence: {
-      tasks: data.summary.completed_tasks, journalEntries: data.summary.journal_entries, invoices: data.summary.invoices,
-      meetings: data.summary.meetings, hours: data.summary.work_hours, promotions: data.progression.length,
-    },
-    certificates: data.certificates as unknown as Array<{ reference_no: string; title_en: string | null; title_ar: string | null }>,
+    summary: data.summary,
+    competencies: data.competencies as never,
+    certificates: data.certificates as never,
+    progression: data.progression,
+    practiceEvidence: data.practiceEvidence ?? null,
   });
 
   const stats = [
@@ -62,6 +44,8 @@ function TranscriptPage() {
     { label: ar ? "التقييمات" : "Reviews", value: data.summary.reviews },
     { label: ar ? "الشهادات" : "Certificates", value: data.summary.certificates },
     { label: ar ? "ساعات العمل" : "Work Hours", value: data.summary.work_hours },
+    { label: ar ? "أدلة تدريب محفوظة" : "Saved Practice Evidence", value: experience.evidence.practiceAttempts },
+    { label: ar ? "مهام تدريب ناجحة" : "Practice Items Passed", value: `${experience.evidence.practiceItemsPassed}/${experience.evidence.practiceItemsAttempted}` },
   ];
 
   return (
@@ -71,7 +55,21 @@ function TranscriptPage() {
         <h1 className="font-display text-2xl font-bold text-cream">{ar ? "السجل المهني الكامل" : "Professional Experience Transcript"}</h1>
       </div>
 
-      <ExperienceCertificateCard cert={experience} ar={ar} />
+      <section className="rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 to-navy-deep p-6">
+        <h2 className="font-display text-xl text-cream mb-1 flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-gold" />{ar ? experience.headline.ar : experience.headline.en}</h2>
+        <p className="text-sm text-cream/70 leading-relaxed mb-4">{ar ? experience.honesty.ar : experience.honesty.en}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-4">
+          <div><div className="text-xs text-cream/55">{ar ? "المستوى الحالي" : "Current level"}</div><div className="text-gold font-semibold">{experience.evidence.currentLevel}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "ساعات عمل موثقة" : "Documented work hours"}</div><div className="text-gold font-semibold">{experience.evidence.workHours}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "كفاءات مختبرة" : "Tested competencies"}</div><div className="text-gold font-semibold">{experience.testedCompetencies.length}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "جاهز لمراجعة صاحب عمل" : "Ready for employer review"}</div><div className="text-gold font-semibold">{experience.readyForEmployerReview ? (ar ? "نعم" : "Yes") : (ar ? "قيد البناء" : "Building")}</div></div>
+        </div>
+        {experience.certificates.map((c) => (
+          <a key={c.reference_no} href={c.verifyPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-gold/50 px-3 py-1.5 text-xs text-gold hover:bg-gold/10 me-2">
+            <ShieldCheck className="h-3.5 w-3.5" /> {ar ? "تحقق" : "Verify"} {c.reference_no}
+          </a>
+        ))}
+      </section>
 
       <section>
         <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "ملخص النشاط" : "Activity Summary"}</h2>
@@ -115,14 +113,51 @@ function TranscriptPage() {
       </section>
 
       <section>
+        <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "أدلة التدريب العملي (بريد / Excel / ضغط وإقفال وتدقيق)" : "Practice Evidence (Email / Excel / Pressure, Close & Audit)"}</h2>
+        {experience.practiceEvidence.items.length === 0 && (
+          <p className="text-cream/50 text-sm">{ar ? "لا توجد أدلة محفوظة بعد — أكمل تدريب بريد أو مهمة Excel أو حدث ضغط وسيظهر هنا بدرجته وتاريخه." : "No saved evidence yet — complete an email drill, Excel task or pressure event and it will appear here with its score and date."}</p>
+        )}
+        <div className="grid sm:grid-cols-3 gap-3 mb-3">
+          {experience.practiceCompetencies.map((c) => (
+            <div key={c.kind} className="rounded-lg border border-border/40 bg-card/40 p-3">
+              <div className="text-cream font-semibold text-sm">{ar ? c.name_ar : c.name_en}</div>
+              <div className="text-xs text-cream/55 mt-1">{ar ? c.category_ar : c.category_en}{c.selfReported ? (ar ? " · إقرار ذاتي" : " · self-reported") : ""}</div>
+              <div className="text-gold font-display text-xl mt-1">{c.bestScore ?? "—"}%</div>
+              <div className="text-xs text-cream/60">
+                {ar ? `ناجح ${c.itemsPassed}/${c.itemsAttempted} · محاولات ${c.attempts}` : `Passed ${c.itemsPassed}/${c.itemsAttempted} · ${c.attempts} attempts`}
+                {c.lastAttemptAt ? ` · ${new Date(c.lastAttemptAt).toLocaleDateString()}` : ""}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          {experience.practiceEvidence.items.map((i) => (
+            <div key={`${i.kind}:${i.itemId}`} className="rounded-lg border border-border/40 bg-card/40 p-3 flex flex-wrap justify-between gap-2">
+              <div>
+                <div className="text-cream font-semibold text-sm">{ar ? i.title.ar : i.title.en}</div>
+                <div className="text-xs text-cream/50">
+                  {i.kind}{i.detail ? ` · ${i.detail}` : ""}{i.selfReported ? (ar ? " · إقرار ذاتي بقائمة تحقق" : " · self-reported checklist") : ""}
+                  {` · ${ar ? "محاولات" : "attempts"} ${i.attempts}`}
+                </div>
+              </div>
+              <div className="text-end">
+                <div className="text-gold font-semibold">{i.bestScore}%{i.passed ? (ar ? " · ناجح" : " · passed") : ""}</div>
+                <div className="text-xs text-cream/60 font-mono">{new Date(i.lastAttemptAt).toLocaleDateString()}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
         <h2 className="font-display text-lg text-gold mb-3">{ar ? "الكفاءات المكتسبة" : "Acquired Competencies"}</h2>
         <div className="grid sm:grid-cols-3 gap-2">
           {data.competencies.map((c, i) => {
-            const comp = c.competencies as unknown as { name_en?: string; category?: string } | null;
+            const comp = c.competencies as unknown as { name_en?: string; name_ar?: string; category?: string } | null;
             return (
               <div key={i} className="rounded border border-border/40 bg-card/40 p-2 flex justify-between">
                 <div>
-                  <div className="text-sm text-cream">{comp?.name_en ?? "—"}</div>
+                  <div className="text-sm text-cream">{(ar ? comp?.name_ar : comp?.name_en) ?? comp?.name_en ?? "—"}</div>
                   <div className="text-xs text-cream/50">{comp?.category}</div>
                 </div>
                 <div className="text-gold font-display">{c.current_level}/5</div>

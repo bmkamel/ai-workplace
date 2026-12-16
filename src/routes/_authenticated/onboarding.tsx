@@ -9,8 +9,8 @@ import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
-import { getCountryPack } from "@/data/country-packs";
-import { CountryPackPreview } from "@/components/CountryPackPreview";
+import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
+import { CountryPackPanel } from "@/components/CountryPackPanel";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -143,7 +143,7 @@ function OnboardingPage() {
               .maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
-      setCountries((c ?? []) as Country[]);
+      setCountries(sortByCountryPackOrder((c ?? []) as Country[]));
       setIndustries((i ?? []) as Industry[]);
       setLevels((l ?? []) as JobLevel[]);
       if (u) {
@@ -300,7 +300,6 @@ function OnboardingPage() {
     setStep(Math.max(step - 1, 0));
   }
 
-  const selectedPack = getCountryPack(countries.find((c) => c.id === countryId)?.code);
   const canNext =
     (step === 0 && !!countryId) ||
     step === 1 ||
@@ -341,7 +340,6 @@ function OnboardingPage() {
       </ol>
 
       {saveError && <p role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذّر حفظ هذه الخطوة. بقيت اختياراتك؛ حاول مرة أخرى." : "This step could not be saved. Your choices remain; please try again."}</p>}
-      {selectedPack && step <= 1 && <CountryPackPreview pack={selectedPack} ar={ar} />}
       <fieldset disabled={saving} aria-busy={saving} className="min-w-0 rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
         {step === 0 && (
           <div>
@@ -357,12 +355,7 @@ function OnboardingPage() {
                   }`}
                 >
                   <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
-                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}</div>
-                  {getCountryPack(c.code) && (
-                    <span data-testid={`country-pack-badge-${c.code}`} className="mt-2 inline-block rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 text-[11px] font-semibold text-gold">
-                      {ar ? "حزمة دولة متاحة" : "Country pack available"}
-                    </span>
-                  )}
+                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}{getCountryPack(c.code) ? (ar ? " · حزمة دولة عميقة متاحة" : " · deep country pack available") : ""}</div>
                 </Button>
               ))}
             </div>
@@ -371,6 +364,7 @@ function OnboardingPage() {
 
         {step === 1 && (
           <div>
+            {(() => { const pack = getCountryPack(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel pack={pack} /></div> : null; })()}
             <div className="flex items-center gap-2 text-gold mb-2"><Upload className="h-5 w-5" /><h2 className="font-display text-xl">{t.cvTitle}</h2></div>
             <p className="text-cream/65 text-sm mb-4">{t.cvHint}</p>
             <div className="flex flex-wrap items-center gap-3 mb-3">

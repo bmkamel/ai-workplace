@@ -3,7 +3,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { getMonthlyLeaderboard } from "@/lib/growth-public.functions";
 
 const T = "Monthly Accounting Challenge — Leaderboard | BMK";
-const D = "Compete with accountants across the region: earn experience points in ERP simulations, virtual workdays and drills. Top learners each month are featured.";
+const D = "Monthly leaderboard. The points system is being redesigned and is currently paused, so points are not being awarded yet; the leaderboard will populate once it launches.";
 
 export const Route = createFileRoute("/challenge")({
   loader: () => getMonthlyLeaderboard().catch(() => []),
@@ -33,11 +33,11 @@ function ChallengePage() {
       <h1 className="font-display text-3xl text-cream mt-2">{ar ? "لوحة المتصدرين" : "Leaderboard"}</h1>
       <p className="mt-3 text-cream/70">
         {ar
-          ? "اجمع النقاط من المحاكيات ويوم العمل الافتراضي والتدريبات. يظهر أعلى المتدربين نقاطًا في لوحة المتصدرين لهذا الشهر."
-          : "Earn points in simulators, virtual workdays and drills. The learners with the most points appear on this month's leaderboard."}
+          ? "نظام النقاط قيد إعادة التصميم ومتوقف حالياً، فلا تُمنح نقاط بعد. عند إطلاقه ستُجمع النقاط من المحاكيات ويوم العمل الافتراضي والتدريبات ويُبرز أفضل 3 متدربين شهرياً."
+          : "The points system is being redesigned and is currently paused, so no points are awarded yet. Once it launches, points will be earned in simulators, virtual workdays and drills, with the top 3 learners featured monthly."}
       </p>
       <ol className="mt-8 space-y-2">
-        {rows.length === 0 && <p className="text-cream/60 text-sm">{ar ? "لا توجد نقاط هذا الشهر بعد — كن الأول!" : "No points yet this month — be the first!"}</p>}
+        {rows.length === 0 && <p className="text-cream/60 text-sm">{ar ? "لا نقاط بعد — نظام النقاط متوقف حالياً قيد إعادة التصميم، وستظهر اللوحة عند إطلاقه." : "No points yet — the points system is paused while being redesigned; the leaderboard will populate at launch."}</p>}
         {rows.map((r) => (
           <li key={r.rank} className={`flex items-center justify-between rounded-lg border p-3 ${r.rank <= 3 ? "border-gold/50 bg-gold/5" : "border-gold/15"}`}>
             <span className="text-cream">

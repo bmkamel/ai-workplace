@@ -80,17 +80,26 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const [tasks, journals, invoices, emails, meetings, reviews, certs, progression, scores] = await Promise.all([
+    const [tasks, journals, invoices, emails, meetings, reviews, certs, progression, scores, practice] = await Promise.all([
       supabase.from("work_tasks").select("id, status").eq("user_id", userId),
       supabase.from("erp_journal_entries").select("id, entry_date").eq("user_id", userId),
       supabase.from("sales_invoices").select("id").eq("user_id", userId),
       supabase.from("internal_emails").select("id").eq("user_id", userId),
       supabase.from("weekly_meetings").select("id").eq("user_id", userId),
       supabase.from("performance_reviews").select("id, overall_score").eq("user_id", userId),
-      supabase.from("certificates").select("id, reference_no, title_en, title_ar").eq("user_id", userId),
+      supabase.from("certificates").select("id, reference_no, title_en, title_ar, issued_at").eq("user_id", userId),
       supabase.from("user_career_progression").select("level_code, promoted_at, reason").eq("user_id", userId).order("promoted_at"),
-      supabase.from("user_competency_scores").select("current_level, evidence_count, competencies(name_en, name_ar, category)").eq("user_id", userId),
+      supabase.from("user_competency_scores").select("current_level, accuracy_score, evidence_count, last_updated, competencies(name_en, name_ar, category)").eq("user_id", userId),
+      // Practice evidence (email/Excel/pressure) lives in the existing
+      // mini_challenge_attempts table under practice:* keys — no migration.
+      supabase.from("mini_challenge_attempts")
+        .select("challenge_key, challenge_type, score, max_score, passed, payload, created_at")
+        .eq("user_id", userId)
+        .like("challenge_key", "practice:%")
+        .order("created_at", { ascending: false })
+        .limit(500),
     ]);
+    const { summarizePracticeEvidence } = await import("@/lib/practice-evidence");
     return {
       summary: {
         completed_tasks: tasks.data?.filter((t) => t.status === "completed").length ?? 0,
@@ -106,6 +115,9 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
       reviews: reviews.data ?? [],
       certificates: certs.data ?? [],
       competencies: scores.data ?? [],
+      practiceEvidence: summarizePracticeEvidence(
+        (practice.data ?? []) as never,
+      ),
     };
   });
 

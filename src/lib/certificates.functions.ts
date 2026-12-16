@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { certificateHolderName } from "@/lib/certificate-name";
 
 
 export type UpcomingCertificate = {
@@ -225,7 +224,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("full_name")
+      .select("full_name, email")
       .eq("id", userId)
       .maybeSingle();
 
@@ -240,7 +239,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
         kind: data.kind,
         title_en,
         title_ar,
-        recipient_name: certificateHolderName(profile?.full_name),
+        recipient_name: (await import("@/lib/erp-vat")).certificateRecipientName(profile?.full_name),
         metadata: metadata as never,
       })
       .select()
@@ -339,9 +338,15 @@ export const verifyCertificateByRef = createServerFn({ method: "GET" })
       .select(PUBLIC_CERTIFICATE_COLUMNS)
       .eq("reference_no", data.ref)
       .maybeSingle();
-    if (!cert) return null;
-    // Legacy certificates may hold an email as the name: never show it publicly.
-    return { ...cert, recipient_name: certificateHolderName(cert.recipient_name) };
+    if (!cert) return cert;
+    // Safe public summary: certificate kind only — no user id, email,
+    // metadata, scores or transcript details leave the server.
+    const summary = {
+      kind: (cert as { kind?: string }).kind ?? null,
+      skills_ar: "خبرة محاكاة موثقة داخل منصة BMK — التفاصيل الكاملة في سجل كفاءات صاحب الشهادة.",
+      skills_en: "Verified simulated experience inside BMK — full detail lives in the holder's competency transcript.",
+    };
+    return { ...cert, summary };
   });
 
 

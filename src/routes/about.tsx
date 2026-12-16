@@ -39,9 +39,9 @@ const COPY = {
   ar: {
     badge: "عن المنصة",
     heroTitle1: "نحن لا نُعلّم.",
-    heroTitle2: "نحن نُوظّفك.",
+    heroTitle2: "نحن نُوظّفك افتراضياً.",
     heroSub:
-      "داخل شركة افتراضية كاملة، مع مدير ذكي، وزملاء، وأنظمة ERP حقيقية — قبل أول يوم في وظيفتك الحقيقية.",
+      "داخل شركة افتراضية كاملة، مع مدير ذكي، وزملاء، ومحاكيات ERP تدريبية على نمط الأنظمة التي تستخدمها الشركات — توظيف افتراضي تدريبي قبل أول يوم في وظيفتك الحقيقية، دون ضمان توظيف فعلي.",
     missionEyebrow: "مهمتنا",
     missionA: "العالم لا يحتاج إلى المزيد من الدورات على الإنترنت.",
     missionB: "يحتاج إلى خبرة عمل حقيقية.",
@@ -58,7 +58,7 @@ const COPY = {
       { t: "شركة كاملة", d: "أقسام، عملاء، موردون، ميزانية." },
       { t: "مدير ذكي", d: "يوجّه، يقيّم، ويعطي ملاحظات يومية." },
       { t: "زملاء افتراضيون", d: "تعاون، اجتماعات، ورسائل." },
-      { t: "أنظمة ERP", d: "محاكيات BMK التدريبية على نمط SAP وOracle وDynamics." },
+      { t: "محاكيات ERP تدريبية", d: "على نمط SAP و Oracle و Dynamics بشكل عملي." },
     ],
     philoEyebrow: "فلسفتنا",
     pairs: [
@@ -72,7 +72,7 @@ const COPY = {
       "اختر مسارك المهني",
       "تقييم بالذكاء الاصطناعي",
       "الانضمام إلى شركة افتراضية",
-      "مهام أعمال حقيقية",
+      "مهام عمل محاكاة واقعية",
       "تقييمات أداء يومية",
       "الترقية",
       "شهادة رقمية",
@@ -92,13 +92,14 @@ const COPY = {
     closeA: "الخبرة المهنية لا يجب أن تبدأ في يومك الأول بالعمل.",
     closeB: "يجب أن تبدأ لحظة قرارك بناء مستقبلك.",
     ctaStart: "ابدأ الآن",
+    trademarkNote: "SAP وOracle وNetSuite وOdoo وMicrosoft Dynamics 365 وWorkday وQuickBooks وSage علامات تجارية لأصحابها. محاكيات BMK تدريبية تعليمية على نمط بيئات هذه الأنظمة، وليست برامج هذه الشركات، وBMK غير تابعة لها وغير معتمدة منها.",
   },
   en: {
     badge: "About the platform",
     heroTitle1: "We don't teach.",
-    heroTitle2: "We hire you.",
+    heroTitle2: "We hire you — virtually.",
     heroSub:
-      "Inside a full virtual company, with an AI manager, colleagues, and real ERP systems — before your first day on the real job.",
+      "Inside a full virtual company, with an AI manager, colleagues, and educational ERP simulators modelled on the systems companies use — virtual training employment before your first day on the real job, with no guarantee of actual employment.",
     missionEyebrow: "Our mission",
     missionA: "The world doesn't need more online courses.",
     missionB: "It needs real work experience.",
@@ -115,7 +116,7 @@ const COPY = {
       { t: "A full company", d: "Departments, clients, vendors, budget." },
       { t: "AI manager", d: "Guides, evaluates, and gives daily feedback." },
       { t: "Virtual colleagues", d: "Collaboration, meetings, and messages." },
-      { t: "ERP systems", d: "BMK training simulators modelled on SAP, Oracle and Dynamics." },
+      { t: "ERP training simulators", d: "Modelled on SAP, Oracle, and Dynamics, hands-on." },
     ],
     philoEyebrow: "Our philosophy",
     pairs: [
@@ -129,7 +130,7 @@ const COPY = {
       "Choose your career path",
       "AI assessment",
       "Join a virtual company",
-      "Real business tasks",
+      "Realistic simulated business tasks",
       "Daily performance reviews",
       "Get promoted",
       "Digital certificate",
@@ -149,6 +150,7 @@ const COPY = {
     closeA: "Professional experience shouldn't start on your first day of work.",
     closeB: "It should start the moment you decide to build your future.",
     ctaStart: "Start now",
+    trademarkNote: "SAP, Oracle, NetSuite, Odoo, Microsoft Dynamics 365, Workday, QuickBooks and Sage are trademarks of their owners. BMK simulators are educational training simulations modelled on environments like these systems — not those companies' software — and BMK is not affiliated with or endorsed by them.",
   },
 };
 
@@ -295,6 +297,7 @@ function Solution({ t }: { t: T }) {
           </motion.div>
         ))}
       </div>
+      <p className="mt-6 text-xs leading-relaxed text-cream/50">{t.trademarkNote}</p>
     </StoryBlock>
   );
 }
@@ -398,7 +401,6 @@ function Closing({ t, Arrow }: { t: T; Arrow: typeof ArrowLeft }) {
       <div className="mt-12">
         <Link
           to="/auth"
-          search={{ mode: "signup" }}
           className="group inline-flex items-center gap-3 rounded-2xl bg-gold px-10 py-5 text-lg font-bold text-navy-deep shadow-[0_20px_60px_-15px_color-mix(in_oklab,var(--gold)_60%,transparent)] hover:bg-gold-soft"
         >
           {t.ctaStart}

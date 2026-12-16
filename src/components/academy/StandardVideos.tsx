@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { filterVideosForLanguage, formatDuration } from "@/lib/video-catalog";
 
 export type StandardVideo = {
   id: string;
@@ -9,6 +10,11 @@ export type StandardVideo = {
   provider: string | null;
   language: string;
   sort_order: number;
+  duration_sec?: number | null;
+  transcript?: string | null;
+  source?: string | null;
+  rights?: string | null;
+  status?: string | null;
 };
 
 /** Convert a YouTube/Vimeo URL to an embeddable URL. Returns null when unknown. */
@@ -36,36 +42,75 @@ export function StandardVideos({
   academySlug,
   standardCode,
   isAr,
+  showInProduction = true,
 }: {
   academySlug: string;
   standardCode: string;
   isAr: boolean;
+  /** Honest empty state instead of silently hiding (default on). */
+  showInProduction?: boolean;
 }) {
-  const [videos, setVideos] = useState<StandardVideo[]>([]);
+  const [videos, setVideos] = useState<StandardVideo[] | null>(null);
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      const base = "id,title,url,provider,language,sort_order";
+      // Metadata columns arrive with the standard_videos metadata migration;
+      // fall back to the base columns until it is applied on Lovable Cloud.
+      const full = await supabase
         .from("standard_videos")
-        .select("id,title,url,provider,language,sort_order")
+        .select(`${base},duration_sec,transcript,source,rights,status`)
         .eq("academy_slug", academySlug)
         .eq("standard_code", standardCode)
         .order("sort_order");
-      setVideos((data ?? []) as StandardVideo[]);
+      let data: unknown[] | null = full.data;
+      if (full.error) {
+        const fallback = await supabase
+          .from("standard_videos")
+          .select(base)
+          .eq("academy_slug", academySlug)
+          .eq("standard_code", standardCode)
+          .order("sort_order");
+        data = fallback.data;
+      }
+      const rows = ((data ?? []) as StandardVideo[]).filter(
+        (v) => !v.status || v.status === "published",
+      );
+      setVideos(rows);
     })();
   }, [academySlug, standardCode]);
 
-  if (videos.length === 0) return null;
+  if (videos === null) return null; // loading: no claim either way
+
+  const shown = filterVideosForLanguage(videos, isAr);
+
+  if (shown.length === 0) {
+    if (!showInProduction) return null;
+    return (
+      <div className="pt-3 border-t border-border/30">
+        <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-2 flex items-center gap-2">
+          <Video className="h-3.5 w-3.5" />
+          {isAr ? "فيديو شرح هذا المعيار" : "Explanation video for this standard"}
+        </h5>
+        <p className="text-sm text-cream/60">
+          {isAr
+            ? "قيد الإنتاج — يُضاف هنا فور نشره. الدرس والتطبيق العملي متاحان الآن."
+            : "In production — it will appear here once published. The lesson and practice are available now."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-3 border-t border-border/30">
       <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-3 flex items-center gap-2">
         <Video className="h-3.5 w-3.5" />
-        {isAr ? `فيديوهات شرح (${videos.length})` : `Explanation videos (${videos.length})`}
+        {isAr ? `فيديوهات شرح (${shown.length})` : `Explanation videos (${shown.length})`}
       </h5>
       <div className="grid sm:grid-cols-2 gap-4">
-        {videos.map((v) => {
+        {shown.map((v) => {
           const embed = toEmbedUrl(v.url);
+          const duration = formatDuration(v.duration_sec);
           return (
             <div key={v.id} className="rounded-md overflow-hidden border border-border/40 bg-background/40">
               {embed ? (
@@ -90,7 +135,19 @@ export function StandardVideos({
                   {isAr ? "افتح الفيديو" : "Open video"}
                 </a>
               )}
-              <div className="px-3 py-2 text-sm text-cream/85">{v.title}</div>
+              <div className="px-3 py-2 text-sm text-cream/85">
+                {v.title}
+                {duration ? <span className="text-cream/50"> · {duration}</span> : null}
+                <span className="text-cream/50"> · {v.language === "en" ? "EN" : "عربي"}</span>
+              </div>
+              {v.transcript ? (
+                <details className="px-3 pb-3 text-sm text-cream/70">
+                  <summary className="cursor-pointer text-gold">
+                    {isAr ? "النص المصاحب" : "Transcript"}
+                  </summary>
+                  <p className="mt-2 whitespace-pre-wrap">{v.transcript}</p>
+                </details>
+              ) : null}
             </div>
           );
         })}

@@ -1,7 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
-import { ErpTrademarkNotice } from "@/components/site/ErpTrademarkNotice";
 import bmkLogo from "@/assets/bmk-logo.png";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from "@/lib/contact-notify";
 
 export function SiteFooter() {
   const { t, lang } = useLang();
@@ -45,6 +50,27 @@ export function SiteFooter() {
           <p className="mt-1 text-xs text-cream/50 italic">
             {t.site.taglineEn}
           </p>
+          <p className="mt-4 text-sm">
+            <span className="text-cream/50">{lang === "ar" ? "البريد: " : "Email: "}</span>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-cream/70 hover:text-gold transition-colors" dir="ltr">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+          <p className="mt-2 text-sm">
+            <span className="text-cream/50">{lang === "ar" ? "الهاتف: " : "Phone: "}</span>
+            <a href={`tel:${CONTACT_PHONE}`} className="text-cream/70 hover:text-gold transition-colors" dir="ltr">
+              {CONTACT_PHONE_DISPLAY}
+            </a>
+            {" · "}
+            <a
+              href={CONTACT_WHATSAPP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-cream/70 hover:text-gold transition-colors"
+            >
+              {lang === "ar" ? "واتساب" : "WhatsApp"}
+            </a>
+          </p>
         </div>
 
         <div>
@@ -72,21 +98,7 @@ export function SiteFooter() {
           <p className="mt-4 text-sm text-cream/70 leading-relaxed">
             {t.about.intro.slice(0, 160)}…
           </p>
-          <p className="mt-4 text-sm text-cream/70">
-            {lang === "ar" ? "للتواصل: " : "Contact: "}
-            <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold hover:underline">info@careersimulation.org</a>
-          </p>
-          <p className="mt-1 text-sm text-cream/70">
-            {lang === "ar" ? "الهاتف: " : "Phone: "}
-            <a href="tel:+971559276944" dir="ltr" className="text-gold hover:underline">+971 55 927 6944</a>
-          </p>
-          <p className="mt-1 text-sm text-cream/70">
-            <a href="https://wa.me/971559276944" target="_blank" rel="noreferrer noopener" className="text-gold hover:underline">{lang === "ar" ? "راسلنا على واتساب" : "Message us on WhatsApp"}</a>
-          </p>
         </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-4 lg:px-8 pb-6">
-        <ErpTrademarkNotice />
       </div>
       <div className="border-t border-border/40">
         <div className="mx-auto max-w-7xl px-4 lg:px-8 py-4 text-xs text-cream/50 flex flex-wrap justify-between gap-2">

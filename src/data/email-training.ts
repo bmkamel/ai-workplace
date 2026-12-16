@@ -1,180 +1,135 @@
 /**
- * Professional email training. Original BMK scenarios with fictional senders,
- * and a transparent, deterministic rubric: the learner sees exactly why each
- * point was given. No AI call is made.
+ * Professional email training — inbox scenarios (AR/EN) with deterministic
+ * rubric scoring. No AI call and no DB schema: checks are transparent
+ * (subject, greeting, structure, numbers/dates, required facts, closing)
+ * so learners see exactly why they scored what they scored.
  */
-import type { Bi } from "@/data/country-packs";
-import { numbersInText, toWesternDigits } from "@/lib/number-parse";
+export type Bilingual = { ar: string; en: string };
 
 export type EmailScenario = {
   id: string;
-  kind: "write" | "reply";
-  title: Bi;
-  from: Bi;
-  incomingSubject: Bi;
-  incoming: Bi;
-  task: Bi;
-  /** Any one of these must appear in the subject line. */
-  subjectKeywords: string[];
-  /** Figures the email must state. */
-  requiredNumbers: { value: number; label: Bi }[];
-  /** Each fact is met when any of its keywords appears in the body. */
-  requiredFacts: { label: Bi; keywords: string[] }[];
+  level: "foundation" | "intermediate" | "advanced";
+  from: Bilingual;
+  subject: Bilingual;
+  inbox: Bilingual;
+  task: Bilingual;
+  /** Facts the reply must include; each has acceptable surface forms. */
+  requiredFacts: { label: Bilingual; anyOf: string[] }[];
+  mustIncludeNumber: boolean;
+  modelOutline: Bilingual[];
 };
 
-export const EMAIL_SCENARIOS: readonly EmailScenario[] = [
+export const EMAIL_SCENARIOS: EmailScenario[] = [
   {
-    id: "invoice-payment-request",
-    kind: "write",
-    title: { ar: "طلب سداد فاتورة متأخرة", en: "Invoice payment request" },
-    from: { ar: "ريم عبدالله، منسقة المبيعات (شخصية خيالية)", en: "Reem Abdullah, sales coordinator (fictional)" },
-    incomingSubject: { ar: "فاتورة INV-2041 لم تُسدَّد", en: "Invoice INV-2041 still unpaid" },
-    incoming: {
-      ar: "فاتورة العميل «شركة النخيل للتجارة» رقم INV-2041 بمبلغ 18,900 درهم استحقت قبل 15 يومًا ولم تُسدَّد. اكتب للعميل رسالة مهذبة تطلب السداد خلال 7 أيام وتذكر بيانات الفاتورة.",
-      en: "Invoice INV-2041 for customer “Al Nakheel Trading” for AED 18,900 fell due 15 days ago and is unpaid. Write the customer a polite email asking for payment within 7 days and stating the invoice details.",
-    },
-    task: { ar: "اكتب رسالة إلى العميل تطلب فيها سداد الفاتورة.", en: "Write an email to the customer requesting payment of the invoice." },
-    subjectKeywords: ["inv-2041", "invoice", "payment", "فاتورة", "سداد"],
-    requiredNumbers: [
-      { value: 18900, label: { ar: "مبلغ الفاتورة 18,900", en: "Invoice amount 18,900" } },
-      { value: 7, label: { ar: "مهلة السداد 7 أيام", en: "Payment within 7 days" } },
-    ],
+    id: "invoice-reminder",
+    level: "foundation",
+    from: { ar: "مديرك المباشر", en: "Your manager" },
+    subject: { ar: "متابعة فاتورة متأخرة", en: "Overdue invoice follow-up" },
+    inbox: { ar: "من فضلك راسل العميل بخصوص الفاتورة INV-1042 بمبلغ 12,500 درهم، المستحقة منذ 15 يوماً، واطلب السداد أو موعداً مؤكداً.", en: "Please email the client about invoice INV-1042 for AED 12,500, overdue by 15 days, and ask for payment or a confirmed date." },
+    task: { ar: "اكتب بريد مطالبة مهذب وحازم للعميل.", en: "Write a polite but firm payment-reminder email to the client." },
     requiredFacts: [
-      { label: { ar: "رقم الفاتورة INV-2041", en: "Invoice number INV-2041" }, keywords: ["inv-2041", "2041"] },
-      { label: { ar: "أن الفاتورة متأخرة أو مستحقة", en: "That the invoice is overdue or due" }, keywords: ["overdue", "past due", "due", "outstanding", "متأخر", "مستحق", "استحق"] },
-      { label: { ar: "طلب واضح بالسداد", en: "A clear request to pay" }, keywords: ["pay", "payment", "settle", "transfer", "سداد", "دفع", "تحويل", "تسوية"] },
+      { label: { ar: "رقم الفاتورة INV-1042", en: "Invoice INV-1042" }, anyOf: ["inv-1042", "1042"] },
+      { label: { ar: "المبلغ 12,500", en: "Amount 12,500" }, anyOf: ["12,500", "12500", "١٢٥٠٠"] },
+      { label: { ar: "طلب سداد أو موعد مؤكد", en: "Ask for payment or confirmed date" }, anyOf: ["payment", "pay", "سداد", "دفع", "موعد"] },
+    ],
+    mustIncludeNumber: true,
+    modelOutline: [
+      { ar: "موضوع واضح برقم الفاتورة", en: "Clear subject with invoice number" },
+      { ar: "تحية وذكر الفاتورة والمبلغ وتاريخ الاستحقاق", en: "Greeting, invoice, amount and due date" },
+      { ar: "طلب محدد وموعد رد، وشكر وخاتمة مهنية", en: "Specific ask with reply date, thanks and professional closing" },
     ],
   },
   {
     id: "vat-clarification",
-    kind: "reply",
-    title: { ar: "توضيح ضريبة القيمة المضافة", en: "VAT clarification" },
-    from: { ar: "عميل: مؤسسة الواحة للخدمات (شخصية خيالية)", en: "Customer: Al Waha Services (fictional)" },
-    incomingSubject: { ar: "لماذا زادت الفاتورة 500 درهم؟", en: "Why is the invoice AED 500 higher?" },
-    incoming: {
-      ar: "استلمنا فاتورتكم بمبلغ 10,500 درهم بينما عرض السعر كان 10,000 درهم. نرجو توضيح سبب الفرق.",
-      en: "We received your invoice for AED 10,500 while the quotation was AED 10,000. Please explain the difference.",
-    },
-    task: { ar: "ردّ موضحًا أن الفرق هو ضريبة القيمة المضافة 5% على المبلغ الصافي.", en: "Reply explaining that the difference is 5% VAT on the net amount." },
-    subjectKeywords: ["vat", "invoice", "re:", "ضريبة", "فاتورة", "رد"],
-    requiredNumbers: [
-      { value: 10000, label: { ar: "المبلغ الصافي 10,000", en: "Net amount 10,000" } },
-      { value: 500, label: { ar: "مبلغ الضريبة 500", en: "VAT amount 500" } },
-      { value: 10500, label: { ar: "الإجمالي 10,500", en: "Total 10,500" } },
-      { value: 5, label: { ar: "نسبة الضريبة 5%", en: "VAT rate 5%" } },
-    ],
+    level: "intermediate",
+    from: { ar: "عميل B2B", en: "A B2B client" },
+    subject: { ar: "استفسار عن ضريبة الفاتورة", en: "Question about invoice VAT" },
+    inbox: { ar: "لماذا أضفتم ضريبة قيمة مضافة 5% على فاتورتنا؟ نحن شركة مسجلة ضريبياً ونحتاج توضيحاً قبل السداد.", en: "Why did you add 5% VAT to our invoice? We are a VAT-registered company and need clarification before paying." },
+    task: { ar: "رد بتوضيح مهني: التسجيل لا يعفي من الضريبة، والفاتورة الضريبية تحمل TRN، ويمكنهم استرداد المدخلات وفق الشروط.", en: "Reply professionally: registration does not exempt them, the tax invoice carries TRNs, and input VAT may be recoverable subject to conditions." },
     requiredFacts: [
-      { label: { ar: "أن الفرق ضريبة القيمة المضافة", en: "That the difference is VAT" }, keywords: ["vat", "value added tax", "ضريبة القيمة المضافة", "الضريبة"] },
-      { label: { ar: "أن عرض السعر كان قبل الضريبة", en: "That the quotation was before VAT" }, keywords: ["excluding", "exclusive", "before vat", "net", "plus vat", "غير شامل", "قبل الضريبة", "صافي", "دون الضريبة"] },
+      { label: { ar: "نسبة 5%", en: "5% rate" }, anyOf: ["5%", "٥٪", "5 %"] },
+      { label: { ar: "رقم التسجيل TRN", en: "TRN" }, anyOf: ["trn", "رقم التسجيل", "التسجيل الضريبي"] },
+      { label: { ar: "استرداد ضريبة المدخلات", en: "Input VAT recovery" }, anyOf: ["input vat", "recover", "استرداد", "المدخلات"] },
+    ],
+    mustIncludeNumber: true,
+    modelOutline: [
+      { ar: "شكر وتأكيد فهم الاستفسار", en: "Thank them and acknowledge the question" },
+      { ar: "شرح أن التسجيل لا يعني الإعفاء وأن الفاتورة نظامية", en: "Explain registration is not exemption and the invoice is compliant" },
+      { ar: "إرفاق/عرض إرسال الفاتورة الضريبية وطلب تأكيد السداد", en: "Offer the tax invoice and ask to confirm payment" },
     ],
   },
   {
-    id: "audit-documents",
-    kind: "reply",
-    title: { ar: "مستندات التدقيق", en: "Audit documents" },
-    from: { ar: "طارق يوسف، مدقق داخلي (شخصية خيالية)", en: "Tarek Youssef, internal auditor (fictional)" },
-    incomingSubject: { ar: "طلب مستندات: عيّنة المشتريات", en: "Document request: purchases sample" },
-    incoming: {
-      ar: "نحتاج لثلاث معاملات شراء: أمر الشراء، إشعار الاستلام، وفاتورة المورد. الموعد خلال 2 يومي عمل.",
-      en: "For three purchase transactions we need: the purchase order, the goods receipt note and the supplier invoice. Due within 2 working days.",
-    },
-    task: { ar: "ردّ مؤكدًا المستندات الثلاثة المرفقة لكل معاملة وموعد التسليم.", en: "Reply confirming the three documents attached for each transaction and the delivery date." },
-    subjectKeywords: ["audit", "document", "re:", "تدقيق", "مستندات", "رد"],
-    requiredNumbers: [
-      { value: 3, label: { ar: "ثلاث معاملات", en: "Three transactions" } },
-    ],
+    id: "audit-evidence",
+    level: "advanced",
+    from: { ar: "المدقق الخارجي", en: "External auditor" },
+    subject: { ar: "طلب مستندات: عينة قيود", en: "Evidence request: journal sample" },
+    inbox: { ar: "نحتاج مستندات داعمة لعينة 10 قيود من شهر الإقفال، تشمل فواتير واعتمادات وتسويات بنكية، خلال يومي عمل.", en: "We need supporting evidence for a sample of 10 month-end journals, including invoices, approvals and bank reconciliations, within two business days." },
+    task: { ar: "رد بخطة تسليم محددة: ما سترسله، بصيغة ماذا، ومتى، ومن المسؤول، دون وعود غير واقعية.", en: "Reply with a concrete delivery plan: what, in what format, when, and who owns it — no unrealistic promises." },
     requiredFacts: [
-      { label: { ar: "أمر الشراء", en: "Purchase order" }, keywords: ["purchase order", " po", "أمر الشراء", "أوامر الشراء"] },
-      { label: { ar: "إشعار الاستلام", en: "Goods receipt note" }, keywords: ["goods receipt", "grn", "receipt note", "إشعار الاستلام", "استلام البضاعة", "إشعارات الاستلام"] },
-      { label: { ar: "فاتورة المورد", en: "Supplier invoice" }, keywords: ["supplier invoice", "vendor invoice", "فاتورة المورد", "فواتير المورد"] },
-      { label: { ar: "أن المستندات مرفقة أو موعد إرسالها", en: "That documents are attached, or when they will be sent" }, keywords: ["attach", "enclosed", "will send", "by ", "مرفق", "سأرسل", "سنرسل", "خلال"] },
+      { label: { ar: "عينة 10 قيود", en: "Sample of 10 journals" }, anyOf: ["10", "١٠", "ten"] },
+      { label: { ar: "تسويات بنكية", en: "Bank reconciliations" }, anyOf: ["bank reconciliation", "تسويات بنكية", "تسوية البنك"] },
+      { label: { ar: "موعد تسليم محدد", en: "Specific delivery date/time" }, anyOf: ["tomorrow", "by ", "غداً", "خلال", "يوم"] },
+    ],
+    mustIncludeNumber: true,
+    modelOutline: [
+      { ar: "تأكيد الاستلام ونطاق العينة", en: "Confirm receipt and sample scope" },
+      { ar: "قائمة مرفقات مجمعة برقم القيد", en: "Attachment list grouped by journal number" },
+      { ar: "موعد ومسؤول وقناة إرسال آمنة", en: "Date, owner and secure delivery channel" },
     ],
   },
   {
-    id: "variance-explanation",
-    kind: "reply",
-    title: { ar: "تفسير انحراف عن الموازنة", en: "Variance explanation" },
-    from: { ar: "أ. سامي الخطيب، المدير المالي الافتراضي (شخصية خيالية)", en: "Mr. Sami Al-Khatib, virtual finance manager (fictional)" },
-    incomingSubject: { ar: "انحراف مصروف التسويق", en: "Marketing expense variance" },
-    incoming: {
-      ar: "مصروف التسويق الفعلي 46,000 مقابل موازنة 40,000. أرسل لي تفسيرًا مختصرًا للانحراف وما الإجراء المقترح.",
-      en: "Actual marketing expense is 46,000 against a budget of 40,000. Send me a short explanation of the variance and the action you propose.",
-    },
-    task: { ar: "ردّ مبيّنًا مبلغ الانحراف ونسبته وسببه والإجراء المقترح.", en: "Reply stating the variance amount and percentage, its cause and the proposed action." },
-    subjectKeywords: ["variance", "marketing", "budget", "re:", "انحراف", "تسويق", "موازنة", "رد"],
-    requiredNumbers: [
-      { value: 6000, label: { ar: "مبلغ الانحراف 6,000", en: "Variance amount 6,000" } },
-      { value: 15, label: { ar: "نسبة الانحراف 15%", en: "Variance percentage 15%" } },
-    ],
+    id: "manager-variance",
+    level: "intermediate",
+    from: { ar: "مديرك المباشر", en: "Your manager" },
+    subject: { ar: "شرح فرق المصروفات", en: "Explain the expense variance" },
+    inbox: { ar: "مصروفات الشهر أعلى من الموازنة بنسبة 18%. اشرح الأسباب باختصار وخطة المعالجة قبل اجتماع الإقفال.", en: "Monthly expenses are 18% over budget. Briefly explain causes and corrective action before the close meeting." },
+    task: { ar: "اكتب ملخصاً تنفيذياً قصيراً: الرقم، أهم سببين، الأثر، وخطة معالجة بموعد.", en: "Write a short executive summary: the number, top two causes, impact, and corrective plan with a date." },
     requiredFacts: [
-      { label: { ar: "أن الانحراف زيادة عن الموازنة (غير مواتٍ)", en: "That the variance is over budget (unfavourable)" }, keywords: ["over budget", "unfavourable", "unfavorable", "adverse", "exceed", "above budget", "تجاوز", "زيادة", "غير موات", "أعلى من"] },
-      { label: { ar: "سبب الانحراف", en: "The cause" }, keywords: ["because", "due to", "caused", "reason", "بسبب", "نتيجة", "يعود", "السبب"] },
-      { label: { ar: "إجراء مقترح", en: "A proposed action" }, keywords: ["propose", "recommend", "suggest", "will ", "action", "plan", "أقترح", "نقترح", "أوصي", "سنقوم", "إجراء", "خطة"] },
+      { label: { ar: "نسبة 18%", en: "18% variance" }, anyOf: ["18%", "١٨٪"] },
+      { label: { ar: "سبب واضح", en: "A clear cause" }, anyOf: ["because", "due to", "بسبب", "نتيجة"] },
+      { label: { ar: "خطة معالجة", en: "Corrective action" }, anyOf: ["action", "plan", "خطة", "معالجة", "إجراء"] },
+    ],
+    mustIncludeNumber: true,
+    modelOutline: [
+      { ar: "الرقم أولاً بلا مقدمات طويلة", en: "The number first, no long preamble" },
+      { ar: "سببان مرتبان بالأثر", en: "Two causes ranked by impact" },
+      { ar: "معالجة وموعد ومسؤول", en: "Action, date and owner" },
     ],
   },
 ];
 
-export type RubricKey = "subject" | "greeting" | "structure" | "numbers" | "facts" | "closing";
-export const RUBRIC_WEIGHTS: Record<RubricKey, number> = { subject: 15, greeting: 10, structure: 20, numbers: 20, facts: 25, closing: 10 };
-export const RUBRIC_LABELS: Record<RubricKey, Bi> = {
-  subject: { ar: "عنوان واضح", en: "Clear subject" },
-  greeting: { ar: "تحية مهنية", en: "Professional greeting" },
-  structure: { ar: "بناء منظم وطول مناسب", en: "Structure and length" },
-  numbers: { ar: "الأرقام المطلوبة", en: "Required figures" },
-  facts: { ar: "الحقائق المطلوبة", en: "Required facts" },
-  closing: { ar: "خاتمة وتوقيع", en: "Closing and sign-off" },
+export type EmailScore = {
+  score: number;
+  checks: { id: string; label: Bilingual; passed: boolean; points: number }[];
+  feedback: Bilingual[];
 };
 
-export type RubricLine = { key: RubricKey; label: Bi; earned: number; max: number; met: Bi[]; missing: Bi[] };
-export type EmailScore = { total: number; max: 100; lines: RubricLine[]; band: "strong" | "good" | "needs_work" };
+const GREETINGS = ["dear", "hello", "hi ", "good morning", "good afternoon", "السيد", "السيدة", "تحية", "مرحباً", "مرحبا", "أستاذ"];
+const CLOSINGS = ["regards", "sincerely", "thank you", "thanks", "best", "مع الشكر", "شكراً", "شكرا", "تحياتي", "مع خالص", "وتفضلوا"];
 
-const norm = (s: string) => toWesternDigits(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "");
-const GREETING = /^(\s)*(dear|hello|hi|good (morning|afternoon|evening)|greetings|السلام عليكم|تحية طيبة|عزيزي|عزيزتي|الأستاذ|الأستاذة|السيد|السيدة|السادة|مرحبا|صباح الخير|مساء الخير)/i;
-const CLOSING = /(regards|sincerely|best wishes|thank you|thanks|yours|مع التحية|مع خالص|وتفضلوا|تحياتي|شكرا|شكرًا|مع الشكر|ولكم جزيل|وشكرا)/i;
-
-/** Deterministic rubric. Each criterion reports what was found and what is missing. */
-export function scoreEmail(scenario: EmailScenario, subject: string, body: string): EmailScore {
-  const subj = norm(subject).trim();
-  const text = norm(body);
+export function scoreEmailReply(scenario: EmailScenario, subject: string, body: string): EmailScore {
+  const text = `${subject}\n${body}`.toLowerCase();
   const words = body.trim().split(/\s+/).filter(Boolean).length;
-  const paragraphs = body.split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean).length;
-  const lines: RubricLine[] = [];
-  const line = (key: RubricKey, ratio: number, met: Bi[], missing: Bi[]) =>
-    lines.push({ key, label: RUBRIC_LABELS[key], max: RUBRIC_WEIGHTS[key], earned: Math.round(RUBRIC_WEIGHTS[key] * Math.max(0, Math.min(1, ratio))), met, missing });
+  const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length;
+  const checks: EmailScore["checks"] = [];
+  const add = (id: string, label: Bilingual, passed: boolean, points: number) => checks.push({ id, label, passed, points });
 
-  // Subject: present, a sensible length, and about the topic.
-  const subjLen = subj.length >= 5 && subj.length <= 90;
-  const subjTopic = scenario.subjectKeywords.some((k) => subj.includes(norm(k)));
-  line("subject", (subjLen ? 0.5 : 0) + (subjTopic ? 0.5 : 0),
-    [...(subjLen ? [{ ar: "طول العنوان مناسب", en: "Subject length is suitable" }] : []), ...(subjTopic ? [{ ar: "العنوان يذكر الموضوع", en: "Subject names the topic" }] : [])],
-    [...(subjLen ? [] : [{ ar: "اكتب عنوانًا من 5 إلى 90 حرفًا", en: "Write a subject of 5 to 90 characters" }]), ...(subjTopic ? [] : [{ ar: "اذكر الموضوع في العنوان", en: "Name the topic in the subject" }])]);
-
-  const greeted = GREETING.test(body.trim());
-  line("greeting", greeted ? 1 : 0,
-    greeted ? [{ ar: "تبدأ الرسالة بتحية", en: "The email opens with a greeting" }] : [],
-    greeted ? [] : [{ ar: "ابدأ بتحية مهنية", en: "Open with a professional greeting" }]);
-
-  const lengthOk = words >= 30 && words <= 220;
-  const parasOk = paragraphs >= 3;
-  line("structure", (lengthOk ? 0.5 : 0) + (parasOk ? 0.5 : 0),
-    [...(lengthOk ? [{ ar: `الطول مناسب (${words} كلمة)`, en: `Length is suitable (${words} words)` }] : []), ...(parasOk ? [{ ar: "مقسّمة إلى فقرات", en: "Split into paragraphs" }] : [])],
-    [...(lengthOk ? [] : [{ ar: `اجعل الطول بين 30 و220 كلمة (الحالي ${words})`, en: `Keep it between 30 and 220 words (now ${words})` }]), ...(parasOk ? [] : [{ ar: "قسّمها إلى ثلاثة أسطر أو فقرات على الأقل: تحية، مضمون، خاتمة", en: "Use at least three lines or paragraphs: greeting, message, closing" }])]);
-
-  const found = numbersInText(body);
-  const numMet = scenario.requiredNumbers.filter((n) => found.some((f) => Math.abs(f - n.value) < 0.005));
-  const numMissing = scenario.requiredNumbers.filter((n) => !numMet.includes(n));
-  line("numbers", scenario.requiredNumbers.length ? numMet.length / scenario.requiredNumbers.length : 1, numMet.map((n) => n.label), numMissing.map((n) => n.label));
-
-  const factMet = scenario.requiredFacts.filter((f) => f.keywords.some((k) => text.includes(norm(k))));
-  const factMissing = scenario.requiredFacts.filter((f) => !factMet.includes(f));
-  line("facts", scenario.requiredFacts.length ? factMet.length / scenario.requiredFacts.length : 1, factMet.map((f) => f.label), factMissing.map((f) => f.label));
-
-  const tail = body.trim().split(/\n/).slice(-4).join("\n");
-  const closed = CLOSING.test(tail);
-  line("closing", closed ? 1 : 0,
-    closed ? [{ ar: "تنتهي بخاتمة مهذبة", en: "Ends with a polite closing" }] : [],
-    closed ? [] : [{ ar: "اختم بعبارة مهذبة وتوقيع", en: "End with a polite closing and sign-off" }]);
-
-  const total = lines.reduce((s, l) => s + l.earned, 0);
-  return { total, max: 100, lines, band: total >= 85 ? "strong" : total >= 60 ? "good" : "needs_work" };
+  add("subject", { ar: "موضوع واضح ومحدد", en: "Clear specific subject" }, subject.trim().length >= 8, 15);
+  add("greeting", { ar: "تحية مهنية", en: "Professional greeting" }, GREETINGS.some((g) => text.includes(g)), 10);
+  add("structure", { ar: "بنية فقرات (مقدمة/مضمون/خاتمة)", en: "Paragraph structure" }, paragraphs >= 2 && words >= 40, 15);
+  add("length", { ar: "طول مناسب لا مختصر مخل ولا مطول", en: "Suitable length" }, words >= 40 && words <= 350, 10);
+  add("numbers", { ar: "أرقام/تواريخ محددة", en: "Specific numbers/dates" }, !scenario.mustIncludeNumber || /\d/.test(text), 10);
+  add("closing", { ar: "خاتمة مهنية وشكر", en: "Professional closing/thanks" }, CLOSINGS.some((c) => text.includes(c)), 10);
+  const factPoints = Math.floor(30 / Math.max(1, scenario.requiredFacts.length));
+  for (const fact of scenario.requiredFacts) {
+    add(`fact:${fact.label.en}`, fact.label, fact.anyOf.some((a) => text.includes(a.toLowerCase())), factPoints);
+  }
+  const earned = checks.filter((c) => c.passed).reduce((s, c) => s + c.points, 0);
+  const possible = checks.reduce((s, c) => s + c.points, 0);
+  const score = Math.round((earned / possible) * 100);
+  const failed = checks.filter((c) => !c.passed);
+  const feedback: Bilingual[] = failed.length
+    ? failed.map((c) => ({ ar: `ينقصك: ${c.label.ar}`, en: `Missing: ${c.label.en}` }))
+    : [{ ar: "بريد مهني مكتمل العناصر — جاهز للإرسال بعد مراجعة أخيرة للأرقام.", en: "Complete professional email — ready to send after a final numbers check." }];
+  return { score, checks, feedback };
 }

@@ -109,7 +109,6 @@ function PathDetailPage() {
         <div className="mt-12 card-elevated p-8 text-center">
           <Link
             to="/auth"
-            search={{ mode: "signup" }}
             className="inline-block bg-gold text-navy-deep px-8 py-3 rounded-md font-semibold hover:bg-gold/90 transition-colors"
           >
             {L.enroll}

@@ -7250,12 +7250,17 @@ export type Database = {
           academy_slug: string
           created_at: string
           created_by: string | null
+          duration_sec: number | null
           id: string
           language: string
           provider: string | null
+          rights: string | null
           sort_order: number
+          source: string | null
           standard_code: string
+          status: string
           title: string
+          transcript: string | null
           updated_at: string
           url: string
         }
@@ -7264,12 +7269,17 @@ export type Database = {
           academy_slug: string
           created_at?: string
           created_by?: string | null
+          duration_sec?: number | null
           id?: string
           language?: string
           provider?: string | null
+          rights?: string | null
           sort_order?: number
+          source?: string | null
           standard_code: string
+          status?: string
           title: string
+          transcript?: string | null
           updated_at?: string
           url: string
         }
@@ -7277,12 +7287,17 @@ export type Database = {
           academy_slug?: string
           created_at?: string
           created_by?: string | null
+          duration_sec?: number | null
           id?: string
           language?: string
           provider?: string | null
+          rights?: string | null
           sort_order?: number
+          source?: string | null
           standard_code?: string
+          status?: string
           title?: string
+          transcript?: string | null
           updated_at?: string
           url?: string
         }

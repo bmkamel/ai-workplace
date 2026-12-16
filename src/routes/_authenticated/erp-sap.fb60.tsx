@@ -3,12 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { postVendorInvoice } from "@/lib/erp-sap.functions";
-import { seedChartOfAccounts } from "@/lib/erp.functions";
-import { buildVendorInvoiceJournal, computeVendorInvoice, fromCents, missingAccountMessage, MissingControlAccountError, ERP_CONTROL } from "@/lib/erp-vat";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Plus, Trash2, ShieldCheck, AlertTriangle, Save } from "lucide-react";
 import { validateEntry, summarize } from "@/lib/standards-validator";
+import { vendorInvoiceJournal } from "@/lib/erp-vat";
 import { SapObjectHeader, SapPanel, SapField, sapInput, sapSelect, SapBtn, SapStatusStrip } from "@/components/sap/SapUi";
 
 export const Route = createFileRoute("/_authenticated/erp-sap/fb60")({
@@ -31,75 +30,48 @@ function Fb60Page() {
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<Array<{ id: string; doc_number: string; gross_amount: number; invoice_date: string }>>([]);
   const post = useServerFn(postVendorInvoice);
-  const seed = useServerFn(seedChartOfAccounts);
-  const [controlIds, setControlIds] = useState<{ ap?: string; inputVat?: string }>({});
-  const [formError, setFormError] = useState<string | null>(null);
-
-  async function loadAccounts() {
-    const [{ data: a }, { data: c }] = await Promise.all([
-      supabase.from("erp_accounts").select("id,code,name_en,name_ar,type").in("type", ["expense", "asset"]).order("code"),
-      supabase.from("erp_accounts").select("id,code").in("code", [ERP_CONTROL.AP, ERP_CONTROL.INPUT_VAT]),
-    ]);
-    setAccounts((a ?? []) as Account[]);
-    const ids: { ap?: string; inputVat?: string } = {};
-    for (const r of c ?? []) { if (r.code === ERP_CONTROL.AP) ids.ap = r.id; if (r.code === ERP_CONTROL.INPUT_VAT) ids.inputVat = r.id; }
-    setControlIds(ids);
-  }
 
   useEffect(() => { (async () => {
-    const [{ data: v }, { data: r }] = await Promise.all([
+    const [{ data: v }, { data: a }, { data: r }] = await Promise.all([
       supabase.from("erp_vendors").select("id,code,name").order("name"),
+      supabase.from("erp_accounts").select("id,code,name_en,name_ar,type").in("type", ["expense", "asset"]).order("code"),
       supabase.from("erp_vendor_invoices").select("id,doc_number,gross_amount,invoice_date").order("created_at", { ascending: false }).limit(10),
     ]);
-    setVendors((v ?? []) as Vendor[]); setRecent((r ?? []) as typeof recent);
-    await loadAccounts();
+    setVendors((v ?? []) as Vendor[]); setAccounts((a ?? []) as Account[]); setRecent((r ?? []) as typeof recent);
   })(); }, []);
 
-  // One shared rule set (src/lib/erp-vat.ts) drives this preview and the server posting.
-  const preview = useMemo(() => {
+  const totals = useMemo(() => {
     const acctMap = new Map(accounts.map((a) => [a.id, a]));
-    const input = lines
-      .filter((l) => l.gl_account_id && (parseFloat(l.amount) || 0) > 0)
-      .map((l) => ({ accountId: l.gl_account_id, accountCode: acctMap.get(l.gl_account_id)?.code, amount: parseFloat(l.amount) || 0, taxRate: parseFloat(l.tax_rate) || 0, description: l.description || null }));
-    const t = computeVendorInvoice(input);
-    const totals = { net: fromCents(t.netCents), tax: fromCents(t.taxCents), gross: fromCents(t.grossCents), manualVat: t.manualVat };
-    type JL = { account_code?: string; account_type?: "asset" | "liability" | "equity" | "revenue" | "expense"; debit?: number; credit?: number; description?: string };
-    let missing: MissingControlAccountError | null = null;
-    let jLines: JL[] = [];
-    if (t.netCents > 0) {
-      try {
-        const controls: { "2010"?: string; "1150"?: string } = {};
-        if (controlIds.ap) controls["2010"] = controlIds.ap;
-        if (controlIds.inputVat) controls["1150"] = controlIds.inputVat;
-        const draft = buildVendorInvoiceJournal(input, controls);
-        jLines = draft.lines.map((d) => {
-          const a = acctMap.get(d.account_id);
-          const jl: JL = { debit: d.debit, credit: d.credit };
-          const code = a?.code ?? d.account_code; if (code) jl.account_code = code;
-          jl.account_type = d.account_code === ERP_CONTROL.AP ? "liability" : ((a?.type as JL["account_type"]) ?? "asset");
-          if (d.line_description) jl.description = d.line_description;
-          return jl;
-        });
-      } catch (e) {
-        if (e instanceof MissingControlAccountError) missing = e;
-      }
-    }
-    const findings = jLines.length ? validateEntry({ lines: jLines, reference, framework: "IFRS" }) : [];
-    return { totals, missing, findings, summary: summarize(findings), ready: jLines.length > 0 };
-  }, [lines, accounts, controlIds, reference]);
-  const totals = preview.totals;
-  const validation = preview;
-  const missingMsg = preview.missing ? missingAccountMessage(preview.missing.accountCode) : null;
+    const { net, tax, gross } = vendorInvoiceJournal(lines.map((l) => ({
+      account_code: acctMap.get(l.gl_account_id)?.code,
+      amount: parseFloat(l.amount) || 0,
+      tax_rate: parseFloat(l.tax_rate) || 0,
+    })));
+    return { net, tax, gross };
+  }, [lines, accounts]);
 
-  async function addMissingAccounts() {
-    setBusy(true);
-    try { await seed(); await loadAccounts(); setFormError(null); }
-    catch (e) { setFormError((e as Error).message); } finally { setBusy(false); }
-  }
+  const validation = useMemo(() => {
+    const acctMap = new Map(accounts.map((a) => [a.id, a]));
+    type JL = { account_code?: string; account_type?: "asset" | "liability" | "equity" | "revenue" | "expense"; debit?: number; credit?: number; description?: string };
+    // Preview journal includes the auto Input VAT debit, so rent 1000 + 5%
+    // balances: Dr expense 1000 + Dr Input VAT 50 = Cr vendor 1050.
+    const preview = vendorInvoiceJournal(lines.filter((l) => l.gl_account_id).map((l) => ({
+      account_code: acctMap.get(l.gl_account_id)?.code,
+      amount: parseFloat(l.amount) || 0,
+      tax_rate: parseFloat(l.tax_rate) || 0,
+    })));
+    const jLines: JL[] = preview.journal.map((l) => ({
+      account_code: l.account_code,
+      account_type: l.account_code === "2010" ? "liability" : "asset",
+      debit: l.debit, credit: l.credit,
+    }));
+    const findings = validateEntry({ lines: jLines, reference, framework: "IFRS" });
+    return { findings, summary: summarize(findings) };
+  }, [lines, accounts, totals.gross, reference]);
 
   async function submit() {
     if (!vendor_id) return toast.error(ar ? "اختر مورداً" : "Select vendor");
-    setBusy(true); setFormError(null);
+    setBusy(true);
     try {
       const r = await post({ data: {
         vendor_id, invoice_date, posting_date, reference,
@@ -112,7 +84,7 @@ function Fb60Page() {
       setLines([{ gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }]); setRef("");
       const { data: rr } = await supabase.from("erp_vendor_invoices").select("id,doc_number,gross_amount,invoice_date").order("created_at", { ascending: false }).limit(10);
       setRecent((rr ?? []) as typeof recent);
-    } catch (e) { const m = (e as Error).message; setFormError(m); toast.error(m); } finally { setBusy(false); }
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
 
   if (vendors.length === 0 || accounts.length === 0) return (
@@ -133,12 +105,12 @@ function Fb60Page() {
       <SapObjectHeader
         tcode="FB60"
         title={ar ? "إدخال فاتورة مورد" : "Enter Vendor Invoice"}
-        subtitle={ar ? "ينشئ تلقائياً: مدين مصروف/أصل، مدين ض. المدخلات (1150)، دائن الدائنون (2010)" : "Auto-posts: Dr Expense/Asset, Dr Input VAT (1150), Cr Accounts Payable (2010)"}
+        subtitle={ar ? "ينشئ تلقائياً: مدين مصروف/أصل، مدين ض. المدخلات، دائن الدائنون" : "Auto-posts: Dr Expense/Asset, Dr Input VAT, Cr Accounts Payable"}
         backTo="/erp-sap"
         ar={ar}
         actions={
-          <SapBtn variant="emphasized" aria-label={ar ? "ترحيل المستند" : "Post document"} disabled={busy || !preview.ready || !validation.summary.ok} onClick={submit}>
-            <Save className="h-4 w-4" aria-hidden="true" /><span>{busy ? (ar ? "جارٍ الترحيل…" : "Posting…") : (ar ? "ترحيل المستند" : "Post")}</span>
+          <SapBtn variant="emphasized" aria-label={ar ? "ترحيل المستند" : "Post document"} disabled={busy || totals.gross <= 0 || !validation.summary.ok} onClick={submit}>
+            <Save className="h-4 w-4" />{busy ? "…" : (ar ? "ترحيل المستند" : "Post")}
           </SapBtn>
         }
       />
@@ -172,7 +144,7 @@ function Fb60Page() {
                 <th className="px-2 py-2 text-end font-semibold">{ar ? "المبلغ" : "Amount"}</th>
                 <th className="px-2 py-2 text-end font-semibold">{ar ? "ض %" : "Tax %"}</th>
                 <th className="px-2 py-2 text-start font-semibold">{ar ? "مركز تكلفة" : "Cost Ctr"}</th>
-                <th className="w-16"><span className="sr-only">{ar ? "إجراءات" : "Actions"}</span></th>
+                <th className="w-8"></th>
               </tr></thead>
               <tbody>
                 {lines.map((l, i) => (
@@ -183,7 +155,7 @@ function Fb60Page() {
                     <td className="px-2 py-1"><input type="number" step="0.01" className={`${sapInput} text-end w-28`} value={l.amount} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} /></td>
                     <td className="px-2 py-1"><input type="number" step="0.1" className={`${sapInput} text-end w-16`} value={l.tax_rate} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, tax_rate: e.target.value } : x))} /></td>
                     <td className="px-2 py-1"><input className={`${sapInput} w-24`} value={l.cost_center} onChange={(e) => setLines((ls) => ls.map((x, j) => j === i ? { ...x, cost_center: e.target.value } : x))} /></td>
-                    <td className="px-2"><button type="button" aria-label={ar ? `حذف البند ${i + 1}` : `Delete line ${i + 1}`} title={ar ? "حذف البند" : "Delete line"} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="inline-flex items-center gap-1 text-[12px] text-[#6a6d70] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" aria-hidden="true" /><span>{ar ? "حذف" : "Delete"}</span></button></td>
+                    <td className="px-2"><button aria-label={ar ? "حذف البند" : "Delete line"} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="text-[#89919a] hover:text-[#bb0000]"><Trash2 className="h-4 w-4" /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -196,23 +168,10 @@ function Fb60Page() {
           </div>
           <div className="pt-3 border-t border-[#e5e5e5]">
             <SapBtn aria-label={ar ? "إضافة بند" : "Add line"} onClick={() => setLines((ls) => [...ls, { gl_account_id: "", description: "", amount: "0", tax_rate: "0", cost_center: "" }])}>
-              <Plus className="h-4 w-4" aria-hidden="true" /><span>{ar ? "إضافة بند" : "Add Line"}</span>
+              <Plus className="h-4 w-4" />{ar ? "إضافة بند" : "Add Line"}
             </SapBtn>
-            <p className="mt-2 text-[12px] text-[#6a6d70]">
-              {totals.manualVat
-                ? (ar ? "أدخلتَ بند ضريبة مدخلات (1150) يدوياً، فيُستخدم بدلاً من الضريبة المحسوبة تلقائياً ولا تُحتسب الضريبة مرتين." : "You entered a manual Input VAT (1150) line, so it replaces the automatic tax. Tax is never counted twice.")
-                : (ar ? "الضريبة تُحسب تلقائياً من نسبة كل بند وتُرحَّل إلى حساب ضريبة المدخلات 1150." : "Tax is calculated from each line's rate and posted to Input VAT account 1150.")}
-            </p>
           </div>
         </SapPanel>
-
-        {missingMsg && (
-          <SapStatusStrip tone="error">
-            <div role="alert">{ar ? missingMsg.ar : missingMsg.en}</div>
-            <SapBtn className="mt-2" disabled={busy} onClick={addMissingAccounts}>{ar ? "إضافة الحسابات الناقصة" : "Add missing accounts"}</SapBtn>
-          </SapStatusStrip>
-        )}
-        {formError && <SapStatusStrip tone="error"><div role="alert">{formError}</div></SapStatusStrip>}
 
         {validation.findings.length > 0 && (
           <SapStatusStrip tone={validation.summary.ok ? "success" : "error"}>

@@ -5,21 +5,20 @@ import { PageHeader, Section, BulletList } from "@/components/site/Section";
 import { useAuth } from "@/hooks/use-auth";
 import { getCachedVacancies, type CachedVacancy } from "@/lib/vacancies-cache";
 import { ExternalJobsFeed } from "@/components/jobs/ExternalJobsFeed";
-import { Briefcase, Building2, Users, ArrowLeft, ArrowRight } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Briefcase, Building2, Users, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
     meta: [
-      { title: "Accounting Jobs — Virtual Vacancies for Practice | BMK" },
+      { title: "Accounting Jobs — Virtual Training Vacancies & External Search | BMK" },
       {
         name: "description",
-        content: "Practise applying for accounting jobs in simulated companies — سوق وظائف المحاسبة الافتراضية للتدريب.",
+        content: "Practice vacancies in simulated companies plus external job-search links. Employer matching is being built; no employment guarantee. — شواغر افتراضية تدريبية وروابط بحث خارجية.",
       },
       { property: "og:title", content: "Accounting Jobs Marketplace | BMK" },
       {
         property: "og:description",
-        content: "Get hired based on proven practical accounting experience, not just a CV.",
+        content: "Build documented virtual experience; real-employer matching is a future goal, with no guarantee of employment.",
       },
       { property: "og:url", content: "/jobs" },
     ],
@@ -78,7 +77,7 @@ function JobsPage() {
             <div className="flex justify-center">
               <Link
                 to={user ? "/vacancies" : "/auth"}
-                search={user ? undefined : { mode: "signup", redirect: "/vacancies" }}
+                search={user ? undefined : { redirect: "/vacancies" }}
                 className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
               >
                 <Briefcase className="h-4 w-4" />
@@ -91,28 +90,28 @@ function JobsPage() {
           <div className="mb-4 flex items-center gap-2 text-cream/70 text-sm">
             <Users className="h-4 w-4 text-gold" />
             <span>
-              {isAr ? "الشواغر الافتراضية المتاحة" : "Open virtual vacancies"}
-              {!loading && vacancies.length > 0 ? ` (${vacancies.length})` : ""}
+              {vacancies.length > 0
+                ? (isAr ? `الشواغر المتاحة الآن (${vacancies.length})` : `Open vacancies right now (${vacancies.length})`)
+                : (isAr ? "شواغر الشركات الافتراضية (تدريبية)" : "Virtual-company vacancies (training)")}
             </span>
           </div>
 
           {loading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label={isAr ? "جارٍ التحميل" : "Loading"}>
-              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36 rounded-xl" />)}
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-gold" />
             </div>
           ) : vacancies.length === 0 ? (
-            <div className="card-elevated p-6 text-center">
-              <p className="text-cream/80 text-sm">
+            <div className="text-center py-8">
+              <p className="text-cream/70 text-sm max-w-xl mx-auto">
                 {isAr
-                  ? "لا توجد شواغر معروضة هنا الآن. يمكنك التدرّب على وظيفة افتراضية داخل شركة محاكاة."
-                  : "No vacancies are listed here right now. You can still practise in a virtual job inside a simulated company."}
+                  ? "لا توجد شواغر افتراضية مفتوحة حالياً. ابدأ وظيفتك الافتراضية الآن وابنِ خبرتك وشهادتك الرقمية. ربط الشركات الحقيقية هدف مستقبلي يجري بناؤه، ولا يوجد ضمان توظيف؛ روابط البحث في الوظائف الخارجية بالأسفل."
+                  : "No virtual vacancies are open right now. Start your virtual job now and build experience and your digital certificate. Real-employer matching is a future goal being built, with no guarantee of employment; external job-search links are below."}
               </p>
               <Link
-                to={user ? "/virtual-jobs" : "/auth"}
-                search={user ? undefined : { mode: "signup", redirect: "/virtual-jobs" }}
-                className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+                to="/virtual-offers"
+                className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
               >
-                {isAr ? "استكشف الوظائف الافتراضية" : "Explore virtual jobs"} <Arrow className="h-4 w-4" />
+                {isAr ? "ابدأ الوظيفة الافتراضية" : "Start the virtual job"}
               </Link>
             </div>
           ) : (

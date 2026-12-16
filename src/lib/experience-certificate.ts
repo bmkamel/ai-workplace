@@ -1,102 +1,95 @@
 /**
- * Experience certificate with competency transcript. A pure builder: it only
- * arranges what the learner has actually done on the platform and never
- * invents evidence.
+ * Experience certificate / competency transcript builder (pure).
+ * Honest wording: documented simulated experience with tested competencies,
+ * verifiable on the platform — not external accreditation, no job guarantee.
  */
-import type { Bi } from "@/data/country-packs";
-import { certificateHolderName } from "@/lib/certificate-name";
+import type { PracticeEvidenceSummary } from "@/lib/practice-evidence";
+import { practiceCompetencyRows } from "@/lib/practice-evidence";
 
-export type CompetencyInput = { name_en?: string | null; name_ar?: string | null; category?: string | null; level: number; evidence?: number | null };
-export type ExperienceInput = {
-  fullName: string | null | undefined;
-  competencies: CompetencyInput[];
-  evidence: {
-    tasks?: number | null; journalEntries?: number | null; invoices?: number | null;
-    meetings?: number | null; hours?: number | string | null; promotions?: number | null;
-  };
-  certificates: { reference_no: string; title_en?: string | null; title_ar?: string | null }[];
+export type TranscriptSummary = {
+  completed_tasks: number; journal_entries: number; invoices: number;
+  emails: number; meetings: number; reviews: number; certificates: number;
+  work_hours: string | number;
+};
+export type CompetencyRow = {
+  current_level: number;
+  accuracy_score?: number | null;
+  evidence_count?: number | null;
+  last_updated?: string | null;
+  competencies: { name_en?: string; name_ar?: string; category?: string } | null;
+};
+export type CertificateRow = {
+  id: string; title_en: string; title_ar?: string; reference_no: string;
+  issued_at?: string | null;
 };
 
-export type RankedCompetency = { rank: number; name: Bi; category: string | null; level: number; levelLabel: Bi; evidence: number };
-export type EvidenceLine = { key: string; label: Bi; value: number };
-export type VerificationLink = { reference: string; title: Bi; path: string };
-export type ExperienceCertificate = {
-  holder: string;
-  competencies: RankedCompetency[];
-  evidence: EvidenceLine[];
-  verification: VerificationLink[];
-  hasEvidence: boolean;
-  statement: Bi;
-  disclaimer: Bi;
-};
-
-const LEVELS: Bi[] = [
-  { ar: "غير مُقيَّم", en: "Not assessed" },
-  { ar: "مبتدئ", en: "Beginner" },
-  { ar: "أساسي", en: "Basic" },
-  { ar: "متوسط", en: "Intermediate" },
-  { ar: "متقدم", en: "Advanced" },
-  { ar: "خبير", en: "Expert" },
-];
-export function competencyLevelLabel(level: number): Bi {
-  const i = Math.max(0, Math.min(5, Math.round(Number.isFinite(level) ? level : 0)));
-  return LEVELS[i] ?? { ar: "غير مُقيَّم", en: "Not assessed" };
+export function competencyBand(level: number): "foundation" | "practising" | "advanced" {
+  if (level >= 4) return "advanced";
+  if (level >= 2) return "practising";
+  return "foundation";
 }
 
-const EVIDENCE_LABELS: [keyof ExperienceInput["evidence"], Bi][] = [
-  ["tasks", { ar: "مهام عمل منجزة", en: "Work tasks completed" }],
-  ["journalEntries", { ar: "قيود يومية مسجّلة", en: "Journal entries recorded" }],
-  ["invoices", { ar: "فواتير صادرة", en: "Invoices issued" }],
-  ["meetings", { ar: "اجتماعات محاكاة", en: "Simulated meetings" }],
-  ["hours", { ar: "ساعات عمل محاكاة (تقديرية)", en: "Simulated work hours (estimated)" }],
-  ["promotions", { ar: "ترقيات داخل المحاكاة", en: "Promotions in the simulation" }],
-];
-
-export const EXPERIENCE_DISCLAIMER: Bi = {
-  ar: "خبرة محاكاة موثّقة على منصة BMK. ليست اعتمادًا مهنيًا خارجيًا ولا شهادة من جهة مانحة، ولا تضمن الحصول على وظيفة.",
-  en: "Documented simulated experience on the BMK platform. It is not external professional accreditation or a qualification from an awarding body, and it does not guarantee a job.",
-};
-
-export function buildExperienceCertificate(input: ExperienceInput): ExperienceCertificate {
-  const competencies = input.competencies
-    .filter((c) => Number(c.level) > 0 && (c.name_en || c.name_ar))
-    .map((c) => ({ c, level: Math.max(1, Math.min(5, Math.round(Number(c.level)))), evidence: Math.max(0, Number(c.evidence ?? 0) || 0) }))
-    .sort((a, b) => b.level - a.level || b.evidence - a.evidence || String(a.c.name_en ?? a.c.name_ar).localeCompare(String(b.c.name_en ?? b.c.name_ar)))
-    .map(({ c, level, evidence }, i) => ({
-      rank: i + 1,
-      name: { ar: (c.name_ar || c.name_en || "").trim(), en: (c.name_en || c.name_ar || "").trim() },
-      category: c.category ?? null,
-      level,
-      levelLabel: competencyLevelLabel(level),
-      evidence,
-    }));
-
-  const evidence: EvidenceLine[] = [];
-  for (const [key, label] of EVIDENCE_LABELS) {
-    const value = Number(input.evidence[key] ?? 0);
-    if (Number.isFinite(value) && value > 0) evidence.push({ key, label, value });
-  }
-
-  const seen = new Set<string>();
-  const verification: VerificationLink[] = [];
-  for (const c of input.certificates) {
-    const ref = (c.reference_no ?? "").trim();
-    if (!ref || seen.has(ref)) continue;
-    seen.add(ref);
-    verification.push({
-      reference: ref,
-      title: { ar: (c.title_ar || c.title_en || ref).trim(), en: (c.title_en || c.title_ar || ref).trim() },
-      path: `/verify/${encodeURIComponent(ref)}`,
-    });
-  }
-
-  const hasEvidence = competencies.length > 0 || evidence.length > 0 || verification.length > 0;
-  const holder = certificateHolderName(input.fullName);
+export function buildExperienceCertificate(input: {
+  summary: TranscriptSummary;
+  competencies: CompetencyRow[];
+  certificates: CertificateRow[];
+  progression: { level_code: string; promoted_at: string }[];
+  practiceEvidence?: PracticeEvidenceSummary | null;
+}) {
+  const tested = input.competencies
+    .filter((c) => c.current_level > 0)
+    .map((c) => ({
+      name_en: c.competencies?.name_en ?? "—",
+      name_ar: c.competencies?.name_ar ?? c.competencies?.name_en ?? "—",
+      category: c.competencies?.category ?? "",
+      level: Math.min(5, Math.max(0, c.current_level)),
+      band: competencyBand(c.current_level),
+      accuracyScore: c.accuracy_score ?? null,
+      evidenceCount: c.evidence_count ?? null,
+      lastUpdated: c.last_updated ?? null,
+    }))
+    .sort((a, b) => b.level - a.level);
+  const workHours = Number(input.summary.work_hours) || 0;
   return {
-    holder, competencies, evidence, verification, hasEvidence,
-    statement: hasEvidence
-      ? { ar: `يوثّق هذا السجل ما أنجزه ${holder} داخل محاكاة BMK: ${competencies.length} من الكفاءات المختبَرة و${evidence.length} من بنود أدلة العمل.`, en: `This record documents what ${holder} completed inside the BMK simulation: ${competencies.length} tested competenc${competencies.length === 1 ? "y" : "ies"} and ${evidence.length} line(s) of work evidence.` }
-      : { ar: "لا توجد أدلة مسجّلة بعد. أنجز مهمة عمل أو تقييمًا ليبدأ سجلك.", en: "No evidence is recorded yet. Complete a work task or an assessment to start your record." },
-    disclaimer: EXPERIENCE_DISCLAIMER,
+    headline: {
+      ar: "شهادة خبرة افتراضية موثقة — BMK Career Simulation",
+      en: "Documented Virtual Experience Certificate — BMK Career Simulation",
+    },
+    honesty: {
+      ar: "خبرة محاكاة موثقة داخل منصة BMK بكفاءات مختبرة، قابلة للتحقق برقم الشهادة. ليست اعتماداً خارجياً ولا تضمن توظيفاً.",
+      en: "Documented simulation experience inside BMK with tested competencies, verifiable by certificate reference. Not external accreditation and no employment guarantee.",
+    },
+    evidence: {
+      completedTasks: input.summary.completed_tasks,
+      journalEntries: input.summary.journal_entries,
+      invoices: input.summary.invoices,
+      emails: input.summary.emails,
+      meetings: input.summary.meetings,
+      reviews: input.summary.reviews,
+      workHours,
+      promotions: input.progression.length,
+      practiceAttempts: input.practiceEvidence?.totalAttempts ?? 0,
+      practiceItemsPassed: input.practiceEvidence?.itemsPassed ?? 0,
+      practiceItemsAttempted: input.practiceEvidence?.itemsAttempted ?? 0,
+      currentLevel: input.progression.at(-1)?.level_code ?? "graduate",
+    },
+    testedCompetencies: tested,
+    practiceCompetencies: input.practiceEvidence
+      ? practiceCompetencyRows(input.practiceEvidence)
+      : [],
+    practiceEvidence: input.practiceEvidence
+      ? {
+          byKind: input.practiceEvidence.byKind,
+          items: input.practiceEvidence.items,
+        }
+      : { byKind: [], items: [] },
+    certificates: input.certificates.map((c) => ({
+      title_en: c.title_en,
+      title_ar: c.title_ar ?? c.title_en,
+      reference_no: c.reference_no,
+      issued_at: c.issued_at ?? null,
+      verifyPath: `/verify/${c.reference_no}`,
+    })),
+    readyForEmployerReview: tested.length > 0 && input.summary.completed_tasks >= 3,
   };
 }

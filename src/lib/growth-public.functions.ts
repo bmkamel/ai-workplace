@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { certificateHolderName } from "@/lib/certificate-name";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -153,7 +152,7 @@ export const claimMonthlyDistinction = createServerFn({ method: "POST" })
       kind: "distinction",
       title_en: `Monthly Challenge Distinction — #${rank} (${label})`,
       title_ar: `شهادة تميّز التحدي الشهري — المركز ${rank} (${label})`,
-      recipient_name: certificateHolderName(prof?.full_name),
+      recipient_name: prof?.full_name || prof?.email || "Recipient",
       metadata: { _dedupe: dedupe, rank, points: top[rank - 1][1] } as never,
     });
     if (error) return { issued: false };

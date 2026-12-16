@@ -1,12 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Send, Check, Loader2 } from "lucide-react";
+import { Send, Check, Loader2, Mail, Phone, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
 import { submitContact } from "@/lib/contact.functions";
-import { contactReceivedMessage } from "@/lib/contact-notify";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_WHATSAPP_URL,
+} from "@/lib/contact-notify";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): { plan?: string } =>
@@ -33,14 +38,13 @@ function ContactPage() {
   const { plan } = Route.useSearch();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const send = useServerFn(submitContact);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || sent) return;
     const fd = new FormData(e.currentTarget);
-    setBusy(true); setFormError(null);
+    setBusy(true);
     try {
       await send({
         data: {
@@ -55,11 +59,9 @@ function ContactPage() {
         },
       });
       setSent(true);
-      toast.success(contactReceivedMessage(ar));
+      toast.success(ar ? "تم استلام رسالتك بنجاح." : "Your message was received.");
     } catch (err) {
-      const m = (err as Error).message;
-      setFormError(ar ? `تعذر حفظ رسالتك. ${m}` : `Your message could not be saved. ${m}`);
-      toast.error(m);
+      toast.error((err as Error).message);
     } finally {
       setBusy(false);
     }
@@ -69,6 +71,36 @@ function ContactPage() {
     <>
       <PageHeader title={t.contact.title} subtitle={t.contact.subtitle} />
       <Section>
+        <div className="card-elevated p-6 max-w-2xl mx-auto mb-6 space-y-3">
+          <div className="flex items-center gap-3">
+            <Mail className="h-5 w-5 text-gold shrink-0" />
+            <p className="text-sm text-cream/80">
+              {ar ? "يمكنك مراسلتنا مباشرة على " : "You can also email us directly at "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold hover:underline" dir="ltr">
+                {CONTACT_EMAIL}
+              </a>
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Phone className="h-5 w-5 text-gold shrink-0" />
+            <p className="text-sm text-cream/80">
+              {ar ? "رقم التواصل: " : "Phone: "}
+              <a href={`tel:${CONTACT_PHONE}`} className="text-gold hover:underline" dir="ltr">
+                {CONTACT_PHONE_DISPLAY}
+              </a>
+              {" · "}
+              <a
+                href={CONTACT_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-gold hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {ar ? "واتساب" : "WhatsApp"}
+              </a>
+            </p>
+          </div>
+        </div>
         <form
           onSubmit={onSubmit}
           className="card-elevated p-8 max-w-2xl mx-auto space-y-5"
@@ -141,28 +173,19 @@ function ContactPage() {
                 : "Sending…"
               : sent
                 ? ar
-                  ? "تم الاستلام"
+                  ? "تم الإرسال"
                   : "Received"
                 : t.contact.send}
           </button>
 
           {sent && (
-            <p className="text-sm text-gold" role="status">{contactReceivedMessage(ar)}</p>
+            <p className="text-sm text-gold">
+              {ar ? "شكرًا لك، تم استلام رسالتك وسيتواصل معك فريقنا قريبًا." : "Thank you — your message was received and our team will get back to you shortly."}
+            </p>
           )}
-          {formError && <p className="text-sm text-red-300" role="alert">{formError}</p>}
 
           <p className="text-xs text-cream/50 italic">{t.contact.note}</p>
         </form>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-cream/75">
-          {ar ? "أو راسلنا مباشرة على: " : "Or email us directly at: "}
-          <a href="mailto:info@careersimulation.org" dir="ltr" className="text-gold underline">info@careersimulation.org</a>
-        </p>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-cream/75">
-          {ar ? "الهاتف: " : "Phone: "}
-          <a href="tel:+971559276944" dir="ltr" className="text-gold underline">+971 55 927 6944</a>
-          <span className="mx-2" aria-hidden="true">·</span>
-          <a href="https://wa.me/971559276944" target="_blank" rel="noreferrer noopener" className="text-gold underline">{ar ? "واتساب" : "WhatsApp"}</a>
-        </p>
       </Section>
     </>
   );

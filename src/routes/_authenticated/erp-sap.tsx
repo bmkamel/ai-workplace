@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2, Sparkles } from "lucide-react";
+import { ShoppingCart, PackageCheck, Receipt, FileText, Users, Building2, Sparkles, BookOpen, ListChecks, Landmark, FileSearch } from "lucide-react";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { SapShellBar, SapTile, SapBtn } from "@/components/sap/SapUi";
 import { seedSapDemoData } from "@/lib/erp-sap.functions";
 
 export const Route = createFileRoute("/_authenticated/erp-sap")({
-  head: () => ({ meta: [{ title: "SAP S/4HANA Fiori — BMK" }] }),
+  head: () => ({ meta: [{ title: "SAP-style Training Simulator — BMK" }] }),
   component: ErpSapLayout,
 });
 
@@ -27,6 +27,7 @@ const GROUPS: Array<{ en: string; ar: string; tiles: Tile[] }> = [
     tiles: [
       { code: "ME21N", path: "/erp-sap/me21n", icon: ShoppingCart, en: "Create Purchase Order", ar: "إنشاء أمر شراء", accent: "#0a6ed1" },
       { code: "MIGO", path: "/erp-sap/migo", icon: PackageCheck, en: "Goods Receipt", ar: "استلام البضاعة", accent: "#0a6ed1" },
+      { code: "MIRO", path: "/erp-sap/miro", icon: ListChecks, en: "Invoice Verification (3-way match)", ar: "التحقق من الفاتورة (مطابقة ثلاثية)", accent: "#0a6ed1" },
     ],
   },
   {
@@ -34,6 +35,11 @@ const GROUPS: Array<{ en: string; ar: string; tiles: Tile[] }> = [
     tiles: [
       { code: "FB60", path: "/erp-sap/fb60", icon: Receipt, en: "Enter Vendor Invoice", ar: "فاتورة مورد", accent: "#e9730c" },
       { code: "FB70", path: "/erp-sap/fb70", icon: FileText, en: "Enter Customer Invoice", ar: "فاتورة عميل", accent: "#e9730c" },
+      { code: "FB50", path: "/erp-sap/fb50", icon: BookOpen, en: "Enter G/L Document", ar: "قيد دفتر عام", accent: "#e9730c" },
+      { code: "FB03", path: "/erp-sap/fb03", icon: FileSearch, en: "Display Document / Flow / FB08", ar: "عرض مستند وتدفقه وعكسه", accent: "#e9730c" },
+      { code: "FBL1N", path: "/erp-sap/fbl1n", icon: ListChecks, en: "Vendor Line Items", ar: "بنود الموردين", accent: "#e9730c" },
+      { code: "FBL5N", path: "/erp-sap/fbl5n", icon: ListChecks, en: "Customer Line Items", ar: "بنود العملاء", accent: "#e9730c" },
+      { code: "F110", path: "/erp-sap/f110", icon: Landmark, en: "Automatic Payment Program", ar: "برنامج الدفع التلقائي", accent: "#e9730c" },
     ],
   },
 ];
@@ -45,7 +51,7 @@ function ErpSapLayout() {
   const isHub = loc.pathname === "/erp-sap" || loc.pathname === "/erp-sap/";
   return (
     <div className="sap-theme min-h-screen" style={{ background: "#f7f7f7", color: "#32363a", fontFamily: '"72", Arial, sans-serif' }}>
-      <SapShellBar title={ar ? "SAP S/4HANA — بيئة التدريب" : "SAP S/4HANA — Training Client 100"} ar={ar} />
+      <SapShellBar title={ar ? "محاكي تدريبي بأسلوب SAP — شركة 1000" : "SAP-style Training Simulator — Company Code 1000"} ar={ar} />
       {isHub ? <Launchpad ar={ar} /> : <Outlet />}
     </div>
   );
@@ -68,7 +74,7 @@ function Launchpad({ ar }: { ar: boolean }) {
       <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
         <div>
           <div className="text-[11px] text-[#6a6d70] uppercase tracking-wide">{ar ? "الصفحة الرئيسية" : "Home"}</div>
-          <h1 className="text-[24px] font-light text-[#32363a] mt-1">{ar ? "لوحة تشغيل Fiori" : "Fiori Launchpad"}</h1>
+          <h1 className="text-[24px] font-light text-[#32363a] mt-1">{ar ? "معاملات المحاكي التدريبي" : "Training Simulator Transactions"}</h1>
         </div>
         <SapBtn variant="emphasized" disabled={busy} onClick={loadDemo}>
           <Sparkles className="h-4 w-4" />
@@ -97,7 +103,7 @@ function Launchpad({ ar }: { ar: boolean }) {
         ))}
       </div>
       <footer className="mt-10 pt-4 border-t border-[#e5e5e5] text-[11px] text-[#6a6d70] flex justify-between">
-        <span>SAP S/4HANA 2023 · Client 100 · {ar ? "بيئة تدريبية" : "Training"}</span>
+        <span className="max-w-3xl">BMK Career Simulation is an independent training simulator. It is not affiliated with, endorsed by, or certified by SAP SE. SAP, and the names of SAP products/services mentioned, are trademarks of SAP SE. Screens are original simulations of common accounting workflows for education. Company code 1000 &quot;BMK Trading LLC&quot; and all seed data are fictional.</span>
         <span>© BMK Academy</span>
       </footer>
     </div>

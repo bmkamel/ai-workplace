@@ -8,7 +8,6 @@ import {
   MessagesSquare,
   Building2,
 } from "lucide-react";
-import { ErpTrademarkNotice } from "@/components/site/ErpTrademarkNotice";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, SectionHeading, BulletList } from "@/components/site/Section";
 
@@ -19,12 +18,12 @@ export const Route = createFileRoute("/simulation")({
       {
         name: "description",
         content:
-          "تدريب عملي على برامج المحاسبة SAP وOracle وNetSuite وOdoo وDynamics وWorkday، مع Excel وPower BI والضريبة والتدقيق ومقابلات عمل بالذكاء الاصطناعي.",
+          "تدريب عملي على محاكيات على نمط SAP وOracle وNetSuite وOdoo وDynamics وWorkday، مع دروس Excel وPower BI والضريبة والتدقيق ومقابلات عمل بالذكاء الاصطناعي. العلامات التجارية لأصحابها وBMK غير تابعة لها.",
       },
       { property: "og:title", content: "محاكي SAP وOracle وOdoo وExcel للمحاسبين | BMK" },
       {
         property: "og:description",
-        content: "نفّذ قيودًا وفواتير وأوامر شراء على أنظمة ERP حقيقية ببيانات شركات من الشرق الأوسط.",
+        content: "نفّذ قيودًا وفواتير وأوامر شراء على محاكيات ERP تدريبية على نمط الأنظمة التي تستخدمها الشركات، ببيانات شركات افتراضية من الشرق الأوسط.",
       },
       { property: "og:url", content: "https://careersimulation.org/simulation" },
     ],
@@ -47,9 +46,6 @@ function SimulationPage() {
   return (
     <>
       <PageHeader title={t.simulation.title} subtitle={t.simulation.subtitle} />
-      <Section>
-        <ErpTrademarkNotice showDepth className="card-elevated p-5" />
-      </Section>
 
       <Section>
         <SectionHeading title={t.simulation.sectorsTitle} />

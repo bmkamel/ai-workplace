@@ -85,8 +85,8 @@ function AcademiesPage() {
                 </div>
                 <div className="text-cream text-sm leading-snug">
                   {isAr
-                    ? "دروس، محاكاة، اختبارات، ثم شهادة موثّقة — كل خطوة موثّقة بدليل إنجاز."
-                    : "Lessons, simulations, quizzes, then a verified certificate — every step backed by evidence."}
+                    ? "دروس، محاكاة، اختبارات، ثم شهادة رقمية قابلة للتحقق على المنصة (ليست اعتماداً خارجياً) — كل خطوة موثّقة بدليل إنجاز."
+                    : "Lessons, simulations, quizzes, then a digital certificate verifiable on the platform (not external accreditation) — every step backed by evidence."}
                 </div>
               </div>
             }

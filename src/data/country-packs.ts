@@ -1,133 +1,316 @@
 /**
- * Country packs (foundation). Original BMK training summaries written for the
- * simulation; they are not legal or tax advice and do not reproduce official text.
- * Every pack is dated and lists the official bodies to confirm figures with,
- * because rates, thresholds and deadlines change.
- *
- * Author: BMK content (AI-assisted draft). Reviewer: pending owner review.
+ * Country packs — structured, dated, source-labelled local rules that plug
+ * into the same simulation engine. Rollout order: Egypt, Saudi, UAE, rest of Gulf, remaining Arab, Europe, USA, Canada. Content is educational summary, not tax advice;
+ * every figure carries a source label and review date so stale content is
+ * visible instead of silently wrong.
  */
-export type Bi = { ar: string; en: string };
-export type PackFact = { key: string; label: Bi; value: Bi; note?: Bi };
-export type PackSource = { body: Bi; topic: Bi; url: string };
-export type CalendarItem = { what: Bi; when: Bi };
-export type CoaNote = { account: "1150" | "2050" | "1100"; note: Bi };
+import { KUWAIT_PACK } from "./country-packs/kuwait";
+import { QATAR_PACK } from "./country-packs/qatar";
+import { OMAN_PACK } from "./country-packs/oman";
+import { BAHRAIN_PACK } from "./country-packs/bahrain";
 
-export type CountryPack = {
-  code: "AE" | "SA";
-  name: Bi;
-  currency: { code: string; name: Bi };
-  /** Date this pack was last checked against the sources below. */
-  asOf: string;
-  author: string;
-  reviewer: string;
-  /** Standard VAT rate in percent, used by simulator hints. */
+export type Bilingual = { ar: string; en: string };
+export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
+/**
+ * Simulation injection profile: the rates/accounts ERP simulators must use
+ * for this country instead of hard-coded defaults. vatRatePercent 0 with
+ * vatInForce false (Kuwait, Qatar) means no tax line and no VAT posting.
+ */
+export type CountrySimulationProfile = {
   vatRatePercent: number;
-  facts: PackFact[];
-  calendar: CalendarItem[];
-  coaNotes: CoaNote[];
-  sources: PackSource[];
+  vatInForce: boolean;
+  inputVatAccount: string | null; // model COA 1150 when VAT is in force
+  outputVatAccount: string | null; // model COA 2050 when VAT is in force
+  corporateTaxRatePercent: number;
+  corporateTaxNote: Bilingual;
+  currencyDecimals: number;
+};
+export type CountryPack = {
+  code: string; // ISO-ish code as stored in countries.code (AE, SA, EG...)
+  aliases: string[];
+  name: Bilingual;
+  currency: { code: string; symbol: string };
+  workWeek: Bilingual;
+  reviewedAt: string; // ISO date of last content review
+  sources: { label: string; url: string }[];
+  coaNotes: Bilingual[];
+  sections: CountryPackSection[];
+  filingCalendar: { item: Bilingual; cadence: Bilingual; note: Bilingual }[];
+  simulation?: CountrySimulationProfile;
 };
 
-const DISCLAIMER: Bi = {
-  ar: "ملخص تدريبي من إعداد BMK لأغراض المحاكاة، وليس استشارة قانونية أو ضريبية. تتغير النسب والحدود والمواعيد؛ تحقق من الجهة الرسمية قبل الاعتماد على أي رقم.",
-  en: "A BMK training summary for simulation purposes, not legal or tax advice. Rates, thresholds and deadlines change; confirm with the official body before relying on any figure.",
-};
-export const COUNTRY_PACK_DISCLAIMER = DISCLAIMER;
-
-const COA_NOTES: CoaNote[] = [
-  { account: "1150", note: { ar: "ضريبة المدخلات على المشتريات القابلة للاسترداد تُسجَّل مدينة في حساب 1150.", en: "Recoverable input VAT on purchases is debited to account 1150." } },
-  { account: "2050", note: { ar: "ضريبة المخرجات على المبيعات تُسجَّل دائنة في حساب 2050؛ صافي 2050 ناقص 1150 هو المستحق للهيئة عن الفترة.", en: "Output VAT on sales is credited to account 2050; 2050 less 1150 is the amount due to the authority for the period." } },
-  { account: "1100", note: { ar: "فواتير العملاء تُسجَّل مدينة في الذمم المدينة 1100 بالمبلغ الإجمالي شاملًا الضريبة.", en: "Customer invoices are debited to receivables 1100 at the gross amount including VAT." } },
-];
+export { KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK };
+/** Rest-of-Gulf batch, in rollout order after Egypt/Saudi/UAE. */
+export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK];
 
 export const UAE_PACK: CountryPack = {
   code: "AE",
+  aliases: ["AE", "UAE", "ARE", "الإمارات", "الامارات"],
   name: { ar: "الإمارات العربية المتحدة", en: "United Arab Emirates" },
-  currency: { code: "AED", name: { ar: "درهم إماراتي", en: "UAE dirham" } },
-  asOf: "2026-12-16",
-  author: "BMK content team (AI-assisted draft)",
-  reviewer: "Pending owner review",
-  vatRatePercent: 5,
-  facts: [
-    { key: "vat_rate", label: { ar: "ضريبة القيمة المضافة", en: "VAT" }, value: { ar: "5% النسبة الأساسية", en: "5% standard rate" }, note: { ar: "توجد توريدات بنسبة صفر وأخرى معفاة.", en: "Some supplies are zero-rated and some are exempt." } },
-    { key: "vat_threshold", label: { ar: "حد التسجيل الإلزامي للضريبة", en: "Mandatory VAT registration threshold" }, value: { ar: "375,000 درهم من التوريدات والواردات الخاضعة خلال 12 شهرًا", en: "AED 375,000 of taxable supplies and imports over 12 months" }, note: { ar: "التسجيل الاختياري من 187,500 درهم.", en: "Voluntary registration from AED 187,500." } },
-    { key: "vat_filing", label: { ar: "إقرار ضريبة القيمة المضافة", en: "VAT return" }, value: { ar: "ربع سنوي غالبًا (وشهري لبعض المنشآت)، ويُقدَّم ويُسدَّد حتى اليوم 28 بعد نهاية الفترة", en: "Usually quarterly (monthly for some businesses), filed and paid by the 28th day after the period ends" } },
-    { key: "corporate_tax", label: { ar: "ضريبة الشركات", en: "Corporate tax" }, value: { ar: "0% حتى 375,000 درهم من الدخل الخاضع، و9% على ما زاد", en: "0% up to AED 375,000 of taxable income, 9% above it" }, note: { ar: "تُطبَّق قواعد خاصة للمناطق الحرة والمجموعات الكبرى متعددة الجنسيات.", en: "Special rules apply to free zones and large multinational groups." } },
-    { key: "payroll", label: { ar: "الرواتب", en: "Payroll" }, value: { ar: "تُدفع الأجور عبر نظام حماية الأجور (WPS)", en: "Wages are paid through the Wages Protection System (WPS)" }, note: { ar: "لا توجد ضريبة دخل على رواتب الأفراد.", en: "There is no personal income tax on salaries." } },
-    { key: "eos", label: { ar: "مكافأة نهاية الخدمة", en: "End-of-service gratuity" }, value: { ar: "أجر 21 يومًا أساسيًا عن كل سنة من أول خمس سنوات، و30 يومًا عن كل سنة بعدها", en: "21 days' basic wage per year for the first five years, 30 days per year after that" }, note: { ar: "بعد إتمام سنة خدمة، وبحد أقصى أجر سنتين.", en: "After one completed year of service, capped at two years' wage." } },
-  ],
-  calendar: [
-    { what: { ar: "إقرار وسداد ضريبة القيمة المضافة", en: "VAT return and payment" }, when: { ar: "حتى اليوم 28 بعد نهاية كل فترة ضريبية", en: "By the 28th day after each tax period ends" } },
-    { what: { ar: "إقرار وسداد ضريبة الشركات", en: "Corporate tax return and payment" }, when: { ar: "خلال 9 أشهر من نهاية الفترة الضريبية", en: "Within 9 months of the end of the tax period" } },
-    { what: { ar: "تحويل الأجور عبر WPS", en: "Wage transfer through WPS" }, when: { ar: "في موعد الاستحقاق المحدد بعقد العمل، شهريًا على الأقل", en: "On the due date set in the employment contract, at least monthly" } },
-    { what: { ar: "تسوية مكافأة نهاية الخدمة", en: "End-of-service settlement" }, when: { ar: "خلال 14 يومًا من انتهاء عقد العمل", en: "Within 14 days of the end of the employment contract" } },
-  ],
-  coaNotes: COA_NOTES,
+  currency: { code: "AED", symbol: "د.إ" },
+  workWeek: { ar: "الاثنين–الجمعة (قطاع خاص غالباً)، عطلة السبت والأحد", en: "Monday–Friday for most private sector; Sat–Sun weekend" },
+  reviewedAt: "2026-12-16",
   sources: [
-    { body: { ar: "الهيئة الاتحادية للضرائب", en: "Federal Tax Authority" }, topic: { ar: "التسجيل في ضريبة القيمة المضافة والحدود", en: "VAT registration and thresholds" }, url: "https://tax.gov.ae/en/taxes/Vat/Vat.Topics/registration.for.vat.aspx" },
-    { body: { ar: "الهيئة الاتحادية للضرائب", en: "Federal Tax Authority" }, topic: { ar: "ضريبة الشركات", en: "Corporate tax" }, url: "https://tax.gov.ae/en/taxes/corporate.tax.aspx" },
-    { body: { ar: "وزارة المالية", en: "Ministry of Finance" }, topic: { ar: "تشريعات الضرائب", en: "Tax legislation" }, url: "https://mof.gov.ae/en/public-finance/tax/" },
-    { body: { ar: "وزارة الموارد البشرية والتوطين", en: "Ministry of Human Resources and Emiratisation" }, topic: { ar: "نظام حماية الأجور ومكافأة نهاية الخدمة", en: "Wages Protection System and end-of-service gratuity" }, url: "https://www.mohre.gov.ae/en/home.aspx" },
+    { label: "UAE Federal Tax Authority (FTA)", url: "https://tax.gov.ae" },
+    { label: "UAE Ministry of Finance", url: "https://mof.gov.ae" },
+    { label: "UAE Labour Law (Federal Decree-Law 33/2021) — MOHRE", url: "https://www.mohre.gov.ae" },
+  ],
+  coaNotes: [
+    { ar: "لا دليل حسابات إلزامي موحد؛ الشركات تبني COA خاصاً متوافقاً مع IFRS، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "No single mandatory COA; companies build an IFRS-aligned chart. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
+    { ar: "حسابات مستقلة لضريبة القيمة المضافة وضريبة الشركات ومكافأة نهاية الخدمة لسهولة الإقرار والتدقيق.", en: "Separate accounts for VAT, corporate tax and end-of-service gratuity to ease filing and audit." },
+  ],
+  sections: [
+    {
+      id: "vat",
+      title: { ar: "ضريبة القيمة المضافة VAT", en: "Value Added Tax (VAT)" },
+      points: [
+        { ar: "النسبة القياسية 5% على معظم السلع والخدمات، مع إعفاءات ونسبة صفر لقطاعات محددة.", en: "Standard rate 5% on most goods/services, with exemptions and zero-rating for specific sectors." },
+        { ar: "التسجيل إلزامي عند تجاوز التوريدات الخاضعة 375,000 درهم خلال 12 شهراً، واختياري من 187,500 درهم.", en: "Mandatory registration above AED 375,000 taxable supplies in 12 months; voluntary from AED 187,500." },
+        { ar: "الإقرار عادة ربع سنوي (شهري لبعض المنشآت) عبر بوابة FTA، والسداد خلال 28 يوماً من نهاية الفترة.", en: "Returns usually quarterly (monthly for some) via the FTA portal, payable within 28 days of period end." },
+        { ar: "فاتورة ضريبية كاملة برقم التسجيل الضريبي TRN للمورد والعميل في معاملات B2B.", en: "Full tax invoices with supplier/customer TRN for B2B supplies." },
+      ],
+    },
+    {
+      id: "corporate-tax",
+      title: { ar: "ضريبة الشركات", en: "Corporate Tax" },
+      points: [
+        { ar: "9% على الأرباح الخاضعة التي تتجاوز 375,000 درهم، و0% حتى هذا الحد للمنشآت المؤهلة.", en: "9% on taxable profit above AED 375,000; 0% up to that threshold for qualifying businesses." },
+        { ar: "إقرار سنوي خلال 9 أشهر من نهاية السنة المالية، مع متطلبات تسجيل لدى FTA.", en: "Annual return within 9 months of financial year-end, with FTA registration requirements." },
+        { ar: "قوائم مالية وفق IFRS، وتدقيق مطلوب عند تجاوز حدود إيرادات محددة.", en: "IFRS financial statements; audit required above specified revenue thresholds." },
+      ],
+    },
+    {
+      id: "payroll",
+      title: { ar: "الرواتب ونهاية الخدمة", en: "Payroll & End of Service" },
+      points: [
+        { ar: "لا ضريبة دخل على رواتب الأفراد؛ نظام حماية الأجور WPS يلزم تحويل الرواتب عبر قنوات معتمدة.", en: "No personal income tax on salaries; Wage Protection System (WPS) requires salary payment via approved channels." },
+        { ar: "مكافأة نهاية الخدمة: 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات، و30 يوماً عما زاد، بشروط قانون العمل.", en: "End-of-service gratuity: 21 days' basic pay per year for first 5 years, 30 days thereafter, per Labour Law conditions." },
+        { ar: "إجازة سنوية 30 يوماً، وفترة تجربة حتى 6 أشهر، وساعات عمل قياسية 8 يومياً / 48 أسبوعياً.", en: "30 days annual leave, probation up to 6 months, standard 8h/day and 48h/week." },
+        { ar: "معاشات وتأمينات المواطنين عبر GPSSA؛ للوافدين أنظمة ادخار/نهاية خدمة بديلة في بعض الجهات.", en: "Citizen pensions via GPSSA; expatriates covered by gratuity and, in some entities, savings schemes." },
+      ],
+    },
+    {
+      id: "e-invoicing",
+      title: { ar: "الفوترة الإلكترونية", en: "E-Invoicing" },
+      points: [
+        { ar: "فوترة إلكترونية منظمة B2B/B2G عبر شبكة Peppol بصيغة PINT AE ومزود خدمة معتمد ASP من وزارة المالية، مع إبلاغ بيانات الضريبة إلى FTA (نموذج DCTCE).", en: "Structured B2B/B2G e-invoicing over Peppol in PINT AE format via a Ministry of Finance Accredited Service Provider (ASP), with tax data reported to the FTA (DCTCE model)." },
+        { ar: "إلزامية على مراحل: إيرادات 50 مليون درهم فأكثر من 1 يناير 2027، وباقي الأعمال من 1 يوليو 2027، والجهات الحكومية من 1 أكتوبر 2027؛ التجربة الاختيارية بدأت يوليو 2026.", en: "Phased mandate: revenue AED 50m+ from 1 Jan 2027, other businesses from 1 Jul 2027, government entities from 1 Oct 2027; voluntary pilot began Jul 2026." },
+        { ar: "PDF وحده لا يكفي عند سريان المرحلة؛ الفاتورة XML منظمة تصدر وتستلم عبر ASP، وB2C خارج النطاق حتى قرار لاحق.", en: "A PDF alone is not enough once your phase applies; the invoice is structured XML issued/received via an ASP, and B2C stays out of scope until a later decision." },
+      ],
+    },
+  ],
+  filingCalendar: [
+    { item: { ar: "إقرار VAT", en: "VAT return" }, cadence: { ar: "ربع سنوي غالباً", en: "Usually quarterly" }, note: { ar: "خلال 28 يوماً من نهاية الفترة", en: "Within 28 days of period end" } },
+    { item: { ar: "إقرار ضريبة الشركات", en: "Corporate tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 9 أشهر من نهاية السنة المالية", en: "Within 9 months of year-end" } },
+    { item: { ar: "رواتب WPS", en: "WPS payroll" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "في موعد الاستحقاق التعاقدي", en: "On contractual due date" } },
+    { item: { ar: "فوترة إلكترونية Peppol/ASP", en: "Peppol/ASP e-invoicing" }, cadence: { ar: "عند كل فاتورة B2B/B2G", en: "Per B2B/B2G invoice" }, note: { ar: "حسب مرحلة الإيرادات 2027", en: "By 2027 revenue phase" } },
+    { item: { ar: "إقفال شهري وتسويات", en: "Monthly close & reconciliations" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "ممارسة مهنية لا إلزام قانوني", en: "Professional practice, not a legal filing" } },
   ],
 };
 
-export const KSA_PACK: CountryPack = {
+
+export const SAUDI_PACK: CountryPack = {
   code: "SA",
-  name: { ar: "المملكة العربية السعودية", en: "Saudi Arabia" },
-  currency: { code: "SAR", name: { ar: "ريال سعودي", en: "Saudi riyal" } },
-  asOf: "2026-12-16",
-  author: "BMK content team (AI-assisted draft)",
-  reviewer: "Pending owner review",
-  vatRatePercent: 15,
-  facts: [
-    { key: "vat_rate", label: { ar: "ضريبة القيمة المضافة", en: "VAT" }, value: { ar: "15% النسبة الأساسية", en: "15% standard rate" }, note: { ar: "حد التسجيل الإلزامي 375,000 ريال من التوريدات الخاضعة خلال 12 شهرًا.", en: "Mandatory registration from SAR 375,000 of taxable supplies over 12 months." } },
-    { key: "vat_filing", label: { ar: "إقرار ضريبة القيمة المضافة", en: "VAT return" }, value: { ar: "شهري للمنشآت التي تتجاوز توريداتها 40 مليون ريال، وربع سنوي لغيرها؛ حتى آخر يوم من الشهر التالي للفترة", en: "Monthly above SAR 40 million of supplies, quarterly otherwise; due by the last day of the month after the period" } },
-    { key: "zakat", label: { ar: "الزكاة", en: "Zakat" }, value: { ar: "2.5% من الوعاء الزكوي لحصة السعوديين ومواطني دول الخليج", en: "2.5% of the zakat base on the Saudi and GCC share" }, note: { ar: "تُحتسب على الوعاء الزكوي لا على الربح فقط.", en: "Calculated on the zakat base, not on profit alone." } },
-    { key: "income_tax", label: { ar: "ضريبة الدخل", en: "Income tax" }, value: { ar: "20% من الربح الخاضع لحصة غير السعوديين وغير الخليجيين", en: "20% of taxable profit on the non-Saudi, non-GCC share" } },
-    { key: "gosi", label: { ar: "التأمينات الاجتماعية (GOSI)", en: "Social insurance (GOSI)" }, value: { ar: "اشتراكات شهرية يتحملها صاحب العمل والموظف السعودي، وفرع الأخطار المهنية على صاحب العمل لجميع الموظفين", en: "Monthly contributions shared by the employer and the Saudi employee; occupational hazards cover is paid by the employer for all employees" }, note: { ar: "تختلف النسب بحسب الجنسية وتاريخ الالتحاق؛ راجع جداول المؤسسة الحالية.", en: "Rates differ by nationality and joining date; use GOSI's current tables." } },
-    { key: "eos", label: { ar: "مكافأة نهاية الخدمة", en: "End-of-service award" }, value: { ar: "أجر نصف شهر عن كل سنة من أول خمس سنوات، وأجر شهر عن كل سنة بعدها", en: "Half a month's wage per year for the first five years, one month's wage per year after that" }, note: { ar: "تُخفَّض عند الاستقالة قبل إتمام عشر سنوات.", en: "Reduced when the employee resigns before ten years." } },
-    { key: "einvoicing", label: { ar: "الفوترة الإلكترونية (فاتورة)", en: "E-invoicing (FATOORA)" }, value: { ar: "إصدار الفواتير الضريبية إلكترونيًا إلزامي، والربط مع منصة الهيئة يُطبَّق على مجموعات متتالية", en: "Tax invoices must be issued electronically; integration with the authority's platform is rolled out in successive groups" } },
-  ],
-  calendar: [
-    { what: { ar: "إقرار وسداد ضريبة القيمة المضافة", en: "VAT return and payment" }, when: { ar: "حتى آخر يوم من الشهر التالي لنهاية الفترة", en: "By the last day of the month after the period ends" } },
-    { what: { ar: "إقرار الزكاة / ضريبة الدخل", en: "Zakat / income tax return" }, when: { ar: "خلال 120 يومًا من نهاية السنة المالية", en: "Within 120 days of the end of the financial year" } },
-    { what: { ar: "ضريبة الاستقطاع", en: "Withholding tax" }, when: { ar: "خلال أول عشرة أيام من الشهر التالي للدفع", en: "Within the first ten days of the month after payment" } },
-    { what: { ar: "اشتراكات التأمينات الاجتماعية", en: "GOSI contributions" }, when: { ar: "خلال أول خمسة عشر يومًا من الشهر التالي", en: "Within the first fifteen days of the following month" } },
-  ],
-  coaNotes: COA_NOTES,
+  aliases: ["SA", "SAU", "KSA", "Saudi", "السعودية", "المملكة العربية السعودية"],
+  name: { ar: "المملكة العربية السعودية", en: "Kingdom of Saudi Arabia" },
+  currency: { code: "SAR", symbol: "ر.س" },
+  workWeek: { ar: "الأحد–الخميس غالباً، عطلة الجمعة والسبت", en: "Sunday–Thursday for most employers; Fri–Sat weekend" },
+  reviewedAt: "2026-12-16",
   sources: [
-    { body: { ar: "هيئة الزكاة والضريبة والجمارك", en: "Zakat, Tax and Customs Authority (ZATCA)" }, topic: { ar: "اللائحة التنفيذية لنظام ضريبة القيمة المضافة", en: "Implementing Regulations of the VAT Law" }, url: "https://zatca.gov.sa/en/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law_EN.pdf" },
-    { body: { ar: "هيئة الزكاة والضريبة والجمارك", en: "Zakat, Tax and Customs Authority (ZATCA)" }, topic: { ar: "الزكاة وضريبة الدخل والفوترة الإلكترونية", en: "Zakat, income tax and e-invoicing" }, url: "https://zatca.gov.sa/en/Pages/default.aspx" },
-    { body: { ar: "المؤسسة العامة للتأمينات الاجتماعية", en: "General Organization for Social Insurance (GOSI)" }, topic: { ar: "نسب الاشتراكات", en: "Contribution rates" }, url: "https://www.gosi.gov.sa/en" },
-    { body: { ar: "وزارة الموارد البشرية والتنمية الاجتماعية", en: "Ministry of Human Resources and Social Development" }, topic: { ar: "نظام العمل ومكافأة نهاية الخدمة", en: "Labor Law and end-of-service award" }, url: "https://www.hrsd.gov.sa/en" },
+    { label: "Zakat, Tax and Customs Authority (ZATCA)", url: "https://zatca.gov.sa" },
+    { label: "General Organization for Social Insurance (GOSI)", url: "https://www.gosi.gov.sa" },
+    { label: "Saudi Labour Law — Ministry of Human Resources and Social Development", url: "https://www.hrsd.gov.sa" },
+    { label: "SOCPA — Saudi Organization for Chartered and Professional Accountants", url: "https://socpa.org.sa" },
+  ],
+  coaNotes: [
+    { ar: "قوائم مالية وفق IFRS المعتمدة من SOCPA مع تعديلات محلية؛ دليل حسابات الشركة متوافق معها، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "Financial statements under IFRS as endorsed by SOCPA with local amendments; company COA aligned to it. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
+    { ar: "حسابات مستقلة لضريبة القيمة المضافة والزكاة وضريبة الدخل والتأمينات الاجتماعية ومكافأة نهاية الخدمة.", en: "Separate accounts for VAT, zakat, income tax, GOSI contributions and end-of-service benefits." },
+    { ar: "الفوترة الإلكترونية (فاتورة) إلزامية على مراحل ربط وتكامل مع ZATCA؛ الفاتورة الضريبية تحمل الرقم الضريبي للطرفين.", en: "E-invoicing (Fatoora) is mandatory in integration phases with ZATCA; tax invoices carry both parties' VAT numbers." },
+  ],
+  sections: [
+    {
+      id: "vat",
+      title: { ar: "ضريبة القيمة المضافة VAT", en: "Value Added Tax (VAT)" },
+      points: [
+        { ar: "النسبة القياسية 15% على معظم السلع والخدمات، مع إعفاءات ونسبة صفر لقطاعات محددة.", en: "Standard rate 15% on most goods/services, with exemptions and zero-rating for specific sectors." },
+        { ar: "التسجيل إلزامي عند تجاوز التوريدات الخاضعة 375,000 ريال خلال 12 شهراً، واختياري من 187,500 ريال.", en: "Mandatory registration above SAR 375,000 taxable supplies in 12 months; voluntary from SAR 187,500." },
+        { ar: "الإقرار شهري للمنشآت الكبيرة وربع سنوي لغيرها عبر بوابة ZATCA، والسداد بنهاية الشهر التالي للفترة.", en: "Monthly returns for large taxpayers, quarterly otherwise via ZATCA, payable by end of the month after the period." },
+        { ar: "فواتير إلكترونية متوافقة مع متطلبات ZATCA وحفظ السجلات 6 سنوات على الأقل.", en: "ZATCA-compliant e-invoices and records retained at least 6 years." },
+      ],
+    },
+    {
+      id: "zakat-income-tax",
+      title: { ar: "الزكاة وضريبة الدخل", en: "Zakat & Income Tax" },
+      points: [
+        { ar: "الزكاة 2.5% على الوعاء الزكوي للمنشآت السعودية والخليجية المملوكة لمواطنين، وفق لائحة ZATCA.", en: "Zakat at 2.5% on the zakat base for Saudi/GCC-owned entities under ZATCA rules." },
+        { ar: "ضريبة دخل 20% على حصة الشريك الأجنبي في الأرباح الخاضعة، مع قواعد خاصة لقطاعات محددة.", en: "Income tax at 20% on the foreign partner's share of taxable profit, with sector-specific rules." },
+        { ar: "إقرار سنوي خلال 120 يوماً من نهاية السنة المالية، وقوائم مالية مدققة ترفع عبر منصة قوائم.", en: "Annual return within 120 days of financial year-end; audited statements filed via the Qawaem platform." },
+        { ar: "ضريبة استقطاع على مدفوعات لغير مقيمين بنسب تختلف حسب نوع الدفع.", en: "Withholding tax on payments to non-residents at rates varying by payment type." },
+      ],
+    },
+    {
+      id: "payroll-gosi",
+      title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, GOSI & End of Service" },
+      points: [
+        { ar: "التأمينات GOSI على أجر الاشتراك (أساسي + سكن، بحد أقصى 45,000 ريال شهرياً): سعودي قبل 3 يوليو 2024 يدفع 9.75% وصاحب العمل 11.75%؛ الداخل الجديد من ذلك التاريخ 10.75%/12.75% من يوليو 2026 وترتفع حتى 2028؛ غير السعودي أخطار مهنية 2% على صاحب العمل فقط.", en: "GOSI on the contribution wage (basic + housing, capped at SAR 45,000/month): Saudis insured before 3 Jul 2024 pay 9.75% with employer 11.75%; new entrants from that date pay 10.75%/12.75% from Jul 2026, rising to 2028; non-Saudis are occupational-hazards only at 2% on the employer." },
+        { ar: "نظام حماية الأجور يلزم تحويل الرواتب عبر البنوك ورفع ملفات الأجور على منصة مدد.", en: "Wage Protection System requires bank salary transfers and wage-file uploads via Mudad." },
+        { ar: "مكافأة نهاية الخدمة: أجر نصف شهر عن كل سنة من أول 5 سنوات، وأجر شهر عما زاد، بشروط نظام العمل وحالات الاستقالة.", en: "End-of-service award: half a month's wage per year for the first 5 years, one month thereafter, per Labour Law and resignation rules." },
+        { ar: "عند الاستقالة تستحق المكافأة بنسب: ثلثها بعد سنتين إلى 5 سنوات، وثلثاها بعد 5 إلى 10، وكاملة بعد 10 سنوات.", en: "On resignation the award is fractional: one-third after 2–5 years, two-thirds after 5–10, full after 10 years." },
+        { ar: "إجازة سنوية 21 يوماً ترتفع إلى 30 بعد 5 سنوات، وساعات عمل 8 يومياً / 48 أسبوعياً.", en: "Annual leave 21 days rising to 30 after 5 years; 8h/day and 48h/week standard hours." },
+      ],
+    },
+    {
+      id: "e-invoicing-zatca",
+      title: { ar: "الفوترة الإلكترونية ZATCA (فاتورة)", en: "ZATCA E-Invoicing (Fatoora)" },
+      points: [
+        { ar: "مرحلة الإصدار والحفظ: فواتير إلكترونية بصيغة منظمة مع QR وختم/توقيع، وحفظ السجلات 6 سنوات على الأقل.", en: "Generation phase: structured e-invoices with QR and stamp/signature, records retained at least 6 years." },
+        { ar: "مرحلة الربط والتكامل: ربط أنظمة الفوترة بمنصة ZATCA على موجات حسب الإيرادات؛ فواتير B2B تعتمد/تختم قبل الإصدار وفواتير B2C تبلغ خلال 24 ساعة.", en: "Integration phase: invoicing systems connect to ZATCA in revenue-based waves; B2B invoices are cleared/stamped before issue and B2C invoices reported within 24 hours." },
+        { ar: "الفاتورة الضريبية تحمل الرقم الضريبي للبائع والمشتري في B2B، وأي تعديل بإشعار دائن/مدين إلكتروني مرتبط بالأصل.", en: "B2B tax invoices carry seller and buyer VAT numbers; adjustments use linked electronic credit/debit notes." },
+      ],
+    },
+  ],
+  filingCalendar: [
+    { item: { ar: "إقرار VAT", en: "VAT return" }, cadence: { ar: "شهري أو ربع سنوي حسب الحجم", en: "Monthly or quarterly by size" }, note: { ar: "بنهاية الشهر التالي للفترة", en: "By end of month after period" } },
+    { item: { ar: "إقرار الزكاة/ضريبة الدخل", en: "Zakat / income-tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 120 يوماً من نهاية السنة المالية", en: "Within 120 days of year-end" } },
+    { item: { ar: "اشتراكات GOSI", en: "GOSI contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "سداد شهري وفق جدول GOSI", en: "Monthly payment per GOSI schedule" } },
+    { item: { ar: "رواتب وحماية أجور", en: "Payroll & WPS" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "تحويل بنكي وملف مدد", en: "Bank transfer and Mudad wage file" } },
+    { item: { ar: "فوترة إلكترونية ZATCA", en: "ZATCA e-invoicing" }, cadence: { ar: "عند كل فاتورة", en: "Per invoice" }, note: { ar: "اعتماد B2B وإبلاغ B2C خلال 24 ساعة حسب الموجة", en: "B2B clearance, B2C reporting within 24h by wave" } },
   ],
 };
 
-export const COUNTRY_PACKS: readonly CountryPack[] = [UAE_PACK, KSA_PACK];
 
-export function getCountryPack(code: string | null | undefined): CountryPack | null {
-  const c = (code ?? "").trim().toUpperCase();
-  return COUNTRY_PACKS.find((p) => p.code === c) ?? null;
+export const EGYPT_PACK: CountryPack = {
+  code: "EG",
+  aliases: ["EG", "EGY", "Egypt", "مصر", "جمهورية مصر العربية"],
+  name: { ar: "جمهورية مصر العربية", en: "Arab Republic of Egypt" },
+  currency: { code: "EGP", symbol: "ج.م" },
+  workWeek: { ar: "الأحد–الخميس غالباً في القطاع الخاص والبنوك، والجمعة والسبت عطلة أسبوعية شائعة", en: "Sunday–Thursday for most private sector and banks; Fri–Sat is the common weekend" },
+  reviewedAt: "2026-12-16",
+  sources: [
+    { label: "Egyptian Tax Authority (ETA) — مصلحة الضرائب المصرية", url: "https://www.eta.gov.eg" },
+    { label: "Egypt Ministry of Finance — وزارة المالية", url: "https://www.mof.gov.eg" },
+    { label: "National Organization for Social Insurance (NOSI) — التأمينات الاجتماعية", url: "https://www.nosi.gov.eg" },
+    { label: "Egypt Ministry of Labour — وزارة العمل", url: "https://www.manpower.gov.eg" },
+  ],
+  coaNotes: [
+    { ar: "القوائم المالية وفق معايير المحاسبة المصرية (EAS) المتقاربة مع IFRS؛ لا دليل حسابات موحد إلزامي لكل الشركات، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "Financial statements under Egyptian Accounting Standards (EAS), converged with IFRS; no single mandatory COA for all companies. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
+    { ar: "حسابات مستقلة لضريبة القيمة المضافة (مدخلات/مخرجات)، وضريبة الدخل على المرتبات، والتأمينات الاجتماعية (حصة الشركة/الموظف)، والخصم والتحصيل تحت حساب الضريبة.", en: "Separate accounts for VAT (input/output), salary income tax, social insurance (employer/employee shares) and withholding tax collected at source." },
+    { ar: "كل فاتورة B2B إلكترونية عبر منظومة ETA برقم تسجيل ضريبي للطرفين وتكويد أصناف GS1/EGS؛ احتفظ برقم/UUID الفاتورة الإلكترونية مع القيد لدعم خصم المدخلات.", en: "Every B2B invoice is electronic via the ETA system with both parties' tax registration numbers and GS1/EGS item codes; keep the e-invoice UUID with the journal to support input-VAT deduction." },
+  ],
+  sections: [
+    {
+      id: "vat",
+      title: { ar: "ضريبة القيمة المضافة VAT", en: "Value Added Tax (VAT)" },
+      points: [
+        { ar: "النسبة القياسية 14% على معظم السلع والخدمات (قانون 67 لسنة 2016)، مع 5% لآلات ومعدات خطوط الإنتاج، وصفر للصادرات، وضريبة جدول على سلع وخدمات محددة.", en: "Standard rate 14% on most goods/services (Law 67/2016), 5% for production-line machinery/equipment, zero-rating for exports, plus schedule tax on specified goods/services." },
+        { ar: "التسجيل إلزامي عند بلوغ المبيعات 500,000 جنيه خلال 12 شهراً، وبلا حد أدنى للمستوردين بغرض الاتجار والمصدرين ووكلاء التوزيع.", en: "Mandatory registration once sales reach EGP 500,000 in 12 months; no threshold for importers for trade, exporters and distribution agents." },
+        { ar: "إقرار شهري (نموذج 10) إلكترونياً عبر بوابة ETA خلال الشهر التالي للفترة، والسداد مع الإقرار.", en: "Monthly return (Form 10) filed electronically via the ETA portal within the month after the period, with payment on filing." },
+        { ar: "خصم ضريبة المدخلات مشروط بفاتورة إلكترونية صحيحة من مورد مسجل مرتبطة بالنشاط الخاضع.", en: "Input-VAT deduction requires a valid e-invoice from a registered supplier linked to taxable activity." },
+      ],
+    },
+    {
+      id: "income-corporate-tax",
+      title: { ar: "ضريبة الدخل والشركات", en: "Income & Corporate Tax" },
+      points: [
+        { ar: "ضريبة شركات 22.5% على صافي الربح الخاضع كسعر عام، مع أسعار/أنظمة خاصة لقطاعات ومناطق محددة.", en: "Corporate tax at a general rate of 22.5% on net taxable profit, with special rates/regimes for specified sectors and zones." },
+        { ar: "ضريبة دخل أفراد تصاعدية من 0% حتى 27.5% (أعلى شريحة فوق 1.2 مليون جنيه سنوياً) بعد إعفاء شخصي 20,000 جنيه، والشرائح الدنيا تسقط تدريجياً للدخول المرتفعة.", en: "Personal income tax is progressive from 0% to 27.5% (top band above EGP 1.2m/year) after a EGP 20,000 personal exemption; lower bands phase out for high incomes." },
+        { ar: "صاحب العمل يخصم ضريبة المرتبات شهرياً من المنبع ويوردها، مع تسوية سنوية لكل موظف.", en: "Employers withhold salary tax monthly at source and remit it, with an annual settlement per employee." },
+        { ar: "خصم من المنبع على مدفوعات محددة (مثلاً 20% على فوائد/إتاوات/خدمات لغير مقيمين ما لم تخفضها اتفاقية)، ونظام مبسط اختياري للمنشآت حتى 20 مليون جنيه إيرادات (قانون 6 لسنة 2025).", en: "Withholding on specified payments (e.g. 20% on interest/royalties/services to non-residents unless a treaty reduces it), and an optional simplified regime for businesses up to EGP 20m turnover (Law 6/2025)." },
+      ],
+    },
+    {
+      id: "payroll-social-insurance",
+      title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, Social Insurance & End of Service" },
+      points: [
+        { ar: "التأمينات الاجتماعية (قانون 148 لسنة 2019): حصة صاحب العمل 18.75% وحصة الموظف 11% من الأجر التأميني (إجمالي 29.75%)، بحدين أدنى وأقصى للأجر التأميني يراجعان سنوياً لدى NOSI.", en: "Social insurance (Law 148/2019): employer 18.75% and employee 11% of the insurable wage (29.75% total), within minimum/maximum insurable-wage limits revised annually by NOSI." },
+        { ar: "داخل النسب: شيخوخة وعجز ووفاة، ومكافأة نهاية خدمة (1% + 1%)، وإصابة عمل، ومرض، وبطالة — لذلك لا توجد مكافأة نهاية خدمة خليجية منفصلة كقاعدة عامة.", en: "The rates bundle old-age/disability/death, an end-of-service reward scheme (1% + 1%), work injury, sickness and unemployment — so there is no separate Gulf-style gratuity as a general rule." },
+        { ar: "قانون العمل 14 لسنة 2025 (سارٍ من سبتمبر 2025): ساعات عمل 8 يومياً / 48 أسبوعياً، فترة اختبار حتى 3 أشهر مرة واحدة، وإجازة سنوية 15 يوماً في السنة الأولى ثم 21 و30 بعد 10 سنوات أو سن 50.", en: "Labour Law 14/2025 (in force from September 2025): 8h/day and 48h/week, probation up to 3 months once, annual leave 15 days in year one, then 21, and 30 after 10 years or age 50." },
+        { ar: "إنهاء العقد غير محدد المدة بإخطار كتابي 3 أشهر كقاعدة، وتعويضات نهاية الخدمة تعتمد على سبب الإنهاء (فصل تعسفي/أسباب اقتصادية/تقاعد/عقد محدد طويل) ورصيد الإجازات يصرف عند الانتهاء.", en: "Open-ended contracts generally end with 3 months' written notice; end-of-service compensation depends on the reason (unlawful dismissal, economic reasons, retirement, long fixed-term) and unused leave is paid out on exit." },
+      ],
+    },
+    {
+      id: "e-invoicing-eta",
+      title: { ar: "الفوترة الإلكترونية ETA", en: "ETA E-Invoicing & E-Receipt" },
+      points: [
+        { ar: "الفاتورة الإلكترونية إلزامية لمعاملات B2B/B2G عبر منظومة مصلحة الضرائب (ETA) على مراحل اكتملت للمكلفين المسجلين، بتوقيع/ختم إلكتروني وتكويد أصناف.", en: "E-invoicing is mandatory for B2B/B2G through the Egyptian Tax Authority (ETA) system, phased in for registered taxpayers, with electronic signature/seal and item coding." },
+        { ar: "الإيصال الإلكتروني لمبيعات المستهلك النهائي B2C يطبق على مراحل بقرارات ETA للمكلفين المدرجين؛ تحقق من إدراج رقمك التسجيلي قبل الاعتماد على تاريخ عام.", en: "E-receipts for B2C consumer sales roll out in ETA-decision phases for listed taxpayers; check whether your tax number is listed rather than relying on a general date." },
+        { ar: "منذ يوليو 2023 لا تعد إلا الفواتير الإلكترونية دليلاً معتمداً لخصم التكاليف وضريبة المدخلات للمكلفين داخل المنظومة.", en: "Since July 2023 only e-invoices count as evidence for deductible costs and input-VAT deduction for taxpayers inside the system." },
+        { ar: "تكامل ERP/POS مع ETA عبر API، ورفض/إلغاء الفاتورة له نوافذ زمنية محددة داخل المنظومة — وثّق الحالة مع القيد المحاسبي.", en: "ERP/POS integration with ETA via API; invoice rejection/cancellation has defined windows inside the system — document the status with the accounting entry." },
+      ],
+    },
+  ],
+  filingCalendar: [
+    { item: { ar: "إقرار VAT (نموذج 10)", en: "VAT return (Form 10)" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "خلال الشهر التالي للفترة مع السداد", en: "Within the month after the period, with payment" } },
+    { item: { ar: "ضريبة المرتبات", en: "Salary tax" }, cadence: { ar: "خصم وتوريد شهري + تسوية سنوية", en: "Monthly withholding/remittance + annual settlement" }, note: { ar: "من المنبع بواسطة صاحب العمل", en: "Withheld at source by the employer" } },
+    { item: { ar: "اشتراكات التأمينات الاجتماعية", en: "Social insurance contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "تستحق أول الشهر التالي ومهلة سداد دون مبلغ إضافي 15 يوماً", en: "Due on the 1st of the following month, 15-day grace without additional amount" } },
+    { item: { ar: "إقرار ضريبة دخل الشركات", en: "Corporate income-tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 4 أشهر من نهاية السنة المالية", en: "Within 4 months of financial year-end" } },
+    { item: { ar: "إقرار ضريبة دخل الأفراد", en: "Individual income-tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "حتى 31 مارس عن السنة السابقة لمن يلزمه الإقرار", en: "By 31 March for the prior year where a return is required" } },
+    { item: { ar: "فواتير/إيصالات إلكترونية ETA", en: "ETA e-invoices / e-receipts" }, cadence: { ar: "عند كل عملية بيع", en: "Per sale" }, note: { ar: "إرسال لحظي/فوري عبر المنظومة حسب النوع", en: "Submitted through the system at sale, by type" } },
+  ],
+};
+
+/**
+ * Rollout order (owner decision): Egypt, Saudi, UAE, rest of Gulf
+ * (Kuwait/Qatar/Oman/Bahrain), remaining Arab, Europe, USA, Canada.
+ * New packs slot into this order; onboarding lists countries the same way.
+ */
+export const COUNTRY_PACK_ORDER = [
+  "EG", "SA", "AE", "KW", "QA", "OM", "BH",
+] as const;
+
+export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS];
+
+/** Sort country rows by pack rollout order; unknown codes keep name order after. */
+export function sortByCountryPackOrder<T extends { code: string; name_en?: string }>(
+  rows: T[],
+): T[] {
+  const rank = (code: string) => {
+    const i = (COUNTRY_PACK_ORDER as readonly string[]).indexOf(code.toUpperCase());
+    return i === -1 ? COUNTRY_PACK_ORDER.length : i;
+  };
+  return [...rows].sort(
+    (a, b) =>
+      rank(a.code) - rank(b.code) ||
+      (a.name_en ?? a.code).localeCompare(b.name_en ?? b.code),
+  );
 }
 
-/** UAE gratuity on basic wage: 21 days/year for the first five years, 30 days/year after; capped at two years' wage. */
-export function uaeEndOfService(basicMonthlyWage: number, years: number): number {
-  if (!(basicMonthlyWage > 0) || !(years >= 1)) return 0;
-  const daily = basicMonthlyWage / 30;
-  const first = Math.min(years, 5) * 21 * daily;
-  const rest = Math.max(years - 5, 0) * 30 * daily;
-  return Math.round(Math.min(first + rest, basicMonthlyWage * 24) * 100) / 100;
+export function getCountryPack(codeOrName: string | null | undefined): CountryPack | null {
+  if (!codeOrName) return null;
+  const needle = codeOrName.trim().toLowerCase();
+  return COUNTRY_PACKS.find((p) => p.aliases.some((a) => a.toLowerCase() === needle)) ?? null;
 }
 
-/** Saudi award at end of contract: half a month/year for the first five years, a full month/year after. */
-export function ksaEndOfService(monthlyWage: number, years: number): number {
-  if (!(monthlyWage > 0) || !(years > 0)) return 0;
-  const first = Math.min(years, 5) * 0.5 * monthlyWage;
-  const rest = Math.max(years - 5, 0) * monthlyWage;
-  return Math.round((first + rest) * 100) / 100;
+export const COUNTRY_PACK_DISCLAIMER: Bilingual = {
+  ar: "محتوى تعليمي ملخص بمصادر رسمية وتاريخ مراجعة، وليس استشارة ضريبية أو قانونية. تحقق من المصدر الرسمي قبل التطبيق العملي.",
+  en: "Educational summary with official sources and a review date — not tax or legal advice. Verify with the official source before applying in practice.",
+};
+
+/** Simulation profile for a country code/name, or null when no deep pack. */
+export function getCountrySimulationProfile(
+  codeOrName: string | null | undefined,
+): CountrySimulationProfile | null {
+  return getCountryPack(codeOrName)?.simulation ?? null;
 }
 
-/** UAE corporate tax: 0% up to AED 375,000 of taxable income, 9% above. */
-export function uaeCorporateTax(taxableIncome: number): number {
-  return Math.round(Math.max(taxableIncome - 375_000, 0) * 0.09 * 100) / 100;
+/**
+ * Tax on a net invoice amount under the country's simulation profile.
+ * Countries without VAT in force (KW, QA) return zero tax and null VAT
+ * accounts, so simulators never post tax to 1150/2050 there.
+ */
+export function simulationTaxForInvoice(
+  codeOrName: string | null | undefined,
+  net: number,
+): { ratePercent: number; tax: number; gross: number; inputVatAccount: string | null; outputVatAccount: string | null } | null {
+  const profile = getCountrySimulationProfile(codeOrName);
+  if (!profile) return null;
+  const factor = 10 ** profile.currencyDecimals;
+  const tax = Math.round(net * (profile.vatRatePercent / 100) * factor) / factor;
+  return {
+    ratePercent: profile.vatRatePercent,
+    tax,
+    gross: Math.round((net + tax) * factor) / factor,
+    inputVatAccount: profile.inputVatAccount,
+    outputVatAccount: profile.outputVatAccount,
+  };
 }

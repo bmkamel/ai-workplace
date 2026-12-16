@@ -368,7 +368,7 @@ Rules: short replies (3-5 sentences). Never lecture. End with a coaching questio
       { role: "system", content: sys },
       { role: "user", content: data.message },
     ];
-    const r = await aiChat({ provider: "lovable", messages, temperature: 0.8, operation: "fl_mentor", userId: context.userId, metadata: { mentor: data.mentor, companyId: data.companyId } });
+    const r = await aiChat({ messages, temperature: 0.8, operation: "fl_mentor", userId: context.userId, metadata: { mentor: data.mentor, companyId: data.companyId } });
     return { reply: r.content };
   });
 

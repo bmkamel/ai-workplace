@@ -13,15 +13,14 @@ import { toast } from "sonner";
 import { getActiveWorkspace } from "@/lib/active-workspace";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
-import { SimulationPulse } from "@/components/SimulationPulse";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
+import { ManagerDailyBrief } from "@/components/ManagerDailyBrief";
+import { PressurePanel } from "@/components/PressurePanel";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { useServerFn } from "@tanstack/react-start";
 import { autoIssueEligibleCertificates } from "@/lib/certificates.functions";
 import { useIsRealAdmin } from "@/hooks/use-page-visibility";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CAREER_TOOL_MODULES, moduleMatches } from "@/lib/module-search";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -138,7 +137,7 @@ function Dashboard() {
         <div className="min-w-0">
           <p className="text-sm text-gold">{t.welcome}</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-cream mt-1 break-all">
-            {profile === null ? <Skeleton className="h-8 w-56" /> : (profile?.full_name || profile?.email || (ar ? "متدرب BMK" : "BMK Learner"))}
+            {profile?.full_name || profile?.email || "—"}
           </h1>
           <p className="text-cream/70 mt-1 text-sm">{t.overview}</p>
         </div>
@@ -154,7 +153,9 @@ function Dashboard() {
       </div>
 
       <LearnerNextStep />
-      <SimulationPulse ar={ar} />
+
+      <ManagerDailyBrief hasWorkspace={!!activeWorkspaceId} />
+      <PressurePanel />
 
       {/* Beginners: one clear first step, before anything else */}
       {onboardingDone === false && (
@@ -193,6 +194,34 @@ function Dashboard() {
             <InstallAppButton />
           </>
         )}
+      </div>
+
+      {/* Virtual-employment journey: where you are and what is next. */}
+      <div className="mb-6 rounded-2xl border border-border/50 bg-card/30 p-4">
+        <p className="text-xs uppercase tracking-widest text-gold mb-3">
+          {ar ? "رحلة التوظيف الافتراضي" : "Virtual-employment journey"}
+        </p>
+        <ol className="grid gap-2 sm:grid-cols-5 text-xs text-cream/80">
+          {(ar
+            ? ["الدولة والوظيفة والمستوى", "مقابلة وعقد", "مكتب ومهام", "تقييم وشهادة خبرة", "وظيفة حقيقية"]
+            : ["Country, job & level", "Interview & contract", "Office & tasks", "Assessment & experience certificate", "Real job"]
+          ).map((s, i) => {
+            const current = onboardingDone === false ? 0 : activeWorkspaceId ? 2 : 1;
+            return (
+              <li key={s} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${i === current ? "border-gold/60 bg-gold/10 text-cream" : "border-border/40"}`}>
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-navy-deep text-[11px] font-bold">{i + 1}</span>
+                {s}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-3 text-xs text-cream/60">
+          {onboardingDone === false
+            ? (ar ? "خطوتك التالية: أكمل الإعداد لاختيار دولتك ووظيفتك ومستواك — أو استكشف كل الأدوات بالأسفل بحرية." : "Next step: finish setup to choose your country, job and level — or explore all tools below freely.")
+            : activeWorkspaceId
+              ? (ar ? "خطوتك التالية: أكمل مهام مكتبك الافتراضي اليوم." : "Next step: continue today's virtual-office tasks.")
+              : (ar ? "خطوتك التالية: قدّم على عرض وظيفة افتراضية ووقّع عقدك." : "Next step: apply for a virtual job offer and sign your contract.")}
+        </p>
       </div>
 
       <div className="mb-8">
@@ -245,7 +274,7 @@ function Dashboard() {
         <span className="text-gold text-sm">{ar ? "ابدأ" : "Start"}</span>
       </Link>
 
-      {/* Tools are always available, including before onboarding is finished. */}
+      {/* Tools are never hidden: onboarding guides, it does not gate. */}
       <ModulesHub ar={ar} isAdmin={isAdmin} />
     </div>
   );
@@ -258,9 +287,9 @@ type ModuleItem = {
   params?: Record<string, string>;
   ar: string;
   en: string;
+  keywords?: string;
   Icon: React.ComponentType<{ className?: string }>;
   highlight?: boolean;
-  keywords?: readonly string[];
 };
 
 type ModuleGroup = {
@@ -284,7 +313,8 @@ const GROUPS: ModuleGroup[] = [
       { to: "/career-progression", ar: "مساري المهني", en: "My Career", Icon: TrendingUp },
       { to: "/achievements", ar: "إنجازاتي", en: "Achievements", Icon: Award },
       { to: "/certificates", ar: "شهاداتي", en: "Certificates", Icon: BadgeCheck },
-      ...CAREER_TOOL_MODULES.map((m) => ({ ...m, Icon: m.to === "/cv-builder" ? FileText : m.en.includes("email") ? Mail : m.to === "/office-skills" ? GraduationCap : Target })),
+      { to: "/transcript", ar: "شهادة الخبرة وسجل الكفاءات", en: "Experience Certificate", Icon: FileText, highlight: true, keywords: "transcript certificate سجل كفاءات شهادة" },
+      { to: "/cv-builder", ar: "صانع السيرة الذاتية CV", en: "CV Builder", Icon: FileText, highlight: true, keywords: "cv resume سيرة ذاتية" },
     ],
   },
   {
@@ -335,7 +365,7 @@ const GROUPS: ModuleGroup[] = [
       { to: "/academy/$slug", params: { slug: "ifrs" }, ar: "أكاديمية IFRS", en: "IFRS Academy", Icon: BookOpen },
       { to: "/academy/$slug", params: { slug: "ipsas" }, ar: "أكاديمية IPSAS", en: "IPSAS Academy", Icon: BookOpen },
       { to: "/knowledge", ar: "قاعدة المعرفة", en: "Knowledge Base", Icon: Library, highlight: true },
-      { to: "/office-skills", ar: "مهارات Office", en: "Office Skills", Icon: GraduationCap },
+      { to: "/office-skills", ar: "مهارات Office وExcel والبريد المهني", en: "Office Skills, Excel & Email", Icon: GraduationCap, keywords: "excel email microsoft word powerpoint بريد إكسل" },
       { to: "/document-registry", ar: "أرشيف المستندات", en: "Doc Registry", Icon: Archive },
     ],
   },
@@ -394,7 +424,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
   const toggleFav = (k: string) => setFavs((f) => f.includes(k) ? f.filter((x) => x !== k) : [...f, k]);
 
   const q = query.trim().toLowerCase();
-  const matches = (it: ModuleItem) => moduleMatches(it, q);
+  const matches = (it: ModuleItem) => !q || it.ar.toLowerCase().includes(q) || it.en.toLowerCase().includes(q) || (it.keywords ?? "").toLowerCase().includes(q);
 
   const favItems = groups.flatMap((g) => g.items).filter((it) => favs.includes(keyOf(it)));
 
@@ -424,7 +454,6 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label={ar ? "ابحث عن وحدة" : "Search modules"}
             placeholder={ar ? "ابحث عن وحدة…" : "Search modules…"}
             className="w-full rounded-lg border border-border/50 bg-background/60 ps-9 pe-3 py-2 text-sm text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none"
           />
@@ -465,7 +494,7 @@ function ModulesHub({ ar, isAdmin }: { ar: boolean; isAdmin: boolean }) {
                   const isFav = favs.includes(k);
                   const Icon = it.Icon;
                   return (
-                    <div key={`${k}|${it.en}`} className="group relative">
+                    <div key={k} className="group relative">
                       <Link
                         to={it.to}
                         params={it.params as never}

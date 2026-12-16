@@ -1,3 +1,9 @@
+# Transfer of GitHub PRs #32–#38 (2026-12-16) — no publish
+- [x] Project source aligned to GitHub main (9d42a130): PRs #32, #33, #34, #35, #37, #38 plus the original Phase A/B code they build on; local re-implementations of PRs #25–#31 replaced by the merged originals
+- [x] standard_videos metadata migration applied (additive)
+- [x] 310/310 unit tests, typecheck clean; public and signed-in pages opened without errors
+- [ ] Sync gap: local-only fixes not yet on GitHub (StandardVideos typing, transcript cast, batch2 test vs Gulf packs, quest links, ERP button labels, catalog read policies migration 0015/0016); GitHub-only docs not copied here (COPYRIGHT.md, docs/legal drafts, docs/analytics-events.md)
+
 # Port of GitHub PRs #25–#30 (2026-12-16) — no publish
 - [x] Batch A (PR #25/#26/#29/#30): ERP VAT/AR/GR-IR correctness, honest content and claims, signup UX, contact, certificates/journey/navigation
 - [x] Batch B1: experience certificate with competency transcript (/transcript + dashboard link)

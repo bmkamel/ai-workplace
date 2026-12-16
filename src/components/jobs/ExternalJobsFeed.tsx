@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { searchExternalJobs, type ExternalJob } from "@/lib/external-jobs.functions";
 import { useLang } from "@/i18n/LanguageProvider";
-import { Globe, MapPin, ExternalLink, Search } from "lucide-react";
+import { Globe, Loader2, MapPin, ExternalLink, Search } from "lucide-react";
 
 const COUNTRIES = [
   { code: "ae", ar: "الإمارات", en: "UAE" },
@@ -51,26 +51,17 @@ export function ExternalJobsFeed() {
   if (signInRequired) {
     return (
       <div className="card-elevated p-6 text-sm text-cream/70">
-        {ar ? "سجّل الدخول لعرض نتائج البحث في الوظائف الخارجية." : "Sign in to see external job search results."}
+        {ar ? "سجّل الدخول لعرض الوظائف الحقيقية." : "Sign in to see live job listings."}
       </div>
     );
   }
 
   if (!configured) {
-    // Live search is unavailable: say so plainly, with no internal or technical detail.
     return (
-      <div className="card-elevated p-6 text-center" data-testid="live-jobs-unavailable">
-        <p className="text-sm text-cream/80">
-          {ar
-            ? "البحث في الوظائف الخارجية غير متاح حاليًا. يمكنك الآن التدرّب على وظيفة افتراضية داخل شركة محاكاة."
-            : "Live job search is not available right now. You can practise in a virtual job inside a simulated company instead."}
-        </p>
-        <Link
-          to="/virtual-jobs"
-          className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
-        >
-          {ar ? "استكشف الوظائف الافتراضية" : "Explore virtual jobs"}
-        </Link>
+      <div className="card-elevated p-6 text-sm text-cream/70">
+        {ar
+          ? "لا توجد وظائف حقيقية معروضة حالياً. جرّب الوظائف الافتراضية لبناء خبرتك، وسنعلن هنا عند توفر وظائف حقيقية."
+          : "No live vacancies are listed right now. Try the virtual jobs to build experience — live openings will appear here when available."}
       </div>
     );
   }
@@ -80,7 +71,7 @@ export function ExternalJobsFeed() {
       <div className="flex items-center gap-2 text-cream/80 text-sm">
         <Globe className="h-4 w-4 text-gold" />
         <span className="font-semibold">
-          {ar ? "بحث في وظائف خارجية (روابط لمواقع التوظيف)" : "External job search (links to job sites)"}
+          {ar ? "وظائف حقيقية (LinkedIn · Indeed · Google Jobs)" : "Live jobs (LinkedIn · Indeed · Google Jobs)"}
         </span>
       </div>
 
@@ -118,8 +109,8 @@ export function ExternalJobsFeed() {
       </form>
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label={ar ? "جارٍ التحميل" : "Loading"}>
-          {[0, 1, 2].map((i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-cream/10" />)}
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-6 w-6 animate-spin text-gold" />
         </div>
       ) : error ? (
         <p className="text-center text-sm text-cream/60 py-6">

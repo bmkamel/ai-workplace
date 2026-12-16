@@ -113,6 +113,13 @@
       "when": 1796973240633,
       "tag": "0015_tighten_catalog_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797444275340,
+      "tag": "0016_standard_videos_metadata",
+      "breakpoints": true
     }
   ]
 }

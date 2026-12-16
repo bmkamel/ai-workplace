@@ -257,7 +257,7 @@ function IndustryCoAPage() {
             )}
             {templates.map((t) => (
               <div key={t.id} className="space-y-2">
-                <TemplateCard tpl={t} accounts={accounts} showDiagnostics />
+                <TemplateCard tpl={t} accounts={accounts} />
                 <button
                   onClick={() => deleteTemplate(t.id)}
                   className="text-xs text-red-300 hover:text-red-200"
