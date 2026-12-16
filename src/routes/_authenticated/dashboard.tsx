@@ -15,6 +15,7 @@ import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
 import { ManagerDailyBrief } from "@/components/ManagerDailyBrief";
+import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { PressurePanel } from "@/components/PressurePanel";
 import { GrowthCard } from "@/components/GrowthCard";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -155,6 +156,7 @@ function Dashboard() {
       <LearnerNextStep />
 
       <ManagerDailyBrief hasWorkspace={!!activeWorkspaceId} />
+      <MeetingsPanel />
       <PressurePanel />
 
       {/* Beginners: one clear first step, before anything else */}
