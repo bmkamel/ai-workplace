@@ -79,6 +79,12 @@ export const UAE_PACK: CountryPack = {
     { ar: "لا دليل حسابات إلزامي موحد؛ الشركات تبني COA خاصاً متوافقاً مع IFRS، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "No single mandatory COA; companies build an IFRS-aligned chart. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
     { ar: "حسابات مستقلة لضريبة القيمة المضافة وضريبة الشركات ومكافأة نهاية الخدمة لسهولة الإقرار والتدقيق.", en: "Separate accounts for VAT, corporate tax and end-of-service gratuity to ease filing and audit." },
   ],
+  simulation: {
+    vatRatePercent: 5, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 9,
+    corporateTaxNote: { ar: "9% فوق 375,000 درهم أرباح خاضعة", en: "9% above AED 375,000 taxable profit" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",
@@ -147,6 +153,12 @@ export const SAUDI_PACK: CountryPack = {
     { ar: "حسابات مستقلة لضريبة القيمة المضافة والزكاة وضريبة الدخل والتأمينات الاجتماعية ومكافأة نهاية الخدمة.", en: "Separate accounts for VAT, zakat, income tax, GOSI contributions and end-of-service benefits." },
     { ar: "الفوترة الإلكترونية (فاتورة) إلزامية على مراحل ربط وتكامل مع ZATCA؛ الفاتورة الضريبية تحمل الرقم الضريبي للطرفين.", en: "E-invoicing (Fatoora) is mandatory in integration phases with ZATCA; tax invoices carry both parties' VAT numbers." },
   ],
+  simulation: {
+    vatRatePercent: 15, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 20,
+    corporateTaxNote: { ar: "ضريبة دخل 20% على حصة الأجنبي؛ زكاة 2.5% للسعودي/الخليجي", en: "20% income tax on foreign share; 2.5% zakat for Saudi/GCC" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",
@@ -217,6 +229,12 @@ export const EGYPT_PACK: CountryPack = {
     { ar: "حسابات مستقلة لضريبة القيمة المضافة (مدخلات/مخرجات)، وضريبة الدخل على المرتبات، والتأمينات الاجتماعية (حصة الشركة/الموظف)، والخصم والتحصيل تحت حساب الضريبة.", en: "Separate accounts for VAT (input/output), salary income tax, social insurance (employer/employee shares) and withholding tax collected at source." },
     { ar: "كل فاتورة B2B إلكترونية عبر منظومة ETA برقم تسجيل ضريبي للطرفين وتكويد أصناف GS1/EGS؛ احتفظ برقم/UUID الفاتورة الإلكترونية مع القيد لدعم خصم المدخلات.", en: "Every B2B invoice is electronic via the ETA system with both parties' tax registration numbers and GS1/EGS item codes; keep the e-invoice UUID with the journal to support input-VAT deduction." },
   ],
+  simulation: {
+    vatRatePercent: 14, vatInForce: true, inputVatAccount: "1150", outputVatAccount: "2050",
+    corporateTaxRatePercent: 22.5,
+    corporateTaxNote: { ar: "22.5% سعر عام لضريبة الشركات", en: "22.5% general corporate tax rate" },
+    currencyDecimals: 2,
+  },
   sections: [
     {
       id: "vat",

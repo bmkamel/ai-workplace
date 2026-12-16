@@ -1,6 +1,10 @@
 // BMK Mini-Challenges Catalog
 // Short, in-journey drills: IFRS MCQs, quick journal entries, interview snippets.
 // MCQ + journal entries are graded locally. Interview snippets are graded by AI.
+// Country-pack simulation tasks (src/data/country-tasks.ts) are appended as
+// MCQs so each country's unique payroll/VAT/EOS/filing rules are playable,
+// XP-bearing and persisted — packs feed tasks, not reference pages only.
+import { COUNTRY_TASK_MCQS } from "./country-tasks";
 
 export type ChallengeTopic =
   | "IFRS"
@@ -257,6 +261,9 @@ export const MINI_CHALLENGES: MiniChallenge[] = [
     ],
     xp: 50,
   },
+  // Country-specific simulation tasks for all 18 packs (generated from
+  // each pack's simulation profile + local parameters).
+  ...COUNTRY_TASK_MCQS,
 ];
 
 export function getChallenge(key: string): MiniChallenge | undefined {
