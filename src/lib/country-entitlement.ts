@@ -97,3 +97,23 @@ export function countryAccessLabel(
   if (a.reason === "primary") return { ar: "دولتك الأساسية ضمن الاشتراك", en: "Your primary country, included" };
   return { ar: "مضافة إلى اشتراكك", en: "Added to your subscription" };
 }
+
+/** Entitlement of a learner whose only pack is their onboarding country (no add-on purchases exist yet). */
+export function entitlementFromPrimary(primaryCountryCode: string | null | undefined): CountryEntitlement {
+  return { primaryCountryCode: getCountryPack(primaryCountryCode)?.code ?? null, addonCountryCodes: [] };
+}
+
+/**
+ * Tax profile a simulator may inject for a country: the pack's simulation
+ * profile when the learner is entitled to the pack, otherwise locked.
+ * One gate for country pages, onboarding and simulation tax injection.
+ */
+export function entitledSimulationProfile(
+  entitlement: CountryEntitlement,
+  codeOrName: string | null | undefined,
+  paidEnabled: boolean = PAID_SUBSCRIPTIONS_ENABLED,
+): { locked: false; profile: NonNullable<CountryPack["simulation"]> | null } | { locked: true; profile: null } {
+  const access = countryAccess(entitlement, codeOrName, paidEnabled);
+  if (!access.allowed) return { locked: true, profile: null };
+  return { locked: false, profile: getCountryPack(codeOrName)?.simulation ?? null };
+}
