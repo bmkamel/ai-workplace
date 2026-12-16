@@ -1,3 +1,4 @@
+import { getCountrySimulationProfile } from "../data/country-packs";
 // Vendor-invoice VAT math shared by the FB60 UI validation and the server
 // posting, so what the learner sees balanced is what gets posted.
 // A manual Input VAT line (account 1150) overrides the auto-computed tax
@@ -40,4 +41,26 @@ export function certificateRecipientName(fullName?: string | null): string {
 
 export function isEmailLike(value?: string | null): boolean {
   return !!value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+
+/**
+ * Country-pack injection point for ERP simulators: fill each line's missing
+ * tax_rate from the country's simulation profile (OM 5%, BH 10%, KW/QA 0%
+ * with no VAT in force). An explicit line tax_rate always wins; countries
+ * without a deep pack leave lines untouched.
+ */
+export function withCountryTaxRate<T extends VatLine>(lines: T[], codeOrName: string | null | undefined): T[] {
+  const profile = getCountrySimulationProfile(codeOrName);
+  if (!profile) return lines;
+  return lines.map((l) =>
+    l.account_code === INPUT_VAT_CODE || l.tax_rate !== undefined
+      ? l
+      : { ...l, tax_rate: profile.vatRatePercent },
+  );
+}
+
+/** Vendor-invoice totals with the country pack's VAT rate injected. */
+export function vendorInvoiceTotalsForCountry(lines: VatLine[], codeOrName: string | null | undefined) {
+  return vendorInvoiceTotals(withCountryTaxRate(lines, codeOrName));
 }
