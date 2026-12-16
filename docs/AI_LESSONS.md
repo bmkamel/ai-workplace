@@ -8,3 +8,6 @@
 - Honest claims: no NFT minting, accreditation, real-jobs or points claims until actually built and proven. Build missing parts; do not delete features to fake completeness.
 - Lovable is not synced to GitHub: a merge is not live. Batch Lovable transfers to save credits; verify live after publish.
 - CI status may be unreadable via connector: state that honestly, add unit tests, never claim green without evidence.
+
+- SAP P0 (#39): a partial MIRO can consume parts of several receipts. Retain the unmatched value per WE line and match only eligible receipts by posting date. A failed allocation must discard the tentative RE number, PO changes and earlier allocations together.
+- SAP P0 storage: publish the next React state only after the entire ledger snapshot saves under a lock. Reject stale writers. Use pack minor units for both VAT and variance tolerance (three decimals for KW, OM and BH).

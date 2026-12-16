@@ -170,17 +170,24 @@ import { Route as AuthenticatedErpOracleApInvoiceRouteImport } from './routes/_a
 import { Route as AuthenticatedErpQbBillRouteImport } from './routes/_authenticated/erp-qb.bill'
 import { Route as AuthenticatedErpSageInvoiceRouteImport } from './routes/_authenticated/erp-sage.invoice'
 import { Route as AuthenticatedErpSapCustomersRouteImport } from './routes/_authenticated/erp-sap.customers'
-import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
+import { Route as AuthenticatedErpSapF28RouteImport } from './routes/_authenticated/erp-sap.f-28'
+import { Route as AuthenticatedErpSapF53RouteImport } from './routes/_authenticated/erp-sap.f-53'
+import { Route as AuthenticatedErpSapF01RouteImport } from './routes/_authenticated/erp-sap.f01'
 import { Route as AuthenticatedErpSapF110RouteImport } from './routes/_authenticated/erp-sap.f110'
 import { Route as AuthenticatedErpSapFb03RouteImport } from './routes/_authenticated/erp-sap.fb03'
-import { Route as AuthenticatedErpSapFbl5nRouteImport } from './routes/_authenticated/erp-sap.fbl5n'
-import { Route as AuthenticatedErpSapFbl1nRouteImport } from './routes/_authenticated/erp-sap.fbl1n'
-import { Route as AuthenticatedErpSapMiroRouteImport } from './routes/_authenticated/erp-sap.miro'
 import { Route as AuthenticatedErpSapFb50RouteImport } from './routes/_authenticated/erp-sap.fb50'
+import { Route as AuthenticatedErpSapFb60RouteImport } from './routes/_authenticated/erp-sap.fb60'
 import { Route as AuthenticatedErpSapFb70RouteImport } from './routes/_authenticated/erp-sap.fb70'
+import { Route as AuthenticatedErpSapFbl1nRouteImport } from './routes/_authenticated/erp-sap.fbl1n'
+import { Route as AuthenticatedErpSapFbl5nRouteImport } from './routes/_authenticated/erp-sap.fbl5n'
+import { Route as AuthenticatedErpSapFs10nRouteImport } from './routes/_authenticated/erp-sap.fs10n'
 import { Route as AuthenticatedErpSapMe21nRouteImport } from './routes/_authenticated/erp-sap.me21n'
 import { Route as AuthenticatedErpSapMigoRouteImport } from './routes/_authenticated/erp-sap.migo'
+import { Route as AuthenticatedErpSapMiroRouteImport } from './routes/_authenticated/erp-sap.miro'
+import { Route as AuthenticatedErpSapVa01RouteImport } from './routes/_authenticated/erp-sap.va01'
 import { Route as AuthenticatedErpSapVendorsRouteImport } from './routes/_authenticated/erp-sap.vendors'
+import { Route as AuthenticatedErpSapVf01RouteImport } from './routes/_authenticated/erp-sap.vf01'
+import { Route as AuthenticatedErpSapVl01nRouteImport } from './routes/_authenticated/erp-sap.vl01n'
 import { Route as AuthenticatedErpWorkdayInvoiceRouteImport } from './routes/_authenticated/erp-workday.invoice'
 import { Route as AuthenticatedFutureLeadersIndexRouteImport } from './routes/_authenticated/future-leaders.index'
 import { Route as AuthenticatedFutureLeadersCompanyIdRouteImport } from './routes/_authenticated/future-leaders.$companyId'
@@ -1086,9 +1093,19 @@ const AuthenticatedErpSapCustomersRoute =
     path: '/customers',
     getParentRoute: () => AuthenticatedErpSapRoute,
   } as any)
-const AuthenticatedErpSapFb60Route = AuthenticatedErpSapFb60RouteImport.update({
-  id: '/fb60',
-  path: '/fb60',
+const AuthenticatedErpSapF28Route = AuthenticatedErpSapF28RouteImport.update({
+  id: '/f-28',
+  path: '/f-28',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapF53Route = AuthenticatedErpSapF53RouteImport.update({
+  id: '/f-53',
+  path: '/f-53',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapF01Route = AuthenticatedErpSapF01RouteImport.update({
+  id: '/f01',
+  path: '/f01',
   getParentRoute: () => AuthenticatedErpSapRoute,
 } as any)
 const AuthenticatedErpSapF110Route = AuthenticatedErpSapF110RouteImport.update({
@@ -1101,24 +1118,14 @@ const AuthenticatedErpSapFb03Route = AuthenticatedErpSapFb03RouteImport.update({
   path: '/fb03',
   getParentRoute: () => AuthenticatedErpSapRoute,
 } as any)
-const AuthenticatedErpSapFbl5nRoute = AuthenticatedErpSapFbl5nRouteImport.update({
-  id: '/fbl5n',
-  path: '/fbl5n',
-  getParentRoute: () => AuthenticatedErpSapRoute,
-} as any)
-const AuthenticatedErpSapFbl1nRoute = AuthenticatedErpSapFbl1nRouteImport.update({
-  id: '/fbl1n',
-  path: '/fbl1n',
-  getParentRoute: () => AuthenticatedErpSapRoute,
-} as any)
-const AuthenticatedErpSapMiroRoute = AuthenticatedErpSapMiroRouteImport.update({
-  id: '/miro',
-  path: '/miro',
-  getParentRoute: () => AuthenticatedErpSapRoute,
-} as any)
 const AuthenticatedErpSapFb50Route = AuthenticatedErpSapFb50RouteImport.update({
   id: '/fb50',
   path: '/fb50',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapFb60Route = AuthenticatedErpSapFb60RouteImport.update({
+  id: '/fb60',
+  path: '/fb60',
   getParentRoute: () => AuthenticatedErpSapRoute,
 } as any)
 const AuthenticatedErpSapFb70Route = AuthenticatedErpSapFb70RouteImport.update({
@@ -1126,6 +1133,24 @@ const AuthenticatedErpSapFb70Route = AuthenticatedErpSapFb70RouteImport.update({
   path: '/fb70',
   getParentRoute: () => AuthenticatedErpSapRoute,
 } as any)
+const AuthenticatedErpSapFbl1nRoute =
+  AuthenticatedErpSapFbl1nRouteImport.update({
+    id: '/fbl1n',
+    path: '/fbl1n',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpSapFbl5nRoute =
+  AuthenticatedErpSapFbl5nRouteImport.update({
+    id: '/fbl5n',
+    path: '/fbl5n',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpSapFs10nRoute =
+  AuthenticatedErpSapFs10nRouteImport.update({
+    id: '/fs10n',
+    path: '/fs10n',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
 const AuthenticatedErpSapMe21nRoute =
   AuthenticatedErpSapMe21nRouteImport.update({
     id: '/me21n',
@@ -1137,10 +1162,31 @@ const AuthenticatedErpSapMigoRoute = AuthenticatedErpSapMigoRouteImport.update({
   path: '/migo',
   getParentRoute: () => AuthenticatedErpSapRoute,
 } as any)
+const AuthenticatedErpSapMiroRoute = AuthenticatedErpSapMiroRouteImport.update({
+  id: '/miro',
+  path: '/miro',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapVa01Route = AuthenticatedErpSapVa01RouteImport.update({
+  id: '/va01',
+  path: '/va01',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
 const AuthenticatedErpSapVendorsRoute =
   AuthenticatedErpSapVendorsRouteImport.update({
     id: '/vendors',
     path: '/vendors',
+    getParentRoute: () => AuthenticatedErpSapRoute,
+  } as any)
+const AuthenticatedErpSapVf01Route = AuthenticatedErpSapVf01RouteImport.update({
+  id: '/vf01',
+  path: '/vf01',
+  getParentRoute: () => AuthenticatedErpSapRoute,
+} as any)
+const AuthenticatedErpSapVl01nRoute =
+  AuthenticatedErpSapVl01nRouteImport.update({
+    id: '/vl01n',
+    path: '/vl01n',
     getParentRoute: () => AuthenticatedErpSapRoute,
   } as any)
 const AuthenticatedErpWorkdayInvoiceRoute =
@@ -1445,17 +1491,24 @@ export interface FileRoutesByFullPath {
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
-  '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
+  '/erp-sap/f-28': typeof AuthenticatedErpSapF28Route
+  '/erp-sap/f-53': typeof AuthenticatedErpSapF53Route
+  '/erp-sap/f01': typeof AuthenticatedErpSapF01Route
   '/erp-sap/f110': typeof AuthenticatedErpSapF110Route
   '/erp-sap/fb03': typeof AuthenticatedErpSapFb03Route
-  '/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
-  '/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
-  '/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
   '/erp-sap/fb50': typeof AuthenticatedErpSapFb50Route
+  '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
+  '/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
+  '/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
+  '/erp-sap/fs10n': typeof AuthenticatedErpSapFs10nRoute
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
+  '/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
+  '/erp-sap/va01': typeof AuthenticatedErpSapVa01Route
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/erp-sap/vf01': typeof AuthenticatedErpSapVf01Route
+  '/erp-sap/vl01n': typeof AuthenticatedErpSapVl01nRoute
   '/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
@@ -1639,17 +1692,24 @@ export interface FileRoutesByTo {
   '/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
-  '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
+  '/erp-sap/f-28': typeof AuthenticatedErpSapF28Route
+  '/erp-sap/f-53': typeof AuthenticatedErpSapF53Route
+  '/erp-sap/f01': typeof AuthenticatedErpSapF01Route
   '/erp-sap/f110': typeof AuthenticatedErpSapF110Route
   '/erp-sap/fb03': typeof AuthenticatedErpSapFb03Route
-  '/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
-  '/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
-  '/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
   '/erp-sap/fb50': typeof AuthenticatedErpSapFb50Route
+  '/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
+  '/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
+  '/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
+  '/erp-sap/fs10n': typeof AuthenticatedErpSapFs10nRoute
   '/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
+  '/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
+  '/erp-sap/va01': typeof AuthenticatedErpSapVa01Route
   '/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/erp-sap/vf01': typeof AuthenticatedErpSapVf01Route
+  '/erp-sap/vl01n': typeof AuthenticatedErpSapVl01nRoute
   '/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
@@ -1838,17 +1898,24 @@ export interface FileRoutesById {
   '/_authenticated/erp-qb/bill': typeof AuthenticatedErpQbBillRoute
   '/_authenticated/erp-sage/invoice': typeof AuthenticatedErpSageInvoiceRoute
   '/_authenticated/erp-sap/customers': typeof AuthenticatedErpSapCustomersRoute
-  '/_authenticated/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
+  '/_authenticated/erp-sap/f-28': typeof AuthenticatedErpSapF28Route
+  '/_authenticated/erp-sap/f-53': typeof AuthenticatedErpSapF53Route
+  '/_authenticated/erp-sap/f01': typeof AuthenticatedErpSapF01Route
   '/_authenticated/erp-sap/f110': typeof AuthenticatedErpSapF110Route
   '/_authenticated/erp-sap/fb03': typeof AuthenticatedErpSapFb03Route
-  '/_authenticated/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
-  '/_authenticated/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
-  '/_authenticated/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
   '/_authenticated/erp-sap/fb50': typeof AuthenticatedErpSapFb50Route
+  '/_authenticated/erp-sap/fb60': typeof AuthenticatedErpSapFb60Route
   '/_authenticated/erp-sap/fb70': typeof AuthenticatedErpSapFb70Route
+  '/_authenticated/erp-sap/fbl1n': typeof AuthenticatedErpSapFbl1nRoute
+  '/_authenticated/erp-sap/fbl5n': typeof AuthenticatedErpSapFbl5nRoute
+  '/_authenticated/erp-sap/fs10n': typeof AuthenticatedErpSapFs10nRoute
   '/_authenticated/erp-sap/me21n': typeof AuthenticatedErpSapMe21nRoute
   '/_authenticated/erp-sap/migo': typeof AuthenticatedErpSapMigoRoute
+  '/_authenticated/erp-sap/miro': typeof AuthenticatedErpSapMiroRoute
+  '/_authenticated/erp-sap/va01': typeof AuthenticatedErpSapVa01Route
   '/_authenticated/erp-sap/vendors': typeof AuthenticatedErpSapVendorsRoute
+  '/_authenticated/erp-sap/vf01': typeof AuthenticatedErpSapVf01Route
+  '/_authenticated/erp-sap/vl01n': typeof AuthenticatedErpSapVl01nRoute
   '/_authenticated/erp-workday/invoice': typeof AuthenticatedErpWorkdayInvoiceRoute
   '/_authenticated/future-leaders/$companyId': typeof AuthenticatedFutureLeadersCompanyIdRoute
   '/_authenticated/future-leaders/new': typeof AuthenticatedFutureLeadersNewRoute
@@ -2037,17 +2104,24 @@ export interface FileRouteTypes {
     | '/erp-qb/bill'
     | '/erp-sage/invoice'
     | '/erp-sap/customers'
-    | '/erp-sap/fb60'
+    | '/erp-sap/f-28'
+    | '/erp-sap/f-53'
+    | '/erp-sap/f01'
     | '/erp-sap/f110'
     | '/erp-sap/fb03'
-    | '/erp-sap/fbl5n'
-    | '/erp-sap/fbl1n'
-    | '/erp-sap/miro'
     | '/erp-sap/fb50'
+    | '/erp-sap/fb60'
     | '/erp-sap/fb70'
+    | '/erp-sap/fbl1n'
+    | '/erp-sap/fbl5n'
+    | '/erp-sap/fs10n'
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
+    | '/erp-sap/miro'
+    | '/erp-sap/va01'
     | '/erp-sap/vendors'
+    | '/erp-sap/vf01'
+    | '/erp-sap/vl01n'
     | '/erp-workday/invoice'
     | '/future-leaders/$companyId'
     | '/future-leaders/new'
@@ -2231,17 +2305,24 @@ export interface FileRouteTypes {
     | '/erp-qb/bill'
     | '/erp-sage/invoice'
     | '/erp-sap/customers'
-    | '/erp-sap/fb60'
+    | '/erp-sap/f-28'
+    | '/erp-sap/f-53'
+    | '/erp-sap/f01'
     | '/erp-sap/f110'
     | '/erp-sap/fb03'
-    | '/erp-sap/fbl5n'
-    | '/erp-sap/fbl1n'
-    | '/erp-sap/miro'
     | '/erp-sap/fb50'
+    | '/erp-sap/fb60'
     | '/erp-sap/fb70'
+    | '/erp-sap/fbl1n'
+    | '/erp-sap/fbl5n'
+    | '/erp-sap/fs10n'
     | '/erp-sap/me21n'
     | '/erp-sap/migo'
+    | '/erp-sap/miro'
+    | '/erp-sap/va01'
     | '/erp-sap/vendors'
+    | '/erp-sap/vf01'
+    | '/erp-sap/vl01n'
     | '/erp-workday/invoice'
     | '/future-leaders/$companyId'
     | '/future-leaders/new'
@@ -2429,17 +2510,24 @@ export interface FileRouteTypes {
     | '/_authenticated/erp-qb/bill'
     | '/_authenticated/erp-sage/invoice'
     | '/_authenticated/erp-sap/customers'
-    | '/_authenticated/erp-sap/fb60'
+    | '/_authenticated/erp-sap/f-28'
+    | '/_authenticated/erp-sap/f-53'
+    | '/_authenticated/erp-sap/f01'
     | '/_authenticated/erp-sap/f110'
     | '/_authenticated/erp-sap/fb03'
-    | '/_authenticated/erp-sap/fbl5n'
-    | '/_authenticated/erp-sap/fbl1n'
-    | '/_authenticated/erp-sap/miro'
     | '/_authenticated/erp-sap/fb50'
+    | '/_authenticated/erp-sap/fb60'
     | '/_authenticated/erp-sap/fb70'
+    | '/_authenticated/erp-sap/fbl1n'
+    | '/_authenticated/erp-sap/fbl5n'
+    | '/_authenticated/erp-sap/fs10n'
     | '/_authenticated/erp-sap/me21n'
     | '/_authenticated/erp-sap/migo'
+    | '/_authenticated/erp-sap/miro'
+    | '/_authenticated/erp-sap/va01'
     | '/_authenticated/erp-sap/vendors'
+    | '/_authenticated/erp-sap/vf01'
+    | '/_authenticated/erp-sap/vl01n'
     | '/_authenticated/erp-workday/invoice'
     | '/_authenticated/future-leaders/$companyId'
     | '/_authenticated/future-leaders/new'
@@ -3634,11 +3722,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpSapCustomersRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
-    '/_authenticated/erp-sap/fb60': {
-      id: '/_authenticated/erp-sap/fb60'
-      path: '/fb60'
-      fullPath: '/erp-sap/fb60'
-      preLoaderRoute: typeof AuthenticatedErpSapFb60RouteImport
+    '/_authenticated/erp-sap/f-28': {
+      id: '/_authenticated/erp-sap/f-28'
+      path: '/f-28'
+      fullPath: '/erp-sap/f-28'
+      preLoaderRoute: typeof AuthenticatedErpSapF28RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/f-53': {
+      id: '/_authenticated/erp-sap/f-53'
+      path: '/f-53'
+      fullPath: '/erp-sap/f-53'
+      preLoaderRoute: typeof AuthenticatedErpSapF53RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/f01': {
+      id: '/_authenticated/erp-sap/f01'
+      path: '/f01'
+      fullPath: '/erp-sap/f01'
+      preLoaderRoute: typeof AuthenticatedErpSapF01RouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
     '/_authenticated/erp-sap/f110': {
@@ -3655,11 +3757,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpSapFb03RouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
-    '/_authenticated/erp-sap/fbl5n': {
-      id: '/_authenticated/erp-sap/fbl5n'
-      path: '/fbl5n'
-      fullPath: '/erp-sap/fbl5n'
-      preLoaderRoute: typeof AuthenticatedErpSapFbl5nRouteImport
+    '/_authenticated/erp-sap/fb50': {
+      id: '/_authenticated/erp-sap/fb50'
+      path: '/fb50'
+      fullPath: '/erp-sap/fb50'
+      preLoaderRoute: typeof AuthenticatedErpSapFb50RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/fb60': {
+      id: '/_authenticated/erp-sap/fb60'
+      path: '/fb60'
+      fullPath: '/erp-sap/fb60'
+      preLoaderRoute: typeof AuthenticatedErpSapFb60RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/fb70': {
+      id: '/_authenticated/erp-sap/fb70'
+      path: '/fb70'
+      fullPath: '/erp-sap/fb70'
+      preLoaderRoute: typeof AuthenticatedErpSapFb70RouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
     '/_authenticated/erp-sap/fbl1n': {
@@ -3669,25 +3785,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpSapFbl1nRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
-    '/_authenticated/erp-sap/miro': {
-      id: '/_authenticated/erp-sap/miro'
-      path: '/miro'
-      fullPath: '/erp-sap/miro'
-      preLoaderRoute: typeof AuthenticatedErpSapMiroRouteImport
+    '/_authenticated/erp-sap/fbl5n': {
+      id: '/_authenticated/erp-sap/fbl5n'
+      path: '/fbl5n'
+      fullPath: '/erp-sap/fbl5n'
+      preLoaderRoute: typeof AuthenticatedErpSapFbl5nRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
-    '/_authenticated/erp-sap/fb50': {
-      id: '/_authenticated/erp-sap/fb50'
-      path: '/fb50'
-      fullPath: '/erp-sap/fb50'
-      preLoaderRoute: typeof AuthenticatedErpSapFb50RouteImport
-      parentRoute: typeof AuthenticatedErpSapRoute
-    }
-    '/_authenticated/erp-sap/fb70': {
-      id: '/_authenticated/erp-sap/fb70'
-      path: '/fb70'
-      fullPath: '/erp-sap/fb70'
-      preLoaderRoute: typeof AuthenticatedErpSapFb70RouteImport
+    '/_authenticated/erp-sap/fs10n': {
+      id: '/_authenticated/erp-sap/fs10n'
+      path: '/fs10n'
+      fullPath: '/erp-sap/fs10n'
+      preLoaderRoute: typeof AuthenticatedErpSapFs10nRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
     '/_authenticated/erp-sap/me21n': {
@@ -3704,11 +3813,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErpSapMigoRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
+    '/_authenticated/erp-sap/miro': {
+      id: '/_authenticated/erp-sap/miro'
+      path: '/miro'
+      fullPath: '/erp-sap/miro'
+      preLoaderRoute: typeof AuthenticatedErpSapMiroRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/va01': {
+      id: '/_authenticated/erp-sap/va01'
+      path: '/va01'
+      fullPath: '/erp-sap/va01'
+      preLoaderRoute: typeof AuthenticatedErpSapVa01RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
     '/_authenticated/erp-sap/vendors': {
       id: '/_authenticated/erp-sap/vendors'
       path: '/vendors'
       fullPath: '/erp-sap/vendors'
       preLoaderRoute: typeof AuthenticatedErpSapVendorsRouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/vf01': {
+      id: '/_authenticated/erp-sap/vf01'
+      path: '/vf01'
+      fullPath: '/erp-sap/vf01'
+      preLoaderRoute: typeof AuthenticatedErpSapVf01RouteImport
+      parentRoute: typeof AuthenticatedErpSapRoute
+    }
+    '/_authenticated/erp-sap/vl01n': {
+      id: '/_authenticated/erp-sap/vl01n'
+      path: '/vl01n'
+      fullPath: '/erp-sap/vl01n'
+      preLoaderRoute: typeof AuthenticatedErpSapVl01nRouteImport
       parentRoute: typeof AuthenticatedErpSapRoute
     }
     '/_authenticated/erp-workday/invoice': {
@@ -3973,32 +4110,46 @@ const AuthenticatedErpSageRouteWithChildren =
 
 interface AuthenticatedErpSapRouteChildren {
   AuthenticatedErpSapCustomersRoute: typeof AuthenticatedErpSapCustomersRoute
-  AuthenticatedErpSapFb60Route: typeof AuthenticatedErpSapFb60Route
+  AuthenticatedErpSapF28Route: typeof AuthenticatedErpSapF28Route
+  AuthenticatedErpSapF53Route: typeof AuthenticatedErpSapF53Route
+  AuthenticatedErpSapF01Route: typeof AuthenticatedErpSapF01Route
   AuthenticatedErpSapF110Route: typeof AuthenticatedErpSapF110Route
   AuthenticatedErpSapFb03Route: typeof AuthenticatedErpSapFb03Route
-  AuthenticatedErpSapFbl5nRoute: typeof AuthenticatedErpSapFbl5nRoute
-  AuthenticatedErpSapFbl1nRoute: typeof AuthenticatedErpSapFbl1nRoute
-  AuthenticatedErpSapMiroRoute: typeof AuthenticatedErpSapMiroRoute
   AuthenticatedErpSapFb50Route: typeof AuthenticatedErpSapFb50Route
+  AuthenticatedErpSapFb60Route: typeof AuthenticatedErpSapFb60Route
   AuthenticatedErpSapFb70Route: typeof AuthenticatedErpSapFb70Route
+  AuthenticatedErpSapFbl1nRoute: typeof AuthenticatedErpSapFbl1nRoute
+  AuthenticatedErpSapFbl5nRoute: typeof AuthenticatedErpSapFbl5nRoute
+  AuthenticatedErpSapFs10nRoute: typeof AuthenticatedErpSapFs10nRoute
   AuthenticatedErpSapMe21nRoute: typeof AuthenticatedErpSapMe21nRoute
   AuthenticatedErpSapMigoRoute: typeof AuthenticatedErpSapMigoRoute
+  AuthenticatedErpSapMiroRoute: typeof AuthenticatedErpSapMiroRoute
+  AuthenticatedErpSapVa01Route: typeof AuthenticatedErpSapVa01Route
   AuthenticatedErpSapVendorsRoute: typeof AuthenticatedErpSapVendorsRoute
+  AuthenticatedErpSapVf01Route: typeof AuthenticatedErpSapVf01Route
+  AuthenticatedErpSapVl01nRoute: typeof AuthenticatedErpSapVl01nRoute
 }
 
 const AuthenticatedErpSapRouteChildren: AuthenticatedErpSapRouteChildren = {
   AuthenticatedErpSapCustomersRoute: AuthenticatedErpSapCustomersRoute,
-  AuthenticatedErpSapFb60Route: AuthenticatedErpSapFb60Route,
+  AuthenticatedErpSapF28Route: AuthenticatedErpSapF28Route,
+  AuthenticatedErpSapF53Route: AuthenticatedErpSapF53Route,
+  AuthenticatedErpSapF01Route: AuthenticatedErpSapF01Route,
   AuthenticatedErpSapF110Route: AuthenticatedErpSapF110Route,
   AuthenticatedErpSapFb03Route: AuthenticatedErpSapFb03Route,
-  AuthenticatedErpSapFbl5nRoute: AuthenticatedErpSapFbl5nRoute,
-  AuthenticatedErpSapFbl1nRoute: AuthenticatedErpSapFbl1nRoute,
-  AuthenticatedErpSapMiroRoute: AuthenticatedErpSapMiroRoute,
   AuthenticatedErpSapFb50Route: AuthenticatedErpSapFb50Route,
+  AuthenticatedErpSapFb60Route: AuthenticatedErpSapFb60Route,
   AuthenticatedErpSapFb70Route: AuthenticatedErpSapFb70Route,
+  AuthenticatedErpSapFbl1nRoute: AuthenticatedErpSapFbl1nRoute,
+  AuthenticatedErpSapFbl5nRoute: AuthenticatedErpSapFbl5nRoute,
+  AuthenticatedErpSapFs10nRoute: AuthenticatedErpSapFs10nRoute,
   AuthenticatedErpSapMe21nRoute: AuthenticatedErpSapMe21nRoute,
   AuthenticatedErpSapMigoRoute: AuthenticatedErpSapMigoRoute,
+  AuthenticatedErpSapMiroRoute: AuthenticatedErpSapMiroRoute,
+  AuthenticatedErpSapVa01Route: AuthenticatedErpSapVa01Route,
   AuthenticatedErpSapVendorsRoute: AuthenticatedErpSapVendorsRoute,
+  AuthenticatedErpSapVf01Route: AuthenticatedErpSapVf01Route,
+  AuthenticatedErpSapVl01nRoute: AuthenticatedErpSapVl01nRoute,
 }
 
 const AuthenticatedErpSapRouteWithChildren =

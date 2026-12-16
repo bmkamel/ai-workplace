@@ -45,6 +45,15 @@ export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BA
 
 export const UAE_PACK: CountryPack = {
   code: "AE",
+  simulation: {
+    vatRatePercent: 5,
+    vatInForce: true,
+    currencyDecimals: 2,
+    inputVatAccount: "1150",
+    outputVatAccount: "2050",
+    corporateTaxRatePercent: 9,
+    corporateTaxNote: { ar: "الربح الخاضع فوق الحد", en: "Taxable profit above the threshold" },
+  },
   aliases: ["AE", "UAE", "ARE", "الإمارات", "الامارات"],
   name: { ar: "الإمارات العربية المتحدة", en: "United Arab Emirates" },
   currency: { code: "AED", symbol: "د.إ" },
@@ -111,6 +120,15 @@ export const UAE_PACK: CountryPack = {
 
 export const SAUDI_PACK: CountryPack = {
   code: "SA",
+  simulation: {
+    vatRatePercent: 15,
+    vatInForce: true,
+    currencyDecimals: 2,
+    inputVatAccount: "1150",
+    outputVatAccount: "2050",
+    corporateTaxRatePercent: 20,
+    corporateTaxNote: { ar: "حصة الشريك الأجنبي", en: "Foreign partner share" },
+  },
   aliases: ["SA", "SAU", "KSA", "Saudi", "السعودية", "المملكة العربية السعودية"],
   name: { ar: "المملكة العربية السعودية", en: "Kingdom of Saudi Arabia" },
   currency: { code: "SAR", symbol: "ر.س" },
@@ -181,6 +199,15 @@ export const SAUDI_PACK: CountryPack = {
 
 export const EGYPT_PACK: CountryPack = {
   code: "EG",
+  simulation: {
+    vatRatePercent: 14,
+    vatInForce: true,
+    currencyDecimals: 2,
+    inputVatAccount: "1150",
+    outputVatAccount: "2050",
+    corporateTaxRatePercent: 22.5,
+    corporateTaxNote: { ar: "النسبة العامة للشركات", en: "General corporate rate" },
+  },
   aliases: ["EG", "EGY", "Egypt", "مصر", "جمهورية مصر العربية"],
   name: { ar: "جمهورية مصر العربية", en: "Arab Republic of Egypt" },
   currency: { code: "EGP", symbol: "ج.م" },
