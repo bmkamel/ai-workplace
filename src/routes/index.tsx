@@ -45,10 +45,10 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "تدرّب كمحاسب داخل شركات افتراضية: قيود يومية وفواتير على SAP وOracle وOdoo وNetSuite، تقييم بالذكاء الاصطناعي وشهادة موثّقة لخريجي مصر والسعودية والإمارات.",
+          "تدرّب كمحاسب داخل شركات افتراضية: قيود يومية وفواتير على محاكيات تدريبية على نمط SAP وOracle وOdoo وNetSuite، تقييم بالذكاء الاصطناعي وشهادة رقمية قابلة للتحقق على المنصة (ليست اعتماداً خارجياً) لخريجي مصر والسعودية والإمارات.",
       },
       { property: "og:title", content: "BMK | محاكاة مهنية للمحاسبين ببرامج SAP وOracle وOdoo" },
-      { property: "og:description", content: "عِش يوم عمل محاسبي حقيقي على برامج ERP قبل أول وظيفة، مع تقييم ذكي وشهادة قابلة للتحقق." },
+      { property: "og:description", content: "عِش يوم عمل محاسبي محاكى على محاكيات ERP تدريبية قبل أول وظيفة، مع تقييم ذكي وشهادة رقمية قابلة للتحقق على المنصة." },
       { property: "og:locale", content: "ar_AR" },
       { property: "og:locale:alternate", content: "en_US" },
       { property: "og:type", content: "website" },
@@ -65,7 +65,7 @@ const COPY = {
     heroTitle1: "عِش مسيرتك المهنية",
     heroTitle2: "قبل أول وظيفة",
     heroDesc:
-      "انضم إلى شركات افتراضية تعمل بالذكاء الاصطناعي — مهام حقيقية، أنظمة ERP فعلية، وإرشاد مهني قبل دخول سوق العمل.",
+      "انضم إلى شركات افتراضية تعمل بالذكاء الاصطناعي — مهام عمل محاكاة واقعية، محاكيات ERP تدريبية على نمط الأنظمة التي تستخدمها الشركات، وإرشاد مهني قبل دخول سوق العمل.",
     ctaStart: "ابدأ مسيرتك المهنية",
     ctaDemo: "شاهد الفيديو",
     journeyEyebrow: "رحلة مهنية تفاعلية",
@@ -84,7 +84,8 @@ const COPY = {
       "شهادة رقمية",
     ],
     softwareEyebrow: "أنظمة المؤسسات",
-    softwareTitle: "تدرّب على البرامج التي تعمل بها الشركات فعلياً",
+    softwareTitle: "تدرّب على محاكيات على نمط بيئات الأنظمة التي تستخدمها الشركات",
+    softwareNote: "SAP وOracle وNetSuite وOdoo وMicrosoft Dynamics 365 وWorkday وQuickBooks وSage علامات تجارية لأصحابها. محاكيات BMK تدريبية تعليمية على نمط بيئات هذه الأنظمة، وليست برامج هذه الشركات، وBMK غير تابعة لها وغير معتمدة منها. Power BI وERPNext دروس تعليمية فقط حالياً، وليسا محاكيين داخل المنصة.",
     dayEyebrow: "يوم افتراضي داخل الشركة",
     dayTitle: "عِش يوم عمل كامل قبل التسجيل",
     dayHint: "اضغط على أي مرحلة لاكتشاف ما ستفعله",
@@ -92,11 +93,11 @@ const COPY = {
     day: [
       { time: "08:30", title: "بداية اليوم", desc: "سجّل الحضور، راجع أهداف اليوم وأولويات مديرك المباشر داخل لوحة الموظف.", tag: "Check-in" },
       { time: "09:00", title: "البريد والاجتماعات", desc: "افتح صندوق الوارد، ردّ على العملاء، وشارك في اجتماع الفريق الصباحي بالذكاء الاصطناعي.", tag: "Inbox" },
-      { time: "10:30", title: "مهام على ERP فعلي", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
+      { time: "10:30", title: "مهام على محاكي ERP", desc: "نفّذ قيود يومية، أوامر شراء، وفواتير على محاكيات تدريبية على نمط SAP أو Oracle أو Odoo بشكل تفاعلي.", tag: "ERP" },
       { time: "12:00", title: "ورشة تدريب قصيرة", desc: "حضور ورشة IFRS أو ضريبة القيمة المضافة مع اختبار عملي فوري.", tag: "Workshop" },
-      { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل حقيقي.", tag: "Project" },
+      { time: "14:00", title: "مشروع جماعي", desc: "تعاون مع زملاء افتراضيين على إغلاق شهري أو تحليل مالي لعميل افتراضي.", tag: "Project" },
       { time: "16:00", title: "تقييم الأداء", desc: "يقيّم مديرك الافتراضي أداءك اليومي ويمنحك ملاحظات ونقاط خبرة (XP).", tag: "Review" },
-      { time: "17:00", title: "شهادة وتقدّم", desc: "بعد استيفاء المعايير احصل على شهادة رقمية موثّقة قابلة للتحقق.", tag: "Certificate" },
+      { time: "17:00", title: "شهادة وتقدّم", desc: "بعد استيفاء المعايير احصل على شهادة رقمية قابلة للتحقق على المنصة — ليست اعتماداً مهنياً خارجياً.", tag: "Certificate" },
     ],
     ctaTitle1: "مسيرتك المهنية لا تبدأ",
     ctaTitle2: "بعد التخرج.",
@@ -111,7 +112,7 @@ const COPY = {
     heroTitle1: "Live your career",
     heroTitle2: "before your first job",
     heroDesc:
-      "Join AI-powered virtual companies — real tasks, real ERP systems, and career mentorship before entering the job market.",
+      "Join AI-powered virtual companies — realistic simulated work tasks, educational ERP simulators modelled on the systems companies use, and career mentorship before entering the job market.",
     ctaStart: "Start your career",
     ctaDemo: "Watch the video",
     journeyEyebrow: "Interactive career journey",
@@ -130,7 +131,8 @@ const COPY = {
       "Digital Certificate",
     ],
     softwareEyebrow: "Enterprise systems",
-    softwareTitle: "Train on the software real companies actually use",
+    softwareTitle: "Train on simulators modelled on the system environments companies use",
+    softwareNote: "SAP, Oracle, NetSuite, Odoo, Microsoft Dynamics 365, Workday, QuickBooks and Sage are trademarks of their owners. BMK simulators are educational training simulations modelled on environments like these systems — not those companies' software — and BMK is not affiliated with or endorsed by them. Power BI and ERPNext are lessons only for now, not in-platform simulators.",
     dayEyebrow: "A virtual day inside the company",
     dayTitle: "Experience a full workday before you sign up",
     dayHint: "Click any stage to see what you'll do",
@@ -138,11 +140,11 @@ const COPY = {
     day: [
       { time: "08:30", title: "Start of day", desc: "Clock in, review daily goals and your manager's priorities on the employee dashboard.", tag: "Check-in" },
       { time: "09:00", title: "Email & standup", desc: "Open your inbox, reply to clients, and join the AI-moderated morning team meeting.", tag: "Inbox" },
-      { time: "10:30", title: "Real ERP tasks", desc: "Post journal entries, purchase orders, and invoices on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
+      { time: "10:30", title: "ERP simulator tasks", desc: "Post journal entries, purchase orders, and invoices on training simulators modelled on SAP, Oracle or Odoo — hands-on.", tag: "ERP" },
       { time: "12:00", title: "Micro workshop", desc: "Attend an IFRS or VAT workshop with an instant practical quiz.", tag: "Workshop" },
       { time: "14:00", title: "Team project", desc: "Collaborate with virtual colleagues on a month-end close or a client financial analysis.", tag: "Project" },
       { time: "16:00", title: "Performance review", desc: "Your virtual manager evaluates your day and awards feedback and XP points.", tag: "Review" },
-      { time: "17:00", title: "Certificate & progress", desc: "Meet the criteria and earn a verifiable digital certificate.", tag: "Certificate" },
+      { time: "17:00", title: "Certificate & progress", desc: "Meet the criteria and earn a digital certificate verifiable on the platform — not external professional accreditation.", tag: "Certificate" },
     ],
     ctaTitle1: "Your career doesn't start",
     ctaTitle2: "after graduation.",
@@ -155,7 +157,8 @@ const COPY = {
 };
 
 
-const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "Power BI", "QuickBooks", "Odoo", "ERPNext", "NetSuite"];
+// In-platform simulators only. Power BI / ERPNext are lessons-only (see softwareNote), not simulators.
+const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "QuickBooks", "Odoo", "NetSuite", "Workday", "Sage"];
 
 const JOURNEY_ICONS = [
   <FileCheck2 className="h-5 w-5" />,
@@ -446,6 +449,7 @@ function EnterpriseSoftware({ t }: { t: T }) {
           ))}
         </div>
       </div>
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-cream/50">{t.softwareNote}</p>
     </Section>
   );
 }

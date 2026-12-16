@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Boxes, Plus, ArrowDown, ArrowUp } from "lucide-react";
+import { planInventoryIssue } from "@/lib/inventory-valuation";
 
 export const Route = createFileRoute("/_authenticated/inventory-valuation")({
   head: () => ({ meta: [{ title: "تقييم المخزون — BMK" }] }),
@@ -57,41 +58,27 @@ function InventoryValuationPage() {
     if (!selectedItem) return;
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
-    let needed = Number(issueForm.qty);
-    const itemLayers = layers.filter((l) => l.item_id === selectedItem && l.remaining_qty > 0);
-    if (issueForm.method === "LIFO") itemLayers.reverse();
-    else if (issueForm.method === "FIFO") {/* asc by date */}
-    let cogs = 0;
-    const updates: { id: string; remaining: number }[] = [];
-    if (issueForm.method === "AVG") {
-      const totalQty = itemLayers.reduce((s, l) => s + Number(l.remaining_qty), 0);
-      const totalVal = itemLayers.reduce((s, l) => s + Number(l.remaining_qty) * Number(l.unit_cost), 0);
-      if (totalQty < needed) return toast.error(ar ? "كمية غير كافية" : "Insufficient quantity");
-      const avg = totalVal / totalQty;
-      cogs = needed * avg;
-      let toDeduct = needed;
-      for (const l of itemLayers) {
-        if (toDeduct <= 0) break;
-        const take = Math.min(toDeduct, Number(l.remaining_qty));
-        updates.push({ id: l.id, remaining: Number(l.remaining_qty) - take });
-        toDeduct -= take;
-      }
-    } else {
-      for (const l of itemLayers) {
-        if (needed <= 0) break;
-        const take = Math.min(needed, Number(l.remaining_qty));
-        cogs += take * Number(l.unit_cost);
-        updates.push({ id: l.id, remaining: Number(l.remaining_qty) - take });
-        needed -= take;
-      }
-      if (needed > 0) return toast.error(ar ? "كمية غير كافية" : "Insufficient quantity");
+    const qty = Number(issueForm.qty);
+    const itemLayers = layers
+      .filter((l) => l.item_id === selectedItem && l.remaining_qty > 0)
+      .map((l) => ({ id: l.id, remaining_qty: Number(l.remaining_qty), unit_cost: Number(l.unit_cost) }));
+    let plan;
+    try {
+      plan = planInventoryIssue(itemLayers, qty, issueForm.method);
+    } catch (err) {
+      return toast.error(
+        (err as Error).message === "Insufficient quantity"
+          ? ar ? "كمية غير كافية" : "Insufficient quantity"
+          : (err as Error).message,
+      );
     }
-    for (const u of updates) {
-      await supabase.from("inventory_layers").update({ remaining_qty: u.remaining }).eq("id", u.id);
+    const cogs = plan.cogs;
+    for (const u of plan.updates) {
+      await supabase.from("inventory_layers").update({ remaining_qty: u.remaining, unit_cost: u.unitCost }).eq("id", u.id);
     }
     await supabase.from("inventory_issues").insert({
       user_id: (await supabase.auth.getUser()).data.user!.id,
-      item_id: selectedItem, quantity: Number(issueForm.qty),
+      item_id: selectedItem, quantity: qty,
       method: issueForm.method, cogs_amount: cogs, reference: issueForm.ref || null,
     });
     toast.success(`COGS: ${cogs.toFixed(2)}`);
@@ -107,9 +94,10 @@ function InventoryValuationPage() {
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
       <div className="flex items-center gap-3 mb-6">
         <Boxes className="h-6 w-6 text-gold" />
-        <h1 className="font-display text-2xl font-bold text-cream">{ar ? "تقييم المخزون (FIFO/LIFO/متوسط)" : "Inventory Valuation (FIFO/LIFO/Avg)"}</h1>
+        <h1 className="font-display text-2xl font-bold text-cream">{ar ? "تقييم المخزون (FIFO/متوسط مرجح)" : "Inventory Valuation (FIFO/Weighted Avg)"}</h1>
       </div>
 
+      <p className="text-cream/60 text-sm mb-4">{ar ? "وفق IAS 2: يُستخدم FIFO أو المتوسط المرجح فقط — طريقة LIFO محظورة في IFRS ولا تُعرض كخيار." : "Per IAS 2: FIFO or weighted average only — LIFO is prohibited under IFRS and is not offered."}</p>
       <div className="mb-4">
         <select value={selectedItem} onChange={(e) => setSelectedItem(e.target.value)} className="rounded bg-background border border-border/60 px-3 py-2 text-sm text-cream">
           <option value="">{ar ? "اختر صنف" : "Select Item"}</option>
@@ -136,7 +124,6 @@ function InventoryValuationPage() {
           <input required type="number" step="0.01" placeholder={ar ? "الكمية" : "Qty"} value={issueForm.qty} onChange={(e) => setIssueForm({ ...issueForm, qty: e.target.value })} className="w-full rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
           <select value={issueForm.method} onChange={(e) => setIssueForm({ ...issueForm, method: e.target.value })} className="w-full rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
             <option value="FIFO">FIFO</option>
-            <option value="LIFO">LIFO</option>
             <option value="AVG">{ar ? "متوسط مرجح" : "Weighted Avg"}</option>
           </select>
           <input placeholder={ar ? "مرجع" : "Reference"} value={issueForm.ref} onChange={(e) => setIssueForm({ ...issueForm, ref: e.target.value })} className="w-full rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />

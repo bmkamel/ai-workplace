@@ -96,12 +96,19 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     const { vendorInvoiceTotals } = await import("@/lib/erp-vat");
     const { net, tax, gross } = vendorInvoiceTotals(data.lines.map((l) => ({ account_code: codeOf.get(l.gl_account_id), amount: l.amount, tax_rate: l.tax_rate })));
 
-    // Find AP and VAT accounts
-    const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "1150"]);
+    // Find AP, VAT and (for PO invoices) GR/IR clearing accounts.
+    // Invoice against a PO clears GR/IR (2015) debited at goods receipt
+    // (MIGO); a plain FB60 invoice debits the expense lines instead.
+    // Debiting expense AND leaving GR/IR credited would double-count.
+    const { grirClearingDebit, GRIR_CLEARING_CODE } = await import("@/lib/erp-grir");
+    const grirDebit = grirClearingDebit(Boolean(data.po_id), net);
+    const { data: accounts } = await supabase.from("erp_accounts").select("id,code").eq("user_id", userId).in("code", ["2010", "1150", GRIR_CLEARING_CODE]);
     const ap = accounts?.find((a) => a.code === "2010");
     const vat = accounts?.find((a) => a.code === "1150");
+    const grir = accounts?.find((a) => a.code === GRIR_CLEARING_CODE);
     if (!ap) throw new Error("Account 2010 (AP) missing — seed Chart of Accounts first");
     if (tax > 0 && !vat) throw new Error("Account 1150 (Input VAT) missing — seed Chart of Accounts first");
+    if (grirDebit > 0 && !grir) throw new Error("Account 2015 (GR/IR Clearing) missing — seed Chart of Accounts first");
 
     // Create JE
     const { data: entry, error: eJE } = await supabase.from("erp_journal_entries").insert({
@@ -110,12 +117,17 @@ export const postVendorInvoice = createServerFn({ method: "POST" })
     }).select().single();
     if (eJE || !entry) throw new Error(eJE?.message ?? "JE failed");
 
-    // Lines: Dr Expense (each line), Dr VAT, Cr AP
+    // Lines: Dr GR/IR Clearing (PO invoice) or Dr Expense lines (FB60),
+    // Dr VAT, Cr AP
     const jeLines: Array<{ entry_id: string; account_id: string; debit: number; credit: number; line_description: string | null; position: number }> = [];
     let pos = 0;
-    for (const l of data.lines) {
-      if (codeOf.get(l.gl_account_id) === "1150") continue; // manual VAT: posted once below
-      jeLines.push({ entry_id: entry.id, account_id: l.gl_account_id, debit: l.amount, credit: 0, line_description: l.description ?? null, position: pos++ });
+    if (grirDebit > 0 && grir) {
+      jeLines.push({ entry_id: entry.id, account_id: grir.id, debit: grirDebit, credit: 0, line_description: "GR/IR Clearing", position: pos++ });
+    } else {
+      for (const l of data.lines) {
+        if (codeOf.get(l.gl_account_id) === "1150") continue; // manual VAT: posted once below
+        jeLines.push({ entry_id: entry.id, account_id: l.gl_account_id, debit: l.amount, credit: 0, line_description: l.description ?? null, position: pos++ });
+      }
     }
     if (tax > 0 && vat) jeLines.push({ entry_id: entry.id, account_id: vat.id, debit: tax, credit: 0, line_description: "Input VAT", position: pos++ });
     jeLines.push({ entry_id: entry.id, account_id: ap.id, debit: 0, credit: gross, line_description: "Accounts Payable", position: pos++ });

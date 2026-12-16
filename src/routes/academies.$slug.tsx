@@ -114,8 +114,8 @@ function AcademyDetailPage() {
         <SectionTitle icon={<ListChecks className="h-5 w-5" />} title={L.standards} />
         <p className="text-sm text-cream/70 -mt-3 mb-5">
           {isAr
-            ? `${academy.standards.length} معياراً نشطاً — اضغط على أي معيار لقراءة الشرح العميق (النطاق، الإثبات، القياس، الإفصاح، أمثلة، أخطاء شائعة).`
-            : `${academy.standards.length} active standards — click any standard for the deep explanation (scope, recognition, measurement, disclosure, examples, pitfalls).`}
+            ? `${academy.standards.length} مدخلاً تعليمياً — اضغط على أي معيار لقراءة شرحه التطبيقي (يختلف العمق بحسب المعيار: النطاق، الإثبات، القياس، الإفصاح، أمثلة، أخطاء شائعة حيثما توفرت). المعايير المستبدَلة موسومة وتُعرض للمرجع.`
+            : `${academy.standards.length} learning entries — click any standard for its applied explanation (depth varies by standard: scope, recognition, measurement, disclosure, examples and pitfalls where available). Superseded standards are labelled and shown for reference.`}
         </p>
         <div className="grid gap-3 mb-14">
           {academy.standards.map((s: StandardItem) => (

@@ -10,12 +10,12 @@ export const Route = createFileRoute("/assessment")({
       { title: "التقييم الذكي والشهادات — BMK" },
       {
         name: "description",
-        content: "قيّم مهاراتك بالذكاء الاصطناعي، احصل على خطة تدريب، واكسب شهادات موثّقة.",
+        content: "قيّم مهاراتك بالذكاء الاصطناعي، احصل على خطة تدريب، واكسب شهادات رقمية قابلة للتحقق على المنصة (ليست اعتماداً مهنياً خارجياً).",
       },
       { property: "og:title", content: "التقييم الذكي والشهادات في BMK" },
       {
         property: "og:description",
-        content: "نظام تقييم AI يبني سجلاً مهنياً موثّقاً وشهادات معتمدة.",
+        content: "نظام تقييم AI يبني سجلاً مهنياً رقمياً وشهادات BMK قابلة للتحقق على المنصة، وليست اعتماداً خارجياً.",
       },
       { property: "og:url", content: "/assessment" },
     ],
@@ -35,13 +35,13 @@ function AssessmentPage() {
         { n: "1", title: "تحليل سيرتك بالذكاء الاصطناعي", desc: "ارفع CV أو أدخل خبرتك، ويحدد الـ AI فجوات المهارات." },
         { n: "2", title: "مقابلة افتراضية تفاعلية", desc: "أسئلة مخصصة لمستواك مع تقييم فوري لكل إجابة." },
         { n: "3", title: "خطة تدريب مخصصة", desc: "مسار تعلّم يُبنى تلقائياً حسب فجواتك ووظيفتك المستهدفة." },
-        { n: "4", title: "شهادة موثّقة", desc: "بعد اجتياز التدريب والمهام، تصدر شهادة قابلة للتحقق." },
+        { n: "4", title: "شهادة رقمية", desc: "بعد اجتياز التدريب والمهام، تصدر شهادة BMK قابلة للتحقق على المنصة — ليست اعتماداً مهنياً خارجياً." },
       ]
     : [
         { n: "1", title: "AI CV analysis", desc: "Upload your CV or describe experience; AI maps your skill gaps." },
         { n: "2", title: "Interactive virtual interview", desc: "Personalized questions with instant per-answer scoring." },
         { n: "3", title: "Tailored training plan", desc: "A learning path built automatically from your gaps and target role." },
-        { n: "4", title: "Verifiable certificate", desc: "Complete training and tasks to earn a verifiable credential." },
+        { n: "4", title: "Digital certificate", desc: "Complete training and tasks to earn a BMK certificate verifiable on the platform — not external professional accreditation." },
       ];
 
   return (
