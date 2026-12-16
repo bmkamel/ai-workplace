@@ -24,6 +24,7 @@ import { DiagOverlay } from "@/components/diagnostics/DiagOverlay";
 import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
+import { AnalyticsConsentBanner } from "@/components/site/AnalyticsConsentBanner";
 
 
 function NotFoundComponent() {
@@ -219,6 +220,7 @@ function RootComponent() {
           </div>
           <Toaster />
           <PreviewModeBanner />
+          <AnalyticsConsentBanner />
           <DiagOverlay />
           <SelectionReader />
         </ThemeProvider>

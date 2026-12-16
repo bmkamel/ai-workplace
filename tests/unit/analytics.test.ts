@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsConfig, hasAnalyticsConsent, sanitizeProperties } from "../../src/lib/analytics";
+import { analyticsConfig, hasAnalyticsConsent, hasAnalyticsConsentDecision, sanitizeProperties } from "../../src/lib/analytics";
 
 describe("analyticsConfig", () => {
   it("is disabled by default", () => {
@@ -28,5 +28,13 @@ describe("hasAnalyticsConsent", () => {
     expect(hasAnalyticsConsent({ getItem: () => null })).toBe(false);
     expect(hasAnalyticsConsent({ getItem: () => "denied" })).toBe(false);
     expect(hasAnalyticsConsent({ getItem: () => "granted" })).toBe(true);
+  });
+});
+
+describe("hasAnalyticsConsentDecision", () => {
+  it("is true only after an explicit accept or decline", () => {
+    expect(hasAnalyticsConsentDecision({ getItem: () => null })).toBe(false);
+    expect(hasAnalyticsConsentDecision({ getItem: () => "granted" })).toBe(true);
+    expect(hasAnalyticsConsentDecision({ getItem: () => "denied" })).toBe(true);
   });
 });

@@ -90,9 +90,9 @@ function JobsPage() {
           <div className="mb-4 flex items-center gap-2 text-cream/70 text-sm">
             <Users className="h-4 w-4 text-gold" />
             <span>
-              {isAr
-                ? `الشواغر المتاحة الآن (${vacancies.length})`
-                : `Open vacancies right now (${vacancies.length})`}
+              {vacancies.length > 0
+                ? (isAr ? `الشواغر المتاحة الآن (${vacancies.length})` : `Open vacancies right now (${vacancies.length})`)
+                : (isAr ? "الشواغر الحقيقية" : "Real vacancies")}
             </span>
           </div>
 
@@ -101,9 +101,19 @@ function JobsPage() {
               <Loader2 className="h-6 w-6 animate-spin text-gold" />
             </div>
           ) : vacancies.length === 0 ? (
-            <p className="text-cream/60 text-sm text-center py-6">
-              {isAr ? "لا توجد شواغر مفتوحة حالياً" : "No open vacancies right now"}
-            </p>
+            <div className="text-center py-8">
+              <p className="text-cream/70 text-sm max-w-xl mx-auto">
+                {isAr
+                  ? "لا توجد شواغر حقيقية مفتوحة حالياً، ولن نعرض وظائف وهمية. ابدأ وظيفتك الافتراضية الآن وابنِ خبرتك وشهادتك، وستظهر الشواغر الحقيقية هنا فور توفرها."
+                  : "No real vacancies are open right now, and we will not show fake jobs. Start your virtual job now, build experience and your certificate, and real vacancies will appear here as soon as they exist."}
+              </p>
+              <Link
+                to="/virtual-offers"
+                className="mt-4 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft"
+              >
+                {isAr ? "ابدأ الوظيفة الافتراضية" : "Start the virtual job"}
+              </Link>
+            </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {vacancies.map((v) => {
