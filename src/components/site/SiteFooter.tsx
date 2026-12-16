@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
 import bmkLogo from "@/assets/bmk-logo.png";
+import { CONTACT_EMAIL } from "@/lib/contact-notify";
 
 export function SiteFooter() {
   const { t, lang } = useLang();
@@ -43,6 +44,11 @@ export function SiteFooter() {
           </p>
           <p className="mt-1 text-xs text-cream/50 italic">
             {t.site.taglineEn}
+          </p>
+          <p className="mt-4 text-sm">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-cream/70 hover:text-gold transition-colors" dir="ltr">
+              {CONTACT_EMAIL}
+            </a>
           </p>
         </div>
 
