@@ -10,8 +10,9 @@ const POINTS_INTERVIEW_ACCEPTED = 250;
 
 type Msg = AIMessage;
 
-async function callAI(messages: Msg[], jsonMode = false): Promise<string> {
-  const { content } = await aiChat({ messages, jsonMode });
+async function callAI(messages: Msg[], jsonMode = false, userId?: string): Promise<string> {
+  // userId threads the daily cap + usage log into every interview call.
+  const { content } = await aiChat({ messages, jsonMode, userId, agentCode: "interview", operation: jsonMode ? "interview_evaluation" : "interview" });
   return content;
 }
 
@@ -204,7 +205,7 @@ export const startInterview = createServerFn({ method: "POST" })
           ? `ابدأ المقابلة الآن برسالة ترحيب قصيرة من ${panel[0].name} (${panel[0].role}) وسؤال تعريفي واحد.`
           : `Start the interview now with a brief welcome from ${panel[0].name} (${panel[0].role}) and one intro question.`,
       },
-    ]);
+    ], false, userId);
 
     await supabase.from("interview_messages").insert([
       { interview_id: interview.id, user_id: userId, role: "system", content: system },
@@ -275,6 +276,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
           { role: "user", content: evalUser },
         ],
         true,
+        userId,
       );
 
       const { parseInterviewEvaluation } = await import("@/lib/interview-validation");
@@ -375,7 +377,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
     }
 
     // Continue interview — generate reply + inline explanation for the just-submitted answer
-    const reply = await callAI(all);
+    const reply = await callAI(all, false, userId);
 
     // Explanation of the user's LAST answer (against the last panel question).
     // Best-effort — if it fails we still store the reply without an explanation.
@@ -389,6 +391,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       const { content: raw } = await (await import("@/lib/ai-gateway.server")).aiChat({
         messages: [{ role: "system", content: explSys }, { role: "user", content: explUser }],
         jsonMode: true,
+        userId, agentCode: "interview", operation: "interview_explanation",
       });
       const parsed = JSON.parse(raw) as { explanation_ar?: string; explanation_en?: string };
       if (parsed.explanation_ar || parsed.explanation_en) {

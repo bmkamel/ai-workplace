@@ -97,7 +97,8 @@ export interface AIChatResult {
 }
 
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
-  lovable: { url: "https://ai.gateway.lovable.dev/v1/chat/completions", model: "google/gemini-3-flash-preview", envKey: "LOVABLE_API_KEY", authPrefix: "Bearer", free: true },
+  lovable: { url: "https://ai.gateway.lovable.dev/v1/chat/completions", model: "google/gemini-3-flash-preview", envKey: "LOVABLE_API_KEY", authPrefix: "Bearer", free: false },
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", envKey: "GEMINI_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://aistudio.google.com/apikey" },
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
   openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
@@ -115,6 +116,7 @@ export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; env
 };
 
 import { estimateCostCredits } from "./ai-usage";
+import { configuredFromEnv, providerTier, resolveProviderChain, PROVIDER_ENV_KEYS } from "./ai-routing";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -197,7 +199,8 @@ export async function resolveProviderCredential(
 ): Promise<{ apiKey?: string; source: ProviderCredentialSource }> {
   const cfg = PROVIDER_DEFAULTS[providerCode];
   if (!cfg) return { source: "none" };
-  const fromEnv = cfg.envKey ? process.env[cfg.envKey] : undefined;
+  const envNames = PROVIDER_ENV_KEYS[providerCode] ?? (cfg.envKey ? [cfg.envKey] : []);
+  const fromEnv = envNames.map((n) => process.env[n]).find((v) => v?.trim());
   if (fromEnv) return { apiKey: fromEnv, source: "env" };
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -227,7 +230,7 @@ async function callProviderOnce(providerCode: string, opts: AIChatOptions, start
 
   // A requested model id belongs to the explicit provider (or the default Lovable gateway);
   // fallback providers use their own default model so they don't reject an unknown id.
-  const model = opts.model && (opts.provider === providerCode || (!opts.provider && providerCode === "lovable")) ? opts.model : cfg.model;
+  const model = opts.model && opts.provider === providerCode ? opts.model : cfg.model;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
 
@@ -318,8 +321,16 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
     }
   }
 
-  // Auto-fallback chain: read enabled providers in priority order
+  // Auto-fallback chain: free/near-free configured providers first, paid last.
   const chain = await getProviderChain();
+  if (chain.length === 0) {
+    // No credential configured anywhere: disable the surface honestly.
+    void logUsage({ user_id: opts.userId, agent_code: opts.agentCode, provider: "none", model: "none",
+      operation: opts.operation, latency_ms: Date.now() - startedAt, status: "error",
+      error_message: "missing_key: no AI provider credential configured", metadata: { code: "missing_key", ...(opts.metadata ?? {}) } });
+    throw new AIGatewayError({ code: "missing_key", provider: "none",
+      message: "No AI provider is configured. Set one free-tier key (GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY) or LOVABLE_API_KEY in hosting env, or add a key in /admin/ai-providers." });
+  }
   const errors: { provider: string; code: string; message: string }[] = [];
   for (const providerCode of chain) {
     try {
@@ -353,23 +364,56 @@ let _chainCache: { chain: string[]; at: number } | null = null;
 async function getProviderChain(): Promise<string[]> {
   // 30-second cache to avoid a DB round-trip on every call
   if (_chainCache && Date.now() - _chainCache.at < 30_000) return _chainCache.chain;
+  const configured = configuredFromEnv(process.env);
+  let dbChain: string[] = [];
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
-      .from("ai_providers")
-      .select("code, priority, status")
-      .eq("status", "available")
-      .order("priority", { ascending: true });
-    const chain = (data ?? [])
-      .map((r: { code: string }) => r.code)
-      .filter((c: string) => PROVIDER_DEFAULTS[c]);
-    // Fallback to lovable if no rows / DB unavailable
-    if (chain.length === 0) chain.push("lovable");
-    _chainCache = { chain, at: Date.now() };
-    return chain;
-  } catch {
-    return ["lovable"];
-  }
+    const [{ data: providers }, { data: keyRows }] = await Promise.all([
+      supabaseAdmin.from("ai_providers").select("code, priority, status").eq("status", "available").order("priority", { ascending: true }),
+      // Codes only — key values never leave resolveProviderCredential.
+      supabaseAdmin.from("ai_provider_keys").select("code"),
+    ]);
+    dbChain = (providers ?? []).map((r: { code: string }) => r.code);
+    for (const r of (keyRows ?? []) as { code: string }[]) configured.add(r.code);
+  } catch { /* DB unavailable: env-configured providers still route free-first */ }
+  const chain = resolveProviderChain({
+    dbChain,
+    configured,
+    known: Object.keys(PROVIDER_DEFAULTS),
+    allowLocal: (process.env.AI_ALLOW_OLLAMA ?? "").trim() === "1",
+  });
+  _chainCache = { chain, at: Date.now() };
+  return chain;
+}
+
+export interface AIHealthStatus {
+  anyConfigured: boolean;
+  /** Effective fallback chain, free-first. Empty = every AI surface disabled. */
+  chain: string[];
+  dailyLimit: number;
+  providers: { code: string; tier: string; free: boolean; configured: boolean; keySource: ProviderCredentialSource; envKeys: string[] }[];
+}
+
+/** Admin health status: configuration presence only — never key values. */
+export async function getAIHealthStatus(): Promise<AIHealthStatus> {
+  const { resolveDailyLimit } = await import("./ai-usage");
+  const envConfigured = configuredFromEnv(process.env);
+  const dbConfigured = new Set<string>();
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.from("ai_provider_keys").select("code");
+    for (const r of (data ?? []) as { code: string }[]) dbConfigured.add(r.code);
+  } catch { /* presence unknown from DB; env still reported */ }
+  const providers = Object.keys(PROVIDER_DEFAULTS).map((code) => ({
+    code,
+    tier: providerTier(code),
+    free: providerTier(code) === "free",
+    configured: envConfigured.has(code) || dbConfigured.has(code),
+    keySource: (envConfigured.has(code) ? "env" : dbConfigured.has(code) ? "db" : "none") as ProviderCredentialSource,
+    envKeys: PROVIDER_ENV_KEYS[code] ?? [],
+  }));
+  const chain = await getProviderChain();
+  return { anyConfigured: chain.length > 0, chain, dailyLimit: resolveDailyLimit(process.env.AI_DAILY_CALL_LIMIT), providers };
 }
 
 /** Force a refresh of the provider chain cache (call after admin updates priorities/status). */
