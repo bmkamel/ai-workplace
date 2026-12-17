@@ -31,8 +31,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment / secrets — never commit real values
-.env
+# Environment / secrets - .env is publishable-only (public values, no secrets)
+# so Lovable preview/live can boot; all other env files stay ignored.
 .env.*
 !.env.example
 *.pem
