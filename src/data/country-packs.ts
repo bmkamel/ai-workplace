@@ -165,7 +165,7 @@ const SAUDI_PACK_BASE: CountryPack = {
   reviewedAt: "2026-12-16",
   sources: [
     { label: "Zakat, Tax and Customs Authority (ZATCA)", url: "https://zatca.gov.sa" },
-    { label: "General Organization for Social Insurance (GOSI)", url: "https://www.gosi.gov.sa" },
+    { label: "General Organization for Social Insurance (GOSI) — contributory wage limits SAR 1,500–45,000", url: "https://www.gosi.gov.sa" },
     { label: "Saudi Labour Law — Ministry of Human Resources and Social Development", url: "https://www.hrsd.gov.sa" },
     { label: "SOCPA — Saudi Organization for Chartered and Professional Accountants", url: "https://socpa.org.sa" },
   ],
@@ -205,7 +205,7 @@ const SAUDI_PACK_BASE: CountryPack = {
       id: "payroll-gosi",
       title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, GOSI & End of Service" },
       points: [
-        { ar: "التأمينات GOSI على أجر الاشتراك (أساسي + سكن، بحد أقصى 45,000 ريال شهرياً): سعودي قبل 3 يوليو 2024 يدفع 9.75% وصاحب العمل 11.75%؛ الداخل الجديد من ذلك التاريخ 10.75%/12.75% من يوليو 2026 وترتفع حتى 2028؛ غير السعودي أخطار مهنية 2% على صاحب العمل فقط.", en: "GOSI on the contribution wage (basic + housing, capped at SAR 45,000/month): Saudis insured before 3 Jul 2024 pay 9.75% with employer 11.75%; new entrants from that date pay 10.75%/12.75% from Jul 2026, rising to 2028; non-Saudis are occupational-hazards only at 2% on the employer." },
+        { ar: "التأمينات GOSI على أجر الاشتراك (أساسي + سكن، بحد أدنى 1,500 ريال وحد أقصى 45,000 ريال شهرياً للسعودي، فيقف اشتراك صاحب العمل عند 5,287.50 ريال والموظف عند 4,387.50 ريال في النظام السابق مهما ارتفع الأجر): سعودي قبل 3 يوليو 2024 يدفع 9.75% وصاحب العمل 11.75%؛ الداخل الجديد من ذلك التاريخ 10.75%/12.75% من يوليو 2026 وترتفع حتى 2028؛ غير السعودي أخطار مهنية 2% على صاحب العمل فقط.", en: "GOSI on the contribution wage (basic + housing, SAR 1,500 minimum to SAR 45,000 maximum per month for Saudis, so on the legacy system the employer share caps at SAR 5,287.50 and the employee share at SAR 4,387.50 however high the wage): Saudis insured before 3 Jul 2024 pay 9.75% with employer 11.75%; new entrants from that date pay 10.75%/12.75% from Jul 2026, rising to 2028; non-Saudis are occupational-hazards only at 2% on the employer." },
         { ar: "نظام حماية الأجور يلزم تحويل الرواتب عبر البنوك ورفع ملفات الأجور على منصة مدد.", en: "Wage Protection System requires bank salary transfers and wage-file uploads via Mudad." },
         { ar: "مكافأة نهاية الخدمة: أجر نصف شهر عن كل سنة من أول 5 سنوات، وأجر شهر عما زاد، بشروط نظام العمل وحالات الاستقالة.", en: "End-of-service award: half a month's wage per year for the first 5 years, one month thereafter, per Labour Law and resignation rules." },
         { ar: "عند الاستقالة تستحق المكافأة بنسب: ثلثها بعد سنتين إلى 5 سنوات، وثلثاها بعد 5 إلى 10، وكاملة بعد 10 سنوات.", en: "On resignation the award is fractional: one-third after 2–5 years, two-thirds after 5–10, full after 10 years." },
