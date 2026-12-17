@@ -65,7 +65,16 @@ async def main():
             try:
                 resp = await page.goto(url, wait_until="domcontentloaded", timeout=20000)
                 status_code = resp.status if resp else None
-                await page.wait_for_timeout(800); await page.wait_for_load_state("domcontentloaded", timeout=5000); await page.wait_for_timeout(800)  # let client-side redirects (e.g. /) settle before page.content()
+                # Let client-side redirects (e.g. /) settle before page.content().
+                # Best-effort: a redirect that keeps the load state pending
+                # must not fail the page — the content/console checks below
+                # are the real assertions.
+                await page.wait_for_timeout(800)
+                try:
+                    await page.wait_for_load_state("domcontentloaded", timeout=5000)
+                except Exception:
+                    pass
+                await page.wait_for_timeout(800)
                 html = await page.content()
                 h1 = await page.locator("h1").first.text_content() if await page.locator("h1").count() else None
 
