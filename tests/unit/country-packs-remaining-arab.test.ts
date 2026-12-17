@@ -47,6 +47,7 @@ describe("remaining Arab country packs", () => {
       "DE",
       "GB",
       "FR",
+      "NL",
     ]);
     expect(COUNTRY_PACKS.map((p) => p.code)).toEqual([...COUNTRY_PACK_ORDER]);
     for (const code of CODES) expect(getCountryPack(code)?.code).toBe(code);
