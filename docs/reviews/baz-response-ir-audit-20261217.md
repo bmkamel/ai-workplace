@@ -16,7 +16,13 @@ separate observed defects from risks before spending effort.
 - Batch 2: IR-08 journal scoring (unbalanced capped at 49 and cannot pass;
   material extra accounts reduce score and block passing) + AI grading
   failure returns NOT_GRADED, is not persisted as an attempt, awards no XP.
+- Batch 3: IR-02 public-route smoke — H1 and per-page expected-content
+  assertions (incl. /pricing, /terms, /privacy, /refund-policy), mobile
+  viewport pass on critical pages, accessibility warnings surfaced,
+  negative unknown-route 404 check, docs-only CI pass explicitly labelled
+  as not executing route smoke. Authenticated E2E remains NOT RUN until
+  isolated staging exists (IR-03/IR-18); IR-02 is not claimed fully closed.
 - Next:
-  IR-02 smoke H1/legal/pricing routes; IR-01 traceability statuses;
+  IR-01 traceability statuses;
   IR-07 server-side graded attempts; IR-10/11 Egypt+UAE workflow matrix;
   IR-12/13 live AI/video proof; IR-03/15/16/17/18 owner/legal/infra gates.
