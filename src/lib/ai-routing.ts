@@ -8,21 +8,32 @@
  * is honestly disabled with a missing_key error instead of faking a reply.
  */
 
-export type ProviderTier = "free" | "near_free" | "paid" | "local";
+export type ProviderTier = "free" | "trial" | "near_free" | "paid" | "local";
 
-/** Tier per provider code. Lovable consumes credits/quota: it is NOT free. */
+/**
+ * Tier per provider code, re-verified 2026-12-17 (docs/free-ai-providers.md).
+ * "free" = recurring $0 tier usable in the product. "trial" = $0 but the
+ * provider restricts it to prototyping/evaluation/non-commercial use
+ * (NVIDIA NIM, Cohere trial keys, SambaNova Preview models, Cerebras $5/30d
+ * trial) — excluded from the learner chain unless AI_ALLOW_TRIAL_PROVIDERS=1
+ * for internal development/testing. Lovable consumes credits: NOT free.
+ * Mistral (no API in Free mode), Together ($15 first purchase) and
+ * Hugging Face (no free inference credits) are paid, not free.
+ */
 export const PROVIDER_TIERS: Record<string, ProviderTier> = {
-  gemini: "free", // Google AI Studio free tier
-  groq: "free",
-  openrouter: "free", // openrouter/free models
-  cerebras: "free",
-  together: "free", // *-Free models
-  sambanova: "free",
-  mistral: "free", // La Plateforme free tier
-  cohere: "free", // trial key
-  huggingface: "free",
+  gemini: "free", // Google AI Studio free tier (Flash-Lite ~500 req/day)
+  cloudflare: "free", // Workers AI 10,000 Neurons/day, existing account
+  groq: "free", // 100 req/day, 200k tokens/day per model (cut 2026-12-14)
+  openrouter: "free", // :free models, 50 req/day without a purchase
+  cerebras: "trial",
+  sambanova: "trial",
+  cohere: "trial",
+  nvidia: "trial",
   deepseek: "near_free",
   hyperbolic: "near_free",
+  mistral: "paid",
+  together: "paid",
+  huggingface: "paid",
   lovable: "paid",
   openai: "paid",
   xai: "paid",
@@ -30,22 +41,24 @@ export const PROVIDER_TIERS: Record<string, ProviderTier> = {
   ollama: "local",
 };
 
-const TIER_RANK: Record<ProviderTier, number> = { free: 0, near_free: 1, local: 2, paid: 3 };
+const TIER_RANK: Record<ProviderTier, number> = { free: 0, trial: 1, near_free: 2, local: 3, paid: 4 };
 
-/** Preferred order inside the free tier (quality + Arabic + generous quota first). */
+/** Preferred order inside a tier (quality + Arabic + generous quota first). */
 export const FREE_FIRST_ORDER = [
   "gemini",
+  "cloudflare",
   "groq",
   "openrouter",
   "cerebras",
-  "mistral",
-  "together",
   "sambanova",
   "cohere",
-  "huggingface",
+  "nvidia",
   "deepseek",
   "hyperbolic",
   "ollama",
+  "mistral",
+  "together",
+  "huggingface",
   "lovable",
   "openai",
   "xai",
@@ -69,6 +82,8 @@ export interface ChainInput {
   known: readonly string[];
   /** Ollama runs on localhost: useless in cloud hosting unless explicitly allowed. */
   allowLocal?: boolean;
+  /** Trial/evaluation-only providers: internal dev/testing only, never learners. */
+  allowTrial?: boolean;
 }
 
 /**
@@ -90,6 +105,7 @@ export function resolveProviderChain(input: ChainInput): string[] {
   return [...configured]
     .filter((c) => known.has(c))
     .filter((c) => input.allowLocal || providerTier(c) !== "local")
+    .filter((c) => input.allowTrial || providerTier(c) !== "trial")
     .filter((c) => !adminRestricted || dbRank.has(c))
     .sort((a, b) => {
       const tier = TIER_RANK[providerTier(a)] - TIER_RANK[providerTier(b)];
@@ -103,9 +119,11 @@ export function resolveProviderChain(input: ChainInput): string[] {
 /** Env var names that configure each provider (names only — never values). */
 export const PROVIDER_ENV_KEYS: Record<string, string[]> = {
   gemini: ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY"],
+  cloudflare: ["CLOUDFLARE_API_TOKEN"],
   groq: ["GROQ_API_KEY"],
   openrouter: ["OPENROUTER_API_KEY"],
   cerebras: ["CEREBRAS_API_KEY"],
+  nvidia: ["NVIDIA_API_KEY"],
   mistral: ["MISTRAL_API_KEY"],
   together: ["TOGETHER_API_KEY"],
   sambanova: ["SAMBANOVA_API_KEY"],
@@ -127,5 +145,7 @@ export function configuredFromEnv(env: Record<string, string | undefined>): Set<
     if (names.some((n) => (env[n] ?? "").trim().length > 0)) out.add(code);
   }
   if ((env.AI_ALLOW_OLLAMA ?? "").trim() === "1") out.add("ollama");
+  // Workers AI endpoint is account-scoped: token alone cannot call it.
+  if (!(env.CLOUDFLARE_ACCOUNT_ID ?? "").trim()) out.delete("cloudflare");
   return out;
 }
