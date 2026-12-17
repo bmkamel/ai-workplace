@@ -15,9 +15,9 @@ describe("Spain country pack (fifth Europe pack)", () => {
     expect(getCountryPack("esp")?.currency.code).toBe("EUR");
     expect(getCountryPack("إسبانيا")?.code).toBe("ES");
     expect(COUNTRY_PACK_ORDER[22]).toBe("ES");
-    expect(COUNTRY_PACKS).toHaveLength(24);
+    expect(COUNTRY_PACKS).toHaveLength(25);
     expect(COUNTRY_PACKS[22].code).toBe("ES");
-    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT"]);
+    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT", "IE"]);
   });
 
   it("carries IVA 21%, review date, official sources and filing calendar", () => {

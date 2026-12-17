@@ -15,9 +15,9 @@ describe("United Kingdom country pack (second Europe pack)", () => {
     expect(getCountryPack("uk")?.currency.code).toBe("GBP");
     expect(getCountryPack("بريطانيا")?.code).toBe("GB");
     expect(COUNTRY_PACK_ORDER[19]).toBe("GB");
-    expect(COUNTRY_PACKS).toHaveLength(24);
+    expect(COUNTRY_PACKS).toHaveLength(25);
     expect(COUNTRY_PACKS[19].code).toBe("GB");
-    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT"]);
+    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT", "IE"]);
   });
 
   it("carries VAT 20%, review date, official sources and filing calendar", () => {
