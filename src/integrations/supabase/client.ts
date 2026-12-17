@@ -40,7 +40,10 @@ function createSupabaseClient() {
       ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
     ];
     const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
+    // warn (not error): CI runs without Supabase env by design, and the
+    // root component guards its auth subscription; explicit data calls
+    // still throw below so real misconfiguration stays visible.
+    console.warn(`[Supabase] ${message}`);
     throw new Error(message);
   }
 
