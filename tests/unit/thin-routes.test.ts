@@ -41,6 +41,7 @@ describe("cohort capacity", () => {
     ]);
     expect(ranked.map((r) => r.rank)).toEqual([1, 1, 3, 4]);
     expect(ranked.find((r) => r.isMe)?.rank).toBe(1);
+    expect(rankLeaderboard([])).toEqual([]);
   });
 });
 
