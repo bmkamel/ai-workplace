@@ -101,7 +101,10 @@ async def check_page(ctx, path, label, needles, viewport, expect_not_found=False
         # CI بلا أسرار Supabase عمداً؛ رسالة غياب البيئة ليست عيب صفحة.
         kept = []
         for m in console_errors:
-            if "Missing Supabase environment variable" in m:
+            if expect_not_found and m.startswith("Failed to load resource") and "404" in m:
+                # الاختبار السلبي يتوقع 404؛ خطأ تحميل المورد هذا هو الدليل نفسه لا عيب إضافي.
+                print("     expected-404 console error (ignored):", m[:160])
+            elif "Missing Supabase environment variable" in m:
                 print("     supabase-env console error (ignored in CI):", m[:160])
             else:
                 kept.append(m)
