@@ -4,21 +4,21 @@
  * every figure carries a source label and review date so stale content is
  * visible instead of silently wrong.
  */
-import { KUWAIT_PACK } from "./country-packs/kuwait";
-import { QATAR_PACK } from "./country-packs/qatar";
-import { OMAN_PACK } from "./country-packs/oman";
-import { BAHRAIN_PACK } from "./country-packs/bahrain";
-import { JORDAN_PACK } from "./country-packs/jordan";
-import { LEBANON_PACK } from "./country-packs/lebanon";
-import { SYRIA_PACK } from "./country-packs/syria";
-import { IRAQ_PACK } from "./country-packs/iraq";
-import { YEMEN_PACK } from "./country-packs/yemen";
-import { PALESTINE_PACK } from "./country-packs/palestine";
-import { LIBYA_PACK } from "./country-packs/libya";
-import { TUNISIA_PACK } from "./country-packs/tunisia";
-import { ALGERIA_PACK } from "./country-packs/algeria";
-import { MOROCCO_PACK } from "./country-packs/morocco";
-import { SUDAN_PACK } from "./country-packs/sudan";
+import { KUWAIT_PACK as KUWAIT_PACK_BASE } from "./country-packs/kuwait";
+import { QATAR_PACK as QATAR_PACK_BASE } from "./country-packs/qatar";
+import { OMAN_PACK as OMAN_PACK_BASE } from "./country-packs/oman";
+import { BAHRAIN_PACK as BAHRAIN_PACK_BASE } from "./country-packs/bahrain";
+import { JORDAN_PACK as JORDAN_PACK_BASE } from "./country-packs/jordan";
+import { LEBANON_PACK as LEBANON_PACK_BASE } from "./country-packs/lebanon";
+import { SYRIA_PACK as SYRIA_PACK_BASE } from "./country-packs/syria";
+import { IRAQ_PACK as IRAQ_PACK_BASE } from "./country-packs/iraq";
+import { YEMEN_PACK as YEMEN_PACK_BASE } from "./country-packs/yemen";
+import { PALESTINE_PACK as PALESTINE_PACK_BASE } from "./country-packs/palestine";
+import { LIBYA_PACK as LIBYA_PACK_BASE } from "./country-packs/libya";
+import { TUNISIA_PACK as TUNISIA_PACK_BASE } from "./country-packs/tunisia";
+import { ALGERIA_PACK as ALGERIA_PACK_BASE } from "./country-packs/algeria";
+import { MOROCCO_PACK as MOROCCO_PACK_BASE } from "./country-packs/morocco";
+import { SUDAN_PACK as SUDAN_PACK_BASE } from "./country-packs/sudan";
 import { GERMANY_PACK } from "./country-packs/germany";
 import { UNITED_KINGDOM_PACK } from "./country-packs/united-kingdom";
 import { FRANCE_PACK } from "./country-packs/france";
@@ -26,6 +26,7 @@ import { NETHERLANDS_PACK } from "./country-packs/netherlands";
 import { SPAIN_PACK } from "./country-packs/spain";
 import { ITALY_PACK } from "./country-packs/italy";
 import { IRELAND_PACK } from "./country-packs/ireland";
+import { deepenArabGulfPack } from "./country-packs/arab-gulf-deepening";
 
 export type Bilingual = { ar: string; en: string };
 export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
@@ -57,12 +58,22 @@ export type CountryPack = {
   simulation?: CountrySimulationProfile;
 };
 
-export {
-  KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK,
-  JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
-  PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
-  GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK, SPAIN_PACK, ITALY_PACK, IRELAND_PACK,
-};
+export const KUWAIT_PACK: CountryPack = deepenArabGulfPack(KUWAIT_PACK_BASE);
+export const QATAR_PACK: CountryPack = deepenArabGulfPack(QATAR_PACK_BASE);
+export const OMAN_PACK: CountryPack = deepenArabGulfPack(OMAN_PACK_BASE);
+export const BAHRAIN_PACK: CountryPack = deepenArabGulfPack(BAHRAIN_PACK_BASE);
+export const JORDAN_PACK: CountryPack = deepenArabGulfPack(JORDAN_PACK_BASE);
+export const LEBANON_PACK: CountryPack = deepenArabGulfPack(LEBANON_PACK_BASE);
+export const SYRIA_PACK: CountryPack = deepenArabGulfPack(SYRIA_PACK_BASE);
+export const IRAQ_PACK: CountryPack = deepenArabGulfPack(IRAQ_PACK_BASE);
+export const YEMEN_PACK: CountryPack = deepenArabGulfPack(YEMEN_PACK_BASE);
+export const PALESTINE_PACK: CountryPack = deepenArabGulfPack(PALESTINE_PACK_BASE);
+export const LIBYA_PACK: CountryPack = deepenArabGulfPack(LIBYA_PACK_BASE);
+export const TUNISIA_PACK: CountryPack = deepenArabGulfPack(TUNISIA_PACK_BASE);
+export const ALGERIA_PACK: CountryPack = deepenArabGulfPack(ALGERIA_PACK_BASE);
+export const MOROCCO_PACK: CountryPack = deepenArabGulfPack(MOROCCO_PACK_BASE);
+export const SUDAN_PACK: CountryPack = deepenArabGulfPack(SUDAN_PACK_BASE);
+export { GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK, SPAIN_PACK, ITALY_PACK, IRELAND_PACK };
 /** Europe batch, after the remaining-Arab batch; Germany first as the EU template, then the United Kingdom, France, the Netherlands, Spain, Italy, then Ireland. */
 export const EUROPE_PACKS: CountryPack[] = [GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK, SPAIN_PACK, ITALY_PACK, IRELAND_PACK];
 /** Rest-of-Gulf batch, in rollout order after Egypt/Saudi/UAE. */
@@ -73,7 +84,7 @@ export const REMAINING_ARAB_PACKS: CountryPack[] = [
   PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
 ];
 
-export const UAE_PACK: CountryPack = {
+const UAE_PACK_BASE: CountryPack = {
   code: "AE",
   aliases: ["AE", "UAE", "ARE", "الإمارات", "الامارات"],
   name: { ar: "الإمارات العربية المتحدة", en: "United Arab Emirates" },
@@ -145,7 +156,7 @@ export const UAE_PACK: CountryPack = {
 };
 
 
-export const SAUDI_PACK: CountryPack = {
+const SAUDI_PACK_BASE: CountryPack = {
   code: "SA",
   aliases: ["SA", "SAU", "KSA", "Saudi", "السعودية", "المملكة العربية السعودية"],
   name: { ar: "المملكة العربية السعودية", en: "Kingdom of Saudi Arabia" },
@@ -221,7 +232,7 @@ export const SAUDI_PACK: CountryPack = {
 };
 
 
-export const EGYPT_PACK: CountryPack = {
+const EGYPT_PACK_BASE: CountryPack = {
   code: "EG",
   aliases: ["EG", "EGY", "Egypt", "مصر", "جمهورية مصر العربية"],
   name: { ar: "جمهورية مصر العربية", en: "Arab Republic of Egypt" },
@@ -296,6 +307,10 @@ export const EGYPT_PACK: CountryPack = {
     { item: { ar: "فواتير/إيصالات إلكترونية ETA", en: "ETA e-invoices / e-receipts" }, cadence: { ar: "عند كل عملية بيع", en: "Per sale" }, note: { ar: "إرسال لحظي/فوري عبر المنظومة حسب النوع", en: "Submitted through the system at sale, by type" } },
   ],
 };
+
+export const UAE_PACK: CountryPack = deepenArabGulfPack(UAE_PACK_BASE);
+export const SAUDI_PACK: CountryPack = deepenArabGulfPack(SAUDI_PACK_BASE);
+export const EGYPT_PACK: CountryPack = deepenArabGulfPack(EGYPT_PACK_BASE);
 
 /**
  * Rollout order (owner decision): Egypt, Saudi, UAE, rest of Gulf

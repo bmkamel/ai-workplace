@@ -30,9 +30,13 @@ describe("Gulf country packs (KW, QA, OM, BH)", () => {
     expect(getCountryPack("البحرين")?.currency.code).toBe("BHD");
   });
 
-  it("every pack is deep: 3 sections, COA notes, filing calendar, sources, review date", () => {
+  it("every pack is deep: 6 sections, COA notes, filing calendar, sources, review date", () => {
     for (const pack of GULF_PACKS) {
-      expect(pack.sections).toHaveLength(3);
+      expect(pack.sections).toHaveLength(6);
+      expect(pack.sections.map((s) => s.id)).toContain("e-invoicing");
+      expect(pack.sections.map((s) => s.id)).toContain("accounting-records-audit");
+      expect(pack.sections.map((s) => s.id)).toContain("work-language");
+      expect(pack.reviewedAt).toBe("2026-12-17");
       expect(pack.sections[0].id).toBe("vat");
       expect(pack.coaNotes.length).toBeGreaterThanOrEqual(2);
       expect(pack.filingCalendar.length).toBeGreaterThanOrEqual(4);

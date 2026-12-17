@@ -68,7 +68,7 @@ describe("Saudi country pack", () => {
     expect(getCountryPack("السعودية")?.currency.code).toBe("SAR");
     const vat = SAUDI_PACK.sections.find((s) => s.id === "vat");
     expect(vat?.points[0].en).toContain("15%");
-    expect(SAUDI_PACK.sections.map((s) => s.id)).toEqual(["vat", "zakat-income-tax", "payroll-gosi", "e-invoicing-zatca"]);
+    expect(SAUDI_PACK.sections.map((s) => s.id)).toEqual(["vat", "zakat-income-tax", "payroll-gosi", "e-invoicing-zatca", "accounting-records-audit", "work-language"]);
     expect(SAUDI_PACK.sources.length).toBeGreaterThanOrEqual(3);
     expect(SAUDI_PACK.filingCalendar.length).toBeGreaterThanOrEqual(4);
     expect(SAUDI_PACK.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
