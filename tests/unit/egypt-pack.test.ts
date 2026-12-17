@@ -46,8 +46,15 @@ describe("Egypt country pack (EG) stabilisation", () => {
     expect(payroll?.expectedAnswer).toBe(3131.25);
     expect(payroll?.scenario.ar).toContain("16,700");
     expect(payroll?.explanation.ar).toContain("3,131.25");
+    // Employee share also clamps: 16,700 x 11% = 1,837.
+    expect(payroll?.scenario.ar).toContain("1,837");
     const invoice = COUNTRY_TASKS.find((t) => t.id === "country-eg-invoice-tax");
     expect(invoice?.expectedAnswer).toBe(28000);
+    const eos = COUNTRY_TASKS.find((t) => t.id === "country-eg-end-of-service");
+    // No separate Gulf gratuity: EOS reward sits inside NOSI rates.
+    expect(eos?.expectedAnswer).toBe(0);
+    const filing = COUNTRY_TASKS.find((t) => t.id === "country-eg-filing-deadline");
+    expect(filing?.expectedAnswer).toBe(30);
     expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(4);
   });
 });
