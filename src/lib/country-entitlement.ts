@@ -51,6 +51,7 @@ export const COUNTRY_LOCALE_DEFAULTS: Record<string, { dialect: { ar: string; en
   DZ: { dialect: { ar: "جزائرية", en: "Algerian" }, voiceLocale: "ar-DZ", defaultLang: "ar" },
   MA: { dialect: { ar: "مغربية دارجة", en: "Moroccan Darija" }, voiceLocale: "ar-MA", defaultLang: "ar" },
   SD: { dialect: { ar: "سودانية", en: "Sudanese" }, voiceLocale: "ar-SD", defaultLang: "ar" },
+  DE: { dialect: { ar: "ألمانية فصحى رسمية", en: "Standard German (Hochdeutsch)" }, voiceLocale: "de-DE", defaultLang: "ar" },
 };
 
 export function countryLocaleDefaults(code: string | null | undefined) {
