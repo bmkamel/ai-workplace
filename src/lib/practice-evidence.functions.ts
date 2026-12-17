@@ -13,6 +13,14 @@ import {
   practiceChallengeKey,
   type PracticeKind,
 } from "@/lib/practice-evidence";
+import {
+  attemptEvidencePayload,
+  buildAttemptEvidence,
+  decideAttemptReplay,
+  parseAttemptEvidencePayload,
+  type ExistingAttemptRef,
+  type GraderKind,
+} from "@/lib/attempt-evidence";
 
 /**
  * Persist practice evidence (email / Excel / pressure) so it appears on the
@@ -24,6 +32,17 @@ import {
  * client-supplied score is never accepted — and the insert uses the service
  * role because client INSERT on the table is revoked (anti self-grading).
  * Pressure checklists are learner-attested and stored as such.
+ *
+ * IR-07 evidence: every row also carries an attempt-evidence envelope
+ * (attempt-evidence.ts) in its payload — owner from the session, scenario +
+ * rubric + grader versions, SHA-256 fingerprint of the exact submission,
+ * and `purpose: "practice"` with `credential_eligible: false`. Practice can
+ * never mint a credential. A client `submissionId` (one UUID per submit
+ * intent, reused on retry) makes submission idempotent: an exact retry
+ * replays the original attempt, reusing the id for a different submission
+ * conflicts. Proposed migration 0016 promotes the envelope to columns with
+ * a unique index; until the owner approves it, the lookup below enforces
+ * idempotency (concurrent duplicates remain possible in that window).
  */
 const Input = z.discriminatedUnion("kind", [
   z.object({
@@ -31,25 +50,47 @@ const Input = z.discriminatedUnion("kind", [
     scenarioId: z.string().min(1).max(80),
     subject: z.string().max(300),
     body: z.string().min(1).max(8000),
+    submissionId: z.string().uuid().optional(),
   }),
   z.object({
     kind: z.literal("excel"),
     taskId: z.string().min(1).max(80),
     input: z.string().min(1).max(8000),
     formula: z.string().max(500).optional(),
+    submissionId: z.string().uuid().optional(),
   }),
   z.object({
     kind: z.literal("microsoft"),
     taskId: z.string().min(1).max(80),
     text: z.string().min(1).max(20000),
     fileName: z.string().max(200).optional(),
+    submissionId: z.string().uuid().optional(),
   }),
   z.object({
     kind: z.literal("pressure"),
     virtualDay: z.number().int().min(1).max(3650),
     checklist: z.array(z.boolean()).max(12),
+    submissionId: z.string().uuid().optional(),
   }),
 ]);
+
+/**
+ * Scenario/rubric/grader versions recorded on every attempt (IR-07).
+ * Bump the scenario version when scenario content or expected answers
+ * change, and the rubric version when weights/thresholds change — otherwise
+ * attempts graded under different rules are indistinguishable and grading
+ * is not reproducible from the record.
+ */
+const PRACTICE_VERSIONS: Record<
+  PracticeKind,
+  { scenarioVersion: string; rubricVersion: string; graderId: string; graderKind: GraderKind }
+> = {
+  email: { scenarioVersion: "email-scenarios/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-email", graderKind: "deterministic" },
+  excel: { scenarioVersion: "excel-tasks/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-excel", graderKind: "deterministic" },
+  microsoft: { scenarioVersion: "microsoft-suite/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-microsoft", graderKind: "deterministic" },
+  pressure: { scenarioVersion: "pressure-events/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-pressure", graderKind: "self_reported" },
+};
+const GRADER_VERSION = "practice-grader/v1";
 
 type Graded = {
   kind: PracticeKind;
@@ -195,13 +236,100 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data, context }) => {
+    // Ownership comes from the authenticated session only; the client can
+    // neither name another learner nor supply a score/purpose.
     const { userId } = context;
     const graded = grade(data);
     const passed = graded.score >= PRACTICE_PASS_THRESHOLD;
+    const versions = PRACTICE_VERSIONS[graded.kind];
+    const { submissionId, ...submission } = data;
+    const envelope = await buildAttemptEvidence({
+      ownerUserId: userId,
+      purpose: "practice",
+      scenarioKey: practiceChallengeKey(graded.kind, graded.itemId),
+      scenarioVersion: versions.scenarioVersion,
+      rubricVersion: versions.rubricVersion,
+      graderId: versions.graderId,
+      graderVersion: GRADER_VERSION,
+      graderKind: versions.graderKind,
+      submissionId: submissionId ?? null,
+      submission,
+      score: graded.score,
+      maxScore: 100,
+      passed,
+      selfReported: graded.kind === "pressure",
+    });
 
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
     );
+
+    const findExisting = async (): Promise<{
+      ref: ExistingAttemptRef;
+      score: number;
+      passed: boolean;
+      createdAt: string;
+    } | null> => {
+      if (!envelope.submissionId) return null;
+      const { data: row, error } = await supabaseAdmin
+        .from("mini_challenge_attempts")
+        .select("id, user_id, challenge_key, score, passed, payload, created_at")
+        .eq("user_id", userId)
+        .contains("payload", { submission_id: envelope.submissionId } as never)
+        .maybeSingle();
+      if (error) throw error;
+      if (!row) return null;
+      const stored = parseAttemptEvidencePayload(
+        row.payload as Record<string, unknown> | null,
+        row.passed,
+      );
+      return {
+        ref: {
+          id: row.id,
+          ownerUserId: row.user_id,
+          purpose: stored?.purpose ?? "",
+          scenarioKey: stored?.scenarioKey ?? row.challenge_key,
+          scenarioVersion: stored?.scenarioVersion ?? "",
+          submissionId: stored?.submissionId ?? null,
+          submissionHash: stored?.submissionHash ?? "",
+        },
+        score: row.score,
+        passed: row.passed,
+        createdAt: row.created_at,
+      };
+    };
+
+    const replayOrConflict = async () => {
+      const existing = await findExisting();
+      const decision = decideAttemptReplay(existing?.ref ?? null, envelope);
+      if (decision.action === "conflict") {
+        throw new Error(
+          `Submission id conflict (${decision.reason}); start a new submission instead of reusing the id`,
+        );
+      }
+      if (decision.action === "replay" && existing) {
+        return {
+          attemptId: existing.ref.id,
+          savedAt: existing.createdAt,
+          kind: graded.kind,
+          itemId: graded.itemId,
+          score: existing.score,
+          passed: existing.passed,
+          replayed: true,
+          purpose: envelope.purpose,
+          credentialEligible: false,
+          scenarioVersion: envelope.scenarioVersion,
+          rubricVersion: envelope.rubricVersion,
+          submissionId: envelope.submissionId,
+          submissionHash: envelope.submissionHash,
+        };
+      }
+      return null;
+    };
+
+    const replayed = await replayOrConflict();
+    if (replayed) return replayed;
+
     const { data: attempt, error } = await supabaseAdmin
       .from("mini_challenge_attempts")
       .insert({
@@ -217,6 +345,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
         feedback: graded.feedback.slice(0, 1000),
         payload: {
           ...graded.payload,
+          ...attemptEvidencePayload(envelope),
           title_ar: graded.title_ar,
           title_en: graded.title_en,
           source: "practice-evidence",
@@ -224,7 +353,15 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       })
       .select("id, created_at")
       .single();
-    if (error) throw error;
+    if (error) {
+      // Once proposed migration 0016's unique index exists, a concurrent
+      // duplicate lands here; replay/conflict against the winning row.
+      if ((error as { code?: string }).code === "23505") {
+        const raced = await replayOrConflict();
+        if (raced) return raced;
+      }
+      throw error;
+    }
 
     return {
       attemptId: attempt?.id as string,
@@ -233,5 +370,12 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       itemId: graded.itemId,
       score: graded.score,
       passed,
+      replayed: false,
+      purpose: envelope.purpose,
+      credentialEligible: false,
+      scenarioVersion: envelope.scenarioVersion,
+      rubricVersion: envelope.rubricVersion,
+      submissionId: envelope.submissionId,
+      submissionHash: envelope.submissionHash,
     };
   });

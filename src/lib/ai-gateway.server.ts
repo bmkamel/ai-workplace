@@ -278,22 +278,45 @@ const degradedUsage = new Map<string, number>();
 async function checkAndIncrementUsage(userId: string): Promise<void> {
   const { checkDailyUsage, resolveDailyLimit } = await import("./ai-usage");
   const limit = resolveDailyLimit(process.env.AI_DAILY_CALL_LIMIT);
+  // Atomic CAS against ai_usage_daily (PK user_id,day) so concurrent replicas
+  // cannot all read limit-1 and pass: the increment is one conditional write,
+  // and RETURNING tells us whether this caller was the one who changed the row.
+  //   expected null -> INSERT ... ON CONFLICT DO NOTHING (first call of the day)
+  //   expected n    -> UPDATE ... WHERE call_count = n
+  // Zero rows returned = another replica won (contention, retried by
+  // checkDailyUsage); a PostgREST error = store failure (bounded degraded cap).
   const store = {
     async read(uid: string, day: string) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data, error } = await supabaseAdmin.from("ai_usage_daily").select("call_count").eq("user_id", uid).eq("day", day).maybeSingle();
       if (error) throw new Error("usage counter unavailable");
-      return (data as { call_count?: number } | null)?.call_count ?? 0;
+      return (data as { call_count?: number } | null)?.call_count ?? null;
     },
-    async write(uid: string, day: string, count: number) {
+    async compareAndSwap(uid: string, day: string, expected: number | null, next: number) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error } = await supabaseAdmin.from("ai_usage_daily")
-        .upsert({ user_id: uid, day, call_count: count, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
+      const updated_at = new Date().toISOString();
+      const { data, error } = expected === null
+        ? await supabaseAdmin.from("ai_usage_daily")
+            .upsert(
+              { user_id: uid, day, call_count: next, updated_at },
+              { onConflict: "user_id,day", ignoreDuplicates: true },
+            )
+            .select("call_count")
+        : await supabaseAdmin.from("ai_usage_daily")
+            .update({ call_count: next, updated_at })
+            .eq("user_id", uid)
+            .eq("day", day)
+            .eq("call_count", expected)
+            .select("call_count");
       if (error) throw new Error("usage counter unavailable");
+      return Array.isArray(data) && data.length === 1;
     },
   };
   const decision = await checkDailyUsage(store, userId, limit, degradedUsage);
   if (decision.mode === "degraded") console.warn("AI usage counter degraded; in-memory cap applied");
+  if (!decision.allowed && decision.reason === "contention_exhausted") {
+    console.warn("AI usage CAS contention exhausted; call denied fail-closed");
+  }
   if (!decision.allowed) {
     throw new AIGatewayError({
       code: "rate_limited",

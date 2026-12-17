@@ -6,6 +6,7 @@ import { gradeMicrosoftTask, type MicrosoftGrade } from "@/lib/microsoft-suite";
 import { buildRetentionLoop } from "@/lib/retention-loop";
 import { summarizePracticeEvidence, type PracticeAttemptRow } from "@/lib/practice-evidence";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useSubmissionId } from "@/components/use-submission-id";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Full Microsoft 365 practical suite + retention/value report.
@@ -24,6 +25,7 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
   const [program, setProgram] = useState("Accounting");
   const [hourly, setHourly] = useState("");
   const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
   const task = MICROSOFT_TASKS.find((t) => t.id === taskId) ?? MICROSOFT_TASKS[0];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
 
@@ -90,8 +92,9 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
       <button disabled={!text.trim()} onClick={() => {
           setResult(gradeMicrosoftTask(task, { text, fileName }));
           setSaved("saving");
-          saveEvidence({ data: { kind: "microsoft", taskId: task.id, text: text.slice(0, 20000), fileName } })
-            .then(() => { setSaved("saved"); loadRows(); }).catch(() => setSaved("failed"));
+          const payload = { kind: "microsoft" as const, taskId: task.id, text: text.slice(0, 20000), fileName };
+          saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+            .then(() => { submission.reset(); setSaved("saved"); loadRows(); }).catch(() => setSaved("failed"));
         }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm disabled:opacity-40">
         {ar ? "قيّم الملف واحفظ الدليل" : "Grade file & save evidence"}</button>
       {saved !== "idle" && <p className="mt-2 text-xs text-cream/60">{saved === "saving" ? (ar ? "جاري الحفظ..." : "Saving...")
