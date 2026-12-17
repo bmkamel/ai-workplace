@@ -98,22 +98,31 @@ export interface AIChatResult {
 
 export const PROVIDER_DEFAULTS: Record<string, { url: string; model: string; envKey?: string; authPrefix?: string; free?: boolean; signupUrl?: string }> = {
   lovable: { url: "https://ai.gateway.lovable.dev/v1/chat/completions", model: "google/gemini-3-flash-preview", envKey: "LOVABLE_API_KEY", authPrefix: "Bearer", free: false },
-  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", envKey: "GEMINI_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://aistudio.google.com/apikey" },
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash-lite", envKey: "GEMINI_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://aistudio.google.com/apikey" },
+  cloudflare: { url: "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions", model: "@cf/openai/gpt-oss-120b", envKey: "CLOUDFLARE_API_TOKEN", authPrefix: "Bearer", free: true, signupUrl: "https://dash.cloudflare.com/profile/api-tokens" },
+  nvidia: { url: "https://integrate.api.nvidia.com/v1/chat/completions", model: "nvidia/nemotron-3.5-lightning-30b-a3b", envKey: "NVIDIA_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://build.nvidia.com/" },
   openai: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", envKey: "OPENAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.openai.com/api-keys" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", envKey: "GROQ_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.groq.com/keys" },
   openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", envKey: "OPENROUTER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://openrouter.ai/keys" },
   deepseek: { url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat", envKey: "DEEPSEEK_API_KEY", authPrefix: "Bearer", signupUrl: "https://platform.deepseek.com/api_keys" },
-  together: { url: "https://api.together.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", envKey: "TOGETHER_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://api.together.xyz/settings/api-keys" },
-  cerebras: { url: "https://api.cerebras.ai/v1/chat/completions", model: "llama-3.3-70b", envKey: "CEREBRAS_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://cloud.cerebras.ai/" },
-  mistral: { url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest", envKey: "MISTRAL_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://console.mistral.ai/api-keys/" },
-  cohere: { url: "https://api.cohere.ai/compatibility/v1/chat/completions", model: "command-r-08-2024", envKey: "COHERE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://dashboard.cohere.com/api-keys" },
+  together: { url: "https://api.together.xyz/v1/chat/completions", model: "Prism-ML/Ternary-Bonsai-27B", envKey: "TOGETHER_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://api.together.xyz/settings/api-keys" },
+  cerebras: { url: "https://api.cerebras.ai/v1/chat/completions", model: "gpt-oss-120b", envKey: "CEREBRAS_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://cloud.cerebras.ai/" },
+  mistral: { url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest", envKey: "MISTRAL_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://console.mistral.ai/api-keys/" },
+  cohere: { url: "https://api.cohere.ai/compatibility/v1/chat/completions", model: "command-r-08-2024", envKey: "COHERE_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://dashboard.cohere.com/api-keys" },
   xai: { url: "https://api.x.ai/v1/chat/completions", model: "grok-2-latest", envKey: "XAI_API_KEY", authPrefix: "Bearer", signupUrl: "https://console.x.ai/" },
   perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar", envKey: "PERPLEXITY_API_KEY", authPrefix: "Bearer", signupUrl: "https://www.perplexity.ai/settings/api" },
-  sambanova: { url: "https://api.sambanova.ai/v1/chat/completions", model: "Meta-Llama-3.3-70B-Instruct", envKey: "SAMBANOVA_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://cloud.sambanova.ai/apis" },
+  sambanova: { url: "https://api.sambanova.ai/v1/chat/completions", model: "gpt-oss-120b", envKey: "SAMBANOVA_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://cloud.sambanova.ai/apis" },
   hyperbolic: { url: "https://api.hyperbolic.xyz/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HYPERBOLIC_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://app.hyperbolic.xyz/settings" },
-  huggingface: { url: "https://api-inference.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", free: true, signupUrl: "https://huggingface.co/settings/tokens" },
+  huggingface: { url: "https://router.huggingface.co/v1/chat/completions", model: "meta-llama/Llama-3.3-70B-Instruct", envKey: "HUGGINGFACE_API_KEY", authPrefix: "Bearer", free: false, signupUrl: "https://huggingface.co/settings/tokens" },
   ollama: { url: "http://localhost:11434/v1/chat/completions", model: "llama3", authPrefix: "Bearer", free: true },
 };
+
+/** Resolve account-scoped URLs (Cloudflare Workers AI) from env; others pass through. */
+export function providerUrl(providerCode: string): string {
+  const cfg = PROVIDER_DEFAULTS[providerCode];
+  if (!cfg) return "";
+  return cfg.url.replace("{account_id}", (process.env.CLOUDFLARE_ACCOUNT_ID ?? "").trim());
+}
 
 import { estimateCostCredits } from "./ai-usage";
 import { configuredFromEnv, providerTier, resolveProviderChain, PROVIDER_ENV_KEYS } from "./ai-routing";
@@ -128,7 +137,7 @@ async function callOnce(
 ): Promise<{ content: string; usage?: AIUsage }> {
   let res: Response;
   try {
-    res = await fetch(cfg.url, { method: "POST", headers, body: JSON.stringify(body) });
+    res = await fetch(providerUrl(providerCode), { method: "POST", headers, body: JSON.stringify(body) });
   } catch (e) {
     throw new AIGatewayError({
       code: "network_error",
@@ -381,6 +390,7 @@ async function getProviderChain(): Promise<string[]> {
     configured,
     known: Object.keys(PROVIDER_DEFAULTS),
     allowLocal: (process.env.AI_ALLOW_OLLAMA ?? "").trim() === "1",
+    allowTrial: (process.env.AI_ALLOW_TRIAL_PROVIDERS ?? "").trim() === "1",
   });
   _chainCache = { chain, at: Date.now() };
   return chain;
@@ -447,7 +457,7 @@ export async function probeProviderConnection(providerCode: string, draftKey = "
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (apiKey) headers.Authorization = `${cfg.authPrefix ?? "Bearer"} ${apiKey}`;
-    const res = await fetch(cfg.url, {
+    const res = await fetch(providerUrl(providerCode), {
       method: "POST",
       headers,
       body: JSON.stringify({
