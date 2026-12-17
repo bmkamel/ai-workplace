@@ -15,9 +15,9 @@ describe("Italy country pack (sixth Europe pack)", () => {
     expect(getCountryPack("ita")?.currency.code).toBe("EUR");
     expect(getCountryPack("إيطاليا")?.code).toBe("IT");
     expect(COUNTRY_PACK_ORDER[23]).toBe("IT");
-    expect(COUNTRY_PACKS).toHaveLength(24);
+    expect(COUNTRY_PACKS).toHaveLength(25);
     expect(COUNTRY_PACKS[23].code).toBe("IT");
-    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT"]);
+    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES", "IT", "IE"]);
   });
 
   it("carries IVA 22%, review date, official sources and filing calendar", () => {

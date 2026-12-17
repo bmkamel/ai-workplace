@@ -604,6 +604,32 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "INPS contributions and IRPEF withholding for the pay month are paid with form F24 by the 16th of the following month",
     },
   },
+  IE: {
+    institution: {
+      ar: "اشتراك PRSI فئة A لدى Revenue واشتراك تقاعد MyFutureFund التلقائي",
+      en: "Class A PRSI to Revenue plus MyFutureFund auto-enrolment pension",
+    },
+    document: { ar: "فاتورة VAT برقم IE، وإلكترونية منظمة عبر Peppol من نوفمبر 2028 للشركات الكبيرة", en: "VAT invoice with IE number; structured Peppol e-invoice from November 2028 for large corporates" },
+    // Class A PRSI from Oct 2026 above EUR 552/week: employer 11.40%,
+    // employee 4.35%; MyFutureFund 2026-28 adds employer 1.5% and
+    // employee 1.5% (State 0.5% is not an employer cost).
+    employerSocialPercent: 12.9,
+    employeeSocialPercent: 5.85,
+    exampleSalary: 4000,
+    // Statutory redundancy: 2 weeks' pay per year capped at EUR 600/week
+    // plus one bonus week. At EUR 4,000/month over the builder's 4 years:
+    // (4 x 2 x 600 + 600) / (4,000 x 4) = 0.3375 month/year, total 5,400.
+    eosMonthsPerYear: 0.3375,
+    eosScenario: {
+      ar: "إلغاء الوظيفة redundancy بعد 4 سنوات: تعويض التسريح القانوني أجر أسبوعين عن كل سنة خدمة بسقف 600 يورو للأجر الأسبوعي (أجرك الأسبوعي فوق السقف) زائد أجر أسبوع إضافي واحد 600 يورو ضمن الناتج، إذ لا مكافأة نهاية خدمة عامة في أيرلندا",
+      en: "Redundancy after 4 years: statutory redundancy of two weeks' pay per year of service capped at EUR 600 of weekly pay (your weekly pay is above the cap), plus one additional bonus week of EUR 600 included in the result, as Ireland has no general end-of-service gratuity",
+    },
+    filingWindowDays: 19,
+    filingScenario: {
+      ar: "إقرار VAT3 عن فترة شهرين يقدم ويسدد بحلول 19 من الشهر التالي لنهاية الفترة (23 عبر ROS)",
+      en: "Bi-monthly VAT3 return filed and paid by the 19th of the month after the period end (23rd through ROS)",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {

@@ -15,7 +15,7 @@ describe("Germany country pack (first Europe pack)", () => {
     expect(getCountryPack("deutschland")?.currency.code).toBe("EUR");
     expect(getCountryPack("ألمانيا")?.code).toBe("DE");
     expect(COUNTRY_PACK_ORDER[18]).toBe("DE");
-    expect(COUNTRY_PACKS).toHaveLength(24);
+    expect(COUNTRY_PACKS).toHaveLength(25);
     expect(COUNTRY_PACKS[18].code).toBe("DE");
     expect(EUROPE_PACKS[0]).toBe(GERMANY_PACK);
   });
