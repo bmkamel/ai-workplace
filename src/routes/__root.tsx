@@ -184,11 +184,17 @@ function RootComponent() {
       const ref = new URLSearchParams(window.location.search).get("ref");
       if (ref && /^[0-9a-f-]{36}$/i.test(ref)) localStorage.setItem("bmk:ref", ref);
     } catch { /* ignore */ }
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
+    // Guarded: without Supabase env (CI smoke, misconfigured deploy) the
+    // client throws on first touch; public pages must still render instead
+    // of dying in this effect with a console error on every route.
+    let sub: { subscription: { unsubscribe: () => void } } | undefined;
+    try {
+      sub = supabase.auth.onAuthStateChange((event) => {
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        router.invalidate();
+        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      }).data;
+    } catch { /* Supabase not configured in this environment */ }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
     }
@@ -203,7 +209,7 @@ function RootComponent() {
     window.addEventListener("vite:preloadError", onPreloadError);
     const reloadTimer = setTimeout(() => sessionStorage.removeItem("bmk:chunk-reload"), 10000);
     return () => {
-      sub.subscription.unsubscribe();
+      sub?.subscription.unsubscribe();
       clearTimeout(reloadTimer);
       window.removeEventListener("vite:preloadError", onPreloadError);
     };
