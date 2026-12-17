@@ -49,7 +49,7 @@ describe("Egypt country pack (first in rollout order)", () => {
   });
   it("pack order is Egypt, Saudi, UAE, then rest of Gulf", () => {
     expect(COUNTRY_PACKS.slice(0, 3).map((p) => p.code)).toEqual(["EG", "SA", "AE"]);
-    expect([...COUNTRY_PACK_ORDER]).toEqual(["EG", "SA", "AE", "KW", "QA", "OM", "BH", "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD", "DE", "GB", "FR", "NL", "ES"]);
+    expect([...COUNTRY_PACK_ORDER]).toEqual(["EG", "SA", "AE", "KW", "QA", "OM", "BH", "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD", "DE", "GB", "FR", "NL", "ES", "IT"]);
     const sorted = sortByCountryPackOrder([
       { code: "AE", name_en: "United Arab Emirates" },
       { code: "US", name_en: "United States" },

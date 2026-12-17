@@ -577,6 +577,33 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "IVA return modelo 303 for the first quarter filed by 20 April",
     },
   },
+  IT: {
+    institution: {
+      ar: "اشتراكات INPS وحجز IRPEF بنموذج F24",
+      en: "INPS contributions and IRPEF withholding via form F24",
+    },
+    document: { ar: "فاتورة إلكترونية FatturaPA عبر نظام SdI برقم partita IVA", en: "FatturaPA e-invoice through the SdI system with partita IVA number" },
+    // Commerce/services above 15 staff, training rate before INAIL:
+    // employer about 30.11% (IVS 23.81 + NASpI/training 1.61 + guarantee
+    // fund 0.20 + family 0.68 + sickness 2.44 + maternity 0.24 + wage
+    // funds 1.13), employee IVS 9.19%.
+    employerSocialPercent: 30.11,
+    employeeSocialPercent: 9.19,
+    exampleSalary: 3000,
+    // TFR severance: annual pay / 13.5 per year = 12/13.5 months of the
+    // monthly salary per year (net provision about 6.91% after the 0.50%
+    // contribution), due on any termination.
+    eosMonthsPerYear: 12 / 13.5,
+    eosScenario: {
+      ar: "انتهاء العلاقة بعد 4 سنوات: مكافأة نهاية الخدمة TFR تستحق بقسمة الأجر السنوي على 13.5 عن كل سنة (مخصص صاف نحو 6.91%) وتدفع لأي سبب انتهاء",
+      en: "Employment ends after 4 years: TFR severance accrues at annual pay divided by 13.5 per year (net provision about 6.91%) and is due on any termination",
+    },
+    filingWindowDays: 16,
+    filingScenario: {
+      ar: "اشتراكات INPS وحجز IRPEF عن شهر الأجر تسدد بنموذج F24 بحلول 16 من الشهر التالي",
+      en: "INPS contributions and IRPEF withholding for the pay month are paid with form F24 by the 16th of the following month",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {
