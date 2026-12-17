@@ -49,6 +49,9 @@ type CountryTaskParams = {
   /** Monthly pay exempt before the employer/employee percent applies (UK NIC thresholds). */
   employerThresholdMonthly?: number;
   employeeThresholdMonthly?: number;
+  /** Insurable-wage floor/ceiling: contributory base is clamped into this band (Egypt NOSI 2026: 2,700-16,700 EGP). */
+  insurableWageMinMonthly?: number;
+  insurableWageMaxMonthly?: number;
   /** Example monthly salary in local currency for payroll/EOS tasks. */
   exampleSalary: number;
   /** End-of-service months of pay per year in the scenario stated. */
@@ -73,6 +76,10 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
     document: { ar: "فاتورة إلكترونية ETA", en: "ETA e-invoice" },
     employerSocialPercent: 18.75,
     employeeSocialPercent: 11,
+    // NOSI official 2026 insurable-wage band (announced 2025-11-30, Law 148/2019):
+    // example salary 20,000 EGP is above the ceiling, so contributions clamp to 16,700.
+    insurableWageMinMonthly: 2700,
+    insurableWageMaxMonthly: 16700,
     exampleSalary: 20000,
     eosMonthsPerYear: 0,
     eosScenario: {
@@ -643,8 +650,12 @@ function buildTasks(pack: CountryPack): CountryTask[] {
   const cur = pack.currency.code;
   const dec = pack.simulation.currencyDecimals;
   const salary = p.exampleSalary;
-  const employerBase = Math.max(0, salary - (p.employerThresholdMonthly ?? 0));
-  const employeeBase = Math.max(0, salary - (p.employeeThresholdMonthly ?? 0));
+  const contributorySalary = Math.min(
+    Math.max(salary, p.insurableWageMinMonthly ?? salary),
+    p.insurableWageMaxMonthly ?? salary,
+  );
+  const employerBase = Math.max(0, contributorySalary - (p.employerThresholdMonthly ?? 0));
+  const employeeBase = Math.max(0, contributorySalary - (p.employeeThresholdMonthly ?? 0));
   const employerCost = round((employerBase * p.employerSocialPercent) / 100, dec);
   const employeeShare = round((employeeBase * p.employeeSocialPercent) / 100, dec);
   const thresholdNote = p.employerThresholdMonthly
@@ -652,7 +663,12 @@ function buildTasks(pack: CountryPack): CountryTask[] {
         ar: ` النسبة تطبق فقط على ما فوق عتبة صاحب العمل ${p.employerThresholdMonthly.toLocaleString("en-US")} ${cur} شهرياً (وعتبة الموظف ${(p.employeeThresholdMonthly ?? 0).toLocaleString("en-US")} ${cur}).`,
         en: ` The rate applies only above the employer threshold of ${p.employerThresholdMonthly.toLocaleString("en-US")} ${cur}/month (employee threshold ${(p.employeeThresholdMonthly ?? 0).toLocaleString("en-US")} ${cur}).`,
       }
-    : { ar: "", en: "" };
+    : p.insurableWageMaxMonthly && contributorySalary !== salary
+      ? {
+          ar: ` الأجر التأميني محصور بين ${(p.insurableWageMinMonthly ?? 0).toLocaleString("en-US")} و${p.insurableWageMaxMonthly.toLocaleString("en-US")} ${cur} شهرياً، فيحسب الاشتراك على ${contributorySalary.toLocaleString("en-US")} ${cur} لا على الراتب الكامل.`,
+          en: ` The insurable wage is clamped between ${(p.insurableWageMinMonthly ?? 0).toLocaleString("en-US")} and ${p.insurableWageMaxMonthly.toLocaleString("en-US")} ${cur}/month, so contributions use ${contributorySalary.toLocaleString("en-US")} ${cur}, not the full salary.`,
+        }
+      : { ar: "", en: "" };
   const invoiceNet = salary * 10;
   const tax = simulationTaxForInvoice(pack.code, invoiceNet);
   const years = 4;
@@ -668,15 +684,15 @@ function buildTasks(pack: CountryPack): CountryTask[] {
         en: `${pack.name.en} payroll: employer cost`,
       },
       scenario: {
-        ar: `موظف في ${pack.name.ar} راتبه الشهري الخاضع ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).${thresholdNote.ar}`,
-        en: `An employee in ${pack.name.en} has contributory monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).${thresholdNote.en}`,
+        ar: `موظف في ${pack.name.ar} راتبه الشهري ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).${thresholdNote.ar}`,
+        en: `An employee in ${pack.name.en} has monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).${thresholdNote.en}`,
       },
       expectedAnswer: employerCost,
       unit: { ar: cur, en: cur },
       tolerance: Math.max(1, employerCost * 0.01),
       explanation: {
-        ar: `${salary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} لصالح ${p.institution.ar} — نسبة لا توجد بهذا التركيب في دولة أخرى بالمنصة.`,
-        en: `${salary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} to ${p.institution.en} — a rate combination unique to this country on the platform.`,
+        ar: `${contributorySalary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} لصالح ${p.institution.ar} — نسبة لا توجد بهذا التركيب في دولة أخرى بالمنصة.`,
+        en: `${contributorySalary.toLocaleString("en-US")} × ${p.employerSocialPercent}% = ${employerCost.toLocaleString("en-US")} ${cur} to ${p.institution.en} — a rate combination unique to this country on the platform.`,
       },
       sourceSectionId: pack.sections[2]?.id ?? "payroll",
       xp: 30,
