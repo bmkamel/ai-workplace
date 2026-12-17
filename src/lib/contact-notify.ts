@@ -2,18 +2,21 @@
  * Contact-form email notification (server-only, env-gated).
  *
  * The submission is always saved to the database and visible in
- * /admin/contact-submissions. Email is a best-effort extra and is a
- * safe no-op unless every required env var is set:
+ * /admin/contact-submissions. Email delivery uses the free Resend plan
+ * through whichever route is configured:
+ *   RESEND_API_KEY        required; alone it sends directly via
+ *                         https://api.resend.com/emails
+ *   LOVABLE_API_KEY       optional; with it, sends via the Lovable
+ *                         connector gateway instead
  *   CONTACT_NOTIFY_EMAIL  optional recipient override; defaults to
  *                         info@careersimulation.org when unset
- *   RESEND_API_KEY        Resend connection key (Lovable connector)
- *   LOVABLE_API_KEY       Lovable connector gateway key
- * Optional:
- *   RESEND_FROM_EMAIL     verified sender, e.g.
- *                         "BMK Career Simulation <info@careersimulation.org>"
- *                         (domain must be verified in Resend for delivery
- *                         to arbitrary inboxes; otherwise Resend's test
- *                         sender is used and delivery is restricted.)
+ *   RESEND_FROM_EMAIL     sender on a Resend-verified domain, e.g.
+ *                         "BMK Career Simulation <info@careersimulation.org>".
+ *                         Without a verified domain Resend only delivers
+ *                         from onboarding@resend.dev to the Resend account
+ *                         owner's own address, never to info@, so domain
+ *                         verification (DKIM/SPF DNS records) is required
+ *                         for real delivery. See docs/contact-email-setup.md.
  */
 export const CONTACT_EMAIL = "info@careersimulation.org";
 export const CONTACT_PHONE = "+971559276944";
@@ -30,9 +33,11 @@ export interface ContactSubmissionData {
 }
 
 export type ContactNotifyStatus = "sent" | "skipped" | "failed";
+export type ContactNotifyMode = "gateway" | "direct" | "disabled";
 
 export interface ContactNotifyConfig {
   enabled: boolean;
+  mode: ContactNotifyMode;
   to: string | null;
   from: string;
 }
@@ -41,9 +46,14 @@ export function contactNotifyConfig(
   env: Record<string, string | undefined>,
 ): ContactNotifyConfig {
   const to = env["CONTACT_NOTIFY_EMAIL"]?.trim() || CONTACT_EMAIL;
-  const enabled = Boolean(env["RESEND_API_KEY"] && env["LOVABLE_API_KEY"]);
+  const mode: ContactNotifyMode = !env["RESEND_API_KEY"]
+    ? "disabled"
+    : env["LOVABLE_API_KEY"]
+      ? "gateway"
+      : "direct";
   return {
-    enabled,
+    enabled: mode !== "disabled",
+    mode,
     to,
     from: env["RESEND_FROM_EMAIL"]?.trim() || "CareerSimulation <onboarding@resend.dev>",
   };
@@ -86,16 +96,27 @@ export async function notifyContactSubmission(
 ): Promise<ContactNotifyStatus> {
   const config = contactNotifyConfig(env);
   if (!config.enabled) return "skipped";
+  const gateway = config.mode === "gateway";
   try {
-    const res = await fetchFn("https://connector-gateway.lovable.dev/resend/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${env["LOVABLE_API_KEY"]}`,
-        "X-Connection-Api-Key": env["RESEND_API_KEY"] as string,
+    const res = await fetchFn(
+      gateway
+        ? "https://connector-gateway.lovable.dev/resend/emails"
+        : "https://api.resend.com/emails",
+      {
+        method: "POST",
+        headers: gateway
+          ? {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${env["LOVABLE_API_KEY"]}`,
+              "X-Connection-Api-Key": env["RESEND_API_KEY"] as string,
+            }
+          : {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${env["RESEND_API_KEY"]}`,
+            },
+        body: JSON.stringify(buildContactNotifyPayload(data, config)),
       },
-      body: JSON.stringify(buildContactNotifyPayload(data, config)),
-    });
+    );
     if (!res.ok) {
       const body = await res.text();
       console.error(`Resend contact notify failed [${res.status}]: ${body}`);
