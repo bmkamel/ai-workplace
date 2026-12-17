@@ -61,6 +61,7 @@ async def main():
             url = BASE + path
             status_code = None
             err = None
+            h1 = None
             try:
                 resp = await page.goto(url, wait_until="domcontentloaded", timeout=20000)
                 status_code = resp.status if resp else None
