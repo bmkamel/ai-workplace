@@ -4,6 +4,7 @@ import { CheckCircle2, Table as TableIcon, XCircle } from "lucide-react";
 import { EXCEL_CURRICULUM, excelLevelProgress } from "@/data/excel-curriculum";
 import { EXCEL_COURSE_PREFIX, gradeExcelModule, type ExcelCourseGrade } from "@/lib/excel-course";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useSubmissionId } from "@/components/use-submission-id";
 import { supabase } from "@/integrations/supabase/client";
 
 const LEVEL_LABEL: Record<string, { ar: string; en: string }> = {
@@ -24,6 +25,7 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [done, setDone] = useState<string[]>([]);
   const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
   const mod = EXCEL_CURRICULUM.find((m) => m.id === id) ?? EXCEL_CURRICULUM[0];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
 
@@ -41,8 +43,9 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
   function check() {
     setResult(gradeExcelModule(mod, values, formula));
     setSaved("saving");
-    saveEvidence({ data: { kind: "excel", taskId: `${EXCEL_COURSE_PREFIX}${mod.id}`, input: values || "-", formula } })
-      .then(() => { setSaved("saved"); loadDone(); })
+    const payload = { kind: "excel" as const, taskId: `${EXCEL_COURSE_PREFIX}${mod.id}`, input: values || "-", formula };
+    saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+      .then(() => { submission.reset(); setSaved("saved"); loadDone(); })
       .catch(() => setSaved("failed"));
   }
 

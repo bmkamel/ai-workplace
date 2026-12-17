@@ -4,6 +4,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { buildPressureEvent, pressureFeedback, virtualClock } from "@/lib/pressure-mechanics";
 import { useServerFn } from "@tanstack/react-start";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useSubmissionId } from "@/components/use-submission-id";
 
 /** Virtual clock + month-end close / surprise-audit pressure event.
  *  Deterministic from calendar day; saving records learner-attested
@@ -14,6 +15,7 @@ export function PressurePanel() {
   const [done, setDone] = useState<boolean[]>([]);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
   const virtualDay = Math.floor(Date.now() / 86400000) % 365 + 1;
   const clock = virtualClock(virtualDay);
   const task = buildPressureEvent({ completedTasks: 10, journalEntries: 20, openTasks: 3, virtualDay });
@@ -45,8 +47,9 @@ export function PressurePanel() {
       <button
         onClick={() => {
           setSaved("saving");
-          saveEvidence({ data: { kind: "pressure", virtualDay, checklist: done } })
-            .then(() => setSaved("saved"))
+          const payload = { kind: "pressure" as const, virtualDay, checklist: done };
+          saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+            .then(() => { submission.reset(); setSaved("saved"); })
             .catch(() => setSaved("failed"));
         }}
         className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm"

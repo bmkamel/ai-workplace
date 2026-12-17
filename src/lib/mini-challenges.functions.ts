@@ -82,8 +82,7 @@ async function gradeInterview(
       weaknesses?: string[];
       feedback?: string;
     }>({
-      provider: "lovable",
-      model: "google/gemini-2.5-flash",
+      operation: "mini_challenge_interview",
       messages: [
         { role: "system", content: sys },
         { role: "user", content: user },

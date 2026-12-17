@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useSubmissionId } from "@/components/use-submission-id";
 import { Mail, Table as TableIcon } from "lucide-react";
 import { EMAIL_SCENARIOS, scoreEmailReply, type EmailScore } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, type ExcelCheck } from "@/data/excel-tasks";
@@ -13,6 +14,7 @@ export function EmailTrainingPanel({ ar }: { ar: boolean }) {
   const [result, setResult] = useState<EmailScore | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
   const s = EMAIL_SCENARIOS[idx];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   return (
@@ -38,8 +40,9 @@ export function EmailTrainingPanel({ ar }: { ar: boolean }) {
       <button onClick={() => {
           setResult(scoreEmailReply(s, subject, body));
           setSaved("saving");
-          saveEvidence({ data: { kind: "email", scenarioId: s.id, subject, body } })
-            .then(() => setSaved("saved"))
+          const payload = { kind: "email" as const, scenarioId: s.id, subject, body };
+          saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+            .then(() => { submission.reset(); setSaved("saved"); })
             .catch(() => setSaved("failed"));
         }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
         {ar ? "قيّم الرد واحفظ الدليل" : "Score & save evidence"}
@@ -72,6 +75,7 @@ export function ExcelTasksPanel({ ar }: { ar: boolean }) {
   const [result, setResult] = useState<ExcelCheck | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
   const t = EXCEL_TASKS[idx];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   return (
@@ -99,8 +103,9 @@ export function ExcelTasksPanel({ ar }: { ar: boolean }) {
       <button onClick={() => {
           setResult(checkExcelTask(t, input));
           setSaved("saving");
-          saveEvidence({ data: { kind: "excel", taskId: t.id, input } })
-            .then(() => setSaved("saved"))
+          const payload = { kind: "excel" as const, taskId: t.id, input };
+          saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+            .then(() => { submission.reset(); setSaved("saved"); })
             .catch(() => setSaved("failed"));
         }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm">
         {ar ? "صحّح المهمة واحفظ الدليل" : "Check & save evidence"}
