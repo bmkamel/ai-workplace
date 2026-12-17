@@ -66,6 +66,10 @@ describe("UAE country pack (AE) stabilisation", () => {
     expect(eos?.expectedAnswer).toBe(28000);
     const filing = COUNTRY_TASKS.find((t) => t.id === "country-ae-filing-deadline");
     expect(filing?.expectedAnswer).toBe(28);
-    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "AE")).toHaveLength(4);
+    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "AE")).toHaveLength(8);
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-ae-gpssa-gov-support")?.expectedAnswer).toBe(1875);
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-ae-corporate-tax")?.expectedAnswer).toBe(90000);
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-ae-excise-sweetened")?.expectedAnswer).toBe(15800);
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-ae-eos-over-five")?.expectedAnswer).toBe(66000);
   });
 });

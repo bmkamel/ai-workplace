@@ -29,6 +29,15 @@ export type CountryVideoLessonPlan = {
   closingTask: Bilingual;
 };
 
+/** Worked numeric example scripted into each Egypt/UAE section video. */
+const DEEP_FOCUS_VIDEO_EXAMPLES: Record<string, Bilingual> = {
+  "EG:vat": { ar: "مثال النص: معدات تأدية خدمة بصافي 2,000,000 جنيه بالمستندات تخضع لـ5% فتكون ضريبة المدخلات 100,000 جنيه في 1150، لا 280,000 بنسبة 14%", en: "Script example: service equipment at EGP 2,000,000 net with documents takes 5%, so input VAT is EGP 100,000 in 1150, not EGP 280,000 at 14%" },
+  "EG:income-corporate-tax": { ar: "مثال النص: ربح خاضع 4,000,000 جنيه × 22.5% = 900,000 جنيه ضريبة شركات، والإقرار خلال 4 أشهر", en: "Script example: EGP 4,000,000 taxable profit x 22.5% = EGP 900,000 corporate tax, return within 4 months" },
+  "EG:payroll-social-insurance": { ar: "مثال النص: راتب 2,000 جنيه يحسب تأمينياً على حد NOSI الأدنى 2,700 فيدفع صاحب العمل 506.25 جنيه، وراتب 20,000 يحسب على السقف 16,700 فيدفع 3,131.25 جنيه", en: "Script example: EGP 2,000 salary is insured on the NOSI floor of 2,700 so the employer pays EGP 506.25, while EGP 20,000 is insured on the 16,700 cap so the employer pays EGP 3,131.25" },
+  "AE:corporate-tax": { ar: "مثال النص: دخل خاضع 1,375,000 درهم يعطي ضريبة شركات 90,000 درهم فوق حد 375,000، ومشروب محلى 6 غرامات يعطي انتقائية 0.79 درهم للتر", en: "Script example: AED 1,375,000 taxable income gives AED 90,000 corporate tax above the 375,000 threshold, and a 6g sweetened drink gives AED 0.79/litre excise" },
+  "AE:payroll": { ar: "مثال النص: مواطن براتب 15,000 درهم يدفع صاحب عمله فعلياً 1,875 درهماً إلى GPSSA بعد دعم الحكومة 2.5%، ووافد بأساسي 12,000 وخدمة 7 سنوات مكافأته 66,000 درهم", en: "Script example: an Emirati on AED 15,000 costs the employer AED 1,875 to GPSSA after the 2.5% government support, and an expatriate on AED 12,000 basic with 7 years gets AED 66,000 gratuity" },
+};
+
 function planForSection(pack: CountryPack, sectionId: string): CountryVideoLessonPlan {
   const section = pack.sections.find((s) => s.id === sectionId)!;
   return {
@@ -56,7 +65,7 @@ function planForSection(pack: CountryPack, sectionId: string): CountryVideoLesso
         ar: "شرح القاعدة من المصدر الرسمي مع إظهار الشاشة أو المستند الحقيقي",
         en: "Rule explained from the official source, showing the real screen or document",
       },
-      {
+      DEEP_FOCUS_VIDEO_EXAMPLES[`${pack.code}:${section.id}`] ?? {
         ar: "مثال عددي كامل بعملة الدولة وقيوده المحاسبية المتوازنة",
         en: "Full numeric example in the country currency with balanced journal entries",
       },
