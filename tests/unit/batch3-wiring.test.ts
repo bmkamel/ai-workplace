@@ -63,8 +63,8 @@ describe("AI allowance status", () => {
 describe("Country entitlement is one shared gate", () => {
   it("unlocks every published pack during the free launch", () => {
     const e = entitlementFromPrimary("EG");
-    expect(COUNTRY_PACKS).toHaveLength(22);
-    expect(COUNTRY_TASKS).toHaveLength(88);
+    expect(COUNTRY_PACKS).toHaveLength(23);
+    expect(COUNTRY_TASKS).toHaveLength(92);
     for (const p of COUNTRY_PACKS) expect(countryAccess(e, p.code).allowed).toBe(true);
     expect(entitledSimulationProfile(e, "SA")).toMatchObject({ locked: false });
   });

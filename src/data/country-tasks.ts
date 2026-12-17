@@ -552,6 +552,31 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "Quarterly btw return filed and paid by the last day of the month after the quarter",
     },
   },
+  ES: {
+    institution: {
+      ar: "أقساط الضمان الاجتماعي Seguridad Social لدى TGSS وحجز IRPF بنموذج modelo 111",
+      en: "Seguridad Social premiums to the TGSS and IRPF withholding on modelo 111",
+    },
+    document: { ar: "فاتورة IVA بالرقم الضريبي NIF، وإلكترونية B2B منظمة من أكتوبر 2027/2028", en: "IVA invoice with NIF tax number; structured B2B e-invoice from October 2027/2028" },
+    // General regime, permanent contract, before AT/EP accident premium:
+    // employer 30.65% (23.60 + 5.50 + 0.20 + 0.60 + 0.75 MEI),
+    // employee 6.50% (4.70 + 1.55 + 0.10 + 0.15 MEI), base capped monthly.
+    employerSocialPercent: 30.65,
+    employeeSocialPercent: 6.5,
+    exampleSalary: 3000,
+    // Unfair dismissal (despido improcedente): 33 days' pay per year of
+    // service, capped at 24 monthly payments; 33/30 = 1.1 months per year.
+    eosMonthsPerYear: 1.1,
+    eosScenario: {
+      ar: "فصل غير مبرر despido improcedente بعد 4 سنوات: تعويض 33 يوم أجر عن كل سنة خدمة بسقف 24 دفعة شهرية، إذ لا مكافأة نهاية خدمة عامة في إسبانيا",
+      en: "Unfair dismissal (despido improcedente) after 4 years: compensation of 33 days' pay per year of service capped at 24 monthly payments, as Spain has no general end-of-service gratuity",
+    },
+    filingWindowDays: 20,
+    filingScenario: {
+      ar: "إقرار IVA نموذج modelo 303 عن الربع الأول يقدم بحلول 20 أبريل",
+      en: "IVA return modelo 303 for the first quarter filed by 20 April",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {

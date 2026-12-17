@@ -23,6 +23,7 @@ import { GERMANY_PACK } from "./country-packs/germany";
 import { UNITED_KINGDOM_PACK } from "./country-packs/united-kingdom";
 import { FRANCE_PACK } from "./country-packs/france";
 import { NETHERLANDS_PACK } from "./country-packs/netherlands";
+import { SPAIN_PACK } from "./country-packs/spain";
 
 export type Bilingual = { ar: string; en: string };
 export type CountryPackSection = { id: string; title: Bilingual; points: Bilingual[] };
@@ -58,10 +59,10 @@ export {
   KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK,
   JORDAN_PACK, LEBANON_PACK, SYRIA_PACK, IRAQ_PACK, YEMEN_PACK,
   PALESTINE_PACK, LIBYA_PACK, TUNISIA_PACK, ALGERIA_PACK, MOROCCO_PACK, SUDAN_PACK,
-  GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK,
+  GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK, SPAIN_PACK,
 };
-/** Europe batch, after the remaining-Arab batch; Germany first as the EU template, then the United Kingdom, France, then the Netherlands. */
-export const EUROPE_PACKS: CountryPack[] = [GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK];
+/** Europe batch, after the remaining-Arab batch; Germany first as the EU template, then the United Kingdom, France, the Netherlands, then Spain. */
+export const EUROPE_PACKS: CountryPack[] = [GERMANY_PACK, UNITED_KINGDOM_PACK, FRANCE_PACK, NETHERLANDS_PACK, SPAIN_PACK];
 /** Rest-of-Gulf batch, in rollout order after Egypt/Saudi/UAE. */
 export const GULF_PACKS: CountryPack[] = [KUWAIT_PACK, QATAR_PACK, OMAN_PACK, BAHRAIN_PACK];
 /** Remaining-Arab batch, after Egypt/Saudi/UAE and the rest of Gulf. */
@@ -302,7 +303,7 @@ export const EGYPT_PACK: CountryPack = {
 export const COUNTRY_PACK_ORDER = [
   "EG", "SA", "AE", "KW", "QA", "OM", "BH",
   "JO", "LB", "SY", "IQ", "YE", "PS", "LY", "TN", "DZ", "MA", "SD",
-  "DE", "GB", "FR", "NL",
+  "DE", "GB", "FR", "NL", "ES",
 ] as const;
 
 export const COUNTRY_PACKS: CountryPack[] = [EGYPT_PACK, SAUDI_PACK, UAE_PACK, ...GULF_PACKS, ...REMAINING_ARAB_PACKS, ...EUROPE_PACKS];

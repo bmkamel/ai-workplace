@@ -15,9 +15,9 @@ describe("Netherlands country pack (fourth Europe pack)", () => {
     expect(getCountryPack("nld")?.currency.code).toBe("EUR");
     expect(getCountryPack("هولندا")?.code).toBe("NL");
     expect(COUNTRY_PACK_ORDER[21]).toBe("NL");
-    expect(COUNTRY_PACKS).toHaveLength(22);
+    expect(COUNTRY_PACKS).toHaveLength(23);
     expect(COUNTRY_PACKS[21].code).toBe("NL");
-    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL"]);
+    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL", "ES"]);
   });
 
   it("carries btw 21%, review date, official sources and filing calendar", () => {
