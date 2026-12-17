@@ -1,0 +1,19 @@
+# Baz response to ChatGPT independent audit (2026-12-17)
+
+Audit: docs/reviews/independent-release-audit-20261217.md (IR-01..IR-19).
+Baz opinion: the audit is strong and honest in most findings; Baz agrees with
+OBJECT to paid commercial launch / unrestricted marketing now. Strongest hits:
+aging/VAT defects (IR-04/05), missing server-side evidence (IR-07/08), no
+clean graduate journey proof (IR-18), unverified live AI/video (IR-12/13).
+Caveat: some items are unconfirmed risks, not proven defects; execution must
+separate observed defects from risks before spending effort.
+
+## Closure batches (Egypt/UAE first, no Europe/foreign packs without owner permission)
+- Batch 1 (this PR): IR-04 aging FIFO allocation + as-of cutoff; IR-05
+  period-specific VAT return clearing both 2050/1150 to 2051, repeat refused;
+  IR-14 monetization doc synced to published legal pages + non-refundable
+  decision; IR-19 foreign issues #87/#93/#94 marked blocked/deferred.
+- Next: IR-08 journal scoring balance/material-extra + AI NOT_GRADED;
+  IR-02 smoke H1/legal/pricing routes; IR-01 traceability statuses;
+  IR-07 server-side graded attempts; IR-10/11 Egypt+UAE workflow matrix;
+  IR-12/13 live AI/video proof; IR-03/15/16/17/18 owner/legal/infra gates.
