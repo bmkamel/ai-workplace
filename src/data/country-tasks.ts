@@ -502,6 +502,31 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "Quarterly VAT return via Making Tax Digital filed and paid within one month and 7 days of period end",
     },
   },
+  FR: {
+    institution: {
+      ar: "الاشتراكات الاجتماعية لدى Urssaf وAgirc-Arrco عبر تصريح DSN الشهري",
+      en: "Social contributions to Urssaf and Agirc-Arrco via the monthly DSN",
+    },
+    document: { ar: "فاتورة إلكترونية منظمة Factur-X عبر منصة معتمدة", en: "Structured Factur-X e-invoice via an approved platform" },
+    // Training rates before reliefs: employer contributions roughly 42% of
+    // gross, employee roughly 22% (incl. CSG 9.2% + CRDS 0.5%); general
+    // reliefs cut the employer share sharply near the SMIC.
+    employerSocialPercent: 42,
+    employeeSocialPercent: 22,
+    exampleSalary: 3000,
+    // Statutory dismissal indemnity: quarter of a month's pay per year of
+    // service for the first 10 years (third of a month beyond).
+    eosMonthsPerYear: 0.25,
+    eosScenario: {
+      ar: "فصل بعد 4 سنوات أقدمية: تعويض الفصل القانوني ربع أجر شهري عن كل سنة خدمة حتى 10 سنوات، إذ لا مكافأة نهاية خدمة عامة في فرنسا",
+      en: "Dismissal after 4 years' service: statutory indemnity of a quarter of a month's pay per year up to 10 years, as France has no general end-of-service gratuity",
+    },
+    filingWindowDays: 15,
+    filingScenario: {
+      ar: "التصريح الاجتماعي الاسمي DSN لصاحب عمل لديه أقل من 50 موظفاً يقدم بحلول يوم 15 من الشهر التالي",
+      en: "Monthly DSN for an employer with fewer than 50 staff filed by the 15th of the following month",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {
