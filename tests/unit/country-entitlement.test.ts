@@ -9,7 +9,7 @@ const egOnly = { primaryCountryCode: "EG", addonCountryCodes: [] };
 describe("country entitlement", () => {
   it("launch: everything free while subscriptions off", () => {
     expect(countryAccess(egOnly, "SA", false)).toEqual({ allowed: true, reason: "launch_free" });
-    expect(accessibleCountryPacks(egOnly, false).map((p) => p.code)).toEqual(["EG","SA","AE","KW","QA","OM","BH","JO","LB","SY","IQ","YE","PS","LY","TN","DZ","MA","SD","DE","GB"]);
+    expect(accessibleCountryPacks(egOnly, false).map((p) => p.code)).toEqual(["EG","SA","AE","KW","QA","OM","BH","JO","LB","SY","IQ","YE","PS","LY","TN","DZ","MA","SD","DE","GB","FR"]);
     expect(countryAccessLabel(egOnly, "AE", false).en).toContain("Free during launch");
   });
   it("paid: primary included, others need add-on, purchased add-on opens", () => {
