@@ -9,4 +9,5 @@
 - Merge rule: merge only on green required checks on the exact head; docs-only PRs skip qa and never report, so bundle docs updates with a code change.
 - Open PRs/issues: check GitHub live before claiming; do not redo merged work.
 - Blockers: legal entity/lawyer, Resend form keys+test, clean test account + mobile verification, payment activation+purchase test, first institutional pilot.
+- IR closure: batch 1 (PR #117) IR-04/05/14/19; batch 2 IR-08 journal grading integrity + AI NOT_GRADED (no invented score, no persisted attempt/XP on AI failure). Next IR: IR-02 smoke routes, IR-01 traceability, IR-07 server evidence.
 - Next (Arab/Gulf gate, owner focus Egypt+UAE first): continue Egypt/UAE detail and proof in tasks/simulators/video scripts before KW/QA/OM/BH then remaining Arab packs pack-by-pack with official-source proof; video library; AI live key test; legal entity; payments test. Europe/USA/Canada only after proof report + Bassem's explicit permission.

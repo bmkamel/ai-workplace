@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { MINI_CHALLENGES } from "@/data/mini-challenges";
+import { gradeJournal, notGradedResult, parseAiScore, type GradeResult } from "@/lib/mini-challenge-grading";
 
 const submitSchema = z.object({
   challengeKey: z.string().min(1).max(120),
@@ -25,18 +26,10 @@ const submitSchema = z.object({
   lang: z.enum(["ar", "en"]).default("ar"),
 });
 
-type GradeResult = {
-  score: number;
-  maxScore: number;
-  passed: boolean;
-  feedback: string;
-  strengths: string[];
-  weakAreas: string[];
-};
-
 function gradeMcq(selected?: string, correct?: string, lang: "ar" | "en" = "ar"): GradeResult {
   const isCorrect = !!selected && selected === correct;
   return {
+    status: "graded",
     score: isCorrect ? 100 : 0,
     maxScore: 100,
     passed: isCorrect,
@@ -52,66 +45,6 @@ function gradeMcq(selected?: string, correct?: string, lang: "ar" | "en" = "ar")
   };
 }
 
-type JLine = { account: string; debit: number; credit: number };
-
-function normalizeLines(lines: JLine[]): Map<string, { d: number; c: number }> {
-  const map = new Map<string, { d: number; c: number }>();
-  for (const l of lines) {
-    const k = l.account.trim().toLowerCase();
-    if (!k) continue;
-    const cur = map.get(k) ?? { d: 0, c: 0 };
-    cur.d += Number(l.debit) || 0;
-    cur.c += Number(l.credit) || 0;
-    map.set(k, cur);
-  }
-  return map;
-}
-
-function gradeJournal(submitted: JLine[] | undefined, expected: JLine[] | undefined, lang: "ar" | "en"): GradeResult {
-  const sub = normalizeLines(submitted ?? []);
-  const exp = normalizeLines(expected ?? []);
-  const weak: string[] = [];
-  const strong: string[] = [];
-
-  // Balance check
-  let dTot = 0, cTot = 0;
-  sub.forEach((v) => { dTot += v.d; cTot += v.c; });
-  const balanced = Math.abs(dTot - cTot) < 0.01 && dTot > 0;
-  if (balanced) strong.push(lang === "ar" ? "القيد متوازن (مدين = دائن)" : "Balanced entry (D = C)");
-  else weak.push(lang === "ar" ? "القيد غير متوازن" : "Entry not balanced");
-
-  // Account match
-  let matched = 0;
-  let total = 0;
-  exp.forEach((v, k) => {
-    total += 1;
-    const s = sub.get(k);
-    if (s && Math.abs(s.d - v.d) < 0.01 && Math.abs(s.c - v.c) < 0.01) matched += 1;
-    else weak.push(lang === "ar" ? `حساب غير مطابق: ${k}` : `Mismatched account: ${k}`);
-  });
-  // Extra accounts
-  sub.forEach((_v, k) => {
-    if (!exp.has(k)) weak.push(lang === "ar" ? `حساب زائد: ${k}` : `Extra account: ${k}`);
-  });
-
-  const accountScore = total === 0 ? 0 : (matched / total) * 80;
-  const balanceScore = balanced ? 20 : 0;
-  const score = Math.round(accountScore + balanceScore);
-  const passed = score >= 80;
-  if (matched === total && total > 0) strong.push(lang === "ar" ? "كل الحسابات والمبالغ صحيحة" : "All accounts and amounts correct");
-
-  return {
-    score,
-    maxScore: 100,
-    passed,
-    feedback: passed
-      ? lang === "ar" ? "قيد ممتاز." : "Excellent entry."
-      : lang === "ar" ? "هناك أخطاء في القيد — راجع نقاط الضعف." : "There are errors — review the weak areas.",
-    strengths: strong,
-    weakAreas: weak.slice(0, 6),
-  };
-}
-
 async function gradeInterview(
   question: string,
   answer: string,
@@ -121,6 +54,7 @@ async function gradeInterview(
 ): Promise<GradeResult> {
   if (!answer.trim() || answer.trim().length < 10) {
     return {
+      status: "graded",
       score: 0,
       maxScore: 100,
       passed: false,
@@ -156,8 +90,10 @@ async function gradeInterview(
       ],
       temperature: 0.2,
     });
-    const score = Math.max(0, Math.min(100, Math.round(Number(data?.score) || 0)));
+    const score = parseAiScore(data?.score);
+    if (score === null) return notGradedResult(lang, "invalid AI score");
     return {
+      status: "graded",
       score,
       maxScore: 100,
       passed: score >= 70,
@@ -167,14 +103,7 @@ async function gradeInterview(
     };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "AI grading failed";
-    return {
-      score: 50,
-      maxScore: 100,
-      passed: false,
-      feedback: lang === "ar" ? `تعذّر التقييم التلقائي: ${msg}` : `Auto-grading failed: ${msg}`,
-      strengths: [],
-      weakAreas: [lang === "ar" ? "أعد المحاولة لاحقاً" : "Try again later"],
-    };
+    return notGradedResult(lang, msg);
   }
 }
 
@@ -199,6 +128,12 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       const rubric = data.lang === "ar" ? def.rubricAr : def.rubricEn;
       const question = data.lang === "ar" ? def.questionAr : def.questionEn;
       result = await gradeInterview(question, data.answer ?? "", rubric, def.topic, data.lang);
+    }
+
+    // IR-08: an AI grading failure is NOT_GRADED — never persist it as an
+    // attempt (it would pollute averages/best scores) and never award XP.
+    if (result.status === "not_graded") {
+      return { attemptId: undefined, ...result, xpAwarded: 0 };
     }
 
     // Privileged write — client-side INSERT/UPDATE on mini_challenge_attempts is locked down
