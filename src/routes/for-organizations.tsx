@@ -158,6 +158,15 @@ function OrgsPage() {
       </Section>
 
       <Section>
+        <SectionHeading title={ar ? "عرض التجربة المؤسسية المدفوعة" : "Paid institutional pilot offer"} />
+        <div className="card-elevated p-8 max-w-3xl mx-auto space-y-4 text-sm leading-relaxed text-cream/85">
+          <p>{ar ? "تجربة من 8 إلى 12 أسبوعاً لدفعة من 30 إلى 50 متعلماً، بمسار محاسب عام وحزمة دولة الجهة، مع إعداد وتدريب مشرف وتقرير نتائج بمؤشرات نجاح مكتوبة قبل البدء." : "An 8–12 week pilot for a cohort of 30–50 learners, with a general-accountant path and the entity's country pack, setup, supervisor training and a results report against success indicators agreed in writing before starting."}</p>
+          <p className="font-semibold text-cream">{ar ? "السعر الإرشادي: من 7,500 إلى 15,000 دولار أمريكي ثابتاً للدفعة، يُحدد نهائياً في عرض مكتوب، ويُحتسب من أول عقد سنوي عند التحويل وفق شروط العرض." : "Indicative price: a fixed USD 7,500–15,000 per cohort, finalised in a written offer and credited toward the first annual contract on conversion under the offer terms."}</p>
+          <p>{ar ? "لا يُدفع أي مبلغ عبر الموقع حالياً. يبدأ التعاقد والدفع فقط بعرض مكتوب وفواتير رسمية عبر القناة القانونية المعتمدة، ولا نطلب تحويلاً إلى حساب شخصي." : "No payment is taken through the website at present. Contracting and payment begin only under a written offer and official invoicing through the approved legal channel; we never ask for transfers to a personal account."}</p>
+        </div>
+      </Section>
+
+      <Section>
         <SectionHeading title={ar ? "اطلب تجربة مؤسسية" : "Request an institutional trial"} />
         {sent ? (
           <div className="card-elevated p-8 max-w-2xl mx-auto text-center">

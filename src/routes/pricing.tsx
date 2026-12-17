@@ -85,6 +85,18 @@ function FreeLaunchPage() {
           </a></Button>
         </div>
         <p className="mt-6 text-sm text-cream/70">{ar ? "تختار دولة أساسية تتعلم بنظامها الضريبي والتأميني ولهجتها. خلال الإطلاق كل حزم الدول مجانية؛ وعند إطلاق الاشتراكات ستكون دولة واحدة ضمن الاشتراك والدول الإضافية بإضافة مدفوعة." : "Choose a primary country and learn under its tax, social-insurance and dialect rules. During launch every country pack is free; when subscriptions launch, one country will be included and additional countries will be paid add-ons."}</p>
+        <div className="grid gap-6 md:grid-cols-2 mt-10">
+          <section className="card-elevated p-6">
+            <h2 className="text-xl font-bold mb-3">{ar ? "تجربة مؤسسية مدفوعة" : "Paid institutional pilot"}</h2>
+            <p className="text-sm leading-relaxed text-cream/80">{ar ? "للجامعات ومراكز التدريب والجهات الحكومية: تجربة من 8 إلى 12 أسبوعاً لدفعة من 30 إلى 50 متعلماً، بسعر إرشادي من 7,500 إلى 15,000 دولار أمريكي يُحدد نهائياً في عرض مكتوب قبل البدء، ويُحتسب من أول عقد سنوي عند التحويل وفق شروط العرض. لا يُدفع أي مبلغ عبر هذه الصفحة." : "For universities, training centres and government entities: an 8–12 week pilot for a cohort of 30–50 learners, indicatively USD 7,500–15,000, finalised in a written offer before starting and credited toward the first annual contract on conversion under the offer terms. No payment is taken on this page."}</p>
+            <Button asChild className="mt-4"><a href="/for-organizations">{ar ? "اطلب عرض التجربة المؤسسية" : "Request a pilot offer"}</a></Button>
+          </section>
+          <section className="card-elevated p-6">
+            <h2 className="text-xl font-bold mb-3">{ar ? "دعم تطوير المنصة" : "Support platform development"}</h2>
+            <p className="text-sm leading-relaxed text-cream/80">{ar ? "لا نقبل تبرعات أو مساهمات مالية حالياً، ولن نطلب تحويلاً إلى حساب شخصي. يمكنك تسجيل اهتمامك بدعم المنصة أو رعايتها، وسنتواصل معك عند فتح قناة دعم رسمية عبر كيان قانوني وحساب دفع معتمد، مع بيان الغرض والشروط قبل أي دفع." : "We do not currently accept donations or financial contributions, and we will not ask for transfers to a personal account. You may register interest in supporting or sponsoring the platform; we will contact you when an official support channel opens through a legal entity and an approved payment account, with purpose and terms stated before any payment."}</p>
+            <Button asChild variant="outline" className="mt-4"><a href="/contact?plan=support-interest">{ar ? "سجّل اهتمامك بالدعم" : "Register support interest"}</a></Button>
+          </section>
+        </div>
         {user && <PaypalSubscriptions />}
       </Section>
     </>
