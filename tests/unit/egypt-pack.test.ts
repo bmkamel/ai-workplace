@@ -55,6 +55,10 @@ describe("Egypt country pack (EG) stabilisation", () => {
     expect(eos?.expectedAnswer).toBe(0);
     const filing = COUNTRY_TASKS.find((t) => t.id === "country-eg-filing-deadline");
     expect(filing?.expectedAnswer).toBe(30);
-    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(4);
+    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(7);
+    const floor = COUNTRY_TASKS.find((t) => t.id === "country-eg-nosi-floor");
+    expect(floor?.expectedAnswer).toBe(506.25); // 2,700 floor x 18.75%
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-machinery-vat")?.expectedAnswer).toBe(100000);
+    expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-corporate-tax")?.expectedAnswer).toBe(900000);
   });
 });

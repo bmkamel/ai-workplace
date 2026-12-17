@@ -21,7 +21,7 @@ import {
 } from "./country-packs";
 
 export type CountryTaskKind =
-  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline";
+  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax";
 
 export type CountryTask = {
   id: string;
@@ -787,8 +787,90 @@ function buildTasks(pack: CountryPack): CountryTask[] {
   ];
 }
 
-/** All country simulation tasks, in pack rollout order. */
-export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap(buildTasks);
+
+/**
+ * Deep-focus extra graded tasks for Egypt and the UAE (owner focus
+ * 2026-12-17): the generic four tasks only tested the NOSI/GPSSA caps.
+ * These inject the next layer of each pack into assessment — NOSI floor,
+ * Egypt 5% production-equipment VAT, Egypt 22.5% corporate tax, GPSSA
+ * government support below AED 20,000, UAE corporate-tax threshold,
+ * 2026 volumetric excise, and UAE gratuity beyond five years. Figures
+ * are the packs' official-source figures (ETA/NOSI, FTA/GPSSA).
+ */
+function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
+  const base = { countryCode: pack.code, reviewAfterDays: [1, 3, 7, 21] };
+  if (pack.code === "EG") {
+    return [
+      {
+        ...base, id: "country-eg-nosi-floor", kind: "payroll-social",
+        title: { ar: "مصر: حد NOSI الأدنى للأجر التأميني", en: "Egypt: NOSI insurable-wage floor" },
+        scenario: { ar: "موظف مؤمن عليه في مصر راتبه الشهري 2,000 جنيه في 2026. احسب حصة صاحب العمل في التأمينات الاجتماعية NOSI بنسبة 18.75%، علماً بأن الحد الأدنى للأجر التأميني 2,700 جنيه والحد الأقصى 16,700 جنيه، وحصة الموظف 11%.", en: "An insured employee in Egypt earns EGP 2,000/month in 2026. Compute the employer NOSI share at 18.75%, given the insurable-wage band is EGP 2,700 minimum to EGP 16,700 maximum and the employee share is 11%." },
+        expectedAnswer: 506.25, unit: { ar: "EGP", en: "EGP" }, tolerance: 1,
+        explanation: { ar: "الراتب دون الحد الأدنى، فيحسب الاشتراك على 2,700 لا على 2,000: ‏2,700 × 18.75% = 506.25 جنيه لصاحب العمل، وحصة الموظف 2,700 × 11% = 297 جنيهاً. الحساب على الراتب الفعلي وحده خطأ شائع.", en: "Salary is below the floor, so contributions use EGP 2,700, not EGP 2,000: 2,700 x 18.75% = EGP 506.25 employer share, and employee share 2,700 x 11% = EGP 297. Using actual salary alone is the common error." },
+        sourceSectionId: "payroll-social-insurance", xp: 40,
+      },
+      {
+        ...base, id: "country-eg-machinery-vat", kind: "invoice-tax",
+        title: { ar: "مصر: ضريبة معدات إنتاج الخدمة 5%", en: "Egypt: 5% VAT on service-production equipment" },
+        scenario: { ar: "منشأة خدمية مصرية مسجلة اشترت معدات لازمة لتأدية خدمتها من السوق المحلي بصافي 2,000,000 جنيه، وقدمت المستندات الفنية وشهادة التسجيل المطلوبة، بفاتورة إلكترونية ETA. ما مبلغ ضريبة القيمة المضافة الذي يرحل مديناً لحساب مدخلات 1150؟", en: "A registered Egyptian service business buys equipment needed to perform its service locally for EGP 2,000,000 net, with the required technical documents and registration certificate, on an ETA e-invoice. What VAT amount posts as a debit to input account 1150?" },
+        expectedAnswer: 100000, unit: { ar: "EGP", en: "EGP" }, tolerance: 1000,
+        explanation: { ar: "الآلات والمعدات المستخدمة في إنتاج سلعة أو تأدية خدمة بالمستندات المطلوبة تخضع لـ5% لا للسعر العام 14%: ‏2,000,000 × 5% = 100,000 جنيه مدين 1150، والإجمالي 2,100,000 جنيه دائن ذمم 2010. تطبيق 14% يعطي 280,000 جنيه وهو الخطأ المستهدف.", en: "Machinery/equipment used to produce goods or perform a service, with the required documents, takes 5%, not the 14% standard rate: 2,000,000 x 5% = EGP 100,000 debit 1150, gross EGP 2,100,000 credit AP 2010. Applying 14% gives EGP 280,000, the target error." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-eg-corporate-tax", kind: "corporate-tax",
+        title: { ar: "مصر: ضريبة الشركات 22.5%", en: "Egypt: 22.5% corporate tax" },
+        scenario: { ar: "شركة مصرية خاضعة للسعر العام حققت ربحاً ضريبياً صافياً قدره 4,000,000 جنيه عن سنتها المالية، ولا ينطبق عليها نظام مبسط أو سعر قطاعي خاص. احسب ضريبة الشركات المستحقة، علماً بأن الإقرار السنوي يقدم خلال 4 أشهر من نهاية السنة المالية.", en: "An Egyptian company under the general rate has net taxable profit of EGP 4,000,000 for its financial year, with no simplified regime or special sector rate. Compute corporate tax due; the annual return is filed within 4 months of year-end." },
+        expectedAnswer: 900000, unit: { ar: "EGP", en: "EGP" }, tolerance: 9000,
+        explanation: { ar: "السعر العام لضريبة الشركات في مصر 22.5%: ‏4,000,000 × 22.5% = 900,000 جنيه، تقيد مصروف ضريبة مقابل التزام ضريبي، ولا تخلط مع ضريبة القيمة المضافة 14% أو التأمينات.", en: "Egypt's general corporate tax rate is 22.5%: 4,000,000 x 22.5% = EGP 900,000, recorded as tax expense against a tax liability, not confused with 14% VAT or social insurance." },
+        sourceSectionId: "income-corporate-tax", xp: 40,
+      },
+    ];
+  }
+  if (pack.code === "AE") {
+    return [
+      {
+        ...base, id: "country-ae-gpssa-gov-support", kind: "payroll-social",
+        title: { ar: "الإمارات: دعم الحكومة في GPSSA دون 20,000 درهم", en: "UAE: GPSSA government support below AED 20,000" },
+        scenario: { ar: "مواطن إماراتي داخل جديد من 31 أكتوبر 2023 يعمل في القطاع الخاص براتب عقد شهري 15,000 درهم. احسب ما يدفعه صاحب العمل فعلياً شهرياً إلى GPSSA، علماً بأن حصة صاحب العمل 15% وحصة الموظف 11% وتتحمل الحكومة 2.5% من حصة صاحب العمل إذا قل راتب حساب الاشتراك عن 20,000 درهم.", en: "An Emirati new entrant from 31 Oct 2023 works in the private sector on AED 15,000 monthly contract salary. Compute what the employer actually pays monthly to GPSSA, given employer share 15%, employee 11%, and government bears 2.5% of the employer share when the contribution salary is under AED 20,000." },
+        expectedAnswer: 1875, unit: { ar: "AED", en: "AED" }, tolerance: 20,
+        explanation: { ar: "راتب حساب الاشتراك 15,000 درهم داخل نطاق 3,000–70,000 ودون 20,000، فيدفع صاحب العمل فعلياً 12.5%: ‏15,000 × 12.5% = 1,875 درهماً، وتتحمل الحكومة 375 درهماً، ويدفع الموظف 15,000 × 11% = 1,650 درهماً. دفع 15% كاملة (2,250) يهمل الدعم الحكومي.", en: "Contribution salary AED 15,000 is inside the AED 3,000-70,000 band and under AED 20,000, so the employer effectively pays 12.5%: 15,000 x 12.5% = AED 1,875, government bears AED 375, and the employee pays 15,000 x 11% = AED 1,650. Paying the full 15% (AED 2,250) ignores the government support." },
+        sourceSectionId: "payroll", xp: 40,
+      },
+      {
+        ...base, id: "country-ae-corporate-tax", kind: "corporate-tax",
+        title: { ar: "الإمارات: ضريبة الشركات فوق 375,000 درهم", en: "UAE: corporate tax above AED 375,000" },
+        scenario: { ar: "شركة إماراتية في البر الرئيسي إيراداتها 10,000,000 درهم ودخلها الخاضع لضريبة الشركات 1,375,000 درهم، ولا ينطبق عليها إعفاء الأعمال الصغيرة ولا نظام المنطقة الحرة المؤهلة. احسب ضريبة الشركات المستحقة، علماً بأن النسبة 0% حتى 375,000 درهم و9% على ما زاد.", en: "A UAE mainland company has AED 10,000,000 revenue and AED 1,375,000 taxable income, with no Small Business Relief or qualifying free-zone regime. Compute corporate tax due at 0% up to AED 375,000 and 9% on the excess." },
+        expectedAnswer: 90000, unit: { ar: "AED", en: "AED" }, tolerance: 900,
+        explanation: { ar: "الخاضع فوق الحد فقط: (1,375,000 − 375,000) × 9% = 1,000,000 × 9% = 90,000 درهم. تطبيق 9% على كامل الدخل يعطي 123,750 درهماً وهو الخطأ الشائع، والإقرار خلال 9 أشهر من نهاية السنة المالية.", en: "Only the excess is taxed: (1,375,000 - 375,000) x 9% = 1,000,000 x 9% = AED 90,000. Applying 9% to all income gives AED 123,750, the common error; the return is due within 9 months of year-end." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-ae-excise-sweetened", kind: "excise-tax",
+        title: { ar: "الإمارات: انتقائية المشروبات المحلاة الحجمية 2026", en: "UAE: 2026 volumetric sweetened-drink excise" },
+        scenario: { ar: "منتج إماراتي مسجل للضريبة الانتقائية طرح 20,000 لتر من مشروب محلى يحتوي على 6 غرامات سكر لكل 100 مل خلال فترة شهرية في 2026. احسب الضريبة الانتقائية المستحقة وفق النموذج الحجمي المتدرج، علماً بأن شريحة 5 إلى أقل من 8 غرامات هي 0.79 درهم للتر والإقرار والسداد بحلول يوم 15 من الشهر التالي.", en: "A UAE excise-registered producer releases 20,000 litres of a sweetened drink with 6g sugar per 100ml in a monthly period in 2026. Compute excise due under the tiered volumetric model, where the 5 to under 8g band is AED 0.79/litre, filed and paid by the 15th of the following month." },
+        expectedAnswer: 15800, unit: { ar: "AED", en: "AED" }, tolerance: 160,
+        explanation: { ar: "المشروبات المحلاة لم تعد نسبة مئوية من السعر: 20,000 لتر × 0.79 درهم/لتر = 15,800 درهم. عند 8 غرامات فأكثر تصبح 1.09 درهم/لتر، ودون 5 غرامات صفر.", en: "Sweetened drinks are no longer a percentage of price: 20,000 litres x AED 0.79/litre = AED 15,800. At 8g or more the rate is AED 1.09/litre, and below 5g it is zero." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-ae-eos-over-five", kind: "end-of-service",
+        title: { ar: "الإمارات: مكافأة نهاية خدمة بعد 7 سنوات", en: "UAE: gratuity after 7 years" },
+        scenario: { ar: "وافد في الإمارات أجره الأساسي الشهري الأخير 12,000 درهم وأتم 7 سنوات خدمة مستمرة وانتهت خدمته بما يستحق المكافأة كاملة. احسب مكافأة نهاية الخدمة: 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات و30 يوماً عما زاد، والأجر اليومي هو الأساسي مقسوماً على 30.", en: "An expatriate in the UAE has last monthly basic pay of AED 12,000 and 7 years of continuous service ending with full gratuity entitlement. Compute end-of-service gratuity: 21 days' basic pay per year for the first 5 years and 30 days thereafter, daily pay being basic divided by 30." },
+        expectedAnswer: 66000, unit: { ar: "AED", en: "AED" }, tolerance: 660,
+        explanation: { ar: "الأيام المستحقة: 5 × 21 + 2 × 30 = 165 يوماً. الأجر اليومي 12,000 ÷ 30 = 400 درهم، فالمكافأة 165 × 400 = 66,000 درهم، ولا GPSSA للوافد.", en: "Entitled days: 5 x 21 + 2 x 30 = 165 days. Daily pay is 12,000 / 30 = AED 400, so gratuity is 165 x 400 = AED 66,000, with no GPSSA for expatriates." },
+        sourceSectionId: "payroll", xp: 40,
+      },
+    ];
+  }
+  return [];
+}
+
+/** All country simulation tasks, in pack rollout order (Egypt/UAE carry deep-focus extras). */
+export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
+  ...buildTasks(pack),
+  ...buildDeepFocusTasks(pack),
+]);
 
 export function getCountryTasks(
   codeOrName: string | null | undefined,
