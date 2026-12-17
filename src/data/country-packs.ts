@@ -90,11 +90,14 @@ const UAE_PACK_BASE: CountryPack = {
   name: { ar: "الإمارات العربية المتحدة", en: "United Arab Emirates" },
   currency: { code: "AED", symbol: "د.إ" },
   workWeek: { ar: "الاثنين–الجمعة (قطاع خاص غالباً)، عطلة السبت والأحد", en: "Monday–Friday for most private sector; Sat–Sun weekend" },
-  reviewedAt: "2026-12-16",
+  reviewedAt: "2026-12-17",
   sources: [
-    { label: "UAE Federal Tax Authority (FTA)", url: "https://tax.gov.ae" },
-    { label: "UAE Ministry of Finance", url: "https://mof.gov.ae" },
+    { label: "UAE Federal Tax Authority (FTA) — VAT registration thresholds AED 375,000 / 187,500", url: "https://tax.gov.ae/en/services/vat.registration.aspx" },
+    { label: "UAE Ministry of Finance — e-invoicing (Peppol PINT AE, ASP phases)", url: "https://mof.gov.ae" },
     { label: "UAE Labour Law (Federal Decree-Law 33/2021) — MOHRE", url: "https://www.mohre.gov.ae" },
+    { label: "GPSSA — Federal Decree-Law 57/2023 pension & social security (rates, caps, 30-day registration)", url: "https://pap-web-content.gpssa.gov.ae/pop/Documents/LawsEn/UAE%20Federal%20Law%20NO.%20(57)%20of%202023%20Regarding%20Pension%20%26%20Social%20Security%20and%20Its%20Amendments%201.pdf" },
+    { label: "GPSSA — contribution payment by the 15th; Law 7/1999 vs Law 57/2023 rates and caps", url: "https://gpssa.gov.ae/pages/en/media-center/news/gpssa-insureds-contribution-payment-may-be-extended-15th-day-each-month" },
+    { label: "FTA — Cabinet Decision 197/2025 excise goods and volumetric sweetened-drink rates from 2026", url: "https://tax.gov.ae/Datafolder/Files/Legislation/2025/Cabinet-Decision-No-197-of-2025.pdf" },
   ],
   coaNotes: [
     { ar: "لا دليل حسابات إلزامي موحد؛ الشركات تبني COA خاصاً متوافقاً مع IFRS، والمنصة تستخدم دليلها النموذجي (VAT مدخلات 1150 / مخرجات 2050 / ذمم 1100).", en: "No single mandatory COA; companies build an IFRS-aligned chart. BMK uses its model chart (input VAT 1150 / output VAT 2050 / receivables 1100)." },
@@ -119,11 +122,13 @@ const UAE_PACK_BASE: CountryPack = {
     },
     {
       id: "corporate-tax",
-      title: { ar: "ضريبة الشركات", en: "Corporate Tax" },
+      title: { ar: "ضريبة الشركات والضريبة الانتقائية", en: "Corporate Tax & Excise Tax" },
       points: [
-        { ar: "9% على الأرباح الخاضعة التي تتجاوز 375,000 درهم، و0% حتى هذا الحد للمنشآت المؤهلة.", en: "9% on taxable profit above AED 375,000; 0% up to that threshold for qualifying businesses." },
+        { ar: "9% على الأرباح الخاضعة التي تتجاوز 375,000 درهم، و0% حتى هذا الحد للمنشآت المؤهلة؛ إعفاء الأعمال الصغيرة حتى إيرادات 3 ملايين درهم بشروطه حتى نهاية 2026.", en: "9% on taxable profit above AED 375,000; 0% up to that threshold for qualifying businesses; Small Business Relief up to AED 3m revenue on its conditions through end-2026." },
         { ar: "إقرار سنوي خلال 9 أشهر من نهاية السنة المالية، مع متطلبات تسجيل لدى FTA.", en: "Annual return within 9 months of financial year-end, with FTA registration requirements." },
         { ar: "قوائم مالية وفق IFRS، وتدقيق مطلوب عند تجاوز حدود إيرادات محددة.", en: "IFRS financial statements; audit required above specified revenue thresholds." },
+        { ar: "الضريبة الانتقائية: 100% على التبغ ومنتجاته وسوائل وأدوات التدخين الإلكتروني ومشروبات الطاقة؛ والمشروبات المحلاة من 1 يناير 2026 بنموذج حجمي متدرج (قرار مجلس الوزراء 197/2025): صفر لأقل من 5 غ سكر/100 مل، و0.79 درهم/لتر من 5 إلى أقل من 8 غ، و1.09 درهم/لتر عند 8 غ فأكثر.", en: "Excise tax: 100% on tobacco, e-smoking liquids/devices and energy drinks; sweetened drinks move from 1 Jan 2026 to a tiered volumetric model (Cabinet Decision 197/2025): AED 0 below 5g sugar/100ml, AED 0.79/litre at 5 to under 8g, AED 1.09/litre at 8g or more." },
+        { ar: "إقرار انتقائية شهري يقدم ويسدد بحلول يوم 15 من الشهر التالي للفترة، والتسجيل إلزامي للمنتج والمستورد والمخزن للسلع الانتقائية.", en: "Monthly excise return filed and paid by the 15th of the month after the period; registration is mandatory for producers, importers and warehouse keepers of excise goods." },
       ],
     },
     {
@@ -133,7 +138,10 @@ const UAE_PACK_BASE: CountryPack = {
         { ar: "لا ضريبة دخل على رواتب الأفراد؛ نظام حماية الأجور WPS يلزم تحويل الرواتب عبر قنوات معتمدة.", en: "No personal income tax on salaries; Wage Protection System (WPS) requires salary payment via approved channels." },
         { ar: "مكافأة نهاية الخدمة: 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات، و30 يوماً عما زاد، بشروط قانون العمل.", en: "End-of-service gratuity: 21 days' basic pay per year for first 5 years, 30 days thereafter, per Labour Law conditions." },
         { ar: "إجازة سنوية 30 يوماً، وفترة تجربة حتى 6 أشهر، وساعات عمل قياسية 8 يومياً / 48 أسبوعياً.", en: "30 days annual leave, probation up to 6 months, standard 8h/day and 48h/week." },
-        { ar: "معاشات وتأمينات المواطنين عبر GPSSA؛ للوافدين أنظمة ادخار/نهاية خدمة بديلة في بعض الجهات.", en: "Citizen pensions via GPSSA; expatriates covered by gratuity and, in some entities, savings schemes." },
+        { ar: "معاشات المواطنين عبر GPSSA بنظامين: الداخل الجديد من 31 أكتوبر 2023 (مرسوم بقانون 57/2023) يدفع 11% وصاحب العمل 15% (إجمالي 26%)، وتتحمل الحكومة 2.5% من حصة صاحب العمل في القطاع الخاص إذا قل راتب حساب الاشتراك عن 20,000 درهم فيدفع صاحب العمل فعلياً 12.5%؛ والمؤمن قبل ذلك التاريخ (قانون 7/1999) يدفع 5% وصاحب العمل 15% (إجمالي 20%) مع تحمل الحكومة 2.5% في القطاع الخاص.", en: "Citizen pensions via GPSSA under two regimes: new entrants from 31 Oct 2023 (Decree-Law 57/2023) pay 11% with employer 15% (26% total), and government bears 2.5% of the private-sector employer share when the contribution salary is under AED 20,000 so the employer effectively pays 12.5%; those insured before that date (Law 7/1999) pay 5% with employer 15% (20% total) and the same 2.5% government support in the private sector." },
+        { ar: "راتب حساب اشتراك GPSSA في القطاع الخاص هو راتب عقد العمل محصوراً بين 3,000 و70,000 درهم شهرياً في نظام 2023 (وبين 1,000 و50,000 في نظام 1999)، وسقف القطاع الحكومي 100,000 درهم في نظام 2023؛ فلا يزيد الاشتراك مهما ارتفع الراتب فوق السقف.", en: "The GPSSA contribution salary in the private sector is the contract salary clamped between AED 3,000 and AED 70,000/month under the 2023 regime (AED 1,000–50,000 under the 1999 regime), with a AED 100,000 government-sector cap under the 2023 regime; contributions stop rising above the cap however high the salary." },
+        { ar: "تسجيل المواطن لدى GPSSA خلال 30 يوماً من التحاقه بالعمل، وإبلاغ انتهاء خدمته خلال 15 يوماً، والسداد الشهري من أول الشهر التالي حتى يوم 15 منه؛ التأخير في التسجيل 200 درهم عن كل يوم لكل مؤمن، وتأخير السداد مبلغ إضافي 0.1% من الاشتراكات المستحقة عن كل يوم.", en: "Register the Emirati with GPSSA within 30 days of joining, notify end of service within 15 days, and pay monthly from the 1st to the 15th of the following month; late registration costs AED 200 per day per insured and late payment an additional 0.1% of outstanding contributions per day." },
+        { ar: "نطاق GPSSA اتحادي باستثناء العاملين في حكومة أبوظبي وقطاعها الخاص (صندوق أبوظبي للتقاعد) وحكومة الشارقة؛ والوافد لا يخضع لـGPSSA بل لمكافأة نهاية الخدمة وWPS، مع أنظمة ادخار بديلة في بعض الجهات.", en: "GPSSA is federal except Abu Dhabi government/private sector (Abu Dhabi Pension Fund) and Sharjah government; expatriates are not under GPSSA but under end-of-service gratuity and WPS, with alternative savings schemes in some entities." },
       ],
     },
     {
@@ -141,7 +149,7 @@ const UAE_PACK_BASE: CountryPack = {
       title: { ar: "الفوترة الإلكترونية", en: "E-Invoicing" },
       points: [
         { ar: "فوترة إلكترونية منظمة B2B/B2G عبر شبكة Peppol بصيغة PINT AE ومزود خدمة معتمد ASP من وزارة المالية، مع إبلاغ بيانات الضريبة إلى FTA (نموذج DCTCE).", en: "Structured B2B/B2G e-invoicing over Peppol in PINT AE format via a Ministry of Finance Accredited Service Provider (ASP), with tax data reported to the FTA (DCTCE model)." },
-        { ar: "إلزامية على مراحل: إيرادات 50 مليون درهم فأكثر من 1 يناير 2027، وباقي الأعمال من 1 يوليو 2027، والجهات الحكومية من 1 أكتوبر 2027؛ التجربة الاختيارية بدأت يوليو 2026.", en: "Phased mandate: revenue AED 50m+ from 1 Jan 2027, other businesses from 1 Jul 2027, government entities from 1 Oct 2027; voluntary pilot began Jul 2026." },
+        { ar: "إلزامية على مراحل: إيرادات 50 مليون درهم فأكثر من 1 يناير 2027 (تعيين ASP كان بحلول 30 أكتوبر 2026)، وباقي الأعمال من 1 يوليو 2027 والجهات الحكومية من 1 أكتوبر 2027 (تعيين ASP بحلول 31 مارس 2027)؛ التجربة الاختيارية بدأت يوليو 2026، وASP واحد للإصدار والاستلام عبر EmaraTax.", en: "Phased mandate: revenue AED 50m+ from 1 Jan 2027 (ASP appointment was due 30 Oct 2026), other businesses from 1 Jul 2027 and government entities from 1 Oct 2027 (ASP by 31 Mar 2027); voluntary pilot began Jul 2026, with one ASP for issuing and receiving via EmaraTax." },
         { ar: "PDF وحده لا يكفي عند سريان المرحلة؛ الفاتورة XML منظمة تصدر وتستلم عبر ASP، وB2C خارج النطاق حتى قرار لاحق.", en: "A PDF alone is not enough once your phase applies; the invoice is structured XML issued/received via an ASP, and B2C stays out of scope until a later decision." },
       ],
     },
@@ -150,6 +158,8 @@ const UAE_PACK_BASE: CountryPack = {
     { item: { ar: "إقرار VAT", en: "VAT return" }, cadence: { ar: "ربع سنوي غالباً", en: "Usually quarterly" }, note: { ar: "خلال 28 يوماً من نهاية الفترة", en: "Within 28 days of period end" } },
     { item: { ar: "إقرار ضريبة الشركات", en: "Corporate tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 9 أشهر من نهاية السنة المالية", en: "Within 9 months of year-end" } },
     { item: { ar: "رواتب WPS", en: "WPS payroll" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "في موعد الاستحقاق التعاقدي", en: "On contractual due date" } },
+    { item: { ar: "اشتراكات GPSSA للمواطنين", en: "GPSSA citizen contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "من أول الشهر التالي حتى يوم 15؛ التسجيل خلال 30 يوماً من الالتحاق", en: "1st to 15th of following month; registration within 30 days of joining" } },
+    { item: { ar: "إقرار الضريبة الانتقائية", en: "Excise tax return" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "بحلول يوم 15 من الشهر التالي للفترة", en: "By the 15th of the month after the period" } },
     { item: { ar: "فوترة إلكترونية Peppol/ASP", en: "Peppol/ASP e-invoicing" }, cadence: { ar: "عند كل فاتورة B2B/B2G", en: "Per B2B/B2G invoice" }, note: { ar: "حسب مرحلة الإيرادات 2027", en: "By 2027 revenue phase" } },
     { item: { ar: "إقفال شهري وتسويات", en: "Monthly close & reconciliations" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "ممارسة مهنية لا إلزام قانوني", en: "Professional practice, not a legal filing" } },
   ],

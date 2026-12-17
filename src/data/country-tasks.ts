@@ -54,6 +54,8 @@ type CountryTaskParams = {
   insurableWageMaxMonthly?: number;
   /** Example monthly salary in local currency for payroll/EOS tasks. */
   exampleSalary: number;
+  /** Separate EOS example wage when payroll example is a capped high salary (UAE GPSSA). */
+  eosExampleSalary?: number;
   /** End-of-service months of pay per year in the scenario stated. */
   eosMonthsPerYear: number;
   eosScenario: Bilingual;
@@ -116,17 +118,25 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
   },
   AE: {
     institution: {
-      ar: "حماية الأجور WPS ومعاشات GPSSA للمواطنين",
-      en: "WPS and GPSSA citizen pensions",
+      ar: "معاشات GPSSA لمواطن داخل جديد من 31 أكتوبر 2023 (مرسوم بقانون 57/2023)",
+      en: "GPSSA pension for an Emirati new entrant from 31 Oct 2023 (Decree-Law 57/2023)",
     },
     document: { ar: "فاتورة ضريبية برقم TRN", en: "Tax invoice with TRN" },
-    employerSocialPercent: 0,
-    employeeSocialPercent: 0,
-    exampleSalary: 10000,
+    // GPSSA 2023 regime private sector: employer 15%, employee 11% (26%
+    // total); government bears 2.5% of employer share only below AED
+    // 20,000, so it does not apply here. Contribution salary clamped
+    // AED 3,000-70,000; example AED 80,000 clamps to 70,000, so the
+    // employer share caps at AED 10,500 and employee at AED 7,700.
+    employerSocialPercent: 15,
+    employeeSocialPercent: 11,
+    insurableWageMinMonthly: 3000,
+    insurableWageMaxMonthly: 70000,
+    exampleSalary: 80000,
+    eosExampleSalary: 10000,
     eosMonthsPerYear: 0.7,
     eosScenario: {
-      ar: "وافد؛ مكافأة 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات (نحو 0.7 شهر)",
-      en: "Expatriate; gratuity 21 days' basic pay per year for first 5 years (about 0.7 month)",
+      ar: "وافد أجره الأساسي الشهري 10,000 درهم؛ مكافأة 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات (نحو 0.7 شهر)، ولا GPSSA للوافد",
+      en: "Expatriate on AED 10,000 monthly basic pay; gratuity 21 days' basic pay per year for first 5 years (about 0.7 month), and no GPSSA for expatriates",
     },
     filingWindowDays: 28,
     filingScenario: {
@@ -677,7 +687,8 @@ function buildTasks(pack: CountryPack): CountryTask[] {
   const invoiceNet = salary * 10;
   const tax = simulationTaxForInvoice(pack.code, invoiceNet);
   const years = 4;
-  const eos = round(salary * p.eosMonthsPerYear * years, dec);
+  const eosSalary = p.eosExampleSalary ?? salary;
+  const eos = round(eosSalary * p.eosMonthsPerYear * years, dec);
   const base = { countryCode: pack.code, reviewAfterDays: [1, 3, 7, 21] };
   return [
     {
@@ -738,15 +749,15 @@ function buildTasks(pack: CountryPack): CountryTask[] {
         en: `${pack.name.en} end of service`,
       },
       scenario: {
-        ar: `${p.eosScenario.ar}. آخر أجر شهري ${salary.toLocaleString("en-US")} ${cur} ومدة الخدمة ${years} سنوات. احسب المستحق.`,
-        en: `${p.eosScenario.en}. Last monthly wage ${salary.toLocaleString("en-US")} ${cur}, service ${years} years. Compute the entitlement.`,
+        ar: `${p.eosScenario.ar}. آخر أجر شهري ${eosSalary.toLocaleString("en-US")} ${cur} ومدة الخدمة ${years} سنوات. احسب المستحق.`,
+        en: `${p.eosScenario.en}. Last monthly wage ${eosSalary.toLocaleString("en-US")} ${cur}, service ${years} years. Compute the entitlement.`,
       },
       expectedAnswer: eos,
       unit: { ar: cur, en: cur },
       tolerance: Math.max(1, eos * 0.01),
       explanation: {
-        ar: `${salary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} شهر/سنة × ${years} سنوات = ${eos.toLocaleString("en-US")} ${cur} وفق قاعدة ${pack.name.ar} في هذا السيناريو.`,
-        en: `${salary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} month/year × ${years} years = ${eos.toLocaleString("en-US")} ${cur} under the ${pack.name.en} rule in this scenario.`,
+        ar: `${eosSalary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} شهر/سنة × ${years} سنوات = ${eos.toLocaleString("en-US")} ${cur} وفق قاعدة ${pack.name.ar} في هذا السيناريو.`,
+        en: `${eosSalary.toLocaleString("en-US")} × ${p.eosMonthsPerYear} month/year × ${years} years = ${eos.toLocaleString("en-US")} ${cur} under the ${pack.name.en} rule in this scenario.`,
       },
       sourceSectionId: pack.sections[3]?.id ?? "labour-eos",
       xp: 40,

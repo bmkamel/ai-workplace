@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { countryAccess, countryAccessLabel, countryLocaleDefaults, entitlementFromPrimary, type CountryEntitlement } from "@/lib/country-entitlement";
 import { getCountryTasks } from "@/data/country-tasks";
+import { getCountryVideoLessonPlans, COUNTRY_VIDEO_STATUS_NOTE } from "@/data/country-video-lessons";
 
 /**
  * `entitlement` defaults to "this pack is the learner's primary country"
@@ -85,6 +86,19 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
             ? "تظهر في التحديات المصغرة بنقاط خبرة وحفظ محاولات، وتعود للمراجعة بعد 1 و3 و7 و21 يوماً حتى لا تُنسى القاعدة المحلية."
             : "Playable in mini-challenges with XP and saved attempts, resurfacing for review after 1, 3, 7 and 21 days so the local rule sticks."}
         </p>
+      </div>
+      <div className="mt-4 rounded-xl border border-border/40 bg-card/40 p-4">
+        <h4 className="text-sm font-semibold text-gold mb-2">
+          {ar ? "خطة دروس الفيديو لكل قسم" : "Video lesson plan per section"}
+        </h4>
+        <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
+          {getCountryVideoLessonPlans(pack.code).map((v) => (
+            <li key={v.id}>
+              <strong className="text-cream">{L(v.title)}</strong> — {v.targetDurationMinutes} {ar ? "دقيقة مستهدفة" : "target minutes"} · {ar ? "مخطط، غير منشور بعد" : "planned, not yet published"}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[11px] text-cream/50">{L(COUNTRY_VIDEO_STATUS_NOTE)}</p>
       </div>
       <p className="mt-3 text-[11px] text-cream/50">
         {L(COUNTRY_PACK_DISCLAIMER)}{" "}
