@@ -242,7 +242,7 @@ const EGYPT_PACK_BASE: CountryPack = {
   sources: [
     { label: "Egyptian Tax Authority (ETA) — مصلحة الضرائب المصرية", url: "https://www.eta.gov.eg" },
     { label: "Egypt Ministry of Finance — وزارة المالية", url: "https://www.mof.gov.eg" },
-    { label: "National Organization for Social Insurance (NOSI) — التأمينات الاجتماعية", url: "https://www.nosi.gov.eg" },
+    { label: "National Organization for Social Insurance (NOSI) — التأمينات الاجتماعية: حدود الأجر التأميني 2026", url: "https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx" },
     { label: "Egypt Ministry of Labour — وزارة العمل", url: "https://www.manpower.gov.eg" },
   ],
   coaNotes: [
@@ -281,7 +281,7 @@ const EGYPT_PACK_BASE: CountryPack = {
       id: "payroll-social-insurance",
       title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, Social Insurance & End of Service" },
       points: [
-        { ar: "التأمينات الاجتماعية (قانون 148 لسنة 2019): حصة صاحب العمل 18.75% وحصة الموظف 11% من الأجر التأميني (إجمالي 29.75%)، بحدين أدنى وأقصى للأجر التأميني يراجعان سنوياً لدى NOSI.", en: "Social insurance (Law 148/2019): employer 18.75% and employee 11% of the insurable wage (29.75% total), within minimum/maximum insurable-wage limits revised annually by NOSI." },
+        { ar: "التأمينات الاجتماعية (قانون 148 لسنة 2019): حصة صاحب العمل 18.75% وحصة الموظف 11% من الأجر التأميني (إجمالي 29.75%)، بحد أدنى للأجر التأميني 2,700 جنيه وحد أقصى 16,700 جنيه شهرياً من 1 يناير 2026 وفق إعلان NOSI الرسمي، فيقف اشتراك صاحب العمل عند 3,131.25 جنيه والموظف عند 1,837 جنيهاً مهما ارتفع الراتب.", en: "Social insurance (Law 148/2019): employer 18.75% and employee 11% of the insurable wage (29.75% total), within the 2026 insurable-wage band of EGP 2,700 minimum to EGP 16,700 maximum per month per NOSI's official announcement, so the employer share caps at EGP 3,131.25 and the employee share at EGP 1,837 however high the salary." },
         { ar: "داخل النسب: شيخوخة وعجز ووفاة، ومكافأة نهاية خدمة (1% + 1%)، وإصابة عمل، ومرض، وبطالة — لذلك لا توجد مكافأة نهاية خدمة خليجية منفصلة كقاعدة عامة.", en: "The rates bundle old-age/disability/death, an end-of-service reward scheme (1% + 1%), work injury, sickness and unemployment — so there is no separate Gulf-style gratuity as a general rule." },
         { ar: "قانون العمل 14 لسنة 2025 (سارٍ من سبتمبر 2025): ساعات عمل 8 يومياً / 48 أسبوعياً، فترة اختبار حتى 3 أشهر مرة واحدة، وإجازة سنوية 15 يوماً في السنة الأولى ثم 21 و30 بعد 10 سنوات أو سن 50.", en: "Labour Law 14/2025 (in force from September 2025): 8h/day and 48h/week, probation up to 3 months once, annual leave 15 days in year one, then 21, and 30 after 10 years or age 50." },
         { ar: "إنهاء العقد غير محدد المدة بإخطار كتابي 3 أشهر كقاعدة، وتعويضات نهاية الخدمة تعتمد على سبب الإنهاء (فصل تعسفي/أسباب اقتصادية/تقاعد/عقد محدد طويل) ورصيد الإجازات يصرف عند الانتهاء.", en: "Open-ended contracts generally end with 3 months' written notice; end-of-service compensation depends on the reason (unlawful dismissal, economic reasons, retirement, long fixed-term) and unused leave is paid out on exit." },
