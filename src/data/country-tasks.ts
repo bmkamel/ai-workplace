@@ -449,6 +449,28 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "Periodic VAT return with Tax Chamber by registration and actually operating office",
     },
   },
+  DE: {
+    institution: {
+      ar: "التأمينات الاجتماعية الألمانية (تقاعد وبطالة وصحة ورعاية) عبر صندوق التأمين الصحي",
+      en: "German social insurance (pension, unemployment, health, care) via the health fund",
+    },
+    document: { ar: "فاتورة إلكترونية منظمة XRechnung/ZUGFeRD", en: "Structured XRechnung/ZUGFeRD e-invoice" },
+    // 2026, parent with a child, outside Saxony, average health add-on 2.9%:
+    // employer = employee = 9.3 + 1.3 + 7.3 + 1.45 + 1.8 = 21.15%.
+    employerSocialPercent: 21.15,
+    employeeSocialPercent: 21.15,
+    exampleSalary: 4000,
+    eosMonthsPerYear: 0.5,
+    eosScenario: {
+      ar: "فصل لأسباب تشغيلية مع عرض تعويض §1a KSchG: نصف أجر شهري عن كل سنة خدمة، إذ لا مكافأة نهاية خدمة عامة في ألمانيا",
+      en: "Operational dismissal with a §1a KSchG severance offer: half a month's pay per year of service, as Germany has no general end-of-service gratuity",
+    },
+    filingWindowDays: 10,
+    filingScenario: {
+      ar: "إقرار VAT المسبق عبر ELSTER يقدم ويسدد بحلول اليوم العاشر بعد نهاية الفترة",
+      en: "Advance VAT return via ELSTER filed and paid by the 10th day after the period ends",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {
