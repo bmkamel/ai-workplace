@@ -12,9 +12,9 @@ import { MINI_CHALLENGES, getChallenge } from "../../src/data/mini-challenges";
 // Value gate: packs feed unique country-specific tasks/simulations with
 // retention mechanics — not reference pages only.
 describe("country-specific simulation tasks", () => {
-  it("every pack (22) feeds 4 graded tasks: payroll, invoice, EOS, filing", () => {
-    expect(COUNTRY_PACKS).toHaveLength(22);
-    expect(COUNTRY_TASKS).toHaveLength(88);
+  it("every pack (23) feeds 4 graded tasks: payroll, invoice, EOS, filing", () => {
+    expect(COUNTRY_PACKS).toHaveLength(23);
+    expect(COUNTRY_TASKS).toHaveLength(92);
     for (const pack of COUNTRY_PACKS) {
       const tasks = getCountryTasks(pack.code);
       expect(tasks.map((t) => t.kind)).toEqual([
@@ -30,7 +30,7 @@ describe("country-specific simulation tasks", () => {
         expect(t.reviewAfterDays).toEqual([1, 3, 7, 21]);
       }
     }
-    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(88);
+    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(92);
   });
 
   it("answers are country-unique: same task kind, different correct numbers", () => {
@@ -77,7 +77,7 @@ describe("country-specific simulation tasks", () => {
   });
 
   it("tasks are playable in mini-challenges with XP and a single correct option", () => {
-    expect(COUNTRY_TASK_MCQS).toHaveLength(88);
+    expect(COUNTRY_TASK_MCQS).toHaveLength(92);
     for (const mcq of COUNTRY_TASK_MCQS) {
       expect(getChallenge(mcq.key)?.key).toBe(mcq.key);
       expect(mcq.options).toHaveLength(4);
