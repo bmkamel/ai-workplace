@@ -65,7 +65,7 @@ async def main():
             try:
                 resp = await page.goto(url, wait_until="domcontentloaded", timeout=20000)
                 status_code = resp.status if resp else None
-                await page.wait_for_timeout(800)
+                await page.wait_for_timeout(800); await page.wait_for_load_state("domcontentloaded", timeout=5000); await page.wait_for_timeout(800)  # let client-side redirects (e.g. /) settle before page.content()
                 html = await page.content()
                 h1 = await page.locator("h1").first.text_content() if await page.locator("h1").count() else None
 
