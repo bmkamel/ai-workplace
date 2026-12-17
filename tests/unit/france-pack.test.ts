@@ -17,7 +17,7 @@ describe("France country pack (third Europe pack)", () => {
     expect(COUNTRY_PACK_ORDER[20]).toBe("FR");
     expect(COUNTRY_PACKS).toHaveLength(22);
     expect(COUNTRY_PACKS[20].code).toBe("FR");
-    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR"]);
+    expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR", "NL"]);
   });
 
   it("carries TVA 20%, review date, official sources and filing calendar", () => {
