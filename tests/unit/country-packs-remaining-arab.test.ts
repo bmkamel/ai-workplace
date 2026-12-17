@@ -70,9 +70,11 @@ describe("remaining Arab country packs", () => {
     expect(getCountryPack("sdn")?.currency.code).toBe("SDG");
   });
 
-  it("every pack is deep: 4 sections, COA, filing calendar, sources, review date", () => {
+  it("every pack is deep: 6 sections, COA, filing calendar, sources, review date", () => {
     for (const pack of REMAINING_ARAB_PACKS) {
-      expect(pack.sections).toHaveLength(4);
+      expect(pack.sections).toHaveLength(6);
+      expect(pack.sections.map((s) => s.id)).toContain("accounting-records-audit");
+      expect(pack.sections.map((s) => s.id)).toContain("work-language");
       expect(pack.sections[0].id).toBe("vat");
       expect(pack.coaNotes.length).toBeGreaterThanOrEqual(3);
       expect(pack.filingCalendar.length).toBeGreaterThanOrEqual(5);
@@ -80,7 +82,7 @@ describe("remaining Arab country packs", () => {
       expect(pack.sources.every((s) => s.url.startsWith("https://"))).toBe(
         true,
       );
-      expect(pack.reviewedAt).toBe("2026-12-16");
+      expect(pack.reviewedAt).toBe("2026-12-17");
       for (const s of pack.sections) {
         expect(s.points.length).toBeGreaterThanOrEqual(3);
         for (const point of s.points) {

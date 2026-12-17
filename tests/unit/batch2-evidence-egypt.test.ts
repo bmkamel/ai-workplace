@@ -32,6 +32,8 @@ describe("Egypt country pack (first in rollout order)", () => {
       "income-corporate-tax",
       "payroll-social-insurance",
       "e-invoicing-eta",
+      "accounting-records-audit",
+      "work-language",
     ]);
     const all = EGYPT_PACK.sections.flatMap((s) => s.points.map((p) => p.en)).join(" ");
     expect(all).toContain("22.5%");
