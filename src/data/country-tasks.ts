@@ -46,6 +46,9 @@ type CountryTaskParams = {
   document: Bilingual;
   employerSocialPercent: number;
   employeeSocialPercent: number;
+  /** Monthly pay exempt before the employer/employee percent applies (UK NIC thresholds). */
+  employerThresholdMonthly?: number;
+  employeeThresholdMonthly?: number;
   /** Example monthly salary in local currency for payroll/EOS tasks. */
   exampleSalary: number;
   /** End-of-service months of pay per year in the scenario stated. */
@@ -471,6 +474,34 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "Advance VAT return via ELSTER filed and paid by the 10th day after the period ends",
     },
   },
+  GB: {
+    institution: {
+      ar: "التأمين الوطني NICs عبر PAYE لدى HMRC",
+      en: "National Insurance (NICs) through PAYE to HMRC",
+    },
+    document: { ar: "فاتورة VAT برقم تسجيل المورد ضمن Making Tax Digital", en: "VAT invoice with supplier VAT number under Making Tax Digital" },
+    // 2026/27: employer 15% above GBP 417/month secondary threshold;
+    // employee 8% above GBP 1,048/month primary threshold (below the
+    // GBP 4,189/month upper earnings limit at this salary).
+    employerSocialPercent: 15,
+    employeeSocialPercent: 8,
+    employerThresholdMonthly: 417,
+    employeeThresholdMonthly: 1048,
+    exampleSalary: 4000,
+    // Statutory redundancy, age 22-40: 1 week's pay per year, weekly pay
+    // capped at GBP 751 (Apr 2026); 751 x 4 years = GBP 3,004, expressed
+    // as months-of-pay per year for the shared builder: 751/4000.
+    eosMonthsPerYear: 0.18775,
+    eosScenario: {
+      ar: "تسريح قانوني statutory redundancy لموظف عمره بين 22 و40: أجر أسبوع عن كل سنة خدمة بسقف أسبوعي 751 جنيهاً، إذ لا مكافأة نهاية خدمة عامة في بريطانيا",
+      en: "Statutory redundancy for an employee aged 22-40: one week's pay per year of service with the GBP 751 weekly cap, as the UK has no general end-of-service gratuity",
+    },
+    filingWindowDays: 37,
+    filingScenario: {
+      ar: "إقرار VAT ربع سنوي عبر Making Tax Digital يقدم ويسدد خلال شهر و7 أيام من نهاية الفترة",
+      en: "Quarterly VAT return via Making Tax Digital filed and paid within one month and 7 days of period end",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {
@@ -484,8 +515,16 @@ function buildTasks(pack: CountryPack): CountryTask[] {
   const cur = pack.currency.code;
   const dec = pack.simulation.currencyDecimals;
   const salary = p.exampleSalary;
-  const employerCost = round((salary * p.employerSocialPercent) / 100, dec);
-  const employeeShare = round((salary * p.employeeSocialPercent) / 100, dec);
+  const employerBase = Math.max(0, salary - (p.employerThresholdMonthly ?? 0));
+  const employeeBase = Math.max(0, salary - (p.employeeThresholdMonthly ?? 0));
+  const employerCost = round((employerBase * p.employerSocialPercent) / 100, dec);
+  const employeeShare = round((employeeBase * p.employeeSocialPercent) / 100, dec);
+  const thresholdNote = p.employerThresholdMonthly
+    ? {
+        ar: ` النسبة تطبق فقط على ما فوق عتبة صاحب العمل ${p.employerThresholdMonthly.toLocaleString("en-US")} ${cur} شهرياً (وعتبة الموظف ${(p.employeeThresholdMonthly ?? 0).toLocaleString("en-US")} ${cur}).`,
+        en: ` The rate applies only above the employer threshold of ${p.employerThresholdMonthly.toLocaleString("en-US")} ${cur}/month (employee threshold ${(p.employeeThresholdMonthly ?? 0).toLocaleString("en-US")} ${cur}).`,
+      }
+    : { ar: "", en: "" };
   const invoiceNet = salary * 10;
   const tax = simulationTaxForInvoice(pack.code, invoiceNet);
   const years = 4;
@@ -501,8 +540,8 @@ function buildTasks(pack: CountryPack): CountryTask[] {
         en: `${pack.name.en} payroll: employer cost`,
       },
       scenario: {
-        ar: `موظف في ${pack.name.ar} راتبه الشهري الخاضع ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).`,
-        en: `An employee in ${pack.name.en} has contributory monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).`,
+        ar: `موظف في ${pack.name.ar} راتبه الشهري الخاضع ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).${thresholdNote.ar}`,
+        en: `An employee in ${pack.name.en} has contributory monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).${thresholdNote.en}`,
       },
       expectedAnswer: employerCost,
       unit: { ar: cur, en: cur },
