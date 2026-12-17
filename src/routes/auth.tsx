@@ -6,6 +6,7 @@ import { Mail, Lock, User as UserIcon, Loader2, Briefcase, Trophy, Eye, EyeOff }
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useLang } from "@/i18n/LanguageProvider";
+import { LEGAL_VERSION } from "@/data/legal";
 
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
@@ -58,7 +59,7 @@ const ar = {
   passRule: "6 أحرف على الأقل",
   showPass: "إظهار كلمة المرور",
   hidePass: "إخفاء كلمة المرور",
-  consent: "أوافق على استخدام المنصة للتدريب والمحاكاة، وأدرك أن الشهادات سجل خبرة محاكاة موثقة وليست اعتماداً خارجياً. الشروط والخصوصية النهائية قيد الاعتماد وستُنشر قبل أي اشتراك مدفوع.",
+  consent: "أوافق صراحة على", consentTerms: "الشروط والأحكام", consentPrivacy: "سياسة الخصوصية", consentRefund: "سياسة عدم الاسترداد", consentAnd: "و", consentTail: "، وأدرك أن الشهادات سجل خبرة محاكاة موثقة وليست اعتماداً خارجياً، وأن الاشتراكات والتبرعات نهائية وغير قابلة للاسترداد.",
   ipLink: "الملكية الفكرية",
   consentRequired: "يرجى تأكيد الموافقة لإنشاء الحساب",
   checkInbox: "تم إنشاء حسابك. إذا لم تدخل مباشرة، تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول.",
@@ -89,7 +90,7 @@ const en = {
   passRule: "At least 6 characters",
   showPass: "Show password",
   hidePass: "Hide password",
-  consent: "I agree to use the platform for training and simulation, and understand certificates are verified simulated-experience records, not external accreditation. Final terms and privacy policy are pending approval and will be published before any paid subscription.",
+  consent: "I expressly agree to the", consentTerms: "Terms and Conditions", consentPrivacy: "Privacy Policy", consentRefund: "No-Refund Policy", consentAnd: "and", consentTail: ", and understand certificates are verified simulated-experience records, not external accreditation, and that subscriptions and donations are final and non-refundable.",
   ipLink: "Intellectual property",
   consentRequired: "Please confirm consent to create your account",
   checkInbox: "Your account was created. If you are not signed in automatically, check your inbox to confirm, then sign in.",
@@ -140,13 +141,13 @@ function AuthPage() {
           password: passV,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: nameV, track },
+            data: { full_name: nameV, track, terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, refund_policy_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() },
           },
         });
         if (error) throw error;
         toast.success(t.signUpOk);
         setStatus({ kind: "ok", text: t.checkInbox });
-        try { localStorage.setItem("bmk_track", track); } catch {}
+        try { localStorage.setItem("bmk_track", track); localStorage.setItem("bmk_terms_consent", JSON.stringify({ version: LEGAL_VERSION, accepted_at: new Date().toISOString() })); } catch {}
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
@@ -179,6 +180,8 @@ function AuthPage() {
   }
 
   async function handleOAuth(provider: "google" | "apple") {
+    if (mode === "signup" && !consent) { toast.error(t.consentRequired); return; }
+    if (mode === "signup") { try { localStorage.setItem("bmk_terms_consent", JSON.stringify({ version: LEGAL_VERSION, accepted_at: new Date().toISOString() })); } catch {} }
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
@@ -343,7 +346,12 @@ function AuthPage() {
           {mode === "signup" && (
             <label className="flex items-start gap-2 text-xs leading-relaxed text-cream/70">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-[#c9a227]" />
-              <span>{t.consent} <Link to="/intellectual-property" className="text-gold hover:underline">{t.ipLink}</Link></span>
+              <span>{t.consent}{" "}
+                <Link to="/terms" target="_blank" rel="noreferrer" className="text-gold hover:underline">{t.consentTerms}</Link>{" "}{t.consentAnd}{" "}
+                <Link to="/privacy" target="_blank" rel="noreferrer" className="text-gold hover:underline">{t.consentPrivacy}</Link>{" "}{t.consentAnd}{" "}
+                <Link to="/refund-policy" target="_blank" rel="noreferrer" className="text-gold hover:underline">{t.consentRefund}</Link>{" "}{t.consentAnd}{" "}
+                <Link to="/intellectual-property" target="_blank" rel="noreferrer" className="text-gold hover:underline">{t.ipLink}</Link>
+                {t.consentTail}</span>
             </label>
           )}
 

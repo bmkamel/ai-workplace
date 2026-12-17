@@ -1,13 +1,11 @@
-# Legal pages — drafts (not published)
+# Legal pages — published
 
-These drafts are adapted for BMK Career Simulation with the decisions approved
-on 2026-12-15 (14-day refund, honest certificate/AI wording, PostHog analytics
-behind consent). They contain no placeholders.
+Published legal pages live in `src/data/legal.ts` and are served at
+`/terms`, `/privacy`, `/refund-policy`, and `/intellectual-property`
+(Arabic + English, versioned). Signup requires explicit consent with links
+opening each document, and records `terms_version` + `terms_accepted_at`.
 
-Do NOT publish them as site pages, and do not add a legal entity name,
-registration number, governing law, or jurisdiction until the owner confirms
-the legal entity and country and a qualified lawyer in that jurisdiction has
-reviewed the texts. Until then the operator is described only as
-"BMK Career Simulation (careersimulation.org)" and contact is via the site
-contact page. Paid subscriptions are not currently sold; the subscription and
-refund sections take effect only when paid plans are launched.
+The older `terms.md` / `privacy.md` / `refund.md` drafts in this folder are
+superseded (they contained a 14-day refund window that no longer applies).
+Subscriptions and donations are final and non-refundable. UAE governing law.
+Do not add operator registration/licence status or entity claims to legal copy.

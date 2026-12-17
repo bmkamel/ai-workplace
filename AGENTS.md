@@ -33,7 +33,7 @@
 - ERP posting account codes follow the seeded chart in `erp.functions.ts`: input VAT is 1150, output VAT is 2050, AR is 1100, AP is 2010; 2100 is short-term bank loans and 1200 is raw-material inventory — never post tax or receivables there. A taxed invoice must fail before posting if its VAT account is missing, never post unbalanced.
 - Marketing claims must match enforced behaviour: AI has daily limits (never "unlimited") and certificates are digital/on-platform verifiable until on-chain NFT minting is proven and legally reviewed; legacy plan-feature keys in pricing keep honest labels.
 - Analytics (`src/lib/analytics.ts`) is off unless `VITE_ANALYTICS_ENABLED=true`, a PostHog key is set, and the visitor granted consent; never send email, name, CV content, answers, or payment details as event properties.
-- Legal pages in `docs/legal/` are drafts, not published terms: do not publish them or add governing-law/entity claims until the legal entity/country is confirmed and reviewed.
+- Legal pages are published at /terms, /privacy, /refund-policy and /intellectual-property from `src/data/legal.ts` (versioned; signup records terms_version + terms_accepted_at). UAE governing law; subscriptions and donations are final and non-refundable. Never add operator registration/licence status or entity claims to legal copy; wording is a protective shield. `docs/legal/` holds superseded drafts.
 
 - Standards counts must be stated precisely: the academies contain 79 teaching entries; the standards registry holds 97 rows (including superseded/not-yet-effective). Never market "97 standards" as teaching content.
 - GR/IR clearing is account 2015 in the seeded chart; MIGO credits 2015, never AP 2010. AP is only for vendor invoices/payments.

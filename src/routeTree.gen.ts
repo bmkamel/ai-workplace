@@ -23,6 +23,9 @@ import { Route as CvBuilderRouteImport } from './routes/cv-builder'
 import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
 import { Route as ForOrganizationsRouteImport } from './routes/for-organizations'
 import { Route as IntellectualPropertyRouteImport } from './routes/intellectual-property'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SimulationRouteImport } from './routes/simulation'
@@ -285,6 +288,21 @@ const ForOrganizationsRoute = ForOrganizationsRouteImport.update({
 const IntellectualPropertyRoute = IntellectualPropertyRouteImport.update({
   id: '/intellectual-property',
   path: '/intellectual-property',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -1375,6 +1393,9 @@ export interface FileRoutesByFullPath {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
+  '/terms': typeof TermsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -1582,6 +1603,9 @@ export interface FileRoutesByTo {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
+  '/terms': typeof TermsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -1791,6 +1815,9 @@ export interface FileRoutesById {
   '/diagnostics': typeof DiagnosticsRoute
   '/for-organizations': typeof ForOrganizationsRoute
   '/intellectual-property': typeof IntellectualPropertyRoute
+  '/terms': typeof TermsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/simulation': typeof SimulationRoute
@@ -2002,6 +2029,9 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
+    | '/terms'
+    | '/privacy'
+    | '/refund-policy'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -2209,6 +2239,9 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
+    | '/terms'
+    | '/privacy'
+    | '/refund-policy'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -2417,6 +2450,9 @@ export interface FileRouteTypes {
     | '/diagnostics'
     | '/for-organizations'
     | '/intellectual-property'
+    | '/terms'
+    | '/privacy'
+    | '/refund-policy'
     | '/pricing'
     | '/reset-password'
     | '/simulation'
@@ -2628,6 +2664,9 @@ export interface RootRouteChildren {
   DiagnosticsRoute: typeof DiagnosticsRoute
   ForOrganizationsRoute: typeof ForOrganizationsRoute
   IntellectualPropertyRoute: typeof IntellectualPropertyRoute
+  TermsRoute: typeof TermsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SimulationRoute: typeof SimulationRoute
@@ -2751,6 +2790,27 @@ declare module '@tanstack/react-router' {
       path: '/intellectual-property'
       fullPath: '/intellectual-property'
       preLoaderRoute: typeof IntellectualPropertyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -4688,6 +4748,9 @@ const rootRouteChildren: RootRouteChildren = {
   DiagnosticsRoute: DiagnosticsRoute,
   ForOrganizationsRoute: ForOrganizationsRoute,
   IntellectualPropertyRoute: IntellectualPropertyRoute,
+  TermsRoute: TermsRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SimulationRoute: SimulationRoute,

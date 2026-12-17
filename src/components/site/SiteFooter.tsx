@@ -25,6 +25,9 @@ export function SiteFooter() {
     { to: "/for-organizations", label: t.nav.organizations },
     { to: "/contact", label: t.nav.contact },
     { to: "/intellectual-property", label: t.nav.ip },
+    { to: "/terms", label: lang === "ar" ? "الشروط والأحكام" : "Terms" },
+    { to: "/privacy", label: lang === "ar" ? "سياسة الخصوصية" : "Privacy" },
+    { to: "/refund-policy", label: lang === "ar" ? "سياسة عدم الاسترداد" : "No-Refund Policy" },
   ] as const;
 
   return (
