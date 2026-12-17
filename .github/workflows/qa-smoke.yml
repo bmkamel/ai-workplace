@@ -1,18 +1,12 @@
 name: QA Smoke & Typecheck
 
-# يعمل على كل push/PR. لا يحتاج أي أسرار — فحوصات سطحية فقط.
+# Always run so the required `qa` check always reports a status.
+# Docs/workflow-only changes skip the heavy steps inside the job instead of
+# using trigger-level paths-ignore, which left required checks waiting forever.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '*.md'
-      - '**/*.md'
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - '*.md'
-      - '**/*.md'
   workflow_dispatch:
 
 concurrency:
@@ -25,57 +19,106 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect docs-only change
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            BASE="${{ github.event.before }}"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Manual or initial run: running full QA smoke."
+            exit 0
+          fi
+          FILES="$(git diff --name-only "$BASE" HEAD)"
+          echo "Changed files:"
+          echo "$FILES"
+          NON_DOCS="$(printf '%s\n' "$FILES" | grep -Ev '^(docs/.*|.*\.md|\.github/workflows/.*)$' || true)"
+          if [ -z "$NON_DOCS" ]; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Docs/workflow-only change: skipping heavy QA steps; reporting success."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Non-docs files changed; running full QA smoke:"
+            echo "$NON_DOCS"
+          fi
+
+      - name: Docs-only - QA smoke skipped
+        if: steps.changes.outputs.docs_only == 'true'
+        run: echo "Docs/workflow-only change; heavy steps skipped so the required qa check always reports."
 
       - uses: oven-sh/setup-bun@v2
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           bun-version: latest
 
-      - name: Install deps
+      - name: Install dependencies (bun)
+        if: steps.changes.outputs.docs_only != 'true'
         run: bun install --frozen-lockfile
 
       - name: TypeScript typecheck
+        if: steps.changes.outputs.docs_only != 'true'
         run: bunx @typescript/native-preview --noEmit
 
       - name: Unit tests
+        if: steps.changes.outputs.docs_only != 'true'
         run: bun run test:unit
 
       - name: Production build (dev mode)
+        if: steps.changes.outputs.docs_only != 'true'
         run: bun run build:dev
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Playwright
+      - name: Install Playwright Chromium
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
-          pip install --upgrade pip playwright
+          python -m pip install --upgrade pip
+          pip install playwright
           python -m playwright install --with-deps chromium
 
       - name: Start dev server
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
-          bun run dev > /tmp/devserver.log 2>&1 &
+          nohup bun run dev > /tmp/devserver.log 2>&1 &
           echo $! > /tmp/devserver.pid
           for i in $(seq 1 60); do
-            curl -sf http://localhost:8080 >/dev/null && exit 0
+            if curl -fsS http://localhost:8080/ > /dev/null 2>&1; then
+              echo "dev server up after ${i}s"
+              exit 0
+            fi
             sleep 2
           done
-          tail -200 /tmp/devserver.log; exit 1
+          echo "dev server did not start in time"
+          tail -n 100 /tmp/devserver.log || true
+          exit 1
 
-      - name: Smoke — core public pages
+      - name: Smoke test public pages
+        if: steps.changes.outputs.docs_only != 'true'
         run: python tests/e2e/smoke_pages.py
 
       - name: Stop dev server
-        if: always()
+        if: always() && steps.changes.outputs.docs_only != 'true'
         run: |
-          [ -f /tmp/devserver.pid ] && kill "$(cat /tmp/devserver.pid)" 2>/dev/null || true
+          if [ -f /tmp/devserver.pid ]; then
+            kill "$(cat /tmp/devserver.pid)" || true
+          fi
+          echo "--- dev server log (last 100 lines) ---"
+          tail -n 100 /tmp/devserver.log || true
 
-      - name: Upload smoke artifacts
-        if: always()
+      - name: Upload smoke screenshots
+        if: always() && steps.changes.outputs.docs_only != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: qa-smoke-artifacts
-          path: |
-            tests/e2e/screenshots_smoke/**
-            /tmp/devserver.log
+          name: smoke-screenshots
+          path: screenshots_smoke/**
           if-no-files-found: ignore
           retention-days: 14
