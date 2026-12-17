@@ -1,3 +1,8 @@
+> **© 2026 Bassem (BMK — Business and Management Knowledge). All rights reserved.**
+> Proprietary software and content. Public visibility grants **no license** to copy, modify, distribute, host, sell, or create derivative works. Unauthorized use is prohibited — see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+>
+> **جميع الحقوق محفوظة.** برمجيات ومحتوى مملوكان ملكية خاصة؛ إتاحة المستودع علناً لا تمنح أي ترخيص بالنسخ أو التعديل أو التوزيع أو الاستضافة أو البيع أو إنشاء أعمال مشتقة. الاستخدام غير المصرح به محظور.
+
 # Enterprise Career Simulation Platform
 
 BMK Career Simulation
