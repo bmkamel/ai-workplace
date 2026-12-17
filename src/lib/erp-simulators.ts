@@ -376,10 +376,20 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
   const taxRate = TAXED.includes(screen.kind) ? (input.taxRate ?? 0) : 0;
   if (taxRate < 0 || taxRate > 100) return fail("Tax rate must be 0–100%", "نسبة الضريبة 0–100%");
   let taxC = Math.round(net * taxRate / 100);
+  let vatLines: SimLine[] | null = null;
   if (screen.kind === "vat-return") {
-    const vat = vatPosition(state, input.system);
+    if (state.docs.some((d) => d.system === input.system && d.kind === "vat-return" && d.period === period))
+      return fail(`VAT return for period ${period} already submitted`, `إقرار القيمة المضافة لفترة ${period} مقدم من قبل`);
+    const vat = vatPosition(state, input.system, period);
     net = vat.netCents; taxC = 0;
-    if (net === 0) return fail("No VAT to return in this ledger yet", "لا توجد ضريبة قيمة مضافة للإقرار بعد");
+    if (vat.inputCents === 0 && vat.outputCents === 0) return fail("No VAT to return in this period yet", "لا توجد ضريبة قيمة مضافة للإقرار في هذه الفترة بعد");
+    // Clear BOTH controls for the filing period; net to 2051 payable/receivable.
+    vatLines = [
+      ...(vat.outputCents ? [{ account: "2050", debitCents: vat.outputCents, creditCents: 0, label: "Output VAT clearing" }] : []),
+      ...(vat.inputCents ? [{ account: "1150", debitCents: 0, creditCents: vat.inputCents, label: "Input VAT clearing" }] : []),
+      ...(net > 0 ? [{ account: "2051", debitCents: 0, creditCents: net, label: "VAT payable — net" }]
+        : net < 0 ? [{ account: "2051", debitCents: -net, creditCents: 0, label: "VAT receivable — net" }] : []),
+    ];
   } else if (screen.kind !== "report" && net <= 0) {
     return fail("Amount must be greater than zero", "المبلغ يجب أن يكون أكبر من صفر");
   }
@@ -388,7 +398,7 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
     const open = openBalance(state, input.system, input.party || "", screen.kind === "payment-out" ? "vendor-invoice" : "customer-invoice");
     if (open > 0 && gross > open) return fail("Payment exceeds open balance for this party", "الدفعة تتجاوز الرصيد المفتوح لهذا الطرف");
   }
-  const lines = journalFor(screen.kind, account, net, taxC, gross);
+  const lines = vatLines ?? journalFor(screen.kind, account, net, taxC, gross);
   if (!isBalanced(lines)) return fail("Journal does not balance — posting refused", "القيد غير متوازن — رُفض الترحيل");
   const doc: SimDoc = {
     id: `${input.system}-${state.seq + 1}`, system: input.system, screenId: screen.id, kind: screen.kind,
@@ -412,10 +422,11 @@ export function openBalance(state: SimState, system: SimSystemId, party: string,
     .reduce((s, d) => s + d.grossCents, 0);
   return invoiced - paid;
 }
-export function vatPosition(state: SimState, system: SimSystemId) {
-  const inputCents = state.docs.filter((d) => d.system === system && d.kind === "vendor-invoice").reduce((s, d) => s + d.taxCents, 0);
-  const outputCents = state.docs.filter((d) => d.system === system && d.kind === "customer-invoice").reduce((s, d) => s + d.taxCents, 0);
-  const settled = state.docs.filter((d) => d.system === system && d.kind === "vat-return").reduce((s, d) => s + d.netCents, 0);
+export function vatPosition(state: SimState, system: SimSystemId, period?: string) {
+  const inPeriod = (d: SimDoc) => !period || d.period === period;
+  const inputCents = state.docs.filter((d) => d.system === system && d.kind === "vendor-invoice" && inPeriod(d)).reduce((s, d) => s + d.taxCents, 0);
+  const outputCents = state.docs.filter((d) => d.system === system && d.kind === "customer-invoice" && inPeriod(d)).reduce((s, d) => s + d.taxCents, 0);
+  const settled = state.docs.filter((d) => d.system === system && d.kind === "vat-return" && inPeriod(d)).reduce((s, d) => s + d.netCents, 0);
   return { inputCents, outputCents, netCents: outputCents - inputCents - settled };
 }
 export function trialBalance(state: SimState, system: SimSystemId) {
@@ -435,9 +446,23 @@ export function aging(state: SimState, system: SimSystemId, asOf: string) {
     return days <= 0 ? "current" : days <= 30 ? "1-30" : days <= 60 ? "31-60" : "60+";
   };
   const out: Record<string, { apCents: number; arCents: number }> = {};
-  for (const d of state.docs.filter((x) => x.system === system && (x.kind === "vendor-invoice" || x.kind === "customer-invoice"))) {
-    const b = bucket(d.dueDate); out[b] ??= { apCents: 0, arCents: 0 };
-    if (d.kind === "vendor-invoice") out[b].apCents += d.grossCents; else out[b].arCents += d.grossCents;
+  // FIFO-allocate settlements (dated <= asOf) to oldest invoices per party;
+  // only invoices dated <= asOf count, at remaining open amount (IR-04).
+  for (const [invKind, payKind, key] of [["vendor-invoice", "payment-out", "apCents"], ["customer-invoice", "payment-in", "arCents"]] as const) {
+    const invoices = state.docs.filter((d) => d.system === system && d.kind === invKind && d.date <= asOf)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const paidByParty = new Map<string, number>();
+    for (const d of state.docs.filter((x) => x.system === system && x.kind === payKind && x.date <= asOf))
+      paidByParty.set(d.party.toLowerCase(), (paidByParty.get(d.party.toLowerCase()) ?? 0) + d.grossCents);
+    for (const inv of invoices) {
+      const party = inv.party.toLowerCase();
+      const allocated = Math.min(paidByParty.get(party) ?? 0, inv.grossCents);
+      paidByParty.set(party, (paidByParty.get(party) ?? 0) - allocated);
+      const remaining = inv.grossCents - allocated;
+      if (remaining <= 0) continue;
+      const b = bucket(inv.dueDate); out[b] ??= { apCents: 0, arCents: 0 };
+      out[b][key] += remaining;
+    }
   }
   return out;
 }

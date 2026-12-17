@@ -2,8 +2,9 @@
 
 Status at 2026-12-17: paid subscriptions remain disabled
 (`PAID_SUBSCRIPTIONS_ENABLED = false`). Stripe/PayPal code exists but no live
-keys, prices, entity, or verified live purchase. Legal pages in `docs/legal/`
-are unpublished drafts pending legal entity/country and lawyer review.
+keys, prices, entity, or verified live purchase. Legal pages are published live (`/terms`, `/privacy`, `/refund-policy`,
+version 2026-12-17.1, PR #108) with mandatory signup consent; lawyer review
+before paid sales remains required.
 
 ## What is live and honest now
 
@@ -24,8 +25,9 @@ are unpublished drafts pending legal entity/country and lawyer review.
    governing law, tax/VAT treatment, invoicing, and payment-gateway KYC.
 2. Business bank/payment account in the entity name (Stripe/PayPal or local
    gateway), then live keys entered in hosting secrets by the owner.
-3. Lawyer review and publication of Terms/Privacy/Refund (14-day refund
-   decision on record) with the entity details.
+3. Lawyer review of the published Terms/Privacy/Refund pages. Owner
+   decision 2026-12-17 supersedes the old 14-day draft: subscriptions and
+   donations are final/non-refundable, subject to mandatory consumer law.
 4. Final price list approval, then sandbox purchase test, then flip
    `PAID_SUBSCRIPTIONS_ENABLED` and run a live purchase + refund test.
 

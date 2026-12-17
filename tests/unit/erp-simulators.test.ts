@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SIM_SYSTEMS, emptySimState, getSimScreen, guidedProgress, isBalanced,
-  openBalance, postSimDocument, trialBalance, vatPosition, type SimState, type SimSystemId,
+  aging, openBalance, postSimDocument, trialBalance, vatPosition, type SimState, type SimSystemId,
 } from "../../src/lib/erp-simulators";
 
 const post = (s: SimState, system: SimSystemId, screenSuffix: string, over: Record<string, unknown> = {}) => {
@@ -100,5 +100,33 @@ describe("balanced postings in every system", () => {
     expect(r.doc.taxCents).toBe(0);
     expect(r.doc.lines.some((l) => l.account === "1150")).toBe(false);
     expect(isBalanced(r.doc.lines)).toBe(true);
+  });
+  it("IR-04 aging allocates partial settlements FIFO and respects as-of cutoff", () => {
+    let s = emptySimState();
+    s = ok(post(s, "sage", "sales-invoice", { ref: "SI-1", amount: 1000, date: "2026-11-01", dueDate: "2026-11-15" })).state;
+    s = ok(post(s, "sage", "sales-invoice", { ref: "SI-2", amount: 500, date: "2026-12-01", dueDate: "2026-12-20" })).state;
+    // gross SI-1 = 1140, SI-2 = 570; pay 1140+200 partial on SI-2
+    s = ok(post(s, "sage", "receipt", { ref: "RC-1", amount: 1340, date: "2026-12-05" })).state;
+    const a = aging(s, "sage", "2026-12-10");
+    const total = Object.values(a).reduce((x, r) => x + r.arCents, 0);
+    expect(total).toBe(37000); // only SI-2 remainder, SI-1 fully settled
+    expect(aging(s, "sage", "2026-11-10")["current"]?.arCents ?? Object.values(aging(s, "sage", "2026-11-10"))[0].arCents).toBe(114000);
+  });
+  it("IR-05 VAT return is period-specific, clears both controls, refuses repeat", () => {
+    let s = emptySimState();
+    s = ok(post(s, "sage", "sales-invoice", { ref: "SI-11", amount: 1000, date: "2026-11-10" })).state;
+    s = ok(post(s, "sage", "sales-invoice", { ref: "SI-12", amount: 1000, date: "2026-12-10" })).state;
+    s = ok(post(s, "sage", "purchase-invoice", { ref: "PI-12", amount: 500, date: "2026-12-10" })).state;
+    const r = ok(post(s, "sage", "vat-return", { ref: "VAT-2026-12", amount: 1, date: "2026-12-31" }));
+    s = r.state;
+    expect(r.doc.netCents).toBe(7000); // Dec only: 140-70, Nov excluded
+    expect(r.doc.lines).toEqual(expect.arrayContaining([
+      expect.objectContaining({ account: "2050", debitCents: 14000 }),
+      expect.objectContaining({ account: "1150", creditCents: 7000 }),
+      expect.objectContaining({ account: "2051", creditCents: 7000 }),
+    ]));
+    expect(vatPosition(s, "sage", "2026-12").netCents).toBe(0);
+    expect(vatPosition(s, "sage", "2026-11").netCents).toBe(14000);
+    expect(post(s, "sage", "vat-return", { ref: "VAT-2026-12B", amount: 1, date: "2026-12-31" }).ok).toBe(false);
   });
 });
