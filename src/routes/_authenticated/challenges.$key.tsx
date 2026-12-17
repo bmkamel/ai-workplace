@@ -34,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/challenges/$key")({
 
 type GradeResp = {
   attemptId?: string;
+  status?: "graded" | "not_graded";
   score: number;
   maxScore: number;
   passed: boolean;
@@ -324,12 +325,16 @@ function ChallengeRunner() {
                   )}
                   <div>
                     <div className="font-semibold">
-                      {result.passed
+                      {result.status === "not_graded"
+                        ? lang === "ar" ? "لم يُقيَّم التحدي بعد" : "Not graded yet"
+                        : result.passed
                         ? lang === "ar" ? "نجحت في التحدي" : "Challenge passed"
                         : lang === "ar" ? "تحتاج للتحسين" : "Needs improvement"}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {lang === "ar" ? "الدرجة:" : "Score:"} {result.score} / {result.maxScore}
+                      {result.status === "not_graded"
+                        ? lang === "ar" ? "لم تُحتسب درجة لهذه المحاولة." : "No score was recorded for this attempt."
+                        : `${lang === "ar" ? "الدرجة:" : "Score:"} ${result.score} / ${result.maxScore}`}
                       {result.xpAwarded > 0 && (
                         <span className="ms-2 text-primary font-medium">+{result.xpAwarded} XP</span>
                       )}

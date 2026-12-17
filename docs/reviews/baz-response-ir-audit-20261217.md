@@ -13,7 +13,10 @@ separate observed defects from risks before spending effort.
   period-specific VAT return clearing both 2050/1150 to 2051, repeat refused;
   IR-14 monetization doc synced to published legal pages + non-refundable
   decision; IR-19 foreign issues #87/#93/#94 marked blocked/deferred.
-- Next: IR-08 journal scoring balance/material-extra + AI NOT_GRADED;
+- Batch 2: IR-08 journal scoring (unbalanced capped at 49 and cannot pass;
+  material extra accounts reduce score and block passing) + AI grading
+  failure returns NOT_GRADED, is not persisted as an attempt, awards no XP.
+- Next:
   IR-02 smoke H1/legal/pricing routes; IR-01 traceability statuses;
   IR-07 server-side graded attempts; IR-10/11 Egypt+UAE workflow matrix;
   IR-12/13 live AI/video proof; IR-03/15/16/17/18 owner/legal/infra gates.
