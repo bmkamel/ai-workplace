@@ -97,7 +97,12 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
     document: { ar: "فاتورة إلكترونية ZATCA", en: "ZATCA e-invoice" },
     employerSocialPercent: 11.75,
     employeeSocialPercent: 9.75,
-    exampleSalary: 10000,
+    // GOSI contributory wage (basic + housing) band for Saudis: SAR 1,500
+    // minimum to SAR 45,000 maximum per month; example wage 50,000 clamps
+    // to 45,000, so the employer share caps at SAR 5,287.50.
+    insurableWageMinMonthly: 1500,
+    insurableWageMaxMonthly: 45000,
+    exampleSalary: 50000,
     eosMonthsPerYear: 0.5,
     eosScenario: {
       ar: "سعودي مؤمن قبل يوليو 2024؛ مكافأة نهاية خدمة نصف شهر عن كل سنة من أول 5 سنوات",
