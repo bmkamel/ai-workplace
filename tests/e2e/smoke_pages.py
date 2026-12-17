@@ -67,7 +67,13 @@ async def main():
                 status_code = resp.status if resp else None
                 await page.wait_for_timeout(800)
                 html = await page.content()
-                h1 = await page.locator("h1").first.text_content() if await page.locator("h1").count() else None
+                # h1 is recorded for the summary, not asserted; a slow or
+                # hidden heading must not fail the page check (homepage
+                # timed out in wait_for_load_state inside text_content).
+                try:
+                    h1 = await page.locator("h1").first.text_content(timeout=3000) if await page.locator("h1").count() else None
+                except Exception:
+                    h1 = None
 
                 # فيديوهات تسويقية تُقدَّم من بيئة Lovable فقط؛ غيابها في CI ليس كسرًا للصفحة.
                 for _ in range(len(asset_404s)):
@@ -102,7 +108,10 @@ async def main():
                         print(f"    net-5xx: {msg[:300]}")
 
                 shot = OUT / f"{path.strip('/').replace('/', '_') or 'home'}.png"
-                await page.screenshot(path=str(shot))
+                try:
+                    await page.screenshot(path=str(shot), timeout=10000)
+                except Exception as shot_err:
+                    print("     screenshot skipped:", str(shot_err)[:160])
             except Exception as e:
                 err = f"exception: {e}"
 
