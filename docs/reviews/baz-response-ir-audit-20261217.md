@@ -19,8 +19,9 @@ separate observed defects from risks before spending effort.
 - Batch 3: IR-02 public-route smoke — H1 and per-page expected-content
   assertions (incl. /pricing, /terms, /privacy, /refund-policy), mobile
   viewport pass on critical pages, accessibility warnings surfaced,
-  negative unknown-route 404 check, docs-only CI pass explicitly labelled
-  as not executing route smoke. Authenticated E2E remains NOT RUN until
+  negative unknown-route 404 check. Docs-only CI labelling was attempted
+  but GitHub App lacks workflow-file permission (403 creating tree with
+  .github/workflows/qa-smoke.yml); that labelling remains open. Authenticated E2E remains NOT RUN until
   isolated staging exists (IR-03/IR-18); IR-02 is not claimed fully closed.
 - Next:
   IR-01 traceability statuses;
