@@ -15,7 +15,7 @@ describe("France country pack (third Europe pack)", () => {
     expect(getCountryPack("fra")?.currency.code).toBe("EUR");
     expect(getCountryPack("فرنسا")?.code).toBe("FR");
     expect(COUNTRY_PACK_ORDER[20]).toBe("FR");
-    expect(COUNTRY_PACKS).toHaveLength(21);
+    expect(COUNTRY_PACKS).toHaveLength(22);
     expect(COUNTRY_PACKS[20].code).toBe("FR");
     expect(EUROPE_PACKS.map((p) => p.code)).toEqual(["DE", "GB", "FR"]);
   });

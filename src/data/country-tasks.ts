@@ -527,6 +527,31 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       en: "Monthly DSN for an employer with fewer than 50 staff filed by the 15th of the following month",
     },
   },
+  NL: {
+    institution: {
+      ar: "أقساط تأمينات الموظفين WW وWIA ومساهمة Zvw لدى Belastingdienst عبر إقرار loonaangifte الشهري",
+      en: "Employee-insurance premiums (WW, WIA) and the Zvw contribution to the Belastingdienst via the monthly loonaangifte",
+    },
+    document: { ar: "فاتورة btw برقمي تسجيل المورد والعميل، وUBL عبر Peppol للحكومة", en: "btw invoice with supplier and customer btw numbers, UBL via Peppol for government" },
+    // Training rate before sector pension: employer WW + WIA + Zvw roughly
+    // 20% of contributory pay; no separate employee premium (national
+    // insurance is inside box 1 income tax), hence 0.
+    employerSocialPercent: 20,
+    employeeSocialPercent: 0,
+    exampleSalary: 4000,
+    // Transition payment (transitievergoeding): one third of a month's pay
+    // per year of service from day one, capped at EUR 102,000 in 2026.
+    eosMonthsPerYear: 1 / 3,
+    eosScenario: {
+      ar: "إنهاء صاحب العمل للعقد بعد 4 سنوات: تعويض الانتقال transitievergoeding ثلث أجر شهري عن كل سنة خدمة من أول يوم، إذ لا مكافأة نهاية خدمة عامة في هولندا",
+      en: "Employer ends the contract after 4 years: transition payment (transitievergoeding) of one third of a month's pay per year of service from day one, as the Netherlands has no general end-of-service gratuity",
+    },
+    filingWindowDays: 30,
+    filingScenario: {
+      ar: "إقرار btw ربع سنوي يقدم ويسدد بحلول آخر يوم من الشهر التالي للربع",
+      en: "Quarterly btw return filed and paid by the last day of the month after the quarter",
+    },
+  },
 };
 
 const round = (n: number, decimals: number) => {
