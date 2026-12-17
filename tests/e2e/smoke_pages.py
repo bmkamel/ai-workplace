@@ -66,7 +66,18 @@ async def main():
                 resp = await page.goto(url, wait_until="domcontentloaded", timeout=20000)
                 status_code = resp.status if resp else None
                 await page.wait_for_timeout(800)
-                html = await page.content()
+                # Homepage keeps navigating client-side in CI; content()
+                # can time out in wait_for_load_state. Retry while the
+                # navigation settles instead of failing the page.
+                html = ""
+                for attempt in range(4):
+                    try:
+                        html = await page.content()
+                        break
+                    except Exception:
+                        if attempt == 3:
+                            raise
+                        await page.wait_for_timeout(1500)
                 # h1 is recorded for the summary, not asserted; a slow or
                 # hidden heading must not fail the page check (homepage
                 # timed out in wait_for_load_state inside text_content).
