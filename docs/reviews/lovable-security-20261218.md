@@ -146,3 +146,28 @@ Re-checked in code and the live catalog instead of trusting "outdated":
   20/hour ceiling — now charged as two.
 Parent re-runs the Lovable panel; no production DDL in this batch, zero
 Lovable credits.
+
+## Contact / Dev Studio / job-details / training answers (2026-12-18 late)
+- Contact: the anonymous submission path no longer reads `user_roles` or
+  `notifications` with the service role (private data read for an unchecked
+  caller); admins use the submissions screen plus the capped email alert.
+  `verifyEmailProvider` now runs behind `requireSupabaseAuth` with a
+  user-scoped `am_i_admin()` check instead of a service-role role read.
+- Dev Studio: the three AI surfaces (proposal, branch review, standards
+  summary) check `am_i_admin() === true` inline in the handler, on top of
+  the shared 20/hour ceiling charged per provider call.
+- Job details: paid JSearch detail lookups are bound to server-issued ids.
+  `searchExternalJobs` signs each returned id (HMAC, 24h expiry) and
+  `getJobDetails` refuses any id without a valid token, so a signed-in
+  caller cannot choose arbitrary external ids to bill. Search itself is
+  now also rate-limited per signed-in user.
+- Training answers verified live: `academy_quizzes` has no RLS policies
+  and anon/authenticated hold no SELECT on `correct_index` or the
+  explanation columns, so answer keys are not readable through PostgREST.
+  Client-bundle answers were real, though: mini-challenge, country-task
+  and company-policy catalogs were imported by client components with
+  `correctKey` / `expectedAnswer` / explanations inside. They are now
+  served only through authenticated server functions that strip answer
+  fields; grading (mini-challenge, country task, policy scenario) stays
+  server-side and explanations are returned only after answering.
+Parent re-runs the Lovable panel; zero Lovable credits, no production DDL.
