@@ -58,4 +58,12 @@ describe("theme first paint and gold contrast", () => {
     expect(block).toContain("#7a5c0e");
     expect(block).not.toContain("#fff5d1");
   });
+
+  it("keeps the Google sign-in button readable on every theme", () => {
+    const auth = readFileSync(new URL("../../src/routes/auth.tsx", import.meta.url), "utf8");
+    // Light themes redefine --navy-deep to a near-white surface colour, so
+    // the white Google button must use fixed colours, never text-navy-deep.
+    expect(auth).toContain("bg-white text-[#0A234E]");
+    expect(auth).not.toContain("bg-white text-navy-deep");
+  });
 });
