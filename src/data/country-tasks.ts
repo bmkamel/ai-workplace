@@ -19,6 +19,7 @@ import {
   type Bilingual,
   type CountryPack,
 } from "./country-packs";
+import { buildRemainingArabTasks } from "./country-tasks-arab";
 
 export type CountryTaskKind =
   "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax" | "withholding-tax" | "credit-note";
@@ -426,7 +427,7 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       ar: "تصريح G50 عبر جباية-تك",
       en: "G50 declaration via Jibayatic",
     },
-    employerSocialPercent: 26,
+    employerSocialPercent: 25.5,
     employeeSocialPercent: 9,
     exampleSalary: 100000,
     eosMonthsPerYear: 1,
@@ -1188,10 +1189,11 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
   return [];
 }
 
-/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait/Qatar carry deep-focus extras). */
+/** All country simulation tasks: every Arab pack carries deep-focus extras (Egypt 11, other Arab 12, Europe 4 — owner gate). */
 export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
   ...buildTasks(pack),
   ...buildDeepFocusTasks(pack),
+  ...buildRemainingArabTasks(pack.code),
 ]);
 
 export function getCountryTasks(

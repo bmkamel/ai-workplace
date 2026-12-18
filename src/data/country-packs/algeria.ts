@@ -116,8 +116,8 @@ export const ALGERIA_PACK: CountryPack = {
       },
       points: [
         {
-          ar: "اشتراكات إجمالية 35%: صاحب العمل 26% (تأمينات 11.5، تقاعد 11، حوادث 1.25، بطالة 1، تقاعد مسبق 0.25، سكن اجتماعي 0.5) والموظف 9%.",
-          en: "Total 35%: employer 26% (insurance 11.5, retirement 11, accidents 1.25, unemployment 1, early retirement 0.25, social housing 0.5), employee 9%.",
+          ar: "اشتراكات إجمالية 34.5%: صاحب العمل 25% والأعمال الاجتماعية 0.5% والموظف 9% (CNAS الرسمي).",
+          en: "Total 34.5%: employer 25%, social works 0.5%, employee 9% (official CNAS).",
         },
         {
           ar: "لا سقف عام مذكور لوعاء CNAS؛ تصريح شهري/فصلي بحسب حجم المؤسسة ودفع بمواعيد الصندوق.",
