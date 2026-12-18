@@ -197,6 +197,9 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
 
     /** Return a PR to draft state by closing it (branch and commits are kept). */
     async closePullRequest(prNumber: number): Promise<void> {
+      // Only pull requests opened from a studio/* branch belong to the Studio flow.
+      const pr = await call<{ head: { ref: string } | null }>(`/pulls/${prNumber}`);
+      assertStudioBranch(String(pr.body?.head?.ref ?? ""));
       await call(`/pulls/${prNumber}`, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
     },
 

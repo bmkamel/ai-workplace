@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { negotiateOffer } from "@/lib/negotiation.functions";
+import { declineOffer } from "@/lib/employment-contracts.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/virtual-offers")({
@@ -48,6 +49,8 @@ function VirtualOffersPage() {
 
   const [busy, setBusy] = useState<string | null>(null);
 
+  const decline = useServerFn(declineOffer);
+
   async function load() {
     const { data } = await supabase
       .from("virtual_offers")
@@ -63,8 +66,11 @@ function VirtualOffersPage() {
     navigate({ to: "/training-plan/$offerId", params: { offerId: id } });
   }
   async function handleDecline(id: string) {
-    const { error } = await supabase.from("virtual_offers").update({ status: "declined" }).eq("id", id);
-    if (error) return toast.error(error.message);
+    try {
+      await decline({ data: { offerId: id } });
+    } catch (e) {
+      return toast.error(e instanceof Error ? e.message : String(e));
+    }
     toast.success(ar ? "تم الرفض" : "Declined");
     load();
   }

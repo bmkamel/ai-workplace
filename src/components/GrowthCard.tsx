@@ -22,8 +22,9 @@ export function GrowthCard() {
     claimTop().then((r) => { if (r.issued) toast.success(ar ? `مبروك! حصلت على شهادة تميّز (المركز ${r.rank})` : `Congrats! Distinction certificate earned (#${r.rank})`); }).catch(() => {});
     const ref = localStorage.getItem("bmk:ref");
     if (!ref) return;
-    claim({ data: { referrerId: ref } })
-      .then((r) => { if (r.ok || r.reason !== "onboarding_incomplete") localStorage.removeItem("bmk:ref"); if (r.ok) toast.success(ar ? `حصلت على ${REFERRAL_POINTS} نقطة ترحيب!` : `You earned ${REFERRAL_POINTS} welcome points!`); })
+    localStorage.removeItem("bmk:ref");
+    claim({ data: { code: ref } })
+      .then((r) => { if (r.ok) toast.success(ar ? `حصلت على ${REFERRAL_POINTS} نقطة ترحيب!` : `You earned ${REFERRAL_POINTS} welcome points!`); })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -31,7 +32,7 @@ export function GrowthCard() {
   if (!data) return null;
   const origin = "https://careersimulation.org";
   const profileUrl = `${origin}/u/${data.userId}`;
-  const refUrl = `${origin}/?ref=${data.userId}`;
+  const refUrl = data.referralCode ? `${origin}/?ref=${data.referralCode}` : origin;
   const copy = (s: string) => navigator.clipboard.writeText(s).then(() => toast.success(ar ? "تم النسخ" : "Copied"));
 
   return (

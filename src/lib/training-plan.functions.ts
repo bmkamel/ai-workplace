@@ -140,9 +140,13 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
     if (offerErr || !offer) throw new Error(offerErr?.message ?? "Offer not found");
     if (offer.user_id !== userId) throw new Error("Forbidden");
 
+    if (offer.status !== "pending" && offer.status !== "accepted") throw new Error("Offer is no longer open");
+    // Offers and contracts are written by the server only; ownership is checked above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
     if (offer.contract_id) {
       // Update training_path on existing contract instead of duplicating
-      const { error: updErr } = await supabase
+      const { error: updErr } = await supabaseAdmin
         .from("employment_contracts")
         .update({ training_path: data.trainingPath })
         .eq("id", offer.contract_id)
@@ -170,7 +174,7 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
           "Strict confidentiality of virtual company data; task content may not be shared outside the platform.",
         ];
 
-    const { data: contract, error: contractErr } = await supabase
+    const { data: contract, error: contractErr } = await supabaseAdmin
       .from("employment_contracts")
       .insert({
         user_id: userId,
@@ -197,7 +201,7 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
       .single();
     if (contractErr || !contract) throw new Error(contractErr?.message ?? "Failed to create contract");
 
-    await supabase.from("virtual_offers").update({ status: "accepted", contract_id: contract.id }).eq("id", offer.id);
+    await supabaseAdmin.from("virtual_offers").update({ status: "accepted", contract_id: contract.id }).eq("id", offer.id).eq("user_id", userId);
 
     // Auto-enroll: create academy_progress rows for each academy in the training path.
     // Idempotent: uses on-conflict do-nothing via upsert with ignoreDuplicates.
@@ -217,7 +221,6 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
       }));
       if (rows.length > 0) {
         // academy_progress is server-write-only; enrol with zero scores for this user only.
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         await supabaseAdmin
           .from("academy_progress")
           .upsert(rows, { onConflict: "user_id,lesson_id", ignoreDuplicates: true });

@@ -188,7 +188,7 @@ function RootComponent() {
     trackPageview(window.location.pathname);
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
-      if (ref && /^[0-9a-f-]{36}$/i.test(ref)) localStorage.setItem("bmk:ref", ref);
+      if (ref && /^[0-9a-f-]{36}\.[0-9a-f]{32}$/i.test(ref)) localStorage.setItem("bmk:ref", ref);
     } catch { /* ignore */ }
     // Guarded: without Supabase env (CI smoke, misconfigured deploy) the
     // client throws on first touch; public pages must still render instead
