@@ -8,6 +8,7 @@ import { assessBoardMeeting, assessBusinessPlan, assessFeasibility, assessFinanc
 import { exportToCSV } from "@/lib/export-csv";
 import { assessApprovalChain, assessPromotionReadiness, assessTeamSimulation, simulateDecisionImpact } from "@/lib/virtual-workplace";
 import { assessCounterparties, assessOrgStructure, executiveBrief, foundVirtualCompany, simulateCrisis } from "@/lib/virtual-company";
+import { assessArchive, assessAttachmentPackage, assessCalendar, assessProjectPlan } from "@/lib/office-operations";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -237,6 +238,54 @@ function ToolsPage() {
       });
     } catch { return null; }
   }, [crisisDrop]);
+
+  const attachments = assessAttachmentPackage({
+    maxFileBytes: 10_000_000, maxTotalBytes: 25_000_000, allowedExtensions: ["pdf", "docx", "xlsx"],
+    files: [
+      { id: "invoice", name: "invoice.pdf", sizeBytes: 2_000_000, checksum: "aaa", linkedDocumentId: "INV-1", scanStatus: "clean" },
+      { id: "contract", name: "contract.docx", sizeBytes: 3_000_000, checksum: "bbb", linkedDocumentId: "CON-1", scanStatus: "clean" },
+      { id: "invoice-copy", name: "invoice-copy.pdf", sizeBytes: 2_000_000, checksum: "aaa", linkedDocumentId: "INV-1", scanStatus: "clean" },
+      { id: "setup", name: "setup.exe", sizeBytes: 500_000, checksum: "ccc", linkedDocumentId: null, scanStatus: "infected" },
+      { id: "scan", name: "scan.pdf", sizeBytes: 12_000_000, checksum: "ddd", linkedDocumentId: "INV-2", scanStatus: "pending" },
+    ],
+  });
+  const archive = assessArchive({
+    asOf: "2026-12-18",
+    documents: [
+      { id: "inv-2019", issuedDate: "2019-12-18", retentionYears: 7, legalHold: false, version: 1, supersededById: null },
+      { id: "contract-2020", issuedDate: "2020-01-15", retentionYears: 10, legalHold: false, version: 1, supersededById: null },
+      { id: "dispute-2018", issuedDate: "2018-06-01", retentionYears: 5, legalHold: true, version: 1, supersededById: null },
+      { id: "policy-v1", issuedDate: "2024-02-29", retentionYears: 1, legalHold: false, version: 1, supersededById: "policy-v2" },
+      { id: "policy-v2", issuedDate: "2025-03-01", retentionYears: 5, legalHold: false, version: 2, supersededById: null },
+    ],
+  });
+  const [bufferMinutes, setBufferMinutes] = useState(15);
+  const calendar = useMemo(() => {
+    try {
+      return assessCalendar({
+        workingStartHourUtc: 9, workingEndHourUtc: 17, minBufferMinutes: bufferMinutes,
+        focusAttendeeId: "a",
+        windowStart: "2026-12-21T09:00:00Z", windowEnd: "2026-12-21T17:00:00Z",
+        events: [
+          { id: "standup", attendeeIds: ["a", "b"], start: "2026-12-21T09:00:00Z", end: "2026-12-21T09:30:00Z" },
+          { id: "review", attendeeIds: ["a"], start: "2026-12-21T09:15:00Z", end: "2026-12-21T10:00:00Z" },
+          { id: "focus-block", attendeeIds: ["a"], start: "2026-12-21T10:05:00Z", end: "2026-12-21T11:05:00Z" },
+          { id: "client", attendeeIds: ["b"], start: "2026-12-21T11:00:00Z", end: "2026-12-21T12:00:00Z" },
+          { id: "early", attendeeIds: ["c"], start: "2026-12-21T07:30:00Z", end: "2026-12-21T08:30:00Z" },
+          { id: "late", attendeeIds: ["a"], start: "2026-12-21T16:30:00Z", end: "2026-12-21T17:30:00Z" },
+        ],
+      });
+    } catch { return null; }
+  }, [bufferMinutes]);
+  const project = assessProjectPlan({
+    todayDay: 6,
+    tasks: [
+      { id: "design", durationDays: 3, dependsOn: [], ownerId: "x", percentComplete: 100, dueDay: 2 },
+      { id: "build", durationDays: 2, dependsOn: ["design"], ownerId: "y", percentComplete: 50, dueDay: 5 },
+      { id: "docs", durationDays: 4, dependsOn: ["design"], ownerId: null, percentComplete: 0, dueDay: 9 },
+      { id: "launch", durationDays: 1, dependsOn: ["build", "docs"], ownerId: "x", percentComplete: 0, dueDay: 8 },
+    ],
+  });
 
   const leadership = assessFinancialLeadership({
     currentAssets: 200000, currentLiabilities: 100000, totalDebt: 150000, equity: 300000,
@@ -539,6 +588,23 @@ function ToolsPage() {
           )}
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل الشركة الافتراضية، وليست تأسيساً حقيقياً ولا قراراً من مساعدك الذكي: موجز القيادة قواعد محددة على مدخلات محددة، وإدارة بلا رئيس مسمّى تُبطل سلامة الهيكل، وعميل يتجاوز حد ائتمانه يُسمّى صراحة." : "A labelled training simulation inside the virtual company, not a real incorporation or a decision by your smart assistant: the executive brief is stated rules over stated inputs, a department without a named head invalidates the structure, and a customer beyond their credit limit is named explicitly."}</p>
+      </Card>
+
+      <Card title={ar ? "المكتب الافتراضي: المرفقات والأرشفة والتقويم والمهام والمشروعات" : "Virtual office: attachments, archiving, calendar, tasks and projects"}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Num label={ar ? "الحد الأدنى للفاصل بين الاجتماعات (دقائق)" : "Minimum buffer between meetings (minutes)"} value={bufferMinutes} onChange={setBufferMinutes} />
+        </div>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "حزمة مرفقات من 5 ملفات: المقبول والمرفوض وحجم المقبول" : "Five-file attachment package: accepted, rejected and accepted size"}</dt><dd>{attachments.acceptedIds.length} / {attachments.rejectedIds.length} — {fmt(attachments.acceptedBytes / 1_000_000)} MB</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "الأرشفة حتى 2026-12-18: مؤهل للإتلاف، ومحتجَز قانونياً، وأقرب انتهاء احتفاظ قادم" : "Archive as of 2026-12-18: eligible for disposal, on legal hold, next retention expiry"}</dt><dd>{archive.eligibleForDisposalIds.length} / {archive.heldPastRetentionIds.length} — {archive.nextDisposalDate}</dd></div>
+          {calendar ? (
+            <div className="flex justify-between"><dt>{ar ? "التقويم: التعارضات، ومخالفات الفاصل، وانشغال الحاضر الأول، وأطول فراغ" : "Calendar: conflicts, buffer breaches, first attendee busy minutes, longest free gap"}</dt><dd>{calendar.conflictPairs.length} / {calendar.bufferViolations.length} — {calendar.busyMinutesByAttendee.a} — {calendar.longestFreeGapMinutes}</dd></div>
+          ) : (
+            <p className="text-sm text-cream/60">{ar ? "تحقق من المدخلات: يجب ألا يكون الفاصل سالباً." : "Check your inputs: the buffer must not be negative."}</p>
+          )}
+          <div className="flex justify-between text-gold"><dt>{ar ? "المشروع: مدة المسار الحرج، والمهام الحرجة، والتقدم الموزون، والمتأخر" : "Project: critical-path days, critical tasks, weighted progress, overdue"}</dt><dd>{project.projectDurationDays} — {project.criticalTaskIds.join(", ")} — {project.progressPct}% — {project.overdueTaskIds.join(", ")}</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل المكتب الافتراضي، وليست إرسالاً أو أرشفة أو جدولة حقيقية: المرفق غير المفحوص أو المصاب يُرفض ولا يُفترض آمناً، والمستند المحتجَز قانونياً لا يصبح مؤهلاً للإتلاف مهما قدم، ودورة الاعتماد بين المهام تُبطل الجدولة وتُسمّى صراحة." : "A labelled training simulation inside the virtual office, not real sending, archiving or scheduling: an unscanned or infected attachment is refused and never assumed safe, a document on legal hold never becomes eligible for disposal however old it is, and a task dependency cycle invalidates the schedule and is named explicitly."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
