@@ -23,7 +23,7 @@ export type ThemeMeta = {
 };
 
 export const THEMES: ThemeMeta[] = [
-  { id: "bmk-navy-gold",    name_ar: "الرئيسي: كحلي وذهبي", name_en: "Main: Navy & Gold", swatches: ["#07182f", "#0c2340", "#c9a84c", "#ffffff"] },
+  { id: "bmk-navy-gold",    name_ar: "الرئيسي: كحلي وذهبي", name_en: "Main: Navy & Gold", swatches: ["#0A234E", "#1B3A6B", "#C9A227", "#E8C96A", "#F6F8FC"] },
   { id: "sunrise-coral",    name_ar: "شروق نيلي ومرجاني", name_en: "Sunrise Indigo & Coral", swatches: ["#1e1b4b", "#312e81", "#fb7185", "#fdba74"] },
   { id: "royal-navy",       name_ar: "كحلي ملكي",     name_en: "Royal Navy",       swatches: ["#07182f", "#0c2340", "#c9a84c", "#f5f0e0"] },
   { id: "midnight-indigo",  name_ar: "إنديغو الليل",  name_en: "Midnight Indigo",  swatches: ["#0a0a1a", "#141432", "#4f46e5", "#e2e8f0"] },
