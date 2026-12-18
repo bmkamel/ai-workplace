@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
@@ -98,43 +99,10 @@ export const submitContact = createServerFn({ method: "POST" })
       },
     });
 
-    // Notify every admin in the in-app inbox.
-    try {
-      const { data: admins } = await supabaseAdmin
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "admin");
-      const adminIds = [...new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))] as string[];
-      // One unread contact alert per admin is enough: every message is already
-      // listed on the submissions screen, so a burst of submissions cannot bury
-      // the rest of the inbox.
-      const { data: unread } = adminIds.length
-        ? await supabaseAdmin
-            .from("notifications")
-            .select("user_id")
-            .eq("type", "contact")
-            .eq("is_read", false)
-            .in("user_id", adminIds)
-        : { data: [] as { user_id: string }[] };
-      const alreadyAlerted = new Set((unread ?? []).map((n) => n.user_id));
-      const ids = adminIds.filter((id) => !alreadyAlerted.has(id));
-      if (ids.length) {
-        const ar = data.locale === "ar";
-        await supabaseAdmin.from("notifications").insert(
-          ids.map((uid) => ({
-            user_id: uid as string,
-            type: "contact",
-            title: ar ? `رسالة تواصل جديدة من ${data.name}` : `New contact message from ${data.name}`,
-            body: `${data.email}${data.organization ? ` • ${data.organization}` : ""}${
-              data.planCode ? ` • ${data.planCode}` : ""
-            }\n${data.message.slice(0, 300)}`,
-            link: "/admin/contact-submissions",
-          })),
-        );
-      }
-    } catch {
-      // Notification failures must not break the submission.
-    }
+    // No in-app admin lookup on this anonymous path: reading user_roles /
+    // notifications with the service role would expose private data to an
+    // unchecked caller. Admins see every submission on
+    // /admin/contact-submissions and get the capped email alert below.
 
     // Email notification is env-gated and best-effort; the submission is
     // already saved above and visible in /admin/contact-submissions.
@@ -155,23 +123,14 @@ export const submitContact = createServerFn({ method: "POST" })
 
 /** Admin diagnostic: verify the Resend connector credentials via the gateway. */
 export const verifyEmailProvider = createServerFn({ method: "POST" })
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const token = getRequest().headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
-    if (!token) throw new Error("Unauthorized");
-    const { data: u } = await supabaseAdmin.auth.getUser(token);
-    if (!u?.user) throw new Error("Unauthorized");
-    // am_i_admin() under the service role has no auth.uid(), so it cannot
-    // vouch for this caller; check the caller's own role row directly.
-    const { data: roles } = await supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", u.user.id)
-      .eq("role", "admin");
-    if (!roles?.length) throw new Error("Forbidden");
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    // User-scoped admin check: am_i_admin() runs as the caller, so no
+    // service-role read of private role rows is needed to vouch for them.
+    const { data: isAdmin, error: adminError } = await context.supabase.rpc("am_i_admin");
+    if (adminError || isAdmin !== true) throw new Error("Forbidden");
     const { rateLimit } = await import("@/lib/rate-limit");
-    if (!rateLimit(`verify-email-provider:${u.user.id}`, 5, 60 * 60 * 1000)) {
+    if (!rateLimit(`verify-email-provider:${context.userId}`, 5, 60 * 60 * 1000)) {
       return { ok: false as const, error: "rate_limited" };
     }
 

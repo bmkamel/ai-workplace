@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/$jobId")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    t: typeof search.t === "string" ? search.t : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "تفاصيل الوظيفة — BMK" },
@@ -38,6 +41,7 @@ export const Route = createFileRoute("/jobs/$jobId")({
 
 function JobDetailsPage() {
   const { jobId } = Route.useParams();
+  const { t: detailToken } = Route.useSearch();
   const { lang } = useLang();
   const { user } = useAuth();
   const ar = lang === "ar";
@@ -52,7 +56,7 @@ function JobDetailsPage() {
     let alive = true;
     setLoading(true);
     setFailed(false);
-    fetchDetails({ data: { id: jobId } })
+    fetchDetails({ data: { id: jobId, token: detailToken } })
       .then((res) => {
         if (!alive) return;
         setJob(res.job);
@@ -67,7 +71,7 @@ function JobDetailsPage() {
     return () => {
       alive = false;
     };
-  }, [jobId, fetchDetails]);
+  }, [jobId, detailToken, fetchDetails]);
 
   const fmtDate = (iso: string | null) =>
     iso

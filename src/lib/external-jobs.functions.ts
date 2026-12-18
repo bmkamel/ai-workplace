@@ -11,6 +11,8 @@ export type ExternalJob = {
   isRemote: boolean;
   applyUrl: string;
   logo: string | null;
+  /** Server-issued token binding this id to a paid detail lookup. */
+  detailToken: string;
 };
 
 const inputSchema = z.object({
@@ -33,7 +35,12 @@ export const searchExternalJobs = createServerFn({ method: "GET" })
     if (!apiKey) return { jobs: [], configured: false, cached: false };
     // The paid job-search API is only used for signed-in learners.
     const { getSignedInUserId } = await import("@/lib/signed-in-caller.server");
-    if (!(await getSignedInUserId())) return { jobs: [], configured: true, cached: false, signInRequired: true };
+    const callerId = await getSignedInUserId();
+    if (!callerId) return { jobs: [], configured: true, cached: false, signInRequired: true };
+    const { rateLimit } = await import("@/lib/rate-limit");
+    if (!rateLimit(`external-jobs:${callerId}`, 20, 60 * 60 * 1000)) {
+      return { jobs: [], configured: true, cached: false };
+    }
 
     const key = `${data.query.toLowerCase()}|${data.country.toLowerCase()}`;
     const hit = cache.get(key);
@@ -66,8 +73,10 @@ export const searchExternalJobs = createServerFn({ method: "GET" })
       data?: Array<Record<string, unknown>>;
     };
 
-    const jobs: ExternalJob[] = (payload.data ?? []).slice(0, 24).map((j, i) => ({
+    const { signJobDetailToken } = await import("@/lib/job-detail-token");
+    const jobs: ExternalJob[] = await Promise.all((payload.data ?? []).slice(0, 24).map(async (j, i) => ({
       id: String(j["job_id"] ?? `job-${i}`),
+      detailToken: await signJobDetailToken(apiKey, String(j["job_id"] ?? `job-${i}`)),
       title: String(j["job_title"] ?? ""),
       company: String(j["employer_name"] ?? ""),
       location: [j["job_city"], j["job_country"]].filter(Boolean).join(", "),
@@ -76,7 +85,7 @@ export const searchExternalJobs = createServerFn({ method: "GET" })
       isRemote: Boolean(j["job_is_remote"]),
       applyUrl: String(j["job_apply_link"] ?? ""),
       logo: (j["employer_logo"] as string | null) ?? null,
-    }));
+    })));
 
     cache.set(key, { at: Date.now(), jobs });
     return { jobs, configured: true, cached: false };
