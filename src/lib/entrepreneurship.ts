@@ -175,3 +175,204 @@ export function volumeScenarios(input: FeasibilityInput, shockPct: number): Scen
     return { name, unitsPerMonth, monthlyProfitCents: r.monthlyProfitCents, npvCents: r.npvCents, viable: r.viable };
   });
 }
+
+// --- Startup simulation, business plan and expansion (ECS-S09-01/03/08) ---
+// Same rules as above: learner inputs only, deterministic, cents-based.
+// Stages cannot be skipped, a plan is never "ready" with a funding gap, and
+// expansion volume is capped by real capacity instead of assumed sellable.
+
+export const STARTUP_STAGES = [
+  "idea",
+  "validation",
+  "registration",
+  "setup",
+  "launch",
+  "first-sale",
+] as const;
+export type StartupStage = (typeof STARTUP_STAGES)[number];
+
+export interface StartupProgress {
+  /** Stages completed in order, from the first stage with no gap. */
+  completedStages: StartupStage[];
+  /** First incomplete stage; null when every stage is complete. */
+  blockedAt: StartupStage | null;
+  /** Later stages claimed while an earlier stage is incomplete. */
+  skippedClaims: StartupStage[];
+  progressPct: number;
+  launched: boolean;
+}
+
+/** Sequential stage gate for the from-scratch startup simulation (S09-01). */
+export function startupProgress(evidence: Partial<Record<StartupStage, boolean>>): StartupProgress {
+  const completed: StartupStage[] = [];
+  let blockedAt: StartupStage | null = null;
+  for (const stage of STARTUP_STAGES) {
+    if (blockedAt === null && evidence[stage]) completed.push(stage);
+    else if (blockedAt === null) blockedAt = stage;
+  }
+  const skippedClaims = blockedAt
+    ? STARTUP_STAGES.slice(STARTUP_STAGES.indexOf(blockedAt) + 1).filter((s) => evidence[s])
+    : [];
+  return {
+    completedStages: completed,
+    blockedAt,
+    skippedClaims,
+    progressPct: Math.round((completed.length / STARTUP_STAGES.length) * 10000) / 100,
+    launched: completed.includes("launch"),
+  };
+}
+
+export const BUSINESS_PLAN_SECTIONS = [
+  { id: "executive-summary", weight: 10 },
+  { id: "market", weight: 20 },
+  { id: "operations", weight: 15 },
+  { id: "marketing", weight: 15 },
+  { id: "financials", weight: 25 },
+  { id: "risks", weight: 10 },
+  { id: "team", weight: 5 },
+] as const;
+export type BusinessPlanSection = (typeof BUSINESS_PLAN_SECTIONS)[number]["id"];
+
+export interface FundingPlan {
+  /** Uses of funds. */
+  initialInvestment: number;
+  workingCapital: number;
+  /** Sources of funds. */
+  ownFunds: number;
+  loan: number;
+  investorFunds: number;
+}
+
+export interface BusinessPlanResult {
+  completenessPct: number;
+  missingSections: BusinessPlanSection[];
+  usesCents: number;
+  sourcesCents: number;
+  /** Positive when sources fall short of uses; never hidden or plugged. */
+  fundingGapCents: number;
+  fundedPct: number;
+  readyForReview: boolean;
+  reasons: Array<"missing-sections" | "funding-gap" | "feasibility-not-viable" | "ready">;
+}
+
+/**
+ * Business-plan readiness (S09-03): weighted section completeness plus a
+ * sources-equals-uses funding check. A complete-looking plan with a funding
+ * gap, or built on a non-viable feasibility case, is not ready for review.
+ */
+export function assessBusinessPlan(
+  sections: Partial<Record<BusinessPlanSection, boolean>>,
+  funding: FundingPlan,
+  feasibilityViable: boolean,
+): BusinessPlanResult {
+  const missing = BUSINESS_PLAN_SECTIONS.filter((s) => !sections[s.id]).map((s) => s.id);
+  const completeness = BUSINESS_PLAN_SECTIONS.filter((s) => sections[s.id]).reduce(
+    (sum, s) => sum + s.weight,
+    0,
+  );
+  const uses =
+    nonNegative(funding.initialInvestment, "initial investment") +
+    nonNegative(funding.workingCapital, "working capital");
+  const sources =
+    nonNegative(funding.ownFunds, "own funds") +
+    nonNegative(funding.loan, "loan") +
+    nonNegative(funding.investorFunds, "investor funds");
+  const gap = Math.max(0, uses - sources);
+  const reasons: BusinessPlanResult["reasons"] = [];
+  if (missing.length) reasons.push("missing-sections");
+  if (gap > 0) reasons.push("funding-gap");
+  if (!feasibilityViable) reasons.push("feasibility-not-viable");
+  const ready = reasons.length === 0;
+  if (ready) reasons.push("ready");
+  return {
+    completenessPct: completeness,
+    missingSections: missing,
+    usesCents: uses,
+    sourcesCents: sources,
+    fundingGapCents: gap,
+    fundedPct: uses === 0 ? 100 : Math.round((sources / uses) * 10000) / 100,
+    readyForReview: ready,
+    reasons,
+  };
+}
+
+export interface ExpansionInput {
+  pricePerUnit: number;
+  variableCostPerUnit: number;
+  currentUnitsPerMonth: number;
+  /** Target volume growth in percent, e.g. 50 for +50%. */
+  growthPct: number;
+  /** Hard monthly capacity; target volume above it cannot be sold. */
+  capacityUnitsPerMonth: number;
+  currentMonthlyFixedCosts: number;
+  /** Step fixed costs the expansion adds (extra shift, rent, hires). */
+  additionalMonthlyFixedCosts: number;
+  /** Working capital tied up, as a percent of monthly revenue. */
+  workingCapitalPctOfRevenue: number;
+}
+
+export interface ExpansionResult {
+  targetUnitsPerMonth: number;
+  projectedUnitsPerMonth: number;
+  capacityConstrained: boolean;
+  unservedUnitsPerMonth: number;
+  currentMonthlyProfitCents: number;
+  projectedMonthlyProfitCents: number;
+  incrementalMonthlyProfitCents: number;
+  newBreakEvenUnitsPerMonth: number;
+  incrementalWorkingCapitalCents: number;
+  /** First-month incremental profit after funding the extra working capital. */
+  firstMonthNetCashCents: number;
+  /** True only when expansion adds profit after step costs. */
+  worthwhile: boolean;
+}
+
+/**
+ * Expansion model (S09-08): growth is capped by capacity, step fixed costs
+ * raise the break-even point, and extra working capital consumes cash before
+ * the higher profit arrives. Growth that adds no profit is named as such.
+ */
+export function modelExpansion(input: ExpansionInput): ExpansionResult {
+  const price = cents(input.pricePerUnit);
+  const variable = nonNegative(input.variableCostPerUnit, "variable cost per unit");
+  const contribution = price - variable;
+  if (contribution <= 0)
+    throw new Error("price must exceed variable cost per unit; expansion cannot fix a negative margin");
+  for (const [value, name] of [
+    [input.currentUnitsPerMonth, "current units"],
+    [input.capacityUnitsPerMonth, "capacity units"],
+  ] as const) {
+    if (!Number.isInteger(value) || value < 0) throw new Error(`${name} must be a non-negative integer`);
+  }
+  if (!Number.isFinite(input.growthPct) || input.growthPct <= -100 || input.growthPct > 1000)
+    throw new Error("growth must be above -100% and at most 1000%");
+  if (
+    !Number.isFinite(input.workingCapitalPctOfRevenue) ||
+    input.workingCapitalPctOfRevenue < 0 ||
+    input.workingCapitalPctOfRevenue > 100
+  )
+    throw new Error("working capital must be 0-100% of revenue");
+  const currentFixed = nonNegative(input.currentMonthlyFixedCosts, "current fixed costs");
+  const additionalFixed = nonNegative(input.additionalMonthlyFixedCosts, "additional fixed costs");
+
+  const target = Math.round(input.currentUnitsPerMonth * (1 + input.growthPct / 100));
+  const projected = Math.min(target, input.capacityUnitsPerMonth);
+  const currentProfit = contribution * input.currentUnitsPerMonth - currentFixed;
+  const projectedProfit = contribution * projected - currentFixed - additionalFixed;
+  const incrementalWc = Math.round(
+    ((projected - input.currentUnitsPerMonth) * price * input.workingCapitalPctOfRevenue) / 100,
+  );
+  return {
+    targetUnitsPerMonth: target,
+    projectedUnitsPerMonth: projected,
+    capacityConstrained: target > input.capacityUnitsPerMonth,
+    unservedUnitsPerMonth: Math.max(0, target - input.capacityUnitsPerMonth),
+    currentMonthlyProfitCents: currentProfit,
+    projectedMonthlyProfitCents: projectedProfit,
+    incrementalMonthlyProfitCents: projectedProfit - currentProfit,
+    newBreakEvenUnitsPerMonth: Math.ceil((currentFixed + additionalFixed) / contribution),
+    incrementalWorkingCapitalCents: incrementalWc,
+    firstMonthNetCashCents: projectedProfit - currentProfit - incrementalWc,
+    worthwhile: projectedProfit > currentProfit,
+  };
+}
