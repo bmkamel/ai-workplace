@@ -90,3 +90,17 @@ sessions and cohort enrollments server-written. Apply with 0017, then run
 the verification queries at the end of each file and re-run Lovable checks.
 Until 0017+0018 are applied, the RLS-level findings remain open in
 production even though the app paths are hardened.
+
+## Remaining warnings batch (2026-12-18 late)
+
+- Vulnerable `xlsx@0.18.5` removed entirely (package.json + bun.lock);
+  export and learner XLSX extraction now use the dependency-free
+  `src/lib/xlsx-lite.ts` (stored-OOXML writer, zip/shared-strings reader,
+  formulas never evaluated) with unit tests.
+- `db/proposed/0019_security_warnings.sql`: anonymous execute revoked on
+  `erp_post_journal_entry` (`am_i_admin` stays anon-executable: public
+  pages call it, it returns false for visitors, revoking broke smoke); trigger guard functions no
+  longer executable via the API; `daily_case_studies`, `office_exercises`
+  and `live_cohorts` read policies narrowed from public to authenticated.
+  Applied live via the Lovable database tool (no edit credits); parent
+  re-runs the Lovable security panel to confirm the warning count.
