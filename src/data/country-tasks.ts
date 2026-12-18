@@ -1101,10 +1101,94 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
       },
     ];
   }
+  if (pack.code === "QA") {
+    // Qatar is next in the Arab/Gulf order after Kuwait. Figures
+    // re-verified 2026-12-18: GRSIA Law 1/2022 employer 14% /
+    // employee 7% of contributory wage (basic + social allowance +
+    // housing counted to QAR 6,000), ceiling QAR 100,000/month,
+    // Qataris only, paid by the 5th of the following month; income
+    // tax Law 24/2018 10% on the non-Qatari/non-GCC ownership share
+    // only (wholly Qatari/GCC-owned exempt, petroleum/petrochemical
+    // at least 35%), return via Dhareeba within 4 months; final
+    // withholding 5% on royalties/interest/commissions/technical
+    // service fees to non-residents without a PE, remitted by the
+    // 16th of the following month; excise Law 25/2018 as amended by
+    // Law 2/2026 from 6 Jul 2026: tobacco/energy/special goods 100%,
+    // sweetened drinks volumetric QAR 0.77/litre (5-<8g sugar/100ml)
+    // and QAR 1.06/litre (>=8g), carbonated-drinks 50% category
+    // abolished; no VAT in force. EOS Labour Law 14/2004 Art. 54:
+    // at least 3 weeks' basic wage per year after 1 year.
+    return [
+      {
+        ...base, id: "country-qa-grsia-ceiling", kind: "payroll-social",
+        title: { ar: "قطر: سقف الأجر الخاضع لاشتراكات GRSIA", en: "Qatar: GRSIA contributory-wage ceiling" },
+        scenario: { ar: "موظف قطري في القطاع الخاص أجره الخاضع للاشتراك شهرياً 120,000 ريال. احسب حصة صاحب العمل في تأمينات GRSIA بنسبة 14%، علماً بأن سقف الأجر الخاضع 100,000 ريال شهرياً وأن الوافدين خارج النظام.", en: "A Qatari private-sector employee has a monthly contributory wage of QAR 120,000. Compute the employer GRSIA share at 14%, given the contributory-wage ceiling is QAR 100,000/month and expatriates are outside the scheme." },
+        expectedAnswer: 14000, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "يحصر الأجر عند السقف: 100,000 × 14% = 14,000 ريال لصاحب العمل، وحصة الموظف القصوى 7,000 ريال (7%)، ويسدد المجموع بحلول يوم 5 من الشهر التالي. الحساب على 120,000 يعطي 16,800 ريال وهو الخطأ المستهدف.", en: "Wage clamps at the ceiling: 100,000 x 14% = QAR 14,000 employer share; the employee maximum is QAR 7,000 (7%), both paid by the 5th of the following month. Using QAR 120,000 gives QAR 16,800, the target error." },
+        sourceSectionId: "payroll-grsia", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-grsia-housing-cap", kind: "payroll-social",
+        title: { ar: "قطر: حد بدل السكن في أجر GRSIA الخاضع", en: "Qatar: housing-allowance cap in the GRSIA wage" },
+        scenario: { ar: "موظف قطري راتبه الأساسي الشهري 15,000 ريال، وبدل اجتماعي 1,000 ريال، وبدل سكن 9,000 ريال. احسب حصته في GRSIA بنسبة 7%، علماً بأن الأجر الخاضع هو الأساسي والبدل الاجتماعي وبدل السكن بحد أقصى 6,000 ريال لبدل السكن.", en: "A Qatari employee earns QAR 15,000 basic salary, QAR 1,000 social allowance and QAR 9,000 housing allowance monthly. Compute the employee GRSIA share at 7%, given the contributory wage is basic plus social allowance plus housing counted up to QAR 6,000." },
+        expectedAnswer: 1540, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "الأجر الخاضع: 15,000 + 1,000 + 6,000 (بدل السكن محصوراً) = 22,000 ريال، وحصة الموظف 22,000 × 7% = 1,540 ريالاً، وصاحب العمل 3,080 ريالاً. إدخال بدل السكن كاملاً يعطي أجراً 25,000 وحصة 1,750 ريالاً وهو الخطأ المستهدف.", en: "Contributory wage: 15,000 + 1,000 + 6,000 (housing capped) = QAR 22,000; employee share 22,000 x 7% = QAR 1,540 and employer QAR 3,080. Counting housing in full gives a QAR 25,000 wage and QAR 1,750 share, the target error." },
+        sourceSectionId: "payroll-grsia", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-mixed-ownership-tax", kind: "corporate-tax",
+        title: { ar: "قطر: ضريبة الدخل على حصة الملكية الأجنبية فقط", en: "Qatar: income tax on the foreign-ownership share only" },
+        scenario: { ar: "شركة قطرية مملوكة بنسبة 51% لقطريين و49% لشريك أجنبي غير خليجي، حققت ربحاً خاضعاً قدره 2,000,000 ريال في سنة تنتهي في 31 ديسمبر، وليست نشاطاً نفطياً أو بتروكيماوياً. احسب ضريبة الدخل المستحقة بنسبة 10%.", en: "A Qatari company owned 51% by Qataris and 49% by a non-GCC foreign partner earns taxable profit of QAR 2,000,000 in a year ending 31 December and is not a petroleum or petrochemical activity. Compute income tax due at 10%." },
+        expectedAnswer: 98000, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "الضريبة على حصة الملكية الأجنبية فقط: 2,000,000 × 49% = 980,000 ريال خاضعة، × 10% = 98,000 ريال (قانون 24/2018)، والإقرار عبر ضريبة Dhareeba خلال 4 أشهر من نهاية السنة، أي 30 أبريل هنا. تطبيق 10% على كامل الربح يعطي 200,000 ريال وهو الخطأ المستهدف، والشركة المملوكة كلياً لقطريين/خليجيين معفاة.", en: "Tax applies only to the foreign-ownership share: 2,000,000 x 49% = QAR 980,000 taxable, x 10% = QAR 98,000 (Law 24/2018), filed via Dhareeba within 4 months of year-end, i.e. 30 April here. Applying 10% to the whole profit gives QAR 200,000, the target error; a wholly Qatari/GCC-owned company is exempt." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-withholding-services", kind: "withholding-tax",
+        title: { ar: "قطر: استقطاع 5% عن خدمات فنية لغير مقيم", en: "Qatar: 5% withholding on technical services to a non-resident" },
+        scenario: { ar: "شركة قطرية تدفع 400,000 ريال لشركة غير مقيمة لا منشأة دائمة لها في قطر، مقابل خدمات فنية استُفيد منها في قطر، ولا توجد معاهدة تخفف النسبة. احسب ضريبة الاستقطاع النهائية الواجب خصمها وتوريدها.", en: "A Qatari company pays QAR 400,000 to a non-resident company with no permanent establishment in Qatar for technical services benefited from in Qatar, with no treaty relief. Compute the final withholding tax to deduct and remit." },
+        expectedAnswer: 20000, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "400,000 × 5% = 20,000 ريال استقطاعاً نهائياً (قانون 24/2018)، يورد مع الإقرار الشهري بحلول يوم 16 من الشهر التالي للدفع، ويصرف للمستفيد 380,000 ريال. الاستقطاع على إجمالي المبلغ لا على صافي ربح المستفيد، وتطبيق 10% يعطي 40,000 ريال وهو خطأ مستهدف.", en: "400,000 x 5% = QAR 20,000 final withholding (Law 24/2018), remitted with the monthly statement by the 16th of the month after payment, paying the beneficiary QAR 380,000. Withholding is on the gross amount, not the beneficiary's net profit; applying 10% gives QAR 40,000, a target error." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-excise-energy", kind: "excise-tax",
+        title: { ar: "قطر: انتقائية مشروبات الطاقة 100%", en: "Qatar: 100% excise on energy drinks" },
+        scenario: { ar: "مستورد مسجل للضريبة الانتقائية في قطر طرح للاستهلاك مشروبات طاقة قيمتها الخاضعة للانتقائية (الأعلى من السعر القياسي وسعر البيع بالتجزئة قبل الضريبة) 50,000 ريال. احسب الضريبة الانتقائية المستحقة.", en: "A Qatar excise-registered importer releases energy drinks for consumption with an excise value (the higher of the standard price and the retail price before tax) of QAR 50,000. Compute the excise tax due." },
+        expectedAnswer: 50000, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "مشروبات الطاقة والتبغ والسلع ذات الطبيعة الخاصة بنسبة 100% (قانون 25/2018): 50,000 × 100% = 50,000 ريال. الانتقائية تفرض مرة واحدة عند الاستيراد أو الإنتاج لا عند كل مرحلة بيع كضريبة القيمة المضافة، وتطبيق 50% يعطي 25,000 ريال وهو خطأ مستهدف.", en: "Energy drinks, tobacco and special-category goods are taxed at 100% (Law 25/2018): 50,000 x 100% = QAR 50,000. Excise is charged once at import or production, not at each sale stage like VAT; applying 50% gives QAR 25,000, a target error." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-excise-sweetened", kind: "excise-tax",
+        title: { ar: "قطر: انتقائية المشروبات المحلاة باللتر 2026", en: "Qatar: 2026 volumetric sweetened-drink excise" },
+        scenario: { ar: "منتج مسجل في قطر طرح 10,000 لتر من مشروب محلى يحتوي على 9 غرامات سكر لكل 100 مل، بعد 6 يوليو 2026. احسب الضريبة الانتقائية، علماً بأن شريحة 8 غرامات فأكثر هي 1.06 ريال للتر وشريحة 5 إلى أقل من 8 غرامات هي 0.77 ريال للتر.", en: "A Qatar-registered producer releases 10,000 litres of a sweetened drink with 9g sugar per 100ml after 6 July 2026. Compute the excise tax, given the band at 8g or more is QAR 1.06/litre and the 5 to under 8g band is QAR 0.77/litre." },
+        expectedAnswer: 10600, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "10,000 × 1.06 = 10,600 ريال وفق النموذج الحجمي المتدرج (قانون 2/2026 المعدل لقانون 25/2018، نافذ من 6 يوليو 2026). فئة المشروبات الغازية بنسبة 50% أُلغيت كفئة مستقلة، فتطبيقها على سعر البيع خطأ مستهدف، ودون 5 غرامات لا ضريبة.", en: "10,000 x 1.06 = QAR 10,600 under the tiered volumetric model (Law 2/2026 amending Law 25/2018, effective 6 July 2026). The 50% carbonated-drinks category was abolished as a separate category, so applying it to the sale price is the target error; below 5g there is no tax." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-eos-basic", kind: "end-of-service",
+        title: { ar: "قطر: مكافأة نهاية الخدمة على الأجر الأساسي", en: "Qatar: end-of-service gratuity on basic wage" },
+        scenario: { ar: "عامل وافد أجره الأساسي الشهري 13,000 ريال وإجمالي أجره مع البدلات 16,000 ريال، خدم 6 سنوات كاملة. احسب مكافأة نهاية الخدمة بالحد الأدنى القانوني، علماً بأنها أجر أساسي 3 أسابيع عن كل سنة بعد إتمام سنة، والأجر الأسبوعي هو الأساسي السنوي مقسوماً على 52.", en: "An expatriate worker on QAR 13,000 monthly basic wage and QAR 16,000 total pay with allowances served 6 full years. Compute the statutory minimum end-of-service gratuity, given it is three weeks' basic wage per year after one year, with weekly wage being annual basic divided by 52." },
+        expectedAnswer: 54000, unit: { ar: "QAR", en: "QAR" }, tolerance: 1,
+        explanation: { ar: "الأجر الأسبوعي الأساسي: 13,000 × 12 ÷ 52 = 3,000 ريال، فعن كل سنة 9,000 ريال، وعن 6 سنوات 54,000 ريال (قانون العمل 14/2004 مادة 54، حد أدنى يجوز الاتفاق على أعلى منه، ويحسب تناسبياً عن أجزاء السنة). الحساب على إجمالي الأجر 16,000 يعطي نحو 66,462 ريالاً وهو الخطأ المستهدف.", en: "Weekly basic wage: 13,000 x 12 / 52 = QAR 3,000, so QAR 9,000 per year and QAR 54,000 for 6 years (Labour Law 14/2004 Art. 54, a minimum that contract may exceed, pro-rated for part years). Using total pay of QAR 16,000 gives about QAR 66,462, the target error." },
+        sourceSectionId: "payroll-grsia", xp: 40,
+      },
+      {
+        ...base, id: "country-qa-no-vat-invoice", kind: "invoice-tax",
+        title: { ar: "قطر: فاتورة خدمات دون ضريبة قيمة مضافة", en: "Qatar: service invoice with no VAT" },
+        scenario: { ar: "شركة خدمات مهنية قطرية أصدرت فاتورة بصافي 10,000 ريال لعميل داخل قطر. احسب ضريبة القيمة المضافة على الفاتورة، علماً بأن قطر لم تطبق ضريبة القيمة المضافة حتى تاريخ مراجعة الحزمة.", en: "A Qatari professional-services company invoices a domestic client a net QAR 10,000. Compute the VAT on the invoice, given Qatar has not implemented VAT as of the pack review date." },
+        expectedAnswer: 0, unit: { ar: "QAR", en: "QAR" }, tolerance: 0,
+        explanation: { ar: "لا ضريبة قيمة مضافة مطبقة، فالضريبة صفر والذمم المدينة 1100 مدينة بكامل 10,000 ريال مقابل إيراد 10,000، دون أي ترحيل لحسابي 1150 أو 2050. تطبيق 5% الخليجية يعطي 500 ريال وهو الخطأ المستهدف؛ الاتفاقية الإطارية لا تعني التطبيق المحلي، والانتقائية على سلع محددة ليست VAT على الخدمات.", en: "No VAT is in force, so tax is zero and receivables 1100 debit the full QAR 10,000 against revenue of QAR 10,000, with nothing posted to 1150 or 2050. Applying the GCC 5% gives QAR 500, the target error; the framework agreement is not local implementation, and excise on specified goods is not VAT on services." },
+        sourceSectionId: "vat", xp: 40,
+      },
+    ];
+  }
   return [];
 }
 
-/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait carry deep-focus extras). */
+/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait/Qatar carry deep-focus extras). */
 export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
   ...buildTasks(pack),
   ...buildDeepFocusTasks(pack),
