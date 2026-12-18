@@ -18,6 +18,7 @@ export const listUpcomingCertificates = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<UpcomingCertificate[]> => {
     const { supabase, userId } = context;
+    const { supabaseAdmin: lessonsAdmin } = await import("@/integrations/supabase/client.server");
     const [
       { data: lessons },
       { data: progress },
@@ -25,7 +26,7 @@ export const listUpcomingCertificates = createServerFn({ method: "GET" })
       { data: tasks },
       { data: acceptedInterview },
     ] = await Promise.all([
-      supabase.from("academy_lessons").select("id, academy_slug"),
+      lessonsAdmin.from("academy_lessons").select("id, academy_slug"),
       supabase.from("academy_progress").select("lesson_id, score, total").eq("user_id", userId),
       supabase.from("certificates").select("kind, metadata").eq("user_id", userId),
       supabase
@@ -151,6 +152,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => IssueInput.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { supabaseAdmin: lessonsAdmin } = await import("@/integrations/supabase/client.server");
 
     // Server-side eligibility gating + server-derived title/metadata.
     let title_en = "";
@@ -161,7 +163,7 @@ export const issueCertificate = createServerFn({ method: "POST" })
       const slug = data.academy_slug;
       if (!slug) throw new Error("academy_slug required");
       const [{ data: lessons }, { data: progress }] = await Promise.all([
-        supabase.from("academy_lessons").select("id").eq("academy_slug", slug),
+        lessonsAdmin.from("academy_lessons").select("id").eq("academy_slug", slug),
         supabase.from("academy_progress").select("lesson_id,score,total").eq("user_id", userId),
       ]);
       const total = (lessons ?? []).length;
@@ -254,11 +256,12 @@ export const autoIssueEligibleCertificates = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
+    const { supabaseAdmin: lessonsAdmin } = await import("@/integrations/supabase/client.server");
     const issued: string[] = [];
     const attempts: Array<{ kind: "academy" | "workspace" | "interview"; academy_slug?: string }> = [];
 
     const [{ data: lessons }, { data: progress }, { data: existing }] = await Promise.all([
-      supabase.from("academy_lessons").select("id, academy_slug"),
+      lessonsAdmin.from("academy_lessons").select("id, academy_slug"),
       supabase.from("academy_progress").select("lesson_id, score, total").eq("user_id", userId),
       supabase.from("certificates").select("kind, metadata").eq("user_id", userId),
     ]);

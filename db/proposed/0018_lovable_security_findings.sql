@@ -9,15 +9,14 @@
 -- unaffected (service role bypasses RLS).
 
 -- 1) Public academy lessons + quiz answer keys ------------------------------
--- Lessons: authenticated only (was USING(true) for public/anon).
+-- Lessons: no direct learner read at all (was USING(true));
+-- getAcademyLessons/getAcademyLessonIndex serve signed-in learners server-side.
 DO $$ DECLARE pol record; BEGIN
   FOR pol IN SELECT policyname, tablename FROM pg_policies
     WHERE schemaname='public' AND tablename IN ('academy_lessons') LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', pol.policyname, pol.tablename);
   END LOOP; END $$;
-CREATE POLICY "lessons readable authenticated" ON public.academy_lessons
-  FOR SELECT TO authenticated USING (true);
-REVOKE SELECT ON public.academy_lessons FROM anon;
+REVOKE SELECT ON public.academy_lessons FROM anon, authenticated;
 -- Quizzes: no direct learner read at all (correct_index/explanations).
 -- getLessonQuiz serves safe columns; submitQuiz grades server-side.
 DO $$ DECLARE pol record; BEGIN
