@@ -68,8 +68,10 @@ describe("six Lovable warnings", () => {
 
   test("dev-studio surfaces are admin-gated, bounded and capped", () => {
     const s = readFileSync("src/lib/dev-studio.functions.ts", "utf8");
-    expect(s).toContain("am_i_admin");
-    expect(s).toContain("rateLimit(`dev-studio:${userId}`, 10,");
+    expect(s).not.toContain("am_i_admin");
+    expect(s).toContain('.eq("role", "admin")');
+    expect(s).toContain("STUDIO_AI_DAILY_CALL_CEILING = 20");
+    expect(s).not.toContain("rateLimit(`dev-studio:");
     expect(s).not.toContain(".inputValidator((d: {");
     expect(s).not.toContain("console.error(\"dev-studio\", code, (e as Error).message)");
   });

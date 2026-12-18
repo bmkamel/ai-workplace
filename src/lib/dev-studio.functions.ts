@@ -24,29 +24,83 @@ import {
 } from "./dev-studio";
 
 const lastCall = new Map<string, number>();
-/** Admin gate inlined at every AI/GitHub surface: only a verified admin
- * (am_i_admin() === true) may spend service credits or touch the repo. */
-async function requireStudioAdmin(supabase: { rpc: (fn: "am_i_admin") => PromiseLike<{ data: unknown; error: unknown }> }): Promise<void> {
-  const { data, error } = await supabase.rpc("am_i_admin");
-  if (error || data !== true) throw new Error("Forbidden: admin only");
+/** Admin gate for every Studio surface. The role row is read directly with
+ * the caller's own scoped client (RLS: users see only their own roles), so
+ * authorization never depends on an opaque RPC result: no exact
+ * (user_id = caller, role = 'admin') row means Forbidden, fail-closed. */
+async function requireStudioAdmin(context: {
+  supabase: {
+    from: (table: "user_roles") => {
+      select: (cols: string) => {
+        eq: (col: string, val: string) => {
+          eq: (col: string, val: string) => {
+            maybeSingle: () => PromiseLike<{ data: { role?: string } | null; error: unknown }>;
+          };
+        };
+      };
+    };
+  };
+  userId: string;
+}): Promise<void> {
+  const { data, error } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (error || data?.role !== "admin") throw new Error("Forbidden: admin only");
 }
-/** Shared hourly AI-credit ceiling across every Dev Studio AI surface, so
- * alternating proposal/review/standards calls cannot bypass the burst limit. */
-async function studioAiAllowed(userId: string, calls = 1): Promise<boolean> {
-  const { rateLimit } = await import("./rate-limit");
-  // Charge every provider call the surface may make, not just the request:
-  // a grounded proposal spends two AI calls and must count as two.
-  for (let i = 0; i < calls; i++) {
-    if (!rateLimit(`dev-studio:${userId}`, 10, 60 * 60 * 1000)) return false;
+
+/** Hard daily ceiling for Dev Studio AI spend, reserved atomically in the
+ * shared ai_usage_daily counter BEFORE any provider call. Unlike the old
+ * per-instance in-memory window, replicas/restarts cannot reset it, and a
+ * counter-store failure denies the call (fail-closed) instead of spending.
+ * The gateway increments the same counter again per call, so the effective
+ * Studio allowance is at most this ceiling, never above it. */
+export const STUDIO_AI_DAILY_CALL_CEILING = 20;
+async function reserveStudioAiQuota(userId: string, calls = 1): Promise<boolean> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const day = new Date().toISOString().slice(0, 10);
+    for (let attempt = 0; attempt < 32; attempt++) {
+      const { data, error } = await supabaseAdmin
+        .from("ai_usage_daily")
+        .select("call_count")
+        .eq("user_id", userId)
+        .eq("day", day)
+        .maybeSingle();
+      if (error) return false;
+      const current = (data as { call_count?: number } | null)?.call_count ?? null;
+      if (current !== null && (!Number.isInteger(current) || current < 0)) return false;
+      const count = current ?? 0;
+      if (count + calls > STUDIO_AI_DAILY_CALL_CEILING) return false;
+      const updated_at = new Date().toISOString();
+      const write = current === null
+        ? supabaseAdmin.from("ai_usage_daily")
+            .upsert({ user_id: userId, day, call_count: calls, updated_at }, { onConflict: "user_id,day", ignoreDuplicates: true })
+            .select("call_count")
+        : supabaseAdmin.from("ai_usage_daily")
+            .update({ call_count: count + calls, updated_at })
+            .eq("user_id", userId)
+            .eq("day", day)
+            .eq("call_count", count)
+            .select("call_count");
+      const { data: written, error: writeError } = await write;
+      if (writeError) return false;
+      if (Array.isArray(written) && written.length === 1) return true;
+      // Another replica won the CAS race: re-read and re-decide.
+    }
+    return false; // contention exhausted: fail closed, never spend uncounted
+  } catch {
+    return false;
   }
-  return true;
 }
 
 /** Which adapters are really connected. AI planning runs via any configured provider. */
 export const getStudioCapabilities = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<StudioCapabilities> => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     const { readGithubConfig } = await import("./dev-studio-github");
     const { PROVIDER_DEFAULTS } = await import("./ai-gateway.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -91,19 +145,19 @@ export const generateDevProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ prompt: z.string().min(1).max(8000), lang: z.enum(["ar", "en"]).optional() }).strict().parse(d))
   .handler(async ({ data, context }): Promise<ProposalResult> => {
-    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
-    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
+    await requireStudioAdmin(context as never);
     const lang = data.lang === "en" ? "en" : "ar";
     const check = checkPrompt(data.prompt);
     if (!check.ok) return { ok: false, error: check.error };
     const now = Date.now();
     if (!burstAllowed(lastCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastCall.set(context.userId, now);
-    if (!(await studioAiAllowed(context.userId, 2))) return { ok: false, error: "rate_limited" };
+    if (!(await reserveStudioAiQuota(context.userId, 2))) return { ok: false, error: "rate_limited" };
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
         provider: studioProvider(),
+        maxRetries: 0,
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_proposal",
@@ -125,6 +179,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
       }
       const { data: raw2, result: result2 } = await aiJSON({
         provider: studioProvider(),
+        maxRetries: 0,
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_proposal_grounded",
@@ -156,13 +211,12 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/), lang: z.enum(["ar", "en"]).optional() }).strict().parse(d))
   .handler(async ({ data, context }): Promise<ReviewResult> => {
-    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
-    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
+    await requireStudioAdmin(context as never);
     const lang = data.lang === "en" ? "en" : "ar";
     const now = Date.now();
     if (!burstAllowed(lastReviewCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastReviewCall.set(context.userId, now);
-    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
+    if (!(await reserveStudioAiQuota(context.userId))) return { ok: false, error: "rate_limited" };
     try {
       const { m, gh } = await github();
       m.assertStudioBranch(data.branch);
@@ -175,6 +229,7 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
       try {
         const { data: raw, result } = await aiJSON({
           provider: studioProvider(),
+          maxRetries: 0,
           userId: context.userId,
           agentCode: "dev_studio",
           operation: "dev_studio_review",
@@ -198,7 +253,7 @@ export const readRepoFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(300) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { m, gh } = await github();
       m.assertSafePath(data.path);
@@ -220,8 +275,7 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ body: z.enum(["IFRS", "IPSAS"]), title: z.string().min(1).max(200), url: z.string().url().max(500), notes: z.string().min(20).max(4000) }).strict().parse(d))
   .handler(async ({ data, context }): Promise<StandardsSummaryResult> => {
-    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
-    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
+    await requireStudioAdmin(context as never);
     const body = data.body === "IPSAS" ? "IPSAS" : data.body === "IFRS" ? "IFRS" : null;
     const title = typeof data.title === "string" ? data.title.trim().slice(0, 200) : "";
     const url = typeof data.url === "string" ? data.url.trim() : "";
@@ -230,11 +284,12 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
     const now = Date.now();
     if (!burstAllowed(lastStandardsCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastStandardsCall.set(context.userId, now);
-    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
+    if (!(await reserveStudioAiQuota(context.userId))) return { ok: false, error: "rate_limited" };
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
         provider: studioProvider(),
+        maxRetries: 0,
         userId: context.userId,
         agentCode: "dev_studio",
         operation: "dev_studio_standards_summary",
@@ -282,7 +337,7 @@ export const applyProposalToBranch = createServerFn({ method: "POST" })
     }).strict().parse(d),
   )
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { m, gh } = await github();
       const writable = data.files.filter((f) => f.action !== "delete" && typeof f.content === "string");
@@ -302,7 +357,7 @@ export const getBranchStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { m, gh } = await github();
       m.assertStudioBranch(data.branch);
@@ -319,7 +374,7 @@ export type RepoInfo = { fullName: string; defaultBranch: string; headSha: strin
 export const getStudioRepoInfo = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { gh } = await github();
       const base = await gh.defaultBranch();
@@ -335,7 +390,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/), prNumber: z.number().int().positive(), approvedHeadSha: z.string().regex(/^[0-9a-f]{40}$/), confirm: z.literal("APPROVE") }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     if (data.confirm !== "APPROVE") return { ok: false as const, error: "confirmation_required" };
     try {
       const { m, gh } = await github();
@@ -354,7 +409,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
 export const listRepoBranches = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { gh } = await github();
       return { ok: true as const, branches: await gh.listBranches() };
@@ -366,7 +421,7 @@ export const listBranchCommits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { gh } = await github();
       return { ok: true as const, commits: await gh.listCommits(data.branch) };
@@ -378,7 +433,7 @@ export const getBranchRunLogs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     try {
       const { gh } = await github();
       const runs = await gh.workflowRuns(data.branch);
@@ -397,7 +452,7 @@ export const rerunFailedChecks = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
@@ -417,7 +472,7 @@ export const cancelBranchRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
@@ -438,7 +493,7 @@ export const closeStudioPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     try {
       const { gh } = await github();
@@ -452,7 +507,7 @@ export const commentOnPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive(), body: z.string().min(1).max(4000) }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     const v = validateComment(data.body);
     if (!v.ok) return { ok: false as const, error: v.error };
@@ -472,7 +527,7 @@ export const requestRollback = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data, context }) => {
-    await requireStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
