@@ -16,7 +16,7 @@ describe("xlsx-lite (replaces vulnerable xlsx package)", () => {
     const csv = await readXlsxToCsv(
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
     );
-    expect(csv).toContain('<b>&"x"</b>');
+    expect(csv).toContain('"<b>&""x""</b>"');
   });
   it("rejects non-xlsx input", async () => {
     await expect(readXlsxToCsv(new ArrayBuffer(8))).rejects.toThrow();
