@@ -59,3 +59,29 @@ describe("theme first paint and gold contrast", () => {
     expect(block).not.toContain("#fff5d1");
   });
 });
+
+describe("theme switcher on every device + personal settings", () => {
+  it("is never hidden by viewport size in the header", () => {
+    const header = readFileSync(new URL("../../src/components/site/SiteHeader.tsx", import.meta.url), "utf8");
+    expect(header).not.toContain('hidden sm:inline-flex"><ThemeSwitcher');
+    expect(header).toContain("<ThemeSwitcher />");
+    // also inside the mobile/tablet menu with personal settings link
+    expect(header).toContain("إعدادات المظهر والثيم");
+    expect(header).toContain("إعداداتي الشخصية");
+  });
+  it("panel fits a phone viewport with touch targets", () => {
+    const sw = readFileSync(new URL("../../src/components/site/ThemeSwitcher.tsx", import.meta.url), "utf8");
+    expect(sw).toContain("w-[min(18rem,calc(100vw-1.5rem))]");
+    expect(sw).toContain("min-h-11");
+    expect(sw).toContain("end-0");
+  });
+  it("saves to account metadata for cross-device personal settings, no DDL", () => {
+    const provider = readFileSync(new URL("../../src/i18n/ThemeProvider.tsx", import.meta.url), "utf8");
+    expect(provider).toContain("supabase.auth.updateUser");
+    expect(provider).toContain('"bmk_theme"');
+    expect(provider).toContain("onAuthStateChange");
+    const profile = readFileSync(new URL("../../src/routes/_authenticated/profile.tsx", import.meta.url), "utf8");
+    expect(profile).toContain("إعدادات المظهر والثيم");
+    expect(profile).toContain("جهاز لوحي");
+  });
+});

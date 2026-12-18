@@ -28,7 +28,7 @@ export function ThemeSwitcher() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs font-medium text-cream/90 hover:border-gold hover:text-gold transition-colors"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border border-border/60 px-2.5 py-1.5 text-xs font-medium text-cream/90 hover:border-gold hover:text-gold transition-colors sm:min-h-0 sm:px-3"
         aria-label={ar ? "تغيير الثيم" : "Change theme"}
         title={ar ? "تغيير ألوان الصفحة" : "Change theme"}
       >
@@ -38,17 +38,18 @@ export function ThemeSwitcher() {
 
       {open && (
         <div
-          className={`absolute z-50 mt-2 w-72 rounded-xl border border-border/60 bg-card/95 p-2 shadow-2xl backdrop-blur-xl ${ar ? "right-0" : "left-0"}`}
+          className="absolute end-0 z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border border-border/60 bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
         >
           <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream/60">
             {ar ? "اختر الثيم" : "Pick a theme"}
           </p>
+          <p className="px-2 pb-1.5 text-[11px] text-cream/60">{ar ? "يُحفظ اختيارك في إعداداتك الشخصية ويظهر على أجهزتك عند تسجيل الدخول." : "Your choice is saved to your personal settings and follows you across devices when signed in."}</p>
           <ul className="max-h-[45vh] overflow-y-auto overscroll-contain">
             {THEMES.map((t) => (
               <li key={t.id}>
                 <button
                   onClick={() => { setTheme(t.id as ThemeId); }}
-                  className={`w-full flex items-center justify-between gap-3 rounded-md px-2 py-2 text-sm hover:bg-white/5 ${theme === t.id ? "bg-white/5" : ""}`}
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-2 py-2.5 text-sm hover:bg-white/5 ${theme === t.id ? "bg-white/5" : ""}`}
                 >
                   <span className="flex items-center gap-2">
                     <span className="flex h-5 w-12 overflow-hidden rounded ring-1 ring-border/60">

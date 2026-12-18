@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Upload, User } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
+import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
 import { loadPreferredAddress, savePreferredAddress, formalAddress, hasPreferredAddress, firstNameOnly, type AddressTitle } from "@/lib/preferred-name";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -157,6 +158,16 @@ function ProfilePage() {
                 </select></div>
             </div>
             <Button onClick={() => { savePreferredAddress({ preferredName, title: addressTitle }); toast.success(lang === "ar" ? `تم الحفظ: ${formalAddress({ preferredName, title: addressTitle }, true)}` : "Saved"); }}>{lang === "ar" ? "حفظ" : "Save"}</Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>{lang === "ar" ? "إعدادات المظهر والثيم" : "Appearance and theme settings"}</CardTitle></CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-xl text-sm text-muted-foreground">{lang === "ar" ? "اختر الثيم من أي جهاز: كمبيوتر أو هاتف أو جهاز لوحي. يُحفظ اختيارك تلقائياً في إعداداتك الشخصية ويظهر على أجهزتك الأخرى عند تسجيل الدخول بالحساب نفسه." : "Choose your theme on any device: computer, phone or tablet. Your choice is saved automatically to your personal settings and appears on your other devices when signed in with the same account."}</p>
+            <ThemeSwitcher />
           </div>
         </CardContent>
       </Card>
