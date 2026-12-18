@@ -1,137 +1,137 @@
-id	name	owner	gate	status	evidence	commit_pr
-ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	UNVERIFIED		
-ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	UNVERIFIED		
-ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	UNVERIFIED		
-ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	UNVERIFIED		
-ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	UNVERIFIED		
-ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	UNVERIFIED		
-ECS-S02-01	حماية الكود والخوارزميات	02	G2	UNVERIFIED		
-ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	UNVERIFIED		
-ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	UNVERIFIED		
-ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	UNVERIFIED		
-ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	UNVERIFIED		
-ECS-S02-06	حماية API والملفات والمرفقات	02	G2	UNVERIFIED		
-ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	UNVERIFIED		
-ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
-ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
-ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	UNVERIFIED		
-ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	UNVERIFIED		
-ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
-ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
-ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
-ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
-ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
-ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
-ECS-S03-10	إدارة التكاليف والحصص	03	G3	UNVERIFIED		
-ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	UNVERIFIED		
-ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	UNVERIFIED		
-ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
-ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
-ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
-ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED		
-ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
-ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
-ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	UNVERIFIED		
-ECS-S04-10	القوائم المالية والإقفال	04	G4	UNVERIFIED		
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	UNVERIFIED		
-ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	UNVERIFIED		
-ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	UNVERIFIED		
-ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
-ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
-ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
-ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	UNVERIFIED		
-ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	UNVERIFIED		
-ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	UNVERIFIED		
-ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	UNVERIFIED		
-ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	UNVERIFIED		
-ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVERIFIED		
-ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
-ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	UNVERIFIED		
-ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	UNVERIFIED		
-ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
-ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
-ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
-ECS-S06-02	المرفقات والمستندات التجارية	03	G6	UNVERIFIED		
-ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	UNVERIFIED		
-ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	UNVERIFIED		
-ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	UNVERIFIED		
-ECS-S06-06	محاكي Excel والجداول المالية	03	G6	UNVERIFIED		
-ECS-S06-07	محاكي Word والتقارير	03	G6	UNVERIFIED		
-ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	UNVERIFIED		
-ECS-S06-09	إدارة الملفات والأرشفة	03	G6	UNVERIFIED		
-ECS-S06-10	تقويم العمل والمواعيد	03	G6	UNVERIFIED		
-ECS-S06-11	إدارة المهام والمشروعات	03	G6	UNVERIFIED		
-ECS-S06-12	تصدير المستندات والتقارير	03	G6	UNVERIFIED		
-ECS-S07-01	Accounting for Non-Accountants	04	G7	UNVERIFIED		
-ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	UNVERIFIED		
-ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	UNVERIFIED		
-ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	UNVERIFIED		
-ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	UNVERIFIED		
-ECS-S07-06	أكاديمية ERP وOffice	04	G7	UNVERIFIED		
-ECS-S07-07	أكاديمية الإدارة والموارد البشرية	04	G7	UNVERIFIED		
-ECS-S07-08	أكاديمية المشتريات والعمليات	04	G7	UNVERIFIED		
-ECS-S07-09	التشخيص الذكي لمستوى المتعلم	04	G7	UNVERIFIED		
-ECS-S07-10	التعليم بالصوت والنص والرسوم	04	G7	UNVERIFIED		
-ECS-S07-11	التدريب داخل الشركة الافتراضية	04	G7	UNVERIFIED		
-ECS-S07-12	شرح أسباب الأخطاء وإعادة التدريب	04	G7	UNVERIFIED		
-ECS-S07-13	اختبارات تكيفية بحالات جديدة	04	G7	UNVERIFIED		
-ECS-S07-14	مصنع المحتوى التعليمي مع مراجعة الجودة	04	G7	UNVERIFIED		
-ECS-S08-01	تحليل السيرة الذاتية	05	G8	UNVERIFIED		
-ECS-S08-02	المقابلات الوظيفية الذكية	05	G8	UNVERIFIED		
-ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNVERIFIED		
-ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
-ECS-S08-05	تقييم الأداء المستمر	05	G8	UNVERIFIED		
-ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
-ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
-ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
-ECS-S08-09	شهادات قابلة للتحقق	05	G8	UNVERIFIED		
-ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	UNVERIFIED		
-ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	UNVERIFIED		
-ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	UNVERIFIED		
-ECS-S09-02	إعداد دراسات الجدوى	05	G9	UNVERIFIED		
-ECS-S09-03	إعداد خطط الأعمال	05	G9	UNVERIFIED		
-ECS-S09-04	التسعير وتحليل الربحية	05	G9	UNVERIFIED		
-ECS-S09-05	إدارة السيولة والتمويل	05	G9	UNVERIFIED		
-ECS-S09-06	محاكاة القرارات الاستثمارية	05	G9	UNVERIFIED		
-ECS-S09-07	إدارة المخاطر والأزمات	05	G9	UNVERIFIED		
-ECS-S09-08	التوسع والنمو التجاري	05	G9	UNVERIFIED		
-ECS-S09-09	محاكاة الإدارة التنفيذية	05	G9	UNVERIFIED		
-ECS-S09-10	اجتماعات مجلس الإدارة	05	G9	UNVERIFIED		
-ECS-S09-11	مسار القيادة المالية لأصحاب الأعمال	05	G9	UNVERIFIED		
-ECS-S10-01	بوابة الجامعات والكليات	05	G10	UNVERIFIED		
-ECS-S10-02	بوابة المؤسسات والشركات	05	G10	UNVERIFIED		
-ECS-S10-03	بوابة الجهات الحكومية والاقتصادية	05	G10	UNVERIFIED		
-ECS-S10-04	إدارة مجموعات الطلاب والمتدربين	05	G10	UNVERIFIED		
-ECS-S10-05	تخصيص البرامج التدريبية	05	G10	UNVERIFIED		
-ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	UNVERIFIED		
-ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	UNVERIFIED		
-ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	UNVERIFIED		
-ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	UNVERIFIED		
-ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	UNVERIFIED		
-ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	UNVERIFIED		
-ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED		
-ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	UNVERIFIED		
-ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	UNVERIFIED		
-ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	UNVERIFIED		
-ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	UNVERIFIED		
-ECS-S11-06	تحسين SEO	02	G11	UNVERIFIED		
-ECS-S11-07	برنامج الإحالات والدعوات	02	G11	UNVERIFIED		
-ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	UNVERIFIED		
-ECS-S11-09	تحسين تجربة الهاتف	02	G11	UNVERIFIED		
-ECS-S11-10	العربية والإنجليزية بالكامل	02	G11	UNVERIFIED		
-ECS-S11-11	هوية بصرية احترافية	02	G11	UNVERIFIED		
-ECS-S11-12	إشعارات التفاعل والمتابعة	02	G11	UNVERIFIED		
-ECS-S12-01	مركز قيادة موحد لإدارة تجربة المستخدم	01/02	G12 + domain gate	UNVERIFIED		
-ECS-S12-02	توأم رقمي للمؤسسة الافتراضية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-03	محاكي الأزمات الاقتصادية والمالية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-04	بطولات وتحديات مهنية تطبيقية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-05	محاكي العمل الحر والاستشارات	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-06	محاكي التفاوض والعقود	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-07	محاكي المراجعة والتحقيق المالي	04	G12 + domain gate	UNVERIFIED		
-ECS-S12-08	مختبر القرارات الإدارية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-09	مساعد مهني شخصي مستمر	03	G12 + domain gate	UNVERIFIED		
-ECS-S12-10	متجر السيناريوهات المهنية المستقبلية	02	G12 + domain gate	UNVERIFIED		
-ECS-S12-11	مؤشر الجاهزية لسوق العمل	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-12	خريطة الكفاءات والمهارات المفقودة	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-13	نظام تطوير المحتوى بمساعدة AI	04	G12 + domain gate	UNVERIFIED		
+id	name	owner	gate	dependencies	release_scope	acceptance_test	status	evidence	evidence_sha	commit_pr
+ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	NONE	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: الاستقلال الكامل عن Lovable	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	ECS-S01-01	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: توحيد المصدر والإصلاحات السابقة	IMPLEMENTED	docs/AI_STATE.md	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	ECS-S01-01	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: بيئات تطوير واختبار وإنتاج مستقلة	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	ECS-S01-01	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: النسخ الاحتياطي والاستعادة الآلية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	ECS-S01-01	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: CI/CD وإدارة الإصدارات	TESTED	tests/e2e/smoke_pages.py	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	ECS-S01-01	FREE_PILOT	إثبات تشغيلي موثق على بيئة معزولة مع سجل إصدار قابل للاسترجاع — المتطلب: لوحة مراقبة صحة المنصة	IMPLEMENTED	src/lib/client-telemetry.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-01	حماية الكود والخوارزميات	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: حماية الكود والخوارزميات	IMPLEMENTED	LICENSE	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: تشفير المفاتيح والأسرار	IMPLEMENTED	src/lib/integration-keys.server.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: حماية تعليمات الذكاء الاصطناعي	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: عزل المستخدمين والمؤسسات	TESTED	tests/unit/record-ownership.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: منع سرقة المحتوى والاستخراج الجماعي	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-06	حماية API والملفات والمرفقات	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: حماية API والملفات والمرفقات	IMPLEMENTED	src/lib/signed-in-caller.server.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: سجل الملكية الفكرية والتراخيص	IMPLEMENTED	COPYRIGHT.md	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	ECS-S01-05	FREE_PILOT	اختبار سلبي لعزل المستخدمين والصلاحيات دون كشف أسرار أو بيانات — المتطلب: سجل التدقيق الأمني المركزي	IMPLEMENTED	src/routes/_authenticated/admin.audit-logs.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-01	BMK AI Gateway المستقل	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: BMK AI Gateway المستقل	TESTED	tests/unit/ai-routing-free.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: AI Orchestrator لتنسيق الوكلاء	IMPLEMENTED	src/routes/_authenticated/admin.ai-agents.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: اختيار النموذج والمزود تلقائياً	TESTED	tests/unit/ai-routing-free.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: الذاكرة المستمرة للمستخدم	TESTED	tests/unit/meeting-memory.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: ذاكرة مستقلة لكل مؤسسة	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: محرك المعرفة والمعايير المهنية	TESTED	tests/unit/standards-registry.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: التخطيط والتنفيذ متعدد الخطوات	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: التحقق من صحة مخرجات AI	TESTED	tests/unit/interview-validation.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: الذكاء الاستباقي دون انتظار طلب المستخدم	IMPLEMENTED	src/lib/retention-loop.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-10	إدارة التكاليف والحصص	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: إدارة التكاليف والحصص	TESTED	tests/unit/ai-usage.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	ECS-S02-02,ECS-S02-04	FREE_PILOT	اختبار حي معزول للسطح المعلن شاملاً الفشل والمهلة والحصص دون درجة مختلقة — المتطلب: تفاعل صوتي ونصي بالعربية والإنجليزية	IMPLEMENTED	src/routes/_authenticated/voice-realtime.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الأستاذ العام والمحرك المحاسبي الموحد	TESTED	tests/unit/journal-validation.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: العملاء والموردون والتحصيل والمدفوعات	IMPLEMENTED	src/routes/_authenticated/aging-reports.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: المخزون والمشتريات والمبيعات	IMPLEMENTED	src/routes/_authenticated/inventory.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الأصول الثابتة والإهلاك	TESTED	tests/unit/depreciation.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-05	الرواتب والموارد البشرية	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الرواتب والموارد البشرية	IMPLEMENTED	src/routes/_authenticated/payroll.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الخزينة والبنوك والتسويات	IMPLEMENTED	src/routes/_authenticated/bank-reconciliation.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-07	التكاليف والتسعير والربحية	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: التكاليف والتسعير والربحية	TESTED	tests/unit/calculators.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-08	الموازنات والتخطيط المالي	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الموازنات والتخطيط المالي	IMPLEMENTED	src/routes/_authenticated/budgets.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-09	الضرائب والعملات المتعددة	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: الضرائب والعملات المتعددة	TESTED	tests/unit/tax.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-10	القوائم المالية والإقفال	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: القوائم المالية والإقفال	IMPLEMENTED	src/routes/_authenticated/financial-reports.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: المراجعة والرقابة الداخلية	IMPLEMENTED	src/routes/_authenticated/fraud-detection.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: محاكيات SAP وOracle وDynamics	TESTED	tests/unit/sap-p0.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	TESTED	tests/unit/erp-simulators.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: المحاسبة الحكومية وIPSAS	IMPLEMENTED	src/routes/_authenticated/ipsas-government.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S04-15	المعايير الدولية IFRS	04	G4	ECS-S01-05,ECS-S02-04	FREE_PILOT	سيناريو محاسبي مرجعي مستقل يوازن القيود والتقارير والحالات السلبية — المتطلب: المعايير الدولية IFRS	TESTED	tests/unit/standards.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: تأسيس شركات افتراضية متعددة الأنشطة	IMPLEMENTED	src/routes/_authenticated/future-leaders.new.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: الهيكل التنظيمي والإدارات	IMPLEMENTED	src/routes/_authenticated/admin.departments.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: الرئيس التنفيذي والمدير المالي الذكي	IMPLEMENTED	src/data/virtual-colleagues.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: المدير المباشر والزملاء الافتراضيون	IMPLEMENTED	src/data/virtual-colleagues.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: العملاء والموردون والبنوك الافتراضية	IMPLEMENTED	src/routes/_authenticated/crm.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: محرك الوقت والأحداث اليومية	TESTED	tests/unit/phase-b-chunk2.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: التكليفات الاستباقية والمتابعة	IMPLEMENTED	src/lib/quests.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: دورة الموافقات والصلاحيات	IMPLEMENTED	src/routes/_authenticated/admin.approval-matrix.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: الأزمات والمشكلات التجارية	TESTED	tests/unit/phase-b-chunk2.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: تأثير قرارات المستخدم على نتائج الشركة	IMPLEMENTED	src/routes/_authenticated/case-study.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: الترقيات والمسؤوليات المهنية	IMPLEMENTED	src/routes/_authenticated/career-progression.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S05-12	محاكاة العمل الجماعي	05	G5	ECS-S02-04,ECS-S04-01	FREE_PILOT	رحلة خريج جديدة كاملة داخل الشركة الافتراضية بدليل خادمي قابل لإعادة الإنتاج — المتطلب: محاكاة العمل الجماعي	TESTED	tests/unit/meeting-memory.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: البريد المؤسسي الوارد والصادر	IMPLEMENTED	src/data/email-training.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-02	المرفقات والمستندات التجارية	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: المرفقات والمستندات التجارية	IMPLEMENTED	src/routes/_authenticated/documents.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: مكالمات AI صوتية واردة وصادرة	IMPLEMENTED	src/routes/_authenticated/manager-call.$sessionId.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: اجتماعات تفاعلية بأسلوب Teams	IMPLEMENTED	src/routes/_authenticated/meetings.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: ورش عمل جماعية مع الوكلاء	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-06	محاكي Excel والجداول المالية	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: محاكي Excel والجداول المالية	TESTED	tests/unit/excel-sheet-tasks.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-07	محاكي Word والتقارير	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: محاكي Word والتقارير	IMPLEMENTED	src/lib/microsoft-suite.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: محاكي PowerPoint والعروض الإدارية	IMPLEMENTED	src/lib/microsoft-suite.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-09	إدارة الملفات والأرشفة	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: إدارة الملفات والأرشفة	IMPLEMENTED	src/routes/_authenticated/document-registry.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-10	تقويم العمل والمواعيد	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: تقويم العمل والمواعيد	IMPLEMENTED	src/routes/_authenticated/events.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-11	إدارة المهام والمشروعات	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: إدارة المهام والمشروعات	IMPLEMENTED	src/routes/_authenticated/projects.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S06-12	تصدير المستندات والتقارير	03	G6	ECS-S02-04,ECS-S04-01	FREE_PILOT	إتمام المهمة المكتبية من حساب جديد وحفظ الدليل وتصديره دون فقدان — المتطلب: تصدير المستندات والتقارير	IMPLEMENTED	src/lib/export.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-01	Accounting for Non-Accountants	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: Accounting for Non-Accountants	IMPLEMENTED	src/data/academies.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: المحاسبة من الصفر حتى الاحتراف	IMPLEMENTED	src/data/library.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية المحاسبة المالية والإدارية	IMPLEMENTED	src/data/academies.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية IFRS وIPSAS	TESTED	tests/unit/standards.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية المراجعة والضرائب	IMPLEMENTED	src/data/academies.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-06	أكاديمية ERP وOffice	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية ERP وOffice	IMPLEMENTED	src/data/excel-curriculum.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-07	أكاديمية الإدارة والموارد البشرية	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية الإدارة والموارد البشرية	IMPLEMENTED	src/data/academies.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-08	أكاديمية المشتريات والعمليات	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: أكاديمية المشتريات والعمليات	IMPLEMENTED	src/data/academies.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-09	التشخيص الذكي لمستوى المتعلم	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: التشخيص الذكي لمستوى المتعلم	IMPLEMENTED	src/routes/_authenticated/onboarding.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-10	التعليم بالصوت والنص والرسوم	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: التعليم بالصوت والنص والرسوم	IMPLEMENTED	src/lib/tts.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-11	التدريب داخل الشركة الافتراضية	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: التدريب داخل الشركة الافتراضية	IMPLEMENTED	src/routes/_authenticated/workspace.index.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-12	شرح أسباب الأخطاء وإعادة التدريب	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: شرح أسباب الأخطاء وإعادة التدريب	TESTED	tests/unit/mini-challenge-grading.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-13	اختبارات تكيفية بحالات جديدة	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: اختبارات تكيفية بحالات جديدة	IMPLEMENTED	src/data/mini-challenges.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S07-14	مصنع المحتوى التعليمي مع مراجعة الجودة	04	G7	ECS-S01-05,ECS-S02-04	FREE_PILOT	مسار تعليمي كامل بتقييم مقيم وشرح خطأ وإعادة تدريب موثقة — المتطلب: مصنع المحتوى التعليمي مع مراجعة الجودة	IMPLEMENTED	src/routes/_authenticated/admin.ai-content.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-01	تحليل السيرة الذاتية	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: تحليل السيرة الذاتية	IMPLEMENTED	src/lib/cv-ai.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-02	المقابلات الوظيفية الذكية	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: المقابلات الوظيفية الذكية	TESTED	tests/unit/interview-validation.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: التعيين داخل الشركات الافتراضية	IMPLEMENTED	src/routes/_authenticated/virtual-offers.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-04	المسارات المهنية والترقيات	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: المسارات المهنية والترقيات	IMPLEMENTED	src/routes/_authenticated/career-progression.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-05	تقييم الأداء المستمر	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: تقييم الأداء المستمر	IMPLEMENTED	src/routes/_authenticated/performance-reviews.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: قياس الاستقلالية والكفاءة العملية	TESTED	tests/unit/readiness.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-07	جواز الخبرة الرقمية	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: جواز الخبرة الرقمية	IMPLEMENTED	src/lib/experience-certificate.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: ملف أدلة الأعمال والإنجازات	IMPLEMENTED	src/routes/_authenticated/transcript.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-09	شهادات قابلة للتحقق	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: شهادات قابلة للتحقق	IMPLEMENTED	src/lib/certificates.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: بوابة الشركات والباحثين عن الكفاءات	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	ECS-S02-04,ECS-S04-01	FREE_PILOT	دليل كفاءة عملي متعدد المهام مرتبط بالهوية وقابل للتحقق من طرف مستقل — المتطلب: توصيات المسار المهني الشخصي	TESTED	tests/unit/career-tracks.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: محاكاة تأسيس مشروع من الصفر	IMPLEMENTED	src/routes/_authenticated/future-leaders.new.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-02	إعداد دراسات الجدوى	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: إعداد دراسات الجدوى	IMPLEMENTED	src/routes/_authenticated/case-study.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-03	إعداد خطط الأعمال	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: إعداد خطط الأعمال	IMPLEMENTED	src/routes/_authenticated/future-leaders.index.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-04	التسعير وتحليل الربحية	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: التسعير وتحليل الربحية	TESTED	tests/unit/calculators.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-05	إدارة السيولة والتمويل	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: إدارة السيولة والتمويل	IMPLEMENTED	src/routes/_authenticated/cash-flow-forecast.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-06	محاكاة القرارات الاستثمارية	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: محاكاة القرارات الاستثمارية	IMPLEMENTED	src/routes/_authenticated/investments.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-07	إدارة المخاطر والأزمات	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: إدارة المخاطر والأزمات	IMPLEMENTED	src/routes/_authenticated/risk.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-08	التوسع والنمو التجاري	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: التوسع والنمو التجاري	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-09	محاكاة الإدارة التنفيذية	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: محاكاة الإدارة التنفيذية	IMPLEMENTED	src/routes/_authenticated/future-leaders.index.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-10	اجتماعات مجلس الإدارة	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: اجتماعات مجلس الإدارة	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S09-11	مسار القيادة المالية لأصحاب الأعمال	05	G9	ECS-S02-04,ECS-S04-01	FREE_PILOT	سيناريو قرار كامل بمدخلات ونتائج مالية قابلة للمراجعة المستقلة — المتطلب: مسار القيادة المالية لأصحاب الأعمال	IMPLEMENTED	src/routes/_authenticated/future-leaders.index.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-01	بوابة الجامعات والكليات	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: بوابة الجامعات والكليات	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-02	بوابة المؤسسات والشركات	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: بوابة المؤسسات والشركات	IMPLEMENTED	src/routes/for-organizations.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-03	بوابة الجهات الحكومية والاقتصادية	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: بوابة الجهات الحكومية والاقتصادية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-04	إدارة مجموعات الطلاب والمتدربين	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: إدارة مجموعات الطلاب والمتدربين	IMPLEMENTED	src/routes/_authenticated/cohorts.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-05	تخصيص البرامج التدريبية	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: تخصيص البرامج التدريبية	IMPLEMENTED	src/lib/training-plan.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: لوحات متابعة الأداء والإتقان	IMPLEMENTED	src/routes/_authenticated/analytics.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: تقارير الأثر المجتمعي والاقتصادي	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: إدارة الشراكات المؤسسية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: وضع العرض التجريبي الحي المعزول	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: برامج تأهيل الشباب والخريجين	IMPLEMENTED	src/routes/for-organizations.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	ECS-S02-04,ECS-S08-06	INSTITUTIONAL	تجربة مؤسسية معزولة بمجموعة حقيقية وتقارير قبل وبعد دون خلط بيانات — المتطلب: حقيبة عرض المشروع أمام الجهات الرسمية	IMPLEMENTED	src/routes/for-organizations.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-01	إطلاق مجاني أولي	02	G11	ECS-S01-05,ECS-S02-07	FREE_PILOT	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: إطلاق مجاني أولي	DEPLOYED	docs/AI_STATE.md	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	ECS-S01-05,ECS-S02-07	FREE_PILOT	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: الإبقاء على مسار مجاني مفيد مستقبلاً	IMPLEMENTED	src/routes/pricing.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	ECS-S01-05,ECS-S02-07	OWNER_GATE	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: خطط اشتراكات احترافية مستقبلية	BLOCKED_OWNER	src/lib/subscription-launch.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	ECS-S01-05,ECS-S02-07	OWNER_GATE	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: التراخيص المؤسسية والجامعية	BLOCKED_OWNER	src/routes/for-organizations.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	ECS-S01-05,ECS-S02-07	OWNER_GATE	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: تهيئة الدفع دون تفعيله قبل القرار	TESTED	tests/unit/payments.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-06	تحسين SEO	02	G11	ECS-S01-05,ECS-S02-07	PAID_LAUNCH	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: تحسين SEO	IMPLEMENTED	src/lib/seo-admin.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-07	برنامج الإحالات والدعوات	02	G11	ECS-S01-05,ECS-S02-07	PAID_LAUNCH	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: برنامج الإحالات والدعوات	IMPLEMENTED	src/lib/growth.functions.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	ECS-S01-05,ECS-S02-07	PAID_LAUNCH	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: تحليلات الاستخدام والنمو	TESTED	tests/unit/analytics.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-09	تحسين تجربة الهاتف	02	G11	ECS-S01-05,ECS-S02-07	FREE_PILOT	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: تحسين تجربة الهاتف	TESTED	tests/e2e/smoke_pages.py	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-10	العربية والإنجليزية بالكامل	02	G11	ECS-S01-05,ECS-S02-07	FREE_PILOT	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: العربية والإنجليزية بالكامل	IMPLEMENTED	src/routes/__root.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-11	هوية بصرية احترافية	02	G11	ECS-S01-05,ECS-S02-07	FREE_PILOT	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: هوية بصرية احترافية	IMPLEMENTED	src/routes/_authenticated/admin.branding.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S11-12	إشعارات التفاعل والمتابعة	02	G11	ECS-S01-05,ECS-S02-07	PAID_LAUNCH	تحقق حي على النطاق المنشور مع قياس وتجربة هاتف وعربية وإنجليزية — المتطلب: إشعارات التفاعل والمتابعة	IMPLEMENTED	src/routes/_authenticated/notifications.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-01	مركز قيادة موحد لإدارة تجربة المستخدم	01/02	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: مركز قيادة موحد لإدارة تجربة المستخدم	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-02	توأم رقمي للمؤسسة الافتراضية	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: توأم رقمي للمؤسسة الافتراضية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-03	محاكي الأزمات الاقتصادية والمالية	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: محاكي الأزمات الاقتصادية والمالية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-04	بطولات وتحديات مهنية تطبيقية	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: بطولات وتحديات مهنية تطبيقية	IMPLEMENTED	src/routes/_authenticated/challenges.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-05	محاكي العمل الحر والاستشارات	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: محاكي العمل الحر والاستشارات	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-06	محاكي التفاوض والعقود	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: محاكي التفاوض والعقود	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-07	محاكي المراجعة والتحقيق المالي	04	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: محاكي المراجعة والتحقيق المالي	IMPLEMENTED	src/routes/_authenticated/fraud-detection.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-08	مختبر القرارات الإدارية	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: مختبر القرارات الإدارية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-09	مساعد مهني شخصي مستمر	03	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: مساعد مهني شخصي مستمر	IMPLEMENTED	src/routes/_authenticated/assistant.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-10	متجر السيناريوهات المهنية المستقبلية	02	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: متجر السيناريوهات المهنية المستقبلية	DESIGNED	docs/ecs-approved-scope.md		baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-11	مؤشر الجاهزية لسوق العمل	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: مؤشر الجاهزية لسوق العمل	TESTED	tests/unit/readiness.test.ts	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-12	خريطة الكفاءات والمهارات المفقودة	05	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: خريطة الكفاءات والمهارات المفقودة	IMPLEMENTED	src/routes/_authenticated/competencies.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
+ECS-S12-13	نظام تطوير المحتوى بمساعدة AI	04	G12 + domain gate	ECS-S08-06	FUTURE	نموذج عامل بدليل استخدام حقيقي قبل أي ادعاء تسويقي — المتطلب: نظام تطوير المحتوى بمساعدة AI	IMPLEMENTED	src/routes/_authenticated/admin.ai-content.tsx	2c07873131ba858e106701359a0352aa10e41ae0	baseline main (pre-IR-01); status assessed 2026-12-18
