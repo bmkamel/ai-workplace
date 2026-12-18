@@ -13,6 +13,7 @@ import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from 
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
 import { assessAcademyCatalogue, assessInCompanyTraining, assessMultimodalLesson, gradeAcademyUnit } from "@/lib/academy-curriculum";
+import { assessAiSystem, assessPlatform, assessSecurity, gradeStandardsCase } from "@/lib/mega-batch-1";
 import { assessDemoSandbox, assessInstitutionPortal, assessOfficialPitchPack, assessPartnerships, assessYouthProgramme, customiseProgramme, impactReport, institutionDashboard, manageCohort } from "@/lib/institutional-portals";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
@@ -430,6 +431,10 @@ function ToolsPage() {
       { id: "procurement", departmentId: "operations", hours: 30, mentorName: "أستاذ عمر", mentorSignedOff: true, criticalTaskPassed: false, assessedScorePct: 90 },
     ],
   });
+  const megaPlatform = assessPlatform({independentHost:false,envs:["development","production"],backupAgeHours:30,restoreDrillPassed:false,healthChecks:[{name:"api",ok:true,latencyMs:100},{name:"db",ok:false,latencyMs:300}]});
+const megaSecurity = assessSecurity({codeObfuscated:true,secretsEncrypted:true,secretAgeDays:10,promptLeakBlocked:true,crossTenantAttempts:4,crossTenantBlocked:4,requestsPerMinute:500,rateLimit:120,attachments:[{name:"b.exe",scanClean:false,sizeMb:40}],auditEvents:[{id:"1",prev:"0",hash:"h1"},{id:"2",prev:"x",hash:"h2"}]});
+const megaAi = assessAiSystem({providers:[{name:"free",healthy:true,costPerCall:0}],steps:[{id:"plan",dependsOn:[],costCredits:2},{id:"act",dependsOn:["plan"],costCredits:3}],budgetCredits:10,userMemoryItems:7,institutionMemoryItems:3,institutionId:"i1",memoryInstitutionId:"i1",citations:[{source:"FTA",official:true}],proactiveTriggers:["deadline"],voiceLanguages:["ar","en"]});
+const megaIpsas = gradeStandardsCase({framework:"IPSAS",cashRevenue:1000,receivables:200,payables:150,depreciation:50,answers:[1,2,3],key:[1,2,9],criticalIndex:2});
   const uniPortal = assessInstitutionPortal({
     institutionId: "uni-1", type: "university", licensedSeats: 4,
     members: [
@@ -898,6 +903,16 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "الشراكات في 2026-12-18: النشطة واستغلال مقاعدها وأسباب إيقاف الباقي" : "Partnerships as of 2026-12-18: active, seat use and why the rest are inactive"}</dt><dd>{partnerships.activePartnerIds.join(", ")} — {partnerships.seatUtilisationPct}% — {partnerships.inactiveReasonsByPartner.p2.join(", ")}/{partnerships.inactiveReasonsByPartner.p3.join(", ")}/{partnerships.inactiveReasonsByPartner.p4.join(", ")}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست بوابة مؤسسية حقيقية ولا بيعاً مؤسسياً: عضو أو سجل من مؤسسة أخرى يُستبعد ويُسمّى، وبوابة بلا الدور المسؤول أو فوق مقاعدها المرخصة لا تُعد جاهزة، ومكرر في المجموعة يُرفض، وبرنامج ينقصه إلزامي أو متطلب سابق أو يتجاوز ميزانيته لا يُعتمد، وتقرير الأثر يحتسب التوظيف الموثق فقط ويستبعد غير الموثق صراحة، وشراكة غير موقعة أو منتهية أو بلا موافقة مشاركة بيانات ليست نشطة. مساعدك الذكي يشرح، والقاعدة المعلنة تحكم." : "A labelled training simulation with stated rules, not a real institutional portal or sale: a member or record from another institution is excluded and named, a portal without its accountable role or beyond its licensed seats is never ready, a duplicate learner is refused, a programme missing a mandatory module or prerequisite or over its hour budget is not approved, the impact report counts verified employment only and excludes the unverified explicitly, and an unsigned, expired or non-consented partnership is not active. Your smart assistant explains; the stated rule decides."}</p>
+      </Card>
+
+      <Card title={ar ? "الدفعة الكبيرة 1: المنصة والأمان والذكاء وIPSAS" : "Mega batch 1: platform, security, AI and IPSAS"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "صحة المنصة ومتوسط زمن الاستجابة والفجوات" : "Platform health, latency and gaps"}</dt><dd>{megaPlatform.healthPct}% — {megaPlatform.avgLatencyMs}ms — {megaPlatform.gaps.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "عزل المستأجرين وفجوات الأمان" : "Tenant isolation and security gaps"}</dt><dd>{megaSecurity.isolationPct}% — {megaSecurity.gaps.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "مزود الذكاء المختار وتكلفة الخطة" : "Selected AI provider and plan cost"}</dt><dd>{megaAi.selectedProvider} — {megaAi.totalCostCredits}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "فائض IPSAS على أساس الاستحقاق والدرجة" : "IPSAS accrual surplus and score"}</dt><dd>{fmt(megaIpsas.accrualSurplus)} — {megaIpsas.scorePct}%</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص: فجوة بيئة أو نسخ احتياطي أو استعادة تمنع ادعاء الجاهزية، وكسر سلسلة التدقيق أو تجاوز حد الاستخراج يُسمّى صراحة، والذكاء يختار أرخص مزود سليم ضمن الميزانية، وعنصر حرج خاطئ في IPSAS يحجب الاجتياز. مساعدك الذكي يشرح، والقاعدة المعلنة تحكم." : "Stated checkable rules: an environment, backup or restore gap blocks any readiness claim, a broken audit chain or extraction-limit breach is named, AI picks the cheapest healthy provider within budget, and a wrong IPSAS critical item blocks passing. Your smart assistant explains; the stated rule decides."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
