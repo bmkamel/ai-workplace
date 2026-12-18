@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { assessAiSystem, assessPlatform, assessSecurity, gradeStandardsCase } from "@/lib/mega-batch-1";
 import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
