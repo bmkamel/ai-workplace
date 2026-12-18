@@ -127,6 +127,7 @@ export function ExternalJobsFeed() {
               key={j.id}
               to="/jobs/$jobId"
               params={{ jobId: j.id }}
+              search={{ t: j.detailToken }}
               className="card-elevated p-5 flex flex-col group hover:border-gold/40 transition-colors"
             >
               <div className="flex items-center gap-2 mb-2">

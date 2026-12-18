@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { buildCountryRetentionPlan, getCountryTasks } from "@/data/country-tasks";
-import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useQuery } from "@tanstack/react-query";
+import { getCountryTasksPublic, submitPracticeEvidence } from "@/lib/practice-evidence.functions";
 import { useSubmissionId } from "@/components/use-submission-id";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -24,7 +24,12 @@ function readDone(): Done {
  * marked correct locally.
  */
 export function CountryTasksQuiz({ countryCode, ar }: { countryCode: string; ar: boolean }) {
-  const tasks = useMemo(() => getCountryTasks(countryCode), [countryCode]);
+  const fetchTasks = useServerFn(getCountryTasksPublic);
+  const { data: taskData } = useQuery({
+    queryKey: ["country-tasks-public", countryCode],
+    queryFn: () => fetchTasks({ data: { countryCode } }),
+  });
+  const tasks = taskData ?? [];
   const [done, setDone] = useState<Done>({});
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, { correct: boolean; text: string } | undefined>>({});
@@ -61,7 +66,18 @@ export function CountryTasksQuiz({ countryCode, ar }: { countryCode: string; ar:
 
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   const today = new Date().toISOString().slice(0, 10);
-  const plan = useMemo(() => buildCountryRetentionPlan(countryCode, done, today), [countryCode, done, today]);
+  const plan = useMemo(() => {
+    const todayMs = Date.parse(today);
+    const dueReviewTaskIds = tasks
+      .filter((task) => {
+        const completed = done[task.id];
+        if (!completed) return false;
+        const elapsed = Math.floor((todayMs - Date.parse(completed)) / 86_400_000);
+        return task.reviewAfterDays.some((d) => elapsed >= d);
+      })
+      .map((task) => task.id);
+    return { dueReviewTaskIds };
+  }, [tasks, done, today]);
 
   async function check(taskId: string) {
     const raw = (answers[taskId] ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[,\s]/g, "");

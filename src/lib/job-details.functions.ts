@@ -19,7 +19,7 @@ export type JobDetails = {
   logo: string | null;
 };
 
-const inputSchema = z.object({ id: z.string().trim().min(1).max(300) });
+const inputSchema = z.object({ id: z.string().trim().min(1).max(300), token: z.string().trim().max(200).optional() });
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -74,6 +74,12 @@ export const getJobDetails = createServerFn({ method: "GET" })
     const callerId = await getSignedInUserId();
     if (!callerId) return { job: null, configured: true, signInRequired: true };
     if (!/^[A-Za-z0-9_-]{8,200}$/.test(data.id)) return { job: null, configured: true };
+    // Paid lookup binding: only ids this server issued from a search
+    // result (signed detail token) may spend a JSearch call.
+    const { verifyJobDetailToken } = await import("@/lib/job-detail-token");
+    if (!(await verifyJobDetailToken(apiKey, data.id, data.token))) {
+      return { job: null, configured: true };
+    }
     const { rateLimit } = await import("@/lib/rate-limit");
     if (!rateLimit(`job-details:${callerId}`, 20, 60 * 60 * 1000)) return { job: null, configured: true };
 

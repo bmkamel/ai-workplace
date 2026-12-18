@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,19 +14,16 @@ import {
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useQuery } from "@tanstack/react-query";
 import {
-  AUTHORITY_MATRIX,
-  SOD_MATRIX,
-  getPolicyBySlug,
-  type Policy,
-} from "@/data/company-policies";
-import { awardQuestXP } from "@/lib/quests.functions";
+  awardQuestXP,
+  getPolicyPublic,
+  gradePolicyScenario,
+  type PublicPolicy,
+} from "@/lib/quests.functions";
 
 export const Route = createFileRoute("/_authenticated/policies/$slug")({
-  loader: ({ params }) => {
-    if (!getPolicyBySlug(params.slug)) throw notFound();
-    return { slug: params.slug };
-  },
+  loader: ({ params }) => ({ slug: params.slug }),
   errorComponent: ({ error }) => (
     <div className="p-6 text-cream">Error: {(error as Error).message}</div>
   ),
@@ -40,7 +37,20 @@ function PolicyDetail() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const { slug } = Route.useLoaderData();
-  const policy = getPolicyBySlug(slug) as Policy;
+  const fetchPolicy = useServerFn(getPolicyPublic);
+  const { data: policyData, isLoading } = useQuery({
+    queryKey: ["policy-public", slug],
+    queryFn: () => fetchPolicy({ data: { slug } }),
+  });
+  if (isLoading) {
+    return <div className="p-6 text-cream">{ar ? "جارٍ تحميل السياسة…" : "Loading policy…"}</div>;
+  }
+  if (!policyData) {
+    return <div className="p-6 text-cream">{ar ? "السياسة غير موجودة." : "Policy not found."}</div>;
+  }
+  const policy = policyData.policy;
+  const authorityMatrix = policyData.authorityMatrix;
+  const sodMatrix = policyData.sodMatrix;
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
@@ -73,8 +83,8 @@ function PolicyDetail() {
       </header>
 
       {/* Special inserts for governance policies */}
-      {policy.slug === "authority-matrix" && <AuthorityMatrixTable ar={ar} />}
-      {policy.slug === "segregation-of-duties" && <SodTable ar={ar} />}
+      {policy.slug === "authority-matrix" && <AuthorityMatrixTable ar={ar} rows={authorityMatrix} />}
+      {policy.slug === "segregation-of-duties" && <SodTable ar={ar} rows={sodMatrix} />}
 
       {/* Steps */}
       <Section
@@ -216,19 +226,31 @@ function ScenarioCard({
   ar,
 }: {
   policySlug: string;
-  scenario: Policy["scenarios"][number];
+  scenario: PublicPolicy["scenarios"][number];
   ar: boolean;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [awarded, setAwarded] = useState(false);
+  const [graded, setGraded] = useState<{
+    correct: boolean;
+    correctKey: string;
+    explanationAr: string;
+    explanationEn: string;
+  } | null>(null);
   const award = useServerFn(awardQuestXP);
-  const correct = picked === scenario.correctKey;
+  const grade = useServerFn(gradePolicyScenario);
+  const correct = graded?.correct ?? false;
 
   async function choose(key: string) {
     if (picked) return;
     setPicked(key);
-    if (key === scenario.correctKey && !awarded) {
-      try {
+    try {
+      const result = await grade({
+        data: { policySlug, scenarioKey: scenario.key, answerKey: key },
+      });
+      if (!result) return;
+      setGraded(result);
+      if (result.correct && !awarded) {
         await award({
           data: {
             kind: "policy_scenario",
@@ -239,11 +261,11 @@ function ScenarioCard({
         });
         setAwarded(true);
         toast.success(ar ? "إجابة صحيحة! +25 XP" : "Correct! +25 XP");
-      } catch {
-        /* ignore */
+      } else if (!result.correct) {
+        toast.error(ar ? "إجابة غير دقيقة — راجع الشرح" : "Not quite — read the explanation");
       }
-    } else if (key !== scenario.correctKey) {
-      toast.error(ar ? "إجابة غير دقيقة — راجع الشرح" : "Not quite — read the explanation");
+    } catch {
+      /* ignore */
     }
   }
 
@@ -254,7 +276,7 @@ function ScenarioCard({
       </p>
       <div className="space-y-1.5">
         {scenario.options.map((opt) => {
-          const isCorrect = opt.key === scenario.correctKey;
+          const isCorrect = graded !== null && opt.key === graded.correctKey;
           const isPicked = picked === opt.key;
           const state =
             !picked
@@ -305,14 +327,14 @@ function ScenarioCard({
             <Trophy className="w-3.5 h-3.5" />
             {ar ? "الإجابة الصحيحة والشرح" : "Correct answer & rationale"}
           </div>
-          {ar ? scenario.explanationAr : scenario.explanationEn}
+          {ar ? graded?.explanationAr : graded?.explanationEn}
         </div>
       )}
     </div>
   );
 }
 
-function AuthorityMatrixTable({ ar }: { ar: boolean }) {
+function AuthorityMatrixTable({ ar, rows }: { ar: boolean; rows: Array<{ action: { ar: string; en: string }; staff: string; supervisor: string; manager: string; director: string; cfo: string; ceo: string }> }) {
   const cols = useMemo(
     () =>
       ar
@@ -339,7 +361,7 @@ function AuthorityMatrixTable({ ar }: { ar: boolean }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-cream/10">
-            {AUTHORITY_MATRIX.map((row, i) => (
+            {rows.map((row, i) => (
               <tr key={i} className="text-cream/90 hover:bg-cream/[0.03]">
                 <td className="px-3 py-2 text-cream">
                   {ar ? row.action.ar : row.action.en}
@@ -364,7 +386,7 @@ function AuthorityMatrixTable({ ar }: { ar: boolean }) {
   );
 }
 
-function SodTable({ ar }: { ar: boolean }) {
+function SodTable({ ar, rows }: { ar: boolean; rows: Array<{ area: { ar: string; en: string }; rolesAr: string[]; rolesEn: string[]; riskAr: string; riskEn: string }> }) {
   return (
     <Section
       icon={<Shield className="w-4 h-4" />}
@@ -388,7 +410,7 @@ function SodTable({ ar }: { ar: boolean }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-cream/10">
-            {SOD_MATRIX.map((row, i) => (
+            {rows.map((row, i) => (
               <tr key={i} className="text-cream/90 align-top">
                 <td className="px-3 py-2 text-cream font-medium">
                   {ar ? row.area.ar : row.area.en}

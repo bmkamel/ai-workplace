@@ -1,7 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MINI_CHALLENGES } from "@/data/mini-challenges";
+import {
+  MINI_CHALLENGES,
+  type InterviewChallenge,
+  type JournalChallenge,
+  type MCQChallenge,
+  type MiniChallenge,
+} from "@/data/mini-challenges";
 import { gradeJournal, notGradedResult, parseAiScore, type GradeResult } from "@/lib/mini-challenge-grading";
 
 const submitSchema = z.object({
@@ -108,6 +114,43 @@ async function gradeInterview(userId: string,
   }
 }
 
+
+/**
+ * Public challenge shape: answer keys, expected journal lines,
+ * explanations and interview rubrics never leave the server. The
+ * catalog data file is imported only by server functions, so it is
+ * not part of the client bundle.
+ */
+export type PublicMiniChallenge =
+  | Omit<MCQChallenge, "correctKey" | "explanationAr" | "explanationEn">
+  | Omit<JournalChallenge, "expected">
+  | InterviewChallenge;
+
+function toPublicChallenge(c: MiniChallenge): PublicMiniChallenge {
+  if (c.type === "mcq") {
+    const { correctKey: _k, explanationAr: _a, explanationEn: _e, ...pub } = c;
+    return pub;
+  }
+  if (c.type === "journal") {
+    const { expected: _x, ...pub } = c;
+    return pub;
+  }
+  // Interview rubric is shown to the learner as guidance (not an answer).
+  return c;
+}
+
+export const getChallengeCatalog = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<PublicMiniChallenge[]> => MINI_CHALLENGES.map(toPublicChallenge));
+
+export const getChallengePublic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ key: z.string().min(1).max(120) }).parse(d))
+  .handler(async ({ data }): Promise<PublicMiniChallenge | null> => {
+    const def = MINI_CHALLENGES.find((c) => c.key === data.key);
+    return def ? toPublicChallenge(def) : null;
+  });
+
 export const submitMiniChallenge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => submitSchema.parse(d))
@@ -190,7 +233,13 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
       }
     }
 
-    return { attemptId: attempt?.id, ...result, xpAwarded };
+    return {
+      attemptId: attempt?.id,
+      ...result,
+      xpAwarded,
+      explanationAr: def.type === "mcq" ? def.explanationAr : undefined,
+      explanationEn: def.type === "mcq" ? def.explanationEn : undefined,
+    };
   });
 
 export const getMyChallengeStats = createServerFn({ method: "GET" })

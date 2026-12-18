@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { JOURNEY_QUESTS } from "@/data/journey-quests";
-import { POLICIES } from "@/data/company-policies";
+import { AUTHORITY_MATRIX, POLICIES, SOD_MATRIX, getPolicyBySlug, type Policy } from "@/data/company-policies";
 import { dailyTaskIsVerifiable, isClaimableDay, proofInClaimWindow, scenarioAnswerIsCorrect } from "@/lib/quest-rules";
 import { POINTS_SYSTEM_ENABLED } from "@/lib/feature-flags";
 
@@ -112,6 +112,57 @@ function resolve(
  * its score. Idempotent per (user, reason): same reason will not award
  * twice.
  */
+
+/** Public policy: scenario answer keys/explanations stay server-side. */
+export type PublicPolicy = Omit<Policy, "scenarios"> & {
+  scenarios: Array<Omit<Policy["scenarios"][number], "correctKey" | "explanationAr" | "explanationEn">>;
+};
+
+function toPublicPolicy(policy: Policy): PublicPolicy {
+  return {
+    ...policy,
+    scenarios: policy.scenarios.map(({ correctKey: _k, explanationAr: _a, explanationEn: _e, ...s }) => s),
+  };
+}
+
+export const getPoliciesPublic = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<PublicPolicy[]> => POLICIES.map(toPublicPolicy));
+
+export const getPolicyPublic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ slug: z.string().min(1).max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const policy = getPolicyBySlug(data.slug);
+    if (!policy) return null;
+    return {
+      policy: toPublicPolicy(policy),
+      authorityMatrix: AUTHORITY_MATRIX,
+      sodMatrix: SOD_MATRIX,
+    };
+  });
+
+/** Grade one policy scenario server-side; the key is revealed only after answering. */
+export const gradePolicyScenario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      policySlug: z.string().min(1).max(80),
+      scenarioKey: z.string().min(1).max(80),
+      answerKey: z.string().min(1).max(80),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const scenario = getPolicyBySlug(data.policySlug)?.scenarios.find((s) => s.key === data.scenarioKey);
+    if (!scenario) return null;
+    return {
+      correct: scenario.correctKey === data.answerKey,
+      correctKey: scenario.correctKey,
+      explanationAr: scenario.explanationAr,
+      explanationEn: scenario.explanationEn,
+    };
+  });
+
 export const awardQuestXP = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => awardSchema.parse(d))

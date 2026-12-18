@@ -2,8 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/i18n/LanguageProvider";
-import { MINI_CHALLENGES, type MiniChallenge } from "@/data/mini-challenges";
-import { getMyChallengeStats } from "@/lib/mini-challenges.functions";
+import { getChallengeCatalog, getMyChallengeStats, type PublicMiniChallenge } from "@/lib/mini-challenges.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/challenges")({
   component: ChallengesPage,
 });
 
-const TYPE_META: Record<MiniChallenge["type"], { ar: string; en: string; tone: string }> = {
+const TYPE_META: Record<PublicMiniChallenge["type"], { ar: string; en: string; tone: string }> = {
   mcq: { ar: "اختيار سريع", en: "Quick MCQ", tone: "bg-blue-500/10 text-blue-600 border-blue-500/30" },
   journal: { ar: "قيد محاسبي", en: "Journal Entry", tone: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" },
   interview: { ar: "مقابلة مصغرة", en: "Mini Interview", tone: "bg-amber-500/10 text-amber-600 border-amber-500/30" },
@@ -24,6 +23,12 @@ const TYPE_META: Record<MiniChallenge["type"], { ar: string; en: string; tone: s
 function ChallengesPage() {
   const { lang } = useLang();
   const fetchStats = useServerFn(getMyChallengeStats);
+  const fetchCatalog = useServerFn(getChallengeCatalog);
+  const { data: catalog } = useQuery({
+    queryKey: ["mini-challenge-catalog"],
+    queryFn: () => fetchCatalog(),
+  });
+  const MINI_CHALLENGES = catalog ?? [];
   const { data: stats } = useQuery({
     queryKey: ["mini-challenge-stats"],
     queryFn: () => fetchStats(),
@@ -34,7 +39,7 @@ function ChallengesPage() {
     { best: number; passed: boolean; attempts: number }
   >;
 
-  const byStage = MINI_CHALLENGES.reduce<Record<string, MiniChallenge[]>>((acc, c) => {
+  const byStage = MINI_CHALLENGES.reduce<Record<string, PublicMiniChallenge[]>>((acc, c) => {
     (acc[c.stage] ??= []).push(c);
     return acc;
   }, {});

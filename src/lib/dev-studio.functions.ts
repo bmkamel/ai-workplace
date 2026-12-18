@@ -90,7 +90,8 @@ export const generateDevProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { prompt: unknown; lang?: unknown }) => d)
   .handler(async ({ data, context }): Promise<ProposalResult> => {
-    await requireStudioAdmin(context.supabase as never);
+    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
+    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
     const lang = data.lang === "en" ? "en" : "ar";
     const check = checkPrompt(data.prompt);
     if (!check.ok) return { ok: false, error: check.error };
@@ -154,7 +155,8 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string; lang?: unknown }) => d)
   .handler(async ({ data, context }): Promise<ReviewResult> => {
-    await requireStudioAdmin(context.supabase as never);
+    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
+    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
     const lang = data.lang === "en" ? "en" : "ar";
     const now = Date.now();
     if (!burstAllowed(lastReviewCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
@@ -217,7 +219,8 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { body: unknown; title: unknown; url: unknown; notes: unknown }) => d)
   .handler(async ({ data, context }): Promise<StandardsSummaryResult> => {
-    await requireStudioAdmin(context.supabase as never);
+    const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
+    if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
     const body = data.body === "IPSAS" ? "IPSAS" : data.body === "IFRS" ? "IFRS" : null;
     const title = typeof data.title === "string" ? data.title.trim().slice(0, 200) : "";
     const url = typeof data.url === "string" ? data.url.trim() : "";

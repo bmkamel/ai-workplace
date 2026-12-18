@@ -3,13 +3,12 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLang } from "@/i18n/LanguageProvider";
+import { useQuery } from "@tanstack/react-query";
 import {
-  getChallenge,
-  type MCQChallenge,
-  type JournalChallenge,
-  type InterviewChallenge,
-} from "@/data/mini-challenges";
-import { submitMiniChallenge } from "@/lib/mini-challenges.functions";
+  getChallengePublic,
+  submitMiniChallenge,
+  type PublicMiniChallenge,
+} from "@/lib/mini-challenges.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +41,8 @@ type GradeResp = {
   strengths: string[];
   weakAreas: string[];
   xpAwarded: number;
+  explanationAr?: string;
+  explanationEn?: string;
 };
 
 function ChallengeRunner() {
@@ -50,7 +51,11 @@ function ChallengeRunner() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const submit = useServerFn(submitMiniChallenge);
-  const challenge = getChallenge(key);
+  const fetchChallenge = useServerFn(getChallengePublic);
+  const { data: challenge, isLoading: challengeLoading } = useQuery({
+    queryKey: ["mini-challenge", key],
+    queryFn: () => fetchChallenge({ data: { key } }),
+  });
 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GradeResp | null>(null);
@@ -63,6 +68,13 @@ function ChallengeRunner() {
     { account: "", debit: "", credit: "" },
   ]);
 
+  if (challengeLoading) {
+    return (
+      <div className="container mx-auto p-6">
+        <p>{lang === "ar" ? "جارٍ تحميل التحدي…" : "Loading challenge…"}</p>
+      </div>
+    );
+  }
   if (!challenge) {
     return (
       <div className="container mx-auto p-6">
@@ -154,13 +166,13 @@ function ChallengeRunner() {
         {/* Question / scenario */}
         <div className="mt-4 text-base">
           {challenge.type === "mcq" && (
-            <p>{lang === "ar" ? (challenge as MCQChallenge).questionAr : (challenge as MCQChallenge).questionEn}</p>
+            <p>{lang === "ar" ? (challenge as Extract<PublicMiniChallenge, { type: "mcq" }>).questionAr : (challenge as Extract<PublicMiniChallenge, { type: "mcq" }>).questionEn}</p>
           )}
           {challenge.type === "journal" && (
-            <p>{lang === "ar" ? (challenge as JournalChallenge).scenarioAr : (challenge as JournalChallenge).scenarioEn}</p>
+            <p>{lang === "ar" ? (challenge as Extract<PublicMiniChallenge, { type: "journal" }>).scenarioAr : (challenge as Extract<PublicMiniChallenge, { type: "journal" }>).scenarioEn}</p>
           )}
           {challenge.type === "interview" && (
-            <p>{lang === "ar" ? (challenge as InterviewChallenge).questionAr : (challenge as InterviewChallenge).questionEn}</p>
+            <p>{lang === "ar" ? (challenge as Extract<PublicMiniChallenge, { type: "interview" }>).questionAr : (challenge as Extract<PublicMiniChallenge, { type: "interview" }>).questionEn}</p>
           )}
         </div>
 
@@ -168,7 +180,7 @@ function ChallengeRunner() {
         {!result && (
           <div className="mt-5 space-y-3">
             {challenge.type === "mcq" &&
-              (challenge as MCQChallenge).options.map((o) => {
+              (challenge as Extract<PublicMiniChallenge, { type: "mcq" }>).options.map((o) => {
                 const checked = mcqChoice === o.key;
                 return (
                   <button
@@ -247,7 +259,7 @@ function ChallengeRunner() {
                   </div>
                 ))}
                 <datalist id={`accounts-${challenge.key}`}>
-                  {(challenge as JournalChallenge).accounts.map((a) => (
+                  {(challenge as Extract<PublicMiniChallenge, { type: "journal" }>).accounts.map((a) => (
                     <option key={a} value={a} />
                   ))}
                 </datalist>
@@ -258,10 +270,10 @@ function ChallengeRunner() {
                 >
                   <Plus className="h-4 w-4 me-1" /> {lang === "ar" ? "سطر" : "Line"}
                 </Button>
-                {(challenge as JournalChallenge).hintAr && (
+                {(challenge as Extract<PublicMiniChallenge, { type: "journal" }>).hintAr && (
                   <div className="text-xs text-muted-foreground flex items-start gap-1">
                     <Lightbulb className="h-3.5 w-3.5 mt-0.5" />
-                    {lang === "ar" ? (challenge as JournalChallenge).hintAr : (challenge as JournalChallenge).hintEn}
+                    {lang === "ar" ? (challenge as Extract<PublicMiniChallenge, { type: "journal" }>).hintAr : (challenge as Extract<PublicMiniChallenge, { type: "journal" }>).hintEn}
                   </div>
                 )}
               </div>
@@ -278,7 +290,7 @@ function ChallengeRunner() {
                 <div className="text-xs text-muted-foreground">
                   <div className="font-medium mb-1">{lang === "ar" ? "معايير التقييم:" : "Rubric:"}</div>
                   <ul className="list-disc ms-5 space-y-0.5">
-                    {(lang === "ar" ? (challenge as InterviewChallenge).rubricAr : (challenge as InterviewChallenge).rubricEn).map(
+                    {(lang === "ar" ? (challenge as Extract<PublicMiniChallenge, { type: "interview" }>).rubricAr : (challenge as Extract<PublicMiniChallenge, { type: "interview" }>).rubricEn).map(
                       (r) => (
                         <li key={r}>{r}</li>
                       ),
@@ -351,11 +363,7 @@ function ChallengeRunner() {
             {challenge.type === "mcq" && (
               <Card className="p-3 text-sm">
                 <div className="font-medium mb-1">{lang === "ar" ? "شرح:" : "Explanation:"}</div>
-                <p>
-                  {lang === "ar"
-                    ? (challenge as MCQChallenge).explanationAr
-                    : (challenge as MCQChallenge).explanationEn}
-                </p>
+                <p>{lang === "ar" ? result.explanationAr : result.explanationEn}</p>
               </Card>
             )}
 

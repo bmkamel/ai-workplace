@@ -5,7 +5,8 @@ import { EMAIL_SCENARIOS, scoreEmailReply } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-tasks";
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
 import { microsoftTaskById } from "@/data/microsoft-suite";
-import { COUNTRY_TASKS, gradeCountryTask } from "@/data/country-tasks";
+import { COUNTRY_TASKS, getCountryTasks, gradeCountryTask, type CountryTask } from "@/data/country-tasks";
+import { getCountryVideoLessonPlans, COUNTRY_VIDEO_STATUS_NOTE } from "@/data/country-video-lessons";
 import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
 import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
 import { EXCEL_COURSE_PREFIX, gradeExcelModule } from "@/lib/excel-course";
@@ -319,6 +320,36 @@ function grade(data: z.infer<typeof Input>): Graded {
     },
   };
 }
+
+
+/** Public country task: expected answer and explanation stay server-side. */
+export type PublicCountryTask = Omit<CountryTask, "expectedAnswer" | "explanation" | "tolerance">;
+
+function toPublicCountryTask(t: CountryTask): PublicCountryTask {
+  const { expectedAnswer: _a, explanation: _e, tolerance: _t, ...pub } = t;
+  return pub;
+}
+
+export const getCountryTasksPublic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ countryCode: z.string().min(2).max(8) }).parse(d))
+  .handler(async ({ data }): Promise<PublicCountryTask[]> =>
+    getCountryTasks(data.countryCode).map(toPublicCountryTask),
+  );
+
+export const getCountryTaskCount = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<{ count: number }> => ({ count: COUNTRY_TASKS.length }));
+
+/** Training panel data for one pack: public tasks + video plans (no answers). */
+export const getCountryPackTraining = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ countryCode: z.string().min(2).max(8) }).parse(d))
+  .handler(async ({ data }) => ({
+    tasks: getCountryTasks(data.countryCode).map(toPublicCountryTask),
+    videoPlans: getCountryVideoLessonPlans(data.countryCode),
+    videoStatusNote: COUNTRY_VIDEO_STATUS_NOTE,
+  }));
 
 export const submitPracticeEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
