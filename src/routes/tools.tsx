@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
+import { closePeriod } from "@/lib/period-close";
+import { exportToCSV } from "@/lib/export-csv";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -89,6 +91,26 @@ function ToolsPage() {
       ]);
     } catch { return null; }
   }, [revB, revA, expB, expA]);
+
+  const [closeRev, setCloseRev] = useState(95000);
+  const [closeExp, setCloseExp] = useState(65000);
+  const [closeCap, setCloseCap] = useState(80000);
+  const [closeLiab, setCloseLiab] = useState(40000);
+  const [closeRetained, setCloseRetained] = useState(10000);
+  const close = useMemo(() => {
+    const bank = closeLiab + closeCap + closeRetained + closeRev - closeExp;
+    if (bank < 0) return null;
+    try {
+      return closePeriod([
+        { code: "1020", labelEn: "Bank", labelAr: "البنك", type: "asset", debit: bank, credit: 0 },
+        { code: "2010", labelEn: "Payables and loans", labelAr: "الموردون والقروض", type: "liability", debit: 0, credit: closeLiab },
+        { code: "3010", labelEn: "Share capital", labelAr: "رأس المال", type: "equity", debit: 0, credit: closeCap },
+        { code: "3020", labelEn: "Retained earnings", labelAr: "الأرباح المحتجزة", type: "equity", debit: closeRetained < 0 ? -closeRetained : 0, credit: closeRetained > 0 ? closeRetained : 0 },
+        { code: "4011", labelEn: "Revenue", labelAr: "الإيرادات", type: "revenue", debit: 0, credit: closeRev },
+        { code: "6010", labelEn: "Expenses", labelAr: "المصروفات", type: "expense", debit: closeExp, credit: 0 },
+      ]);
+    } catch { return null; }
+  }, [closeRev, closeExp, closeCap, closeLiab, closeRetained]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
@@ -200,6 +222,57 @@ function ToolsPage() {
           <p className="text-xs text-cream/50 mt-3">{ar ? "إشارة الانحراف وحدها لا تحدد الملاءمة: نقص الإيراد غير ملائم، ونقص المصروف ملائم." : "The sign alone does not decide favourability: a revenue shortfall is adverse, an expense saving is favourable."}</p>
         </Card>
       </div>
+
+
+      <Card title={ar ? "إقفال الفترة والقوائم المالية" : "Period close and financial statements"}>
+        <div className="grid gap-3 md:grid-cols-5">
+          <Num label={ar ? "إيرادات الفترة" : "Period revenue"} value={closeRev} onChange={setCloseRev} />
+          <Num label={ar ? "مصروفات الفترة" : "Period expenses"} value={closeExp} onChange={setCloseExp} />
+          <Num label={ar ? "رأس المال (3010)" : "Share capital (3010)"} value={closeCap} onChange={setCloseCap} />
+          <Num label={ar ? "الالتزامات" : "Liabilities"} value={closeLiab} onChange={setCloseLiab} />
+          <Num label={ar ? "أرباح محتجزة أول الفترة (3020)" : "Opening retained earnings (3020)"} value={closeRetained} onChange={setCloseRetained} />
+        </div>
+        {close ? (
+          <>
+            <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+              <div className="flex justify-between"><dt>{ar ? (close.netIncomeCents >= 0 ? "صافي ربح الفترة" : "صافي خسارة الفترة") : (close.netIncomeCents >= 0 ? "Net profit for the period" : "Net loss for the period")}</dt><dd>{fmt(Math.abs(close.netIncomeCents) / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "الأرباح المحتجزة بعد الإقفال (3020)" : "Retained earnings after close (3020)"}</dt><dd>{fmt(close.retainedEarningsAfterCloseCents / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "إجمالي حقوق الملكية بعد الإقفال" : "Total equity after close"}</dt><dd>{fmt(close.equityAfterCloseCents / 100)}</dd></div>
+              <div className="flex justify-between text-gold"><dt>{ar ? "ميزان المراجعة بعد الإقفال (مدين = دائن)" : "Post-close trial balance (debit = credit)"}</dt><dd>{fmt(close.postCloseDebitCents / 100)}</dd></div>
+            </dl>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-sm text-cream/80">
+                <thead><tr className="text-gold">
+                  <th className="p-2 text-start">{ar ? "قيد الإقفال — الحساب" : "Closing journal — account"}</th>
+                  <th className="p-2 text-start">{ar ? "مدين" : "Debit"}</th>
+                  <th className="p-2 text-start">{ar ? "دائن" : "Credit"}</th>
+                </tr></thead>
+                <tbody>{close.closingJournal.map((line) => (
+                  <tr key={line.account} className="border-t border-gold/10">
+                    <td className="p-2">{line.account} — {ar ? line.labelAr : line.labelEn}</td>
+                    <td className="p-2">{line.debitCents ? fmt(line.debitCents / 100) : "—"}</td>
+                    <td className="p-2">{line.creditCents ? fmt(line.creditCents / 100) : "—"}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <button
+              onClick={() => exportToCSV("period-close-journal", close.closingJournal.map((line) => ({
+                account: line.account,
+                label: ar ? line.labelAr : line.labelEn,
+                debit: line.debitCents / 100,
+                credit: line.creditCents / 100,
+              })))}
+              className="mt-4 rounded-md border border-gold/40 px-4 py-2 text-sm text-gold"
+            >
+              {ar ? "تنزيل قيد الإقفال CSV" : "Download closing journal (CSV)"}
+            </button>
+          </>
+        ) : (
+          <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب ألا يكون رصيد البنك المشتق سالباً، ولا تُقبل مبالغ سالبة للإيرادات والمصروفات." : "Check your inputs: the derived bank balance must not be negative, and revenue and expenses cannot be negative."}</p>
+        )}
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة، وليست ترحيلاً في دفتر أستاذ: يُصفَّر كل حساب إيراد ومصروف في الأرباح المحتجزة 3020، ويبقى ميزان ما بعد الإقفال لحسابات المركز المالي فقط." : "A labelled training simulation, not a ledger posting: every revenue and expense account is zeroed into retained earnings 3020, leaving a balance-sheet-only post-close trial balance."}</p>
+      </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream">{ar ? "تريد تطبيق هذه القيود داخل SAP حقيقي الشكل؟" : "Want to post these entries in a real-looking SAP?"}</p>
