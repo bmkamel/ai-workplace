@@ -526,13 +526,28 @@
   --bg-glow-1: rgb(232 201 106 / 18%);
   --bg-glow-2: rgb(27 58 107 / 10%);
 }
-:root[data-theme="bmk-nexus-light"] .card-elevated {
-  background: linear-gradient(180deg, #FFFFFF, #F6F8FC);
-  border: 1px solid rgb(27 58 107 / 16%);
+
+/* Light themes: card-elevated/hero-gradient default to hard-coded dark navy
+   gradients, which left dark light-theme text unreadable on dark cards
+   (cloud-white screenshots). Every light theme gets light surfaces with
+   its own tokens, so text-cream (dark in light themes) stays readable. */
+:root[data-theme="bmk-nexus-light"] .card-elevated,
+:root[data-theme="cloud-white"] .card-elevated,
+:root[data-theme="warm-sand"] .card-elevated,
+:root[data-theme="sage-cream"] .card-elevated,
+:root[data-theme="paper-ink"] .card-elevated {
+  background: linear-gradient(180deg, var(--card), var(--background));
+  border: 1px solid var(--border);
   box-shadow: 0 10px 30px rgb(10 35 78 / 8%);
+  color: var(--card-foreground);
 }
-:root[data-theme="bmk-nexus-light"] .hero-gradient {
+:root[data-theme="bmk-nexus-light"] .hero-gradient,
+:root[data-theme="cloud-white"] .hero-gradient,
+:root[data-theme="warm-sand"] .hero-gradient,
+:root[data-theme="sage-cream"] .hero-gradient,
+:root[data-theme="paper-ink"] .hero-gradient {
   background:
-    radial-gradient(ellipse at top, rgb(232 201 106 / 22%), transparent 70%),
-    linear-gradient(180deg, #FFFFFF, #F6F8FC);
+    radial-gradient(ellipse at top, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--card), var(--background));
+  color: var(--foreground);
 }

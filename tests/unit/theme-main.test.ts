@@ -19,6 +19,18 @@ describe("BMK main theme", () => {
     expect(block).toContain("--card: #FFFFFF;");
   });
 
+  it("keeps light-theme cards and heroes light so dark text stays readable", () => {
+    const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
+    for (const id of ["bmk-nexus-light", "cloud-white", "warm-sand", "sage-cream", "paper-ink"]) {
+      expect(css).toContain(`:root[data-theme="${id}"] .card-elevated`);
+      expect(css).toContain(`:root[data-theme="${id}"] .hero-gradient`);
+    }
+    const lightBlock = css.split("Light themes: card-elevated")[1] ?? "";
+    expect(lightBlock).toContain("background: linear-gradient(180deg, var(--card), var(--background));");
+    expect(lightBlock).not.toContain("oklch(0.28");
+    expect(lightBlock).not.toContain("oklch(0.20");
+  });
+
   it("preserves every previous theme as selectable", () => {
     const ids = THEMES.map((t) => t.id);
     for (const id of [
