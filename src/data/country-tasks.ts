@@ -1024,10 +1024,87 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
       },
     ];
   }
+  if (pack.code === "KW") {
+    // Kuwait is next in the Arab/Gulf order after Egypt/Saudi/UAE.
+    // Figures re-verified 2026-12-18: PIFSS employer 11.5% / employee
+    // 10.5% to KWD 1,500 then 8% to the KWD 2,750 ceiling (Kuwaitis
+    // only); foreign-entity income tax 15% (Decree 3/1955 as amended
+    // by Law 2/2008); zakat 1% (Law 46/2006), NLST 2.5% listed
+    // (Law 19/2000), KFAS 1%; 5% contractor retention until tax
+    // clearance; Labour Law 6/2010 Arts. 51-53 indemnity (15 days x
+    // first 5 years, month thereafter, 18-month cap, daily wage =
+    // monthly/26, resignation shares 0 / half / two-thirds / full).
+    return [
+      {
+        ...base, id: "country-kw-pifss-ceiling", kind: "payroll-social",
+        title: { ar: "الكويت: سقف راتب PIFSS التأميني", en: "Kuwait: PIFSS insurable-salary ceiling" },
+        scenario: { ar: "موظف كويتي في القطاع الخاص راتبه التأميني الشهري 3,500 دينار. احسب حصة صاحب العمل في تأمينات PIFSS بنسبة 11.5%، علماً بأن سقف الراتب التأميني 2,750 ديناراً شهرياً وأن الوافدين خارج النظام.", en: "A Kuwaiti private-sector employee has a monthly insurable salary of KWD 3,500. Compute the employer PIFSS share at 11.5%, given the insurable-salary ceiling is KWD 2,750/month and expatriates are outside the scheme." },
+        expectedAnswer: 316.25, unit: { ar: "KWD", en: "KWD" }, tolerance: 0.01,
+        explanation: { ar: "يحصر الراتب عند السقف: 2,750 × 11.5% = 316.250 ديناراً لصاحب العمل، وحصة الموظف القصوى 257.500 دينار. الحساب على 3,500 يعطي 402.500 دينار وهو الخطأ المستهدف، والدينار بثلاث خانات عشرية.", en: "Salary clamps at the ceiling: 2,750 x 11.5% = KWD 316.250 employer share; the employee maximum is KWD 257.500. Using KWD 3,500 gives KWD 402.500, the target error; KWD carries three decimals." },
+        sourceSectionId: "payroll-pifss", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-pifss-employee-tier", kind: "payroll-social",
+        title: { ar: "الكويت: شريحتا حصة الموظف في PIFSS", en: "Kuwait: two-tier employee PIFSS share" },
+        scenario: { ar: "موظف كويتي راتبه التأميني الشهري 2,000 دينار. احسب حصته في PIFSS، علماً بأنها 10.5% حتى 1,500 دينار و8% لما زاد حتى سقف 2,750 ديناراً، وحصة صاحب العمل 11.5%.", en: "A Kuwaiti employee earns KWD 2,000/month insurable salary. Compute the employee PIFSS share, given it is 10.5% up to KWD 1,500 and 8% above that to the KWD 2,750 ceiling, with the employer at 11.5%." },
+        expectedAnswer: 197.5, unit: { ar: "KWD", en: "KWD" }, tolerance: 0.01,
+        explanation: { ar: "شريحتان: 1,500 × 10.5% = 157.500 و500 × 8% = 40، والمجموع 197.500 دينار. تطبيق 10.5% على كامل الراتب يعطي 210 دنانير وهو الخطأ الشائع، وحصة صاحب العمل 2,000 × 11.5% = 230 ديناراً.", en: "Two tiers: 1,500 x 10.5% = 157.500 and 500 x 8% = 40, totalling KWD 197.500. Applying 10.5% to the whole salary gives KWD 210, the common error; the employer share is 2,000 x 11.5% = KWD 230." },
+        sourceSectionId: "payroll-pifss", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-foreign-entity-tax", kind: "corporate-tax",
+        title: { ar: "الكويت: ضريبة دخل الكيان الأجنبي 15%", en: "Kuwait: 15% foreign-entity income tax" },
+        scenario: { ar: "شركة أجنبية تزاول نشاطاً في الكويت حققت صافي ربح خاضعاً قدره 400,000 دينار في سنة مالية تنتهي في 31 ديسمبر، وهي خارج نطاق الضريبة الدنيا DMTT. احسب ضريبة الدخل المستحقة، واذكر في ذهنك موعد الإقرار.", en: "A foreign company carrying on business in Kuwait earns net taxable profit of KWD 400,000 in a financial year ending 31 December and is outside the DMTT regime. Compute the income tax due, keeping the filing date in mind." },
+        expectedAnswer: 60000, unit: { ar: "KWD", en: "KWD" }, tolerance: 1,
+        explanation: { ar: "400,000 × 15% = 60,000 دينار (مرسوم 3/1955 المعدل بقانون 2/2008)، والإقرار بحلول اليوم 15 من الشهر الرابع بعد نهاية السنة المالية، أي 15 أبريل هنا. الشركات المملوكة كلياً لكويتيين أو خليجيين خارج ضريبة الدخل هذه، فتطبيقها عليها خطأ مستهدف.", en: "400,000 x 15% = KWD 60,000 (Decree 3/1955 as amended by Law 2/2008), with the return due by the 15th day of the fourth month after year-end, i.e. 15 April here. Wholly Kuwaiti/GCC-owned companies are outside this income tax; applying it to them is the target error." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-zakat-nlst-kfas", kind: "corporate-tax",
+        title: { ar: "الكويت: الزكاة وNLST وKFAS لشركة مساهمة مدرجة", en: "Kuwait: zakat, NLST and KFAS for a listed shareholding company" },
+        scenario: { ar: "شركة مساهمة كويتية مدرجة في بورصة الكويت، وأوعية الاحتساب بعد التعديلات القانونية لكل التزام تساوي 2,000,000 دينار. احسب مجموع الزكاة 1% ودعم العمالة الوطنية NLST بنسبة 2.5% ومساهمة KFAS بنسبة 1%.", en: "A Kuwaiti shareholding company listed on Boursa Kuwait has a legally adjusted base of KWD 2,000,000 for each levy. Compute the total of zakat at 1%, NLST at 2.5% and the KFAS contribution at 1%." },
+        expectedAnswer: 90000, unit: { ar: "KWD", en: "KWD" }, tolerance: 1,
+        explanation: { ar: "الزكاة 20,000 (قانون 46/2006) + NLST ‏50,000 (قانون 19/2000، للمدرجة فقط) + KFAS ‏20,000 = 90,000 دينار، أي 4.5% في هذا السيناريو. إغفال NLST يعطي 40,000 دينار، وتطبيقها على شركة غير مدرجة أو ذات مسؤولية محدودة خطأ مستهدف؛ أوعية الاحتساب تختلف قانوناً وتعدل قبل النسبة.", en: "Zakat 20,000 (Law 46/2006) + NLST 50,000 (Law 19/2000, listed only) + KFAS 20,000 = KWD 90,000, i.e. 4.5% in this scenario. Omitting NLST gives KWD 40,000, and applying it to an unlisted or limited-liability company is the target error; each base is legally adjusted before the rate." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-contractor-retention", kind: "withholding-tax",
+        title: { ar: "الكويت: احتجاز 5% من مستحقات المقاول", en: "Kuwait: 5% retention from contractor payments" },
+        scenario: { ar: "جهة كويتية تدفع لمقاول أجنبي دفعة قدرها 800,000 دينار ولم يقدم شهادة براءة ذمة ضريبية بعد. احسب المبلغ المحتجز لحين تقديم الشهادة.", en: "A Kuwaiti payer pays a foreign contractor KWD 800,000 and no tax clearance certificate has been presented yet. Compute the amount retained until the certificate is produced." },
+        expectedAnswer: 40000, unit: { ar: "KWD", en: "KWD" }, tolerance: 1,
+        explanation: { ar: "800,000 × 5% = 40,000 دينار يحتجز أمانة لحين شهادة براءة الذمة من وزارة المالية، ويصرف للمقاول 760,000 دينار. الاحتجاز ليس ضريبة استقطاع نهائية ولا ضريبة قيمة مضافة، والإفراج عنه دون الشهادة يعرض الدافع للمسؤولية.", en: "800,000 x 5% = KWD 40,000 retained in trust until a Ministry of Finance tax clearance certificate, paying the contractor KWD 760,000. The retention is neither a final withholding tax nor VAT, and releasing it without the certificate exposes the payer." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-eos-resignation", kind: "end-of-service",
+        title: { ar: "الكويت: مكافأة نهاية الخدمة عند الاستقالة", en: "Kuwait: end-of-service indemnity on resignation" },
+        scenario: { ar: "عامل بأجر شهري آخر أجره 1,300 دينار، خدم 7 سنوات في عقد غير محدد المدة ثم استقال. احسب مكافأة نهاية الخدمة، علماً بأن الاستحقاق الكامل أجر 15 يوماً عن كل سنة من أول 5 سنوات وأجر شهر عما زاد، والأجر اليومي هو الشهري مقسوماً على 26، والمستقيل بعد 5 إلى 10 سنوات يستحق الثلثين.", en: "A monthly-paid worker on a last wage of KWD 1,300 served 7 years under an indefinite contract and resigned. Compute the indemnity, given full entitlement is 15 days' wage per year for the first 5 years and one month thereafter, daily wage is monthly/26, and a resigner after 5 to 10 years receives two-thirds." },
+        expectedAnswer: 4500, unit: { ar: "KWD", en: "KWD" }, tolerance: 1,
+        explanation: { ar: "الأجر اليومي 1,300 ÷ 26 = 50 ديناراً. الكاملة: 5 × 15 × 50 + 2 × 1,300 = 3,750 + 2,600 = 6,750 ديناراً. الاستقالة بعد 7 سنوات تستحق الثلثين (مادة 53 من قانون العمل 6/2010): 6,750 × 2/3 = 4,500 دينار. دفع الكاملة أو النصف خطآن مستهدفان.", en: "Daily wage 1,300 / 26 = KWD 50. Full award: 5 x 15 x 50 + 2 x 1,300 = 3,750 + 2,600 = KWD 6,750. Resignation after 7 years earns two-thirds (Labour Law 6/2010 Art. 53): 6,750 x 2/3 = KWD 4,500. Paying the full award or one half are the target errors." },
+        sourceSectionId: "payroll-pifss", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-eos-cap", kind: "end-of-service",
+        title: { ar: "الكويت: سقف مكافأة نهاية الخدمة سنة ونصف", en: "Kuwait: 18-month indemnity cap" },
+        scenario: { ar: "عامل بأجر شهري آخر أجره 1,300 دينار، خدم 25 سنة وأنهى صاحب العمل عقده. احسب المكافأة، علماً بأن الاستحقاق أجر 15 يوماً عن كل سنة من أول 5 سنوات وأجر شهر عما زاد، بسقف أجر سنة ونصف.", en: "A monthly-paid worker on a last wage of KWD 1,300 served 25 years and the employer ended the contract. Compute the indemnity, given entitlement is 15 days' wage per year for the first 5 years and one month thereafter, capped at 18 months' wage." },
+        expectedAnswer: 23400, unit: { ar: "KWD", en: "KWD" }, tolerance: 1,
+        explanation: { ar: "قبل السقف: 5 × 650 + 20 × 1,300 = 3,250 + 26,000 = 29,250 ديناراً. السقف 18 × 1,300 = 23,400 دينار وهو المستحق (مادة 51). إغفال السقف يعطي 29,250 ديناراً وهو الخطأ المستهدف.", en: "Before the cap: 5 x 650 + 20 x 1,300 = 3,250 + 26,000 = KWD 29,250. The cap is 18 x 1,300 = KWD 23,400, which is what is due (Art. 51). Ignoring the cap gives KWD 29,250, the target error." },
+        sourceSectionId: "payroll-pifss", xp: 40,
+      },
+      {
+        ...base, id: "country-kw-no-vat-invoice", kind: "invoice-tax",
+        title: { ar: "الكويت: فاتورة بيع دون ضريبة قيمة مضافة", en: "Kuwait: sales invoice with no VAT" },
+        scenario: { ar: "شركة كويتية باعت بضاعة بصافي 10,000 دينار داخل الكويت. احسب ضريبة القيمة المضافة على الفاتورة، علماً بأن الكويت لم تطبق ضريبة القيمة المضافة حتى تاريخ مراجعة الحزمة.", en: "A Kuwaiti company sells goods for a net KWD 10,000 inside Kuwait. Compute the VAT on the invoice, given Kuwait has not implemented VAT as of the pack review date." },
+        expectedAnswer: 0, unit: { ar: "KWD", en: "KWD" }, tolerance: 0,
+        explanation: { ar: "لا ضريبة قيمة مضافة مطبقة، فالضريبة صفر والذمم المدينة 1100 مدينة بكامل 10,000 دينار مقابل إيراد 10,000، دون أي ترحيل لحسابي 1150 أو 2050. تطبيق 5% الخليجية يعطي 500 دينار وهو الخطأ المستهدف؛ الاتفاقية الإطارية لا تعني التطبيق المحلي.", en: "No VAT is in force, so tax is zero and receivables 1100 debit the full KWD 10,000 against revenue of KWD 10,000, with nothing posted to 1150 or 2050. Applying the GCC 5% gives KWD 500, the target error; the framework agreement is not local implementation." },
+        sourceSectionId: "vat", xp: 40,
+      },
+    ];
+  }
   return [];
 }
 
-/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE carry deep-focus extras). */
+/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait carry deep-focus extras). */
 export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
   ...buildTasks(pack),
   ...buildDeepFocusTasks(pack),

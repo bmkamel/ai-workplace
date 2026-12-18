@@ -1,8 +1,9 @@
-# Egypt + Saudi Arabia + UAE proof matrix (IR-10 / IR-11, updated 2026-12-18)
+# Egypt + Saudi Arabia + UAE + Kuwait proof matrix (IR-10 / IR-11, updated 2026-12-18)
 
 Owner decision 2026-12-18: Saudi Arabia joins Egypt and the UAE at equal
 deep focus in the two completion batches and the audit plan. Saudi graded
 tasks rise from 4 to 12 (Egypt 11, UAE 12; 123 country tasks in total).
+Kuwait follows in the Arab/Gulf order (2026-12-18): 4 to 12 tasks, 131 in total.
 
 Status: **evidence map, not professional sign-off.** No SME/lawyer signature
 exists yet; the "sign-off" column stays `PENDING` until a named reviewer
@@ -65,13 +66,31 @@ official sources recorded on each pack; a row is only as strong as its test.
 | `country-sa-filing-deadline` zakat/income-tax return within 120 days of year-end | ZATCA (pack §zakat-income-tax) | Annual zakat/income-tax filer | Graded task | `country-tasks.test.ts` | PENDING |
 | ERP simulator workflows (SA VAT injection 15%, GOSI/zakat accounts separate) | Model chart 1150/2050; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
+## Kuwait (KW, pack reviewed 2026-12-17, deepened 2026-12-18)
+
+| Task / workflow | Source (official) | Applicable entity | Evidence in product | Deterministic test | Sign-off |
+|---|---|---|---|---|---|
+| `country-kw-payroll-social` PIFSS employer 11.5% on KWD 1,000 example | PIFSS (pack source pifss.gov.kw) | Kuwaiti employee; expatriates outside scheme | Graded task | `tests/unit/kuwait-pack.test.ts` via country tasks | PENDING |
+| `country-kw-pifss-ceiling` salary KWD 3,500 clamps to 2,750, employer 316.250, employee max 257.500 | PIFSS contribution ceiling (pack §payroll-pifss, re-verified 2026-12-18) | Kuwaiti private-sector employee | Graded task, uncapped trap named, 3-decimal KWD | `kuwait-pack.test.ts` (402.500 trap fails) | PENDING |
+| `country-kw-pifss-employee-tier` 1,500 x 10.5% + 500 x 8% = 197.500 | PIFSS two-tier employee share (pack §payroll-pifss) | Kuwaiti employee above KWD 1,500 | Graded task | `kuwait-pack.test.ts` (210 trap fails) | PENDING |
+| `country-kw-invoice-tax` + `country-kw-no-vat-invoice` no VAT in force, zero tax, nothing to 1150/2050 | Ministry of Finance (pack §vat): GCC framework signed, local implementation not started | Kuwaiti seller, domestic sale | Graded tasks; ERP simulation profile vatInForce=false | `kuwait-pack.test.ts` (GCC 5% = 500 trap fails) | PENDING |
+| `country-kw-foreign-entity-tax` 15% x 400,000 = 60,000, return by 15th day of 4th month | Decree 3/1955 as amended by Law 2/2008 (pack §corporate-tax) | Foreign entity carrying on business in Kuwait, outside DMTT; wholly Kuwaiti/GCC-owned outside this tax | Graded task | `kuwait-pack.test.ts` | PENDING |
+| `country-kw-zakat-nlst-kfas` zakat 1% + NLST 2.5% + KFAS 1% = 90,000 on adjusted bases of 2,000,000 | Law 46/2006 zakat, Law 19/2000 NLST (listed only), KFAS (pack §corporate-tax) | Kuwaiti shareholding company listed on Boursa Kuwait | Graded task; base-adjustment caveat in explanation | `kuwait-pack.test.ts` (40,000 NLST-omitted trap fails) | PENDING |
+| `country-kw-contractor-retention` 5% x 800,000 = 40,000 retained until tax clearance, 760,000 paid | Ministry of Finance retention rule (pack §corporate-tax) | Kuwaiti payer, foreign contractor without clearance certificate | Graded task; retention is not final WHT or VAT | `kuwait-pack.test.ts` | PENDING |
+| `country-kw-end-of-service` base indemnity half month/year first 5 years | Labour Law 6/2010 Art. 51 (pack §payroll-pifss) | Monthly-paid private-sector worker | Graded task | `country-tasks.test.ts` | PENDING |
+| `country-kw-eos-resignation` 7 years, last wage 1,300, daily /26, full 6,750 x 2/3 = 4,500 | Labour Law 6/2010 Arts. 51-53 resignation shares 0/half/two-thirds/full | Indefinite contract, ordinary resignation | Graded task | `kuwait-pack.test.ts` (6,750 full-award trap fails) | PENDING |
+| `country-kw-eos-cap` 25 years capped at 18 x 1,300 = 23,400 | Labour Law 6/2010 Art. 51 cap | Employer-ended contract | Graded task | `kuwait-pack.test.ts` (29,250 uncapped trap fails) | PENDING |
+| `country-kw-filing-deadline` foreign-entity return about 3.5 months / 15th day of 4th month | Ministry of Finance (pack §corporate-tax) | Foreign-entity annual filer | Graded task | `country-tasks.test.ts` | PENDING |
+| ERP simulator workflows (KW VAT injection 0%, no VAT accounts) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
+
+
 ## Open (honest)
 
 - Professional SME sign-off for every row above; Egypt/Saudi/UAE workflows
   end-to-end inside the ERP simulator screens (not only graded tasks),
   and pack effective-date rollover process for 2027 figures. GCC-extension,
   alternative-savings, ETA rejection lifecycle and Form 10 reconciliation
-  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12). Every Egypt/Saudi/UAE task id is now required to appear in
+  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12); Kuwait batch 2026-12-18 (131 country tasks: EG 11, SA 12, AE 12, KW 12). Every Egypt/Saudi/UAE/Kuwait task id is now required to appear in
   this matrix by `country-tasks.test.ts` (IR-11 linkage test).
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open
