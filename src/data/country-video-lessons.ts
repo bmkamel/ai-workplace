@@ -14,6 +14,8 @@
  * at the end of each lesson.
  */
 import { COUNTRY_PACKS, type Bilingual, type CountryPack } from "./country-packs";
+import { COUNTRY_TASKS } from "./country-tasks";
+import type { VideoProductionRecord } from "../lib/video-production";
 
 export type CountryVideoLessonPlan = {
   id: string;
@@ -27,6 +29,10 @@ export type CountryVideoLessonPlan = {
   objectives: Bilingual[];
   scenes: Bilingual[];
   closingTask: Bilingual;
+  /** Real graded country-task ids for this section (empty = honest gap). */
+  closingTaskIds: string[];
+  /** IR-13 production record; planned until the publish gate passes. */
+  production: VideoProductionRecord;
 };
 
 /** Worked numeric example scripted into each Egypt/UAE section video. */
@@ -77,6 +83,20 @@ function planForSection(pack: CountryPack, sectionId: string): CountryVideoLesso
     closingTask: {
       ar: "مهمة مقيّمة من مهام حزمة الدولة يصححها مساعدك الذكي خطوة بخطوة",
       en: "A graded country-pack task corrected step by step by your smart assistant",
+    },
+    closingTaskIds: COUNTRY_TASKS.filter(
+      (t) => t.countryCode === pack.code && t.sourceSectionId === section.id,
+    ).map((t) => t.id),
+    production: {
+      id: `video-${pack.code.toLowerCase()}-${section.id}`,
+      stage: "planned",
+      videoUrl: null,
+      closingTaskIds: COUNTRY_TASKS.filter(
+        (t) => t.countryCode === pack.code && t.sourceSectionId === section.id,
+      ).map((t) => t.id),
+      workedExample:
+        DEEP_FOCUS_VIDEO_EXAMPLES[`${pack.code}:${section.id}`]?.en ?? null,
+      watermark: false,
     },
   };
 }

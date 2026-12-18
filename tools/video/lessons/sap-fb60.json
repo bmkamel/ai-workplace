@@ -1,1 +1,41 @@
-{"id":"sap-fb60-vat","journal":{"expense":1000,"inputVatAccount":"1150","neverPostTaxTo":"2100","vendorAccount":"2010"},"program":"SAP","screen":"FB60","template":"templates/sap-fb60.html","variants":[{"country":"EG","currency":"EGP","dialect":"Egyptian","language":"ar","narration":"افتح FB60 في SAP وسجل فاتورة إيجار ألف جنيه. ضريبة القيمة المضافة VAT أربعتاشر في المية، يعني مية وأربعين. القيد: مدين مصروف إيجار ألف، ومدين VAT مدخلات مية وأربعين، ودائن المورد ألف مية وأربعين. القيد متوازن، وكده تقدر تعمل Post.","note":"Egypt: VAT 14%, social insurance differs from Saudi/UAE.","vatRate":0.14},{"country":"SA","currency":"SAR","dialect":"Saudi","language":"ar","narration":"افتح FB60 في SAP وسجل فاتورة إيجار ألف ريال. ضريبة القيمة المضافة VAT خمسطعش في المية، يعني مية وخمسين. القيد: مدين مصروف إيجار ألف، ومدين VAT مدخلات مية وخمسين، ودائن المورد ألف مية وخمسين. انتبه: السعودية فيها زكاة وتأمينات GOSI، وذا يفرق عن مصر والإمارات.","note":"Saudi: VAT 15% + zakat + GOSI; UAE has no zakat.","vatRate":0.15},{"country":"AE","currency":"AED","dialect":null,"language":"en","narration":"Open FB60 in SAP and post a rent invoice of one thousand dirhams. VAT at five percent is fifty. Debit rent expense one thousand, debit input VAT fifty, credit the vendor one thousand fifty. The entry balances, so you can post it.","note":"English variant; language follows UI, toggle overrides.","vatRate":0.05}]}
+{
+  "id": "sap-fb60-vat",
+  "journal": {
+    "expense": 1000,
+    "inputVatAccount": "1150",
+    "neverPostTaxTo": "2100",
+    "vendorAccount": "2010"
+  },
+  "program": "SAP",
+  "screen": "FB60",
+  "template": "templates/sap-fb60.html",
+  "variants": [
+    {
+      "country": "EG",
+      "currency": "EGP",
+      "dialect": null,
+      "language": "ar",
+      "narration": "افتح شاشة FB60 في نظام SAP وسجّل فاتورة إيجار بقيمة ألف جنيه. ضريبة القيمة المضافة VAT نسبتها أربعة عشر في المائة، أي مائة وأربعون جنيهاً. القيد: مدين مصروف الإيجار ألف جنيه، ومدين ضريبة مدخلات VAT مائة وأربعون جنيهاً، ودائن المورد ألف ومائة وأربعون جنيهاً. القيد متوازن، ويمكنك الآن ترحيله.",
+      "note": "Egypt: VAT 14%, social insurance differs from Saudi/UAE.",
+      "vatRate": 0.14
+    },
+    {
+      "country": "SA",
+      "currency": "SAR",
+      "dialect": null,
+      "language": "ar",
+      "narration": "افتح شاشة FB60 في نظام SAP وسجّل فاتورة إيجار بقيمة ألف ريال. ضريبة القيمة المضافة VAT نسبتها خمسة عشر في المائة، أي مائة وخمسون ريالاً. القيد: مدين مصروف الإيجار ألف ريال، ومدين ضريبة مدخلات VAT مائة وخمسون ريالاً، ودائن المورد ألف ومائة وخمسون ريالاً. انتبه: في السعودية توجد الزكاة وتأمينات GOSI، وهذا يختلف عن مصر والإمارات.",
+      "note": "Saudi: VAT 15% + zakat + GOSI; UAE has no zakat.",
+      "vatRate": 0.15
+    },
+    {
+      "country": "AE",
+      "currency": "AED",
+      "dialect": null,
+      "language": "en",
+      "narration": "Open FB60 in SAP and post a rent invoice of one thousand dirhams. VAT at five percent is fifty. Debit rent expense one thousand, debit input VAT fifty, credit the vendor one thousand fifty. The entry balances, so you can post it.",
+      "note": "English variant; language follows UI, toggle overrides.",
+      "vatRate": 0.05
+    }
+  ]
+}

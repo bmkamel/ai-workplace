@@ -94,7 +94,12 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
         <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
           {getCountryVideoLessonPlans(pack.code).map((v) => (
             <li key={v.id}>
-              <strong className="text-cream">{L(v.title)}</strong> — {v.targetDurationMinutes} {ar ? "دقيقة مستهدفة" : "target minutes"} · {ar ? "مخطط، غير منشور بعد" : "planned, not yet published"}
+              <strong className="text-cream">{L(v.title)}</strong> — {v.targetDurationMinutes} {ar ? "دقيقة مستهدفة" : "target minutes"} · {ar ? "مخطط، غير منشور بعد" : "planned, not yet published"} ·{" "}
+              {v.closingTaskIds.length > 0
+                ? `${ar ? "مهمة ختامية مقيّمة" : "graded closing task"}: ${getCountryTasks(pack.code).filter((t) => v.closingTaskIds.includes(t.id)).map((t) => L(t.title)).join("، ")}`
+                : ar
+                  ? "المهمة الختامية قيد الإعداد"
+                  : "closing task in preparation"}
             </li>
           ))}
         </ul>
