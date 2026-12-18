@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   COUNTRY_TASKS,
   COUNTRY_TASK_MCQS,
@@ -12,9 +13,9 @@ import { MINI_CHALLENGES, getChallenge } from "../../src/data/mini-challenges";
 // Value gate: packs feed unique country-specific tasks/simulations with
 // retention mechanics — not reference pages only.
 describe("country-specific simulation tasks", () => {
-  it("every pack (25) feeds 4 graded tasks; Egypt/UAE deep-focus extras take the total to 107", () => {
+  it("every pack (25) feeds 4 graded tasks; Egypt/UAE deep-focus extras take the total to 111", () => {
     expect(COUNTRY_PACKS).toHaveLength(25);
-    expect(COUNTRY_TASKS).toHaveLength(107);
+    expect(COUNTRY_TASKS).toHaveLength(111);
     for (const pack of COUNTRY_PACKS) {
       const tasks = getCountryTasks(pack.code);
       expect(tasks.slice(0, 4).map((t) => t.kind)).toEqual([
@@ -23,7 +24,7 @@ describe("country-specific simulation tasks", () => {
         "end-of-service",
         "filing-deadline",
       ]);
-      expect(tasks).toHaveLength(pack.code === "EG" ? 7 : pack.code === "AE" ? 8 : 4);
+      expect(tasks).toHaveLength(pack.code === "EG" ? 9 : pack.code === "AE" ? 10 : 4);
       for (const t of tasks) {
         expect(t.scenario.ar.length).toBeGreaterThan(20);
         expect(t.scenario.en.length).toBeGreaterThan(20);
@@ -31,7 +32,7 @@ describe("country-specific simulation tasks", () => {
         expect(t.reviewAfterDays).toEqual([1, 3, 7, 21]);
       }
     }
-    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(107);
+    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(111);
   });
 
   it("answers are country-unique: same task kind, different correct numbers", () => {
@@ -88,10 +89,21 @@ describe("country-specific simulation tasks", () => {
     expect(gradeCountryTask("country-ae-corporate-tax", 123750)?.correct).toBe(false); // 9% of all
     expect(gradeCountryTask("country-ae-excise-sweetened", 15800)?.correct).toBe(true);
     expect(gradeCountryTask("country-ae-eos-over-five", 66000)?.correct).toBe(true);
+    // IR-10/11 workflow batch: Egypt withholding + credit note, UAE legacy
+    // GPSSA 7/1999 cap/support and late-registration penalty.
+    expect(gradeCountryTask("country-eg-withholding-nonresident", 100000)?.correct).toBe(true);
+    expect(gradeCountryTask("country-eg-withholding-nonresident", 70000)?.correct).toBe(false);
+    expect(gradeCountryTask("country-eg-credit-note-vat", 7000)?.correct).toBe(true);
+    expect(gradeCountryTask("country-eg-credit-note-vat", 28000)?.correct).toBe(false);
+    expect(gradeCountryTask("country-ae-gpssa-legacy-1999", 6250)?.correct).toBe(true);
+    expect(gradeCountryTask("country-ae-gpssa-legacy-1999", 7500)?.correct).toBe(false);
+    expect(gradeCountryTask("country-ae-gpssa-legacy-1999", 9000)?.correct).toBe(false);
+    expect(gradeCountryTask("country-ae-gpssa-late-registration", 7200)?.correct).toBe(true);
+    expect(gradeCountryTask("country-ae-gpssa-late-registration", 2400)?.correct).toBe(false);
   });
 
   it("tasks are playable in mini-challenges with XP and a single correct option", () => {
-    expect(COUNTRY_TASK_MCQS).toHaveLength(107);
+    expect(COUNTRY_TASK_MCQS).toHaveLength(111);
     for (const mcq of COUNTRY_TASK_MCQS) {
       expect(getChallenge(mcq.key)?.key).toBe(mcq.key);
       expect(mcq.options).toHaveLength(4);
@@ -134,5 +146,20 @@ describe("country-specific simulation tasks", () => {
     expect(stale.churnRisk).toBe("high");
     expect(stale.managerNudge?.en).toContain("Morocco");
     expect(stale.dueReviewTaskIds).toContain("country-ma-payroll-social");
+  });
+});
+
+// IR-11: the Egypt/UAE proof matrix must name every graded Egypt/UAE task,
+// so a task can never ship without a matrix row (source/test/sign-off).
+describe("Egypt/UAE proof matrix linkage (IR-11)", () => {
+  it("every Egypt and UAE task id appears in the proof matrix", () => {
+    const matrix = readFileSync("docs/reviews/egypt-uae-proof-matrix.md", "utf8");
+    const tasks = COUNTRY_TASKS.filter(
+      (t) => t.countryCode === "EG" || t.countryCode === "AE",
+    );
+    for (const task of tasks) {
+      expect(matrix, task.id).toContain(task.id);
+    }
+    expect(matrix).toContain("PENDING");
   });
 });
