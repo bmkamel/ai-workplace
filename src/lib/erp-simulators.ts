@@ -321,6 +321,13 @@ export interface SimDoc {
 export interface SimState { docs: SimDoc[]; closedPeriods: string[]; seq: number }
 export const emptySimState = (): SimState => ({ docs: [], closedPeriods: [], seq: 0 });
 export const periodOf = (date: string) => date.slice(0, 7);
+/** Ledger bank balance (account 1020, debit-positive) for docs dated <= asOf. */
+export function bankBalanceCents(state: SimState, system: SimSystemId, asOf: string): number {
+  let bal = 0;
+  for (const d of state.docs.filter((x) => x.system === system && x.date <= asOf))
+    for (const l of d.lines) if (l.account === "1020") bal += l.debitCents - l.creditCents;
+  return bal;
+}
 export const toCents = (n: number) => Math.round(n * 100);
 
 export interface SimInput {
@@ -392,6 +399,18 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
       ...(net > 0 ? [{ account: "2051", debitCents: 0, creditCents: net, label: "VAT payable — net" }]
         : net < 0 ? [{ account: "2051", debitCents: -net, creditCents: 0, label: "VAT receivable — net" }] : []),
     ];
+  } else if (screen.kind === "bank-rec") {
+    // A reconciliation is only complete when the statement closing balance
+    // equals the ledger bank balance (1020) as of the statement date.
+    // Accepting any figure would teach a false reconciliation (IR-01/S04-06).
+    const ledger = bankBalanceCents(state, input.system, input.date);
+    if (net !== ledger) {
+      const diff = (net - ledger) / 100;
+      return fail(
+        `Unreconciled difference ${diff.toFixed(2)}: statement ${(net / 100).toFixed(2)} vs ledger bank 1020 ${(ledger / 100).toFixed(2)} as of ${input.date}`,
+        `فرق غير مسوّى ${diff.toFixed(2)}: الكشف ${(net / 100).toFixed(2)} مقابل رصيد البنك 1020 في الأستاذ ${(ledger / 100).toFixed(2)} حتى ${input.date}`,
+      );
+    }
   } else if (screen.kind !== "report" && net <= 0) {
     return fail("Amount must be greater than zero", "المبلغ يجب أن يكون أكبر من صفر");
   }

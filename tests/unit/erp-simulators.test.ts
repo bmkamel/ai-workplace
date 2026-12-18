@@ -65,7 +65,7 @@ describe("balanced postings in every system", () => {
     expect(openBalance(s, "oracle", "Almarai", "vendor-invoice")).toBe(0);
     s = ok(post(s, "oracle", "ar-invoice", { ref: "AR-1", amount: 2000 })).state;
     s = ok(post(s, "oracle", "ar-receipt", { ref: "RC-1", amount: 2280, taxRate: 0 })).state;
-    s = ok(post(s, "oracle", "bank-rec", { ref: "STMT-12", amount: 50000 })).state;
+    s = ok(post(s, "oracle", "bank-rec", { ref: "STMT-12", amount: 1140 })).state;
     s = ok(post(s, "oracle", "period-close", { ref: "2026-12", amount: 1 })).state;
     expect(guidedProgress(s, "oracle")).toMatchObject({ done: 6, total: 6 });
     const blocked = post(s, "oracle", "ap-invoice", { ref: "LATE-1" });
