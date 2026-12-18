@@ -7,6 +7,7 @@ import { closePeriod } from "@/lib/period-close";
 import { assessBoardMeeting, assessBusinessPlan, assessFeasibility, assessFinancialLeadership, forecastLiquidity, modelExpansion, simulateExecutiveDecision, startupProgress, volumeScenarios } from "@/lib/entrepreneurship";
 import { exportToCSV } from "@/lib/export-csv";
 import { assessApprovalChain, assessPromotionReadiness, assessTeamSimulation, simulateDecisionImpact } from "@/lib/virtual-workplace";
+import { assessCounterparties, assessOrgStructure, executiveBrief, foundVirtualCompany, simulateCrisis } from "@/lib/virtual-company";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -198,6 +199,44 @@ function ToolsPage() {
     ],
     requiredSkills: ["vat", "payroll", "excel", "audit"],
   });
+
+  const founding = foundVirtualCompany({
+    capital: 200000, monthlyFixedCosts: 40000,
+    activities: [
+      { id: "trading", monthlyRevenue: 100000, monthlyDirectCost: 60000 },
+      { id: "services", monthlyRevenue: 50000, monthlyDirectCost: 20000 },
+    ],
+  });
+  const org = assessOrgStructure([
+    { id: "executive", parentId: null, headId: "ceo", staff: 2, monthlyCost: 30000 },
+    { id: "finance", parentId: "executive", headId: "cfo", staff: 8, monthlyCost: 40000 },
+    { id: "sales", parentId: "executive", headId: null, staff: 6, monthlyCost: 25000 },
+  ]);
+  const brief = executiveBrief({
+    monthlyRevenue: 90000, priorMonthlyRevenue: 100000, monthlyProfit: 3600,
+    cash: 60000, monthlyFixedCosts: 40000, receivables: 120000, payables: 70000,
+  });
+  const counterparties = assessCounterparties({
+    customers: [
+      { id: "cust-a", balance: 60000, creditLimit: 50000, overdueDays: 10 },
+      { id: "cust-b", balance: 40000, creditLimit: 80000, overdueDays: 0 },
+    ],
+    suppliers: [
+      { id: "sup-x", balance: 30000, dueInDays: 5 },
+      { id: "sup-y", balance: 20000, dueInDays: 30 },
+    ],
+    bank: { balance: 25000, facilityLimit: 100000, drawn: 40000 },
+  });
+  const [crisisDrop, setCrisisDrop] = useState(40);
+  const crisis = useMemo(() => {
+    try {
+      return simulateCrisis({
+        openingCash: 50000, monthlyRevenue: 100000, monthlyDirectCost: 60000,
+        monthlyFixedCosts: 30000, revenueDropPct: crisisDrop, directCostSpikePct: 10,
+        durationMonths: 6,
+      });
+    } catch { return null; }
+  }, [crisisDrop]);
 
   const leadership = assessFinancialLeadership({
     currentAssets: 200000, currentLiabilities: 100000, totalDebt: 150000, equity: 300000,
@@ -482,6 +521,24 @@ function ToolsPage() {
           <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يكون مبلغ الاعتماد موجباً." : "Check your inputs: the approval amount must be positive."}</p>
         )}
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل الشركة الافتراضية، وليست اعتماداً أو ترقية حقيقية: طالب الاعتماد لا يعتمد طلبه، ولا يمنح الشخص نفسه اعتمادين، والترقية تُحجب بأي بوابة غير مستوفاة مهما ارتفعت الدرجة الإجمالية." : "A labelled training simulation inside the virtual company, not a real approval or promotion: a requester never approves their own request, one person never grants two approvals, and any unmet gate blocks promotion however high the overall score."}</p>
+      </Card>
+
+      <Card title={ar ? "تأسيس الشركة الافتراضية وهيكلها وأطرافها وأزمتها" : "Virtual-company founding, structure, counterparties and crisis"}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Num label={ar ? "انخفاض الإيراد في الأزمة % (6 أشهر، تكلفة مباشرة +10%)" : "Crisis revenue drop % (6 months, direct cost +10%)"} value={crisisDrop} onChange={setCrisisDrop} />
+        </div>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "نشاطان (تجارة 100 ألف وخدمات 50 ألفاً): الربح الشهري وتركيز الإيراد" : "Two activities (trading 100k, services 50k): monthly profit and revenue concentration"}</dt><dd>{fmt(founding.monthlyProfitCents / 100)} — {founding.concentrationIndex}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "الهيكل التنظيمي: الموظفون والتكلفة الشهرية وإدارة بلا رئيس" : "Org structure: staff, monthly cost and the headless department"}</dt><dd>{org.totalStaff} — {fmt(org.monthlyCostCents / 100)} — {org.headlessDepartmentIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "موجز القيادة بقواعد معلنة: النمو والهامش وأشهر تغطية النقد" : "Rule-based executive brief: growth, margin and cash runway months"}</dt><dd>{brief.revenueGrowthPct}% / {brief.netMarginPct}% / {brief.cashRunwayMonths}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "العملاء والموردون والبنك: المتأخر، والمستحق خلال أسبوع، وهامش التسهيل" : "Customers, suppliers and bank: overdue, due within a week, facility headroom"}</dt><dd>{fmt(counterparties.overdueReceivablesCents / 100)} / {fmt(counterparties.payablesDueWithinWeekCents / 100)} / {fmt(counterparties.facilityHeadroomCents / 100)}</dd></div>
+          {crisis ? (
+            <div className="flex justify-between text-gold"><dt>{ar ? "الأزمة من نقد افتتاحي 50 ألفاً: شهر كسر النقد وفجوة التمويل" : "Crisis from 50k opening cash: cash-breach month and funding gap"}</dt><dd>{crisis.cashBreachMonth ?? (ar ? "لا كسر" : "no breach")} — {fmt(crisis.fundingGapCents / 100)}</dd></div>
+          ) : (
+            <p className="text-sm text-cream/60">{ar ? "تحقق من المدخلات: يجب أن يكون انخفاض الإيراد بين 0% و100%." : "Check your inputs: the revenue drop must be between 0% and 100%."}</p>
+          )}
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل الشركة الافتراضية، وليست تأسيساً حقيقياً ولا قراراً من مساعدك الذكي: موجز القيادة قواعد محددة على مدخلات محددة، وإدارة بلا رئيس مسمّى تُبطل سلامة الهيكل، وعميل يتجاوز حد ائتمانه يُسمّى صراحة." : "A labelled training simulation inside the virtual company, not a real incorporation or a decision by your smart assistant: the executive brief is stated rules over stated inputs, a department without a named head invalidates the structure, and a customer beyond their credit limit is named explicitly."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
