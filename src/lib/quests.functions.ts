@@ -3,18 +3,19 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { JOURNEY_QUESTS } from "@/data/journey-quests";
 import { POLICIES } from "@/data/company-policies";
-import { isClaimableDay, scenarioAnswerIsCorrect, stageComplete } from "@/lib/quest-rules";
+import { dailyTaskIsVerifiable, isClaimableDay, proofInClaimWindow, scenarioAnswerIsCorrect } from "@/lib/quest-rules";
+import { POINTS_SYSTEM_ENABLED } from "@/lib/feature-flags";
 
 /**
  * Server-side reward catalog. The client never decides how many XP it
  * receives — the server derives both the amount and the deduplication
  * reason from a fixed table keyed on `kind` + identifiers.
  */
+// Only server-provable work earns XP (see quest-rules). Dashboard visits,
+// policy reads and workspace tasks are self-attested / client-writable
+// records, so paying for them would mint free points on request.
 const DAILY_TASK_XP: Record<string, number> = {
-  open_dashboard: 20,
-  read_policy: 30,
   mini_challenge: 50,
-  workspace_task: 60,
 };
 const DAILY_BONUS_XP = 100;
 const POLICY_SCENARIO_XP = 25;
@@ -123,25 +124,40 @@ export const awardQuestXP = createServerFn({ method: "POST" })
 
     // A reward is paid only when the work behind it is on record for this learner.
     const refused = { awarded: false, alreadyAwarded: false, amount: 0 };
-    const { supabase } = context;
+    // The points system is disabled by product decision; this endpoint must
+    // honour the same flag as points.server instead of minting directly.
+    if (!POINTS_SYSTEM_ENABLED) return refused;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    if (data.kind === "journey_task" || data.kind === "journey_bonus") {
-      const stage = JOURNEY_QUESTS.find((s) => s.key === data.stageKey);
-      if (!stage) return refused;
-      const { data: rows, error: progressError } = await supabase
-        .from("journey_quest_progress")
-        .select("task_key")
-        .eq("user_id", userId)
-        .eq("stage_key", stage.key);
-      if (progressError) throw new Error(progressError.message);
-      const done = (rows ?? []).map((r) => r.task_key);
-      if (data.kind === "journey_task" && !done.includes(data.taskKey ?? "")) return refused;
-      if (data.kind === "journey_bonus" && !stageComplete(stage.tasks.map((t) => t.key), done)) return refused;
+    // Journey checklists and onboarding completion are client-writable
+    // records (own-row ALL policies, verified live 2026-12-18): a learner
+    // can insert every progress row / set completed=true through PostgREST
+    // without doing the work. No XP until each task has server-verified
+    // evidence; the checklist itself still records progress in the UI.
+    if (data.kind === "journey_task" || data.kind === "journey_bonus" || data.kind === "onboarding_complete") {
+      return refused;
     }
 
     if (data.kind === "daily_task" || data.kind === "daily_bonus") {
       if (!data.dayKey || !isClaimableDay(data.dayKey)) return refused;
+      if (data.kind === "daily_task") {
+        if (!dailyTaskIsVerifiable(data.taskKey)) return refused;
+        // Proof: a passed mini-challenge attempt the server graded and
+        // wrote itself (attempts are not client-writable), in the window.
+        const { data: attempts } = await supabaseAdmin
+          .from("mini_challenge_attempts")
+          .select("created_at, challenge_type")
+          .eq("user_id", userId)
+          .eq("passed", true)
+          .order("created_at", { ascending: false })
+          .limit(20);
+        const proven = (attempts ?? []).some(
+          (a) =>
+            ["mcq", "journal", "interview"].includes(a.challenge_type) &&
+            proofInClaimWindow(data.dayKey!, a.created_at),
+        );
+        if (!proven) return refused;
+      }
       if (data.kind === "daily_bonus") {
         const reasons = Object.keys(DAILY_TASK_XP).map((k) => `u:${userId}:daily:${data.dayKey}:${k}`);
         const { data: paid } = await supabaseAdmin
@@ -155,15 +171,6 @@ export const awardQuestXP = createServerFn({ method: "POST" })
 
     if (data.kind === "policy_scenario" && !scenarioAnswerIsCorrect(POLICIES, data.policySlug, data.scenarioKey, data.answerKey)) {
       return refused;
-    }
-
-    if (data.kind === "onboarding_complete") {
-      const { data: ob } = await supabase
-        .from("user_onboarding")
-        .select("completed")
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (!ob?.completed) return refused;
     }
 
     const { data: existing } = await supabaseAdmin

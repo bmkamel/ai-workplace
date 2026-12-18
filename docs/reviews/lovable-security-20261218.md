@@ -120,3 +120,29 @@ TTS voice allowlist (configured voices only) + 10/h per user; contact
 3/10min/IP, honeypot, one unread alert per admin, no email in audit metadata;
 job-details id format allowlist + 20/h per signed-in user + cache.
 Parent re-runs Lovable panel to confirm count.
+
+## Contact / Dev Studio / reward re-verification (2026-12-18 late)
+Re-checked in code and the live catalog instead of trusting "outdated":
+- Reward critical was NOT actually closed. points_ledger itself is
+  select-only for learners, but awardQuestXP minted directly despite
+  POINTS_SYSTEM_ENABLED=false, daily tasks paid with no proof at all, and
+  journey_quest_progress / user_onboarding carry own-row ALL policies
+  (live-verified), so progress and completed=true are forgeable through
+  PostgREST. Fix: the endpoint honours the points flag (no minting while
+  disabled); daily XP only for a passed, server-graded mini-challenge
+  attempt in the claim window (attempts are not client-writable);
+  journey/onboarding XP refused until server-verified evidence exists.
+  Dashboard/policy/workspace checklist items no longer display XP.
+- Contact: in-app alerts were already capped at one unread per admin and
+  a honeypot existed, but every accepted anonymous submission still sent
+  an email and the only flood cap was a per-instance, spoofable-IP memory
+  limiter. Fix: database-backed caps (3/email/24h, 30/global/hour for
+  submissions; email alert only for the first per email/24h and under
+  10/global/hour), edge IP headers preferred over x-forwarded-for, and
+  verifyEmailProvider no longer leaks the provider body or trusts
+  am_i_admin() under the service role.
+- Dev Studio: all 16 surfaces already require am_i_admin()===true; the
+  grounded proposal spends two AI calls but counted one against the
+  20/hour ceiling — now charged as two.
+Parent re-runs the Lovable panel; no production DDL in this batch, zero
+Lovable credits.

@@ -31,9 +31,14 @@ async function requireStudioAdmin(supabase: { rpc: (fn: "am_i_admin") => Promise
 }
 /** Shared hourly AI-credit ceiling across every Dev Studio AI surface, so
  * alternating proposal/review/standards calls cannot bypass the burst limit. */
-async function studioAiAllowed(userId: string): Promise<boolean> {
+async function studioAiAllowed(userId: string, calls = 1): Promise<boolean> {
   const { rateLimit } = await import("./rate-limit");
-  return rateLimit(`dev-studio:${userId}`, 20, 60 * 60 * 1000);
+  // Charge every provider call the surface may make, not just the request:
+  // a grounded proposal spends two AI calls and must count as two.
+  for (let i = 0; i < calls; i++) {
+    if (!rateLimit(`dev-studio:${userId}`, 20, 60 * 60 * 1000)) return false;
+  }
+  return true;
 }
 
 /** Which adapters are really connected. AI planning runs via any configured provider. */
@@ -92,7 +97,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
     const now = Date.now();
     if (!burstAllowed(lastCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastCall.set(context.userId, now);
-    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
+    if (!(await studioAiAllowed(context.userId, 2))) return { ok: false, error: "rate_limited" };
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
