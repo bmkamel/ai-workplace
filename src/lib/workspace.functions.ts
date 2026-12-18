@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TaskEvaluation, GeneratedTask } from "@/lib/workspace-validation";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
+import { promptField, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
 
 const POINTS_TASK_BASE = 30;
 
@@ -26,7 +27,7 @@ export const startWorkspaceSession = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
     virtualCompanyId: z.string().uuid(),
     jobLevelId: z.string().uuid(),
-    jobTitle: z.string().trim().min(2).max(200),
+    jobTitle: z.string().trim().min(2).max(120).regex(/^[^\r\n\u0000-\u001F]+$/, "Job title must be a single line"),
     language: z.enum(["ar", "en"]).default("ar"),
   }).parse(d))
   .handler(async ({ data, context }) => {
@@ -111,6 +112,7 @@ async function generateNextTaskInternal(
   companyName: string,
 ) {
   const ar = language === "ar";
+  jobTitle = promptField(jobTitle, 80);
   const sys =
     "You design realistic on-the-job accounting/finance tasks for an employee at a virtual company. Output STRICT JSON only.";
   const user = ar
@@ -329,9 +331,12 @@ export const sendManagerMessage = createServerFn({ method: "POST" })
     const companyName = company ? (ar ? company.name_ar : company.name_en) : "the company";
 
     if (historyError) throw new Error(historyError.message);
-    const sys = ar
-      ? `أنت "خالد المنصور"، مدير مالي مباشر للموظف في شركة ${companyName}. الموظف يعمل بصفة ${sess.job_title}. كن داعماً، مهنياً، مختصراً، واطرح أسئلة موجِّهة عند الحاجة. أجب بالعربية فقط.`
-      : `You are "Khaled Al-Mansour", direct finance manager at ${companyName}. The employee works as ${sess.job_title}. Be supportive, professional, concise, ask guiding questions when needed. Reply in English only.`;
+    // The stored job title was typed by the learner: it is passed as a short label only.
+    const jobLabel = promptField(sess.job_title, 80);
+    const sys = (ar
+      ? `أنت "خالد المنصور"، مدير مالي مباشر للموظف في شركة ${companyName}. كن داعماً، مهنياً، مختصراً، واطرح أسئلة موجِّهة عند الحاجة. أجب بالعربية فقط.\nالمسمى الوظيفي للموظف: ${jobLabel}`
+      : `You are "Khaled Al-Mansour", direct finance manager at ${companyName}. Be supportive, professional, concise, ask guiding questions when needed. Reply in English only.\nEmployee job title: ${jobLabel}`)
+      + `\n${UNTRUSTED_FIELDS_RULE}`;
 
     const msgs: Msg[] = [
       { role: "system", content: sys },
