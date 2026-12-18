@@ -551,3 +551,17 @@
     linear-gradient(180deg, var(--card), var(--background));
   color: var(--foreground);
 }
+
+/* Light themes: pale shimmer gold is unreadable on light
+   backgrounds; use deep readable gold stops instead. */
+:root[data-theme="bmk-nexus-light"] .text-shimmer-gold,
+:root[data-theme="cloud-white"] .text-shimmer-gold,
+:root[data-theme="warm-sand"] .text-shimmer-gold,
+:root[data-theme="sage-cream"] .text-shimmer-gold,
+:root[data-theme="paper-ink"] .text-shimmer-gold {
+  background: linear-gradient(90deg, #7a5c0e 0%, #9a7414 30%, #b8860b 50%, #9a7414 70%, #7a5c0e 100%);
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}

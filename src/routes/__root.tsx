@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "BMK" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0c2340" },
+      { name: "theme-color", content: "#F6F8FC" },
 
     ],
     links: [
@@ -119,6 +119,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
     scripts: [
+      {
+        // Runs before first paint: apply the saved theme (or the light
+        // Nexus default) so there is no dark flash while React hydrates.
+        children:
+          "(function(){try{var t=localStorage.getItem('bmk-theme-v3');var ok=['bmk-nexus-light','bmk-navy-gold','sunrise-coral','royal-navy','midnight-indigo','emerald-prestige','noir-gold','ocean-deep','charcoal-ember','cloud-white','sunset-blaze','warm-sand','sage-cream','paper-ink'];document.documentElement.setAttribute('data-theme',ok.indexOf(t)>=0?t:'bmk-nexus-light');}catch(e){document.documentElement.setAttribute('data-theme','bmk-nexus-light');}})();",
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -156,7 +162,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const initialLanguage = Route.useMatch({ shouldThrow: false })?.loaderData?.initialLanguage ?? "ar";
   return (
-    <html lang={initialLanguage} dir={initialLanguage === "ar" ? "rtl" : "ltr"}>
+    <html lang={initialLanguage} dir={initialLanguage === "ar" ? "rtl" : "ltr"} data-theme="bmk-nexus-light" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
