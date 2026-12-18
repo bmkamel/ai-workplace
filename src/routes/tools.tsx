@@ -13,6 +13,7 @@ import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from 
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
 import { assessAcademyCatalogue, assessInCompanyTraining, assessMultimodalLesson, gradeAcademyUnit } from "@/lib/academy-curriculum";
+import { assessInstitutionPortal, assessPartnerships, customiseProgramme, impactReport, institutionDashboard, manageCohort } from "@/lib/institutional-portals";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -429,6 +430,57 @@ function ToolsPage() {
       { id: "procurement", departmentId: "operations", hours: 30, mentorName: "أستاذ عمر", mentorSignedOff: true, criticalTaskPassed: false, assessedScorePct: 90 },
     ],
   });
+  const uniPortal = assessInstitutionPortal({
+    institutionId: "uni-1", type: "university", licensedSeats: 4,
+    members: [
+      { id: "a", institutionId: "uni-1", role: "admin" },
+      { id: "b", institutionId: "uni-1", role: "academic-supervisor" },
+      { id: "c", institutionId: "uni-1", role: "learner" },
+      { id: "d", institutionId: "uni-1", role: "learner" },
+      { id: "e", institutionId: "uni-2", role: "learner" },
+    ],
+    records: [
+      { id: "r1", institutionId: "uni-1" }, { id: "r2", institutionId: "uni-1" },
+      { id: "r3", institutionId: "uni-1" }, { id: "r4", institutionId: "uni-2" },
+    ],
+  });
+  const cohort = manageCohort({
+    capacity: 4,
+    learners: [
+      { id: "L1", masteryPct: 80, attendancePct: 90, active: true },
+      { id: "L2", masteryPct: 40, attendancePct: 90, active: true },
+      { id: "L3", masteryPct: 65, attendancePct: 60, active: true },
+      { id: "L4", masteryPct: 90, attendancePct: 95, active: false },
+      { id: "L5", masteryPct: 75, attendancePct: 85, active: true },
+    ],
+  });
+  const programme = customiseProgramme({
+    hourBudget: 40,
+    modules: [
+      { id: "core-accounting", hours: 20, mandatory: true, selected: true, prerequisiteIds: [] },
+      { id: "vat", hours: 10, mandatory: true, selected: true, prerequisiteIds: ["core-accounting"] },
+      { id: "payroll", hours: 15, mandatory: false, selected: true, prerequisiteIds: ["hr-basics"] },
+      { id: "hr-basics", hours: 5, mandatory: false, selected: false, prerequisiteIds: [] },
+      { id: "audit", hours: 10, mandatory: true, selected: false, prerequisiteIds: [] },
+    ],
+  });
+  const instDashboard = institutionDashboard([
+    { id: "A", learners: 30, avgMasteryPct: 70, completionPct: 60, atRiskLearners: 6 },
+    { id: "B", learners: 10, avgMasteryPct: 50, completionPct: 40, atRiskLearners: 4 },
+  ]);
+  const impact = impactReport({
+    enrolled: 200, graduates: 160, employedVerified: 96, employedUnverified: 20,
+    masteryBeforePct: 35, masteryAfterPct: 78, totalCostCents: 4800000,
+  });
+  const partnerships = assessPartnerships({
+    asOf: "2026-12-18",
+    partners: [
+      { id: "p1", agreementSigned: true, expiresOn: "2027-06-30", dataSharingConsent: true, seatsCommitted: 100, seatsUsed: 80 },
+      { id: "p2", agreementSigned: true, expiresOn: "2026-12-17", dataSharingConsent: true, seatsCommitted: 50, seatsUsed: 10 },
+      { id: "p3", agreementSigned: false, expiresOn: "2027-06-30", dataSharingConsent: true, seatsCommitted: 30, seatsUsed: 0 },
+      { id: "p4", agreementSigned: true, expiresOn: "2027-06-30", dataSharingConsent: false, seatsCommitted: 20, seatsUsed: 25 },
+    ],
+  });
   const contentGate = assessContentUnit({
     id: "uae-gpssa", claimedPublished: true, objectivesRecorded: true,
     sectionsTotal: 6, sectionsComplete: 6, gradedTasksTotal: 4, gradedTasksWithVerifiedKeys: 3,
@@ -797,6 +849,19 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "تدريب داخل الشركة الافتراضية: ساعات موقعة من مرشد ونسبة الإكمال" : "In-company training: mentor-signed hours and completion"}</dt><dd>{inCompany.signedHours}/{inCompany.totalHours} — {inCompany.completionPct}%</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص بمفاتيح إجابة محسوبة ومتحقق منها، وليست مؤهلاً معتمداً: وحدة محجوبة بمتطلب سابق لا تُحتسب مهما بلغت درجتها، وعنصر حرج خاطئ يحجب الاجتياز، ودرس تنقصه قناة لا يُنشر، والفيديو المخطط يبقى مخططاً غير منشور بعد، ودورة تدريب بلا توقيع مرشد مسمّى أو بمهمة حرجة راسبة لا تُحتسب ساعاتها. مساعدك الذكي يشرح، والمفتاح المتحقق منه يحكم." : "Stated, checkable rules with hand-computed verified answer keys, not an accredited qualification: a prerequisite-blocked unit never counts however high its score, a wrong critical item blocks passing, a lesson missing a channel is not published, a planned video stays planned and not yet published, and a rotation without a named mentor sign-off or with a failed critical task never counts its hours. Your smart assistant explains; the verified key decides."}</p>
+      </Card>
+
+
+      <Card title={ar ? "البوابات المؤسسية: العزل والمجموعات والبرامج والأثر والشراكات" : "Institutional portals: isolation, cohorts, programmes, impact and partnerships"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "بوابة جامعة بأربعة مقاعد: الأعضاء الظاهرون والمستبعد الأجنبي واستغلال المقاعد" : "University portal, four seats: visible members, excluded foreign member and seat use"}</dt><dd>{uniPortal.visibleMemberIds.length} — {uniPortal.foreignMemberIds.join(", ")} — {uniPortal.seatUtilisationPct}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "مجموعة بسعة 4: المقبولون وقائمة الانتظار ومتوسط إتقان النشطين والمعرضون للخطر" : "Cohort of capacity 4: admitted, waitlist, active mastery average and at-risk"}</dt><dd>{cohort.admittedIds.length} — {cohort.waitlistIds.join(", ")} — {cohort.avgMasteryActivePct}% — {cohort.atRiskIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "برنامج مخصص بميزانية 40 ساعة: الساعات المختارة والإلزامي الناقص والتجاوز" : "Customised programme, 40-hour budget: selected hours, missing mandatory and overrun"}</dt><dd>{programme.totalSelectedHours} — {programme.missingMandatoryIds.join(", ")} — +{programme.overBudgetHours}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "لوحة مؤسسية لمجموعتين: الإتقان والإكمال الموزونان بالمتدربين وحصة الخطر" : "Institution dashboard, two cohorts: learner-weighted mastery, completion and at-risk share"}</dt><dd>{instDashboard.weightedMasteryPct}% — {instDashboard.weightedCompletionPct}% — {instDashboard.atRiskSharePct}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "تقرير أثر: التخرج والتوظيف الموثق فقط ومكسب الإتقان وتكلفة الخريج" : "Impact report: graduation, verified employment only, mastery gain and cost per graduate"}</dt><dd>{impact.graduationRatePct}% — {impact.verifiedEmploymentRatePct}% — +{impact.masteryGainPoints} — {fmt((impact.costPerGraduateCents ?? 0) / 100)}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "الشراكات في 2026-12-18: النشطة واستغلال مقاعدها وأسباب إيقاف الباقي" : "Partnerships as of 2026-12-18: active, seat use and why the rest are inactive"}</dt><dd>{partnerships.activePartnerIds.join(", ")} — {partnerships.seatUtilisationPct}% — {partnerships.inactiveReasonsByPartner.p2.join(", ")}/{partnerships.inactiveReasonsByPartner.p3.join(", ")}/{partnerships.inactiveReasonsByPartner.p4.join(", ")}</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست بوابة مؤسسية حقيقية ولا بيعاً مؤسسياً: عضو أو سجل من مؤسسة أخرى يُستبعد ويُسمّى، وبوابة بلا الدور المسؤول أو فوق مقاعدها المرخصة لا تُعد جاهزة، ومكرر في المجموعة يُرفض، وبرنامج ينقصه إلزامي أو متطلب سابق أو يتجاوز ميزانيته لا يُعتمد، وتقرير الأثر يحتسب التوظيف الموثق فقط ويستبعد غير الموثق صراحة، وشراكة غير موقعة أو منتهية أو بلا موافقة مشاركة بيانات ليست نشطة. مساعدك الذكي يشرح، والقاعدة المعلنة تحكم." : "A labelled training simulation with stated rules, not a real institutional portal or sale: a member or record from another institution is excluded and named, a portal without its accountable role or beyond its licensed seats is never ready, a duplicate learner is refused, a programme missing a mandatory module or prerequisite or over its hour budget is not approved, the impact report counts verified employment only and excludes the unverified explicitly, and an unsigned, expired or non-consented partnership is not active. Your smart assistant explains; the stated rule decides."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
