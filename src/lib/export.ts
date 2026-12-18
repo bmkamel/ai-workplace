@@ -2,7 +2,7 @@
 // Normalisation (union of keys, formula-injection guard, valid sheet name and
 // filename) lives in the pure export-engine so every format exports the same
 // table and the behaviour is unit-tested (ECS-S06-12).
-import * as XLSX from "xlsx";
+import { buildXlsx } from "./xlsx-lite";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { safeExportFilename, sanitizeSheetName, toTabular, type ExportRow } from "./export-engine";
@@ -10,10 +10,17 @@ import { safeExportFilename, sanitizeSheetName, toTabular, type ExportRow } from
 export function exportToExcel(filename: string, rows: ExportRow[], sheetName = "Sheet1") {
   if (!rows.length) return;
   const { headers, matrix } = toTabular(rows);
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...matrix]);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(sheetName));
-  XLSX.writeFile(wb, safeExportFilename(filename, "xlsx"));
+  const bytes = buildXlsx(headers, matrix, sanitizeSheetName(sheetName));
+  const url = URL.createObjectURL(
+    new Blob([bytes as BlobPart], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = safeExportFilename(filename, "xlsx");
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function exportToPDF(filename: string, title: string, rows: ExportRow[]) {

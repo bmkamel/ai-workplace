@@ -45,9 +45,8 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
   async function onFile(f: File) {
     setFileName(f.name);
     if (/\.xlsx$/i.test(f.name)) {
-      const XLSX = await import("xlsx");
-      const wb = XLSX.read(await f.arrayBuffer());
-      setText(wb.SheetNames.map((n) => XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n"));
+      const { readXlsxToCsv } = await import("@/lib/xlsx-lite");
+      setText(await readXlsxToCsv(await f.arrayBuffer()));
     } else if (/\.(csv|txt|md|tsv)$/i.test(f.name)) setText(await f.text());
     else setText((t) => t || task.starter);
   }
