@@ -1,10 +1,11 @@
-# Egypt + Saudi Arabia + UAE + Kuwait + Qatar proof matrix (IR-10 / IR-11, updated 2026-12-18)
+# Egypt + Saudi Arabia + UAE + Kuwait + Qatar + Oman proof matrix (IR-10 / IR-11, updated 2026-12-19)
 
 Owner decision 2026-12-18: Saudi Arabia joins Egypt and the UAE at equal
 deep focus in the two completion batches and the audit plan. Saudi graded
 tasks rise from 4 to 12 (Egypt 11, UAE 12; 123 country tasks in total).
 Kuwait follows in the Arab/Gulf order (2026-12-18): 4 to 12 tasks, 131 in total.
 Qatar follows Kuwait (2026-12-18): 4 to 12 tasks, 139 in total.
+Oman follows Qatar (2026-12-19): 4 to 12 tasks, 147 in total.
 
 Status: **evidence map, not professional sign-off.** No SME/lawyer signature
 exists yet; the "sign-off" column stays `PENDING` until a named reviewer
@@ -103,13 +104,32 @@ official sources recorded on each pack; a row is only as strong as its test.
 | ERP simulator workflows (QA VAT injection 0%, no VAT accounts) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
 
+## Oman (OM, pack reviewed 2026-12-19, deepened 2026-12-19)
+
+| Task / workflow | Source (official) | Applicable entity | Evidence in product | Deterministic test | Sign-off |
+|---|---|---|---|---|---|
+| `country-om-payroll-social` SPF employer 14.5% on OMR 1,000 example, employee 8% | Social Protection Fund (pack source spf.gov.om) | Omani employee below the OMR 3,000 branch ceiling | Graded task | `tests/unit/oman-pack.test.ts` via country tasks | PENDING |
+| `country-om-spf-ceiling` wage OMR 4,000: capped branches 360 + uncapped 100 = employer 460, employee 245 | Social Protection Law Decree 52/2023 Art. 52 ceiling (pack §payroll-spf, re-verified 2026-12-19) | Omani employee above OMR 3,000 | Graded task, flat-14.5% trap named | `oman-pack.test.ts` (580 trap fails) | PENDING |
+| `country-om-spf-non-omani` maternity 1% + sick leave 1% on OMR 2,000 = 40; 9% savings not yet started | Decree 52/2023 branches as amended by Decree 60/2025 (pack §payroll-spf) | Non-Omani employee, December 2026 | Graded task | `oman-pack.test.ts` (220 trap fails) | PENDING |
+| `country-om-invoice-tax` VAT 5% on OMR 10,000 supplier invoice posts to 1150 | VAT Law Decree 121/2020 (pack §vat) | VAT-registered Omani buyer, domestic supply | Graded task; ERP simulation profile vatRatePercent=5 | `oman-pack.test.ts` | PENDING |
+| `country-om-vat-reverse-charge` imported services OMR 20,000 self-accounted 5% = 1,000 output and input | Tax Authority reverse-charge guidance (pack §vat) | VAT-registered buyer of foreign services for taxable supplies | Graded task | `oman-pack.test.ts` (zero trap fails) | PENDING |
+| `country-om-small-establishment-tax` qualifying small establishment 3% x 40,000 = 1,200 | Income Tax Law small-establishment regime (pack §corporate-tax) | Omani small establishment meeting every condition | Graded task | `oman-pack.test.ts` (6,000 trap fails) | PENDING |
+| `country-om-withholding-services` 10% x 80,000 management fees = 8,000, remitted within 14 days after month-end | Income Tax Law withholding (pack §corporate-tax) | Omani payer, non-resident provider without PE, no treaty relief | Graded task | `oman-pack.test.ts` | PENDING |
+| `country-om-excise-carbonated` carbonated drinks 50% of OMR 10,000 retail price = 5,000 | Excise regime (pack §vat): 100% tobacco/alcohol/pork/energy, 50% carbonated/sweetened | Excise-registered importer | Graded task | `oman-pack.test.ts` (3,000 wholesale trap fails) | PENDING |
+| `country-om-pit-not-yet` 2027 income OMR 60,000, personal income tax 0 until 2028 | Royal Decree 56/2025, 5% above OMR 42,000 from 2028 (pack §corporate-tax) | Individual taxpayer, 2027 | Graded task | `oman-pack.test.ts` (900 trap fails) | PENDING |
+| `country-om-end-of-service` one month's basic wage per year, 4 years on OMR 1,000 = 4,000 (corrected from old half-month scale) | Labour Law 53/2023 Art. 61 (pack §payroll-spf) | Non-Omani, service wholly after 31 Jul 2023 | Graded task | `oman-pack.test.ts` (2,000 old-scale trap fails) | PENDING |
+| `country-om-eos-split` 2 pre-law years at half month + 3 post-law years at one month on OMR 600 = 2,400 | Labour Law 53/2023 Art. 61 with old-scale earlier service (pack §payroll-spf) | Non-Omani spanning 31 Jul 2023 | Graded task | `oman-pack.test.ts` (3,000 trap fails) | PENDING |
+| `country-om-filing-deadline` quarterly VAT return and payment within 30 days of period end | Tax Authority (pack §vat) | VAT-registered filer | Graded task | `country-tasks.test.ts` | PENDING |
+| ERP simulator workflows (OM VAT injection 5%, 1150/2050, 3-decimal OMR) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
+
+
 ## Open (honest)
 
 - Professional SME sign-off for every row above; Egypt/Saudi/UAE workflows
   end-to-end inside the ERP simulator screens (not only graded tasks),
   and pack effective-date rollover process for 2027 figures. GCC-extension,
   alternative-savings, ETA rejection lifecycle and Form 10 reconciliation
-  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12); Kuwait batch 2026-12-18 (131 country tasks: EG 11, SA 12, AE 12, KW 12); Qatar batch 2026-12-18 (139 country tasks: EG 11, SA 12, AE 12, KW 12, QA 12). Every Egypt/Saudi/UAE/Kuwait/Qatar task id is now required to appear in
+  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12); Kuwait batch 2026-12-18 (131 country tasks: EG 11, SA 12, AE 12, KW 12); Qatar batch 2026-12-18 (139 country tasks: EG 11, SA 12, AE 12, KW 12, QA 12); Oman batch 2026-12-19 (147 country tasks: EG 11, SA 12, AE 12, KW 12, QA 12, OM 12). Every Egypt/Saudi/UAE/Kuwait/Qatar/Oman task id is now required to appear in
   this matrix by `country-tasks.test.ts` (IR-11 linkage test).
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open
