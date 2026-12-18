@@ -10,6 +10,7 @@ import { assessApprovalChain, assessPromotionReadiness, assessTeamSimulation, si
 import { assessCounterparties, assessOrgStructure, executiveBrief, foundVirtualCompany, simulateCrisis } from "@/lib/virtual-company";
 import { assessArchive, assessAttachmentPackage, assessCalendar, assessProjectPlan } from "@/lib/office-operations";
 import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from "@/lib/career-outcomes";
+import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -330,6 +331,42 @@ function ToolsPage() {
       { id: "collections", weight: 30, attainmentPct: 80 },
     ],
     previousScorePct: 84, selfScorePct: 95, managerScorePct: 91,
+  });
+
+  const diagnosis = diagnoseLearner([
+    { id: "basics", weight: 2, correct: 8, total: 10, prerequisiteIds: [] },
+    { id: "journals", weight: 3, correct: 5, total: 10, prerequisiteIds: ["basics"] },
+    { id: "vat", weight: 2, correct: 2, total: 5, prerequisiteIds: ["journals"] },
+    { id: "payroll", weight: 3, correct: 9, total: 10, prerequisiteIds: ["journals"] },
+  ]);
+  const retraining = planRetraining({
+    errors: [
+      { id: "e1", topicId: "vat", cause: "concept", explanationRecorded: true, correctiveActionRecorded: true },
+      { id: "e2", topicId: "vat", cause: "concept", explanationRecorded: true, correctiveActionRecorded: true },
+      { id: "e3", topicId: "vat", cause: "concept", explanationRecorded: true, correctiveActionRecorded: true },
+      { id: "e4", topicId: "journals", cause: "calculation", explanationRecorded: true, correctiveActionRecorded: true },
+      { id: "e5", topicId: "journals", cause: "calculation", explanationRecorded: false, correctiveActionRecorded: true },
+      { id: "e6", topicId: "payroll", cause: "reading", explanationRecorded: true, correctiveActionRecorded: true },
+    ],
+    retrainResults: { vat: [true, true, true], journals: [true, true], payroll: [false, true, true, true] },
+  });
+  const adaptive = runAdaptiveSession({
+    startLevel: 2,
+    results: [true, true, false, true, true, true],
+    bank: [
+      { id: "a", topicId: "vat", difficulty: 3 },
+      { id: "b", topicId: "vat", difficulty: 3 },
+      { id: "c", topicId: "journals", difficulty: 5 },
+      { id: "d", topicId: "journals", difficulty: 3 },
+      { id: "e", topicId: "payroll", difficulty: 2 },
+    ],
+    seenItemIds: ["a", "b"],
+  });
+  const contentGate = assessContentUnit({
+    id: "uae-gpssa", claimedPublished: true, objectivesRecorded: true,
+    sectionsTotal: 6, sectionsComplete: 6, gradedTasksTotal: 4, gradedTasksWithVerifiedKeys: 3,
+    officialSourcesCited: true, arabicComplete: true, englishComplete: false,
+    reviewerName: null, reviewedDate: null, videoState: "planned",
   });
 
   const leadership = assessFinancialLeadership({
@@ -661,6 +698,16 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "تقييم الأداء: الدرجة والتقدير والاتجاه عن الفترة السابقة" : "Performance: score, rating and trend versus the previous period"}</dt><dd>{performance.scorePct}% — {performance.rating} — +{performance.trendPoints}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست قرار توظيف أو ترقية حقيقياً ولا تقييماً معتمداً: فجوة مهارة حرجة تحجب جاهزية السيرة مهما ارتفعت الدرجة، ودرجة أخلاقيات دون 60 تحجب اجتياز المقابلة، ولا يُتخطى مستوى مهني، ومؤشر أداء دون 60 يفرض خطة تحسين." : "A labelled training simulation with stated rules, not a real hiring or promotion decision or an accredited assessment: a critical skill gap blocks CV readiness however high the score, an ethics score below 60 blocks passing the interview, no career level is skipped, and a KPI below 60 forces an improvement plan."}</p>
+      </Card>
+
+      <Card title={ar ? "محرك التعلم: التشخيص وإعادة التدريب والاختبار التكيفي وبوابة المحتوى" : "Learning engine: diagnostic, retraining, adaptive test and content gate"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "تشخيص أربعة مواضيع: الإتقان الموزون وموضوع البدء والمحجوب بمتطلب سابق" : "Four-topic diagnostic: weighted mastery, start topic and prerequisite-blocked topic"}</dt><dd>{diagnosis.overallPct}% — {diagnosis.startTopicId} — {diagnosis.blockedTopicIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "إعادة التدريب: السبب الغالب والمواضيع المُجازة وما زال قيد التدريب" : "Retraining: dominant cause, cleared topics and topics still in training"}</dt><dd>{retraining.dominantCause} — {retraining.clearedTopicIds.length} — {retraining.stillTrainingTopicIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "اختبار تكيفي من المستوى 2: المستوى النهائي والدقة والحالة الجديدة التالية" : "Adaptive test from level 2: final level, accuracy and the next new case"}</dt><dd>{adaptive.finalLevel} — {adaptive.accuracyPct}% — {adaptive.nextItemId}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "بوابة جودة وحدة تدّعي النشر: الاكتمال وعدد الفجوات وحالة النشر المُبلَّغة" : "Quality gate on a unit claiming publication: completeness, gap count and reported state"}</dt><dd>{contentGate.completenessPct}% — {contentGate.gaps.length} — {contentGate.reportedPublished ? (ar ? "منشورة" : "published") : (ar ? "غير منشورة" : "not published")}</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص، وليست تشخيصاً معتمداً ولا نشراً فعلياً: تشخيص بأقل من عشر إجابات غير حاسم، وموضوع محجوب بمتطلب سابق لا يبدأ، ولا يُجاز موضوع إلا بثلاث حالات جديدة صحيحة متتالية بعد شرح كل خطأ، ولا تتكرر حالة في الاختبار التكيفي، ووحدة تدّعي النشر وتفشل في أي بوابة تُبلَّغ غير منشورة. الفيديو المخطط يبقى مخططاً غير منشور حتى يجتاز بوابته." : "Stated, checkable rules, not an accredited diagnosis or real publication: a diagnostic under ten answers is inconclusive, a prerequisite-blocked topic cannot start, a topic clears only after three consecutive correct new cases once every error is explained, no adaptive case repeats, and a unit claiming publication that fails any gate reports as not published. A planned video stays planned, not published, until it passes its gate."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
