@@ -4,6 +4,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
 import { closePeriod } from "@/lib/period-close";
+import { assessFeasibility, forecastLiquidity, volumeScenarios } from "@/lib/entrepreneurship";
 import { exportToCSV } from "@/lib/export-csv";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
@@ -111,6 +112,16 @@ function ToolsPage() {
       ]);
     } catch { return null; }
   }, [closeRev, closeExp, closeCap, closeLiab, closeRetained]);
+
+  const [feasInvest, setFeasInvest] = useState(120000);
+  const [feasFixed, setFeasFixed] = useState(18000);
+  const [feasPrice, setFeasPrice] = useState(250);
+  const [feasVar, setFeasVar] = useState(150);
+  const [feasUnits, setFeasUnits] = useState(300);
+  const feasInput = { initialInvestment: feasInvest, monthlyFixedCosts: feasFixed, pricePerUnit: feasPrice, variableCostPerUnit: feasVar, unitsPerMonth: Math.max(0, Math.round(feasUnits)), discountRatePct: 10, horizonYears: 3 };
+  const feas = useMemo(() => { try { return assessFeasibility(feasInput); } catch { return null; } }, [feasInvest, feasFixed, feasPrice, feasVar, feasUnits]);
+  const feasScenarios = useMemo(() => { try { return volumeScenarios(feasInput, 50); } catch { return null; } }, [feasInvest, feasFixed, feasPrice, feasVar, feasUnits]);
+  const liq = useMemo(() => forecastLiquidity({ openingCash: 50000, monthlyReceipts: feas ? feas.monthlyRevenueCents / 100 : 0, monthlyPayments: feasFixed + feasVar * Math.max(0, Math.round(feasUnits)), months: 6 }), [feas, feasFixed, feasVar, feasUnits]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
@@ -272,6 +283,55 @@ function ToolsPage() {
           <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب ألا يكون رصيد البنك المشتق سالباً، ولا تُقبل مبالغ سالبة للإيرادات والمصروفات." : "Check your inputs: the derived bank balance must not be negative, and revenue and expenses cannot be negative."}</p>
         )}
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة، وليست ترحيلاً في دفتر أستاذ: يُصفَّر كل حساب إيراد ومصروف في الأرباح المحتجزة 3020، ويبقى ميزان ما بعد الإقفال لحسابات المركز المالي فقط." : "A labelled training simulation, not a ledger posting: every revenue and expense account is zeroed into retained earnings 3020, leaving a balance-sheet-only post-close trial balance."}</p>
+      </Card>
+
+
+      <Card title={ar ? "دراسة جدوى مشروع وقرار استثماري" : "Project feasibility and investment decision"}>
+        <div className="grid gap-3 md:grid-cols-5">
+          <Num label={ar ? "الاستثمار الأولي" : "Initial investment"} value={feasInvest} onChange={setFeasInvest} />
+          <Num label={ar ? "تكاليف ثابتة شهرياً" : "Monthly fixed costs"} value={feasFixed} onChange={setFeasFixed} />
+          <Num label={ar ? "سعر الوحدة" : "Price per unit"} value={feasPrice} onChange={setFeasPrice} />
+          <Num label={ar ? "تكلفة متغيرة للوحدة" : "Variable cost per unit"} value={feasVar} onChange={setFeasVar} />
+          <Num label={ar ? "وحدات شهرياً" : "Units per month"} value={feasUnits} onChange={setFeasUnits} />
+        </div>
+        {feas ? (
+          <>
+            <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+              <div className="flex justify-between"><dt>{ar ? "هامش المساهمة للوحدة" : "Contribution per unit"}</dt><dd>{fmt(feas.contributionPerUnitCents / 100)} ({feas.contributionMarginPct}%)</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "نقطة التعادل (وحدة شهرياً)" : "Break-even (units per month)"}</dt><dd>{feas.breakEvenUnitsPerMonth}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "الربح الشهري" : "Monthly profit"}</dt><dd>{fmt(feas.monthlyProfitCents / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "فترة الاسترداد (شهر)" : "Payback (months)"}</dt><dd>{feas.paybackMonths ?? (ar ? "لا استرداد عند هذا الربح" : "No payback at this profit")}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "صافي القيمة الحالية (خصم 10%، 3 سنوات)" : "Net present value (10%, 3 years)"}</dt><dd>{fmt(feas.npvCents / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "معدل العائد الداخلي" : "Internal rate of return"}</dt><dd>{feas.irrPct === null ? "—" : `${feas.irrPct}%`}</dd></div>
+              <div className="flex justify-between text-gold"><dt>{ar ? "القرار عند هذه المدخلات" : "Decision at these inputs"}</dt><dd>{feas.viable ? (ar ? "مجدٍ" : "Viable") : (ar ? "غير مجدٍ" : "Not viable")}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "أدنى رصيد نقدي خلال 6 أشهر (افتتاحي 50,000)" : "Lowest cash balance over 6 months (opening 50,000)"}</dt><dd>{fmt(liq.minimumBalanceCents / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "فجوة التمويل اللازمة" : "Funding gap required"}</dt><dd>{fmt(liq.fundingGapCents / 100)}</dd></div>
+            </dl>
+            {feasScenarios && (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-sm text-cream/80">
+                  <thead><tr className="text-gold">
+                    <th className="p-2 text-start">{ar ? "سيناريو حجم المبيعات" : "Sales-volume scenario"}</th>
+                    <th className="p-2 text-start">{ar ? "وحدات شهرياً" : "Units per month"}</th>
+                    <th className="p-2 text-start">{ar ? "الربح الشهري" : "Monthly profit"}</th>
+                    <th className="p-2 text-start">{ar ? "صافي القيمة الحالية" : "Net present value"}</th>
+                  </tr></thead>
+                  <tbody>{feasScenarios.map((s) => (
+                    <tr key={s.name} className="border-t border-gold/10">
+                      <td className="p-2">{s.name === "downside" ? (ar ? "انخفاض 50%" : "Downside -50%") : s.name === "upside" ? (ar ? "ارتفاع 50%" : "Upside +50%") : (ar ? "الأساسي" : "Base")}</td>
+                      <td className="p-2">{s.unitsPerMonth}</td>
+                      <td className="p-2">{fmt(s.monthlyProfitCents / 100)}</td>
+                      <td className="p-2">{fmt(s.npvCents / 100)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يتجاوز سعر الوحدة تكلفتها المتغيرة، وإلا لا يحقق أي حجم مبيعات التعادل." : "Check your inputs: price must exceed variable cost per unit, otherwise no sales volume breaks even."}</p>
+        )}
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية بمدخلات تضعها أنت، وليست توقعاً للسوق ولا نصيحة استثمارية أو عرض تمويل." : "A training simulation using your inputs, not a market forecast, investment advice, or a financing offer."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
