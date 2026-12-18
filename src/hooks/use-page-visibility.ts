@@ -134,14 +134,17 @@ export function useAdminStatus() {
   const { data, isPending } = useQuery({
     queryKey: ["am-i-admin"],
     queryFn: async () => {
+      // am_i_admin is granted to authenticated only; calling it anonymously
+      // returns 401 on every public page, so skip it without a session.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) return false;
       const { data: isAdmin } = await supabase.rpc("am_i_admin");
       if (isAdmin) return true;
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return false;
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", auth.user.id);
+        .eq("user_id", user.id);
       return (roles ?? []).some((r) => r.role === "admin");
     },
     staleTime: 5 * 60 * 1000,
