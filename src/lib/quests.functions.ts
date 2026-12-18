@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { JOURNEY_QUESTS } from "@/data/journey-quests";
+import { getPolicyBySlug } from "@/data/company-policies";
 
 /**
  * Server-side reward catalog. The client never decides how many XP it
@@ -35,6 +36,7 @@ const awardSchema = z.object({
     .optional(),
   policySlug: z.string().min(1).max(80).optional(),
   scenarioKey: z.string().min(1).max(80).optional(),
+  answerKey: z.string().min(1).max(80).optional(),
 });
 
 type AwardInput = z.infer<typeof awardSchema>;
@@ -84,7 +86,9 @@ function resolve(
       };
     }
     case "policy_scenario": {
-      if (!data.policySlug || !data.scenarioKey) return null;
+      if (!data.policySlug || !data.scenarioKey || !data.answerKey) return null;
+      const scenario = getPolicyBySlug(data.policySlug)?.scenarios.find((x) => x.key === data.scenarioKey);
+      if (!scenario || scenario.correctKey !== data.answerKey) return null;
       return {
         amount: POLICY_SCENARIO_XP,
         reason: `u:${userId}:policy:${data.policySlug}:${data.scenarioKey}`,
@@ -118,6 +122,33 @@ export const awardQuestXP = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Proof gates: a client claim alone never mints XP.
+    const today = new Date().toISOString().slice(0, 10);
+    if ((data.kind === "daily_task" || data.kind === "daily_bonus") && data.dayKey !== today) {
+      return { awarded: false, alreadyAwarded: false, amount: 0 };
+    }
+    if (data.kind === "daily_bonus") {
+      const { data: done } = await supabaseAdmin.from("points_ledger").select("reason")
+        .eq("user_id", userId).like("reason", `u:${userId}:daily:${today}:%`);
+      const reasons = new Set((done ?? []).map((r) => r.reason));
+      if (!Object.keys(DAILY_TASK_XP).every((k) => reasons.has(`u:${userId}:daily:${today}:${k}`))) {
+        return { awarded: false, alreadyAwarded: false, amount: 0 };
+      }
+    }
+    if (data.kind === "journey_task" || data.kind === "journey_bonus") {
+      const stage = JOURNEY_QUESTS.find((x) => x.key === data.stageKey)!;
+      const { data: progress } = await supabaseAdmin.from("journey_quest_progress")
+        .select("task_key").eq("user_id", userId).eq("stage_key", stage.key);
+      const keys = new Set((progress ?? []).map((r) => r.task_key));
+      const proven = data.kind === "journey_task" ? keys.has(data.taskKey!) : stage.tasks.every((t) => keys.has(t.key));
+      if (!proven) return { awarded: false, alreadyAwarded: false, amount: 0 };
+    }
+    if (data.kind === "onboarding_complete") {
+      const { data: ob } = await supabaseAdmin.from("user_onboarding")
+        .select("completed").eq("user_id", userId).maybeSingle();
+      if (!ob?.completed) return { awarded: false, alreadyAwarded: false, amount: 0 };
+    }
 
     const { data: existing } = await supabaseAdmin
       .from("points_ledger")

@@ -88,7 +88,8 @@ export const acceptOfferAndCreateContract = createServerFn({ method: "POST" })
 
     const trainingPath = buildTrainingPath(offer.job_title);
 
-    const { data: contract, error: contractErr } = await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: contract, error: contractErr } = await supabaseAdmin
       .from("employment_contracts")
       .insert({
         user_id: userId,
@@ -115,9 +116,10 @@ export const acceptOfferAndCreateContract = createServerFn({ method: "POST" })
       .single();
     if (contractErr || !contract) throw new Error(contractErr?.message ?? "Failed to create contract");
 
-    await supabase
+    await supabaseAdmin
       .from("virtual_offers")
       .update({ status: "accepted", contract_id: contract.id })
+      .eq("user_id", userId)
       .eq("id", offer.id);
 
     return { contractId: contract.id, reused: false };
@@ -143,14 +145,16 @@ export const signContractAndStartWork = createServerFn({ method: "POST" })
     if (contract.status === "signed" || contract.status === "active") {
       // idempotent
     } else {
-      await supabase
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin
         .from("employment_contracts")
         .update({
           status: "active",
           signature_name: data.signatureName,
           signed_at: new Date().toISOString(),
         })
-        .eq("id", contract.id);
+        .eq("id", contract.id)
+        .eq("user_id", userId);
     }
 
     // Ensure a workspace session exists for the contract's company

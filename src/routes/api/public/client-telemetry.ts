@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 
 // Public, unauthenticated, log-only endpoint. Echoes the event to the
 // server logs so we can inspect module-load + hydration failures in
@@ -7,6 +8,9 @@ export const Route = createFileRoute("/api/public/client-telemetry")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (!rateLimit(`telemetry:${clientIp(request.headers)}`, 60, 60 * 1000)) {
+          return new Response(null, { status: 429 });
+        }
         try {
           const body = await request.text();
           // Cap at 8 KB to avoid log abuse

@@ -8,6 +8,21 @@ const SubmitInput = z.object({
   answers: z.array(z.number().int().nonnegative()).min(1).max(100),
 });
 
+/** Safe quiz questions: answer keys/explanations never leave the server. */
+export const getLessonQuiz = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ lesson_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("academy_quizzes")
+      .select("id, position, question_en, question_ar, options")
+      .eq("lesson_id", data.lesson_id)
+      .order("position");
+    if (error) throw new Error("Could not load quiz");
+    return rows ?? [];
+  });
+
 /** Grades a lesson quiz on the server. Correct answers are never readable by learners directly. */
 export const submitQuiz = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

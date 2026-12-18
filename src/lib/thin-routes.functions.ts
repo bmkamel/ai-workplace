@@ -56,6 +56,53 @@ export const getCohortStats = createServerFn({ method: "POST" })
     return { stats };
   });
 
+/** Enroll with server-side capacity + schedule checks (client insert cannot
+ * overfill a cohort or join one that already ended). */
+export const enrollCohort = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ cohortId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cohort } = await supabaseAdmin.from("live_cohorts")
+      .select("id,capacity,ends_at").eq("id", data.cohortId).maybeSingle();
+    if (!cohort) throw new Error("Cohort not found");
+    if (cohort.ends_at && new Date(cohort.ends_at).getTime() < Date.now()) throw new Error("Cohort has ended");
+    const { count } = await supabaseAdmin.from("cohort_enrollments")
+      .select("id", { count: "exact", head: true }).eq("cohort_id", data.cohortId);
+    if (cohort.capacity != null && (count ?? 0) >= cohort.capacity) throw new Error("Cohort is full");
+    const { error } = await supabaseAdmin.from("cohort_enrollments")
+      .insert({ cohort_id: data.cohortId, user_id: context.userId, weekly_xp: 0 });
+    if (error) throw new Error(error.message);
+    return { enrolled: true };
+  });
+
+/** Book/cancel a mentor session server-side: only mentee_id/status change,
+ * never price, mentor, topic or schedule (client UPDATE could rewrite all). */
+export const bookMentorSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ sessionId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.from("mentor_sessions")
+      .update({ mentee_id: context.userId, status: "booked" })
+      .eq("id", data.sessionId).eq("status", "open").is("mentee_id", null)
+      .neq("mentor_id", context.userId).select("id");
+    if (error) throw new Error(error.message);
+    return { booked: (rows ?? []).length > 0 };
+  });
+
+export const cancelMentorSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ sessionId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.from("mentor_sessions")
+      .update({ mentee_id: null, status: "open" })
+      .eq("id", data.sessionId).eq("mentee_id", context.userId).select("id");
+    if (error) throw new Error(error.message);
+    return { cancelled: (rows ?? []).length > 0 };
+  });
+
 const LeaveCohortInput = z.object({ cohortId: z.string().uuid() });
 
 export const leaveCohort = createServerFn({ method: "POST" })

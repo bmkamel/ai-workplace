@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 import { deriveRequirements, type LevelLike } from "@/lib/job-requirements";
+import { sanitizeInterviewHistory } from "@/lib/interview-history";
 
 const MAX_USER_TURNS = 8;
 const POINTS_INTERVIEW_COMPLETE = 150;
@@ -207,7 +208,8 @@ export const startInterview = createServerFn({ method: "POST" })
       },
     ], false, userId);
 
-    await supabase.from("interview_messages").insert([
+    const { supabaseAdmin: adminStart } = await import("@/integrations/supabase/client.server");
+    await adminStart.from("interview_messages").insert([
       { interview_id: interview.id, user_id: userId, role: "system", content: system },
       { interview_id: interview.id, user_id: userId, role: "assistant", persona: "panel", content: firstQuestion },
     ]);
@@ -249,7 +251,7 @@ export const sendInterviewMessage = createServerFn({ method: "POST" })
       .eq("interview_id", interview.id)
       .order("created_at", { ascending: true });
 
-    const all = (msgs ?? []) as Msg[];
+    const all = sanitizeInterviewHistory((msgs ?? []) as Array<{ role: string; content: string }>);
     const userTurns = all.filter((m) => m.role === "user").length;
     const ar = interview.language === "ar";
 
@@ -346,7 +348,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         const jobTitle = lvl ? (ar ? lvl.name_ar : lvl.name_en) : "Virtual Role";
         const start = new Date();
         start.setDate(start.getDate() + 7);
-        await supabase.from("virtual_offers").insert({
+        await supabaseAdmin.from("virtual_offers").insert({
           user_id: userId,
           interview_id: interview.id,
           virtual_company_id: interview.virtual_company_id,
@@ -365,7 +367,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       const closing = ar
         ? `[${hrName}]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
         : `[${hrName}]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
-      await supabase.from("interview_messages").insert({
+      await supabaseAdmin.from("interview_messages").insert({
         interview_id: interview.id,
         user_id: userId,
         role: "assistant",
@@ -399,6 +401,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       }
     } catch { /* ignore */ }
 
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (expl) {
       // Attach explanation to the user's message we just inserted (most recent user row).
       const { data: lastUser } = await supabase
@@ -410,14 +413,14 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         .limit(1)
         .maybeSingle();
       if (lastUser?.id) {
-        await supabase.from("interview_messages").update({
+        await supabaseAdmin.from("interview_messages").update({
           explanation_ar: expl.ar || null,
           explanation_en: expl.en || null,
         }).eq("id", lastUser.id);
       }
     }
 
-    await supabase.from("interview_messages").insert({
+    await supabaseAdmin.from("interview_messages").insert({
       interview_id: interview.id,
       user_id: userId,
       role: "assistant",
