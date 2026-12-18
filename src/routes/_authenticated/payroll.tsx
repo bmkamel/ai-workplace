@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Wallet, Plus, Trash2 } from "lucide-react";
+import { approvePayrollRun } from "@/lib/approvals.functions";
 
 export const Route = createFileRoute("/_authenticated/payroll")({
   head: () => ({ meta: [{ title: "محرك الرواتب — BMK" }] }),
@@ -83,8 +84,13 @@ function PayrollPage() {
 
   async function approve() {
     if (!active) return;
-    await supabase.from("payroll_runs").update({ status: "approved" }).eq("id", active.id);
-    toast.success(ar ? "تم اعتماد الكشف" : "Run approved");
+    // Server-only approval: the run creator can never approve their own run.
+    try {
+      await approvePayrollRun({ data: { runId: active.id } });
+      toast.success(ar ? "تم اعتماد الكشف" : "Run approved");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : ar ? "تعذر اعتماد الكشف" : "Approval failed");
+    }
     loadRuns();
   }
 
