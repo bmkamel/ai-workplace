@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   aiConfigured,
-  assertStudioAdmin,
   buildGroundingContext,
   burstAllowed,
   checkPrompt,
@@ -24,6 +23,12 @@ import {
 } from "./dev-studio";
 
 const lastCall = new Map<string, number>();
+/** Admin gate inlined at every AI/GitHub surface: only a verified admin
+ * (am_i_admin() === true) may spend service credits or touch the repo. */
+async function requireStudioAdmin(supabase: { rpc: (fn: "am_i_admin") => PromiseLike<{ data: unknown; error: unknown }> }): Promise<void> {
+  const { data, error } = await supabase.rpc("am_i_admin");
+  if (error || data !== true) throw new Error("Forbidden: admin only");
+}
 /** Shared hourly AI-credit ceiling across every Dev Studio AI surface, so
  * alternating proposal/review/standards calls cannot bypass the burst limit. */
 async function studioAiAllowed(userId: string): Promise<boolean> {
@@ -35,7 +40,7 @@ async function studioAiAllowed(userId: string): Promise<boolean> {
 export const getStudioCapabilities = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<StudioCapabilities> => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const { readGithubConfig } = await import("./dev-studio-github");
     const { PROVIDER_DEFAULTS } = await import("./ai-gateway.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -80,7 +85,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { prompt: unknown; lang?: unknown }) => d)
   .handler(async ({ data, context }): Promise<ProposalResult> => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const lang = data.lang === "en" ? "en" : "ar";
     const check = checkPrompt(data.prompt);
     if (!check.ok) return { ok: false, error: check.error };
@@ -144,7 +149,7 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string; lang?: unknown }) => d)
   .handler(async ({ data, context }): Promise<ReviewResult> => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const lang = data.lang === "en" ? "en" : "ar";
     const now = Date.now();
     if (!burstAllowed(lastReviewCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
@@ -185,7 +190,7 @@ export const readRepoFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { path: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { m, gh } = await github();
       m.assertSafePath(data.path);
@@ -207,7 +212,7 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { body: unknown; title: unknown; url: unknown; notes: unknown }) => d)
   .handler(async ({ data, context }): Promise<StandardsSummaryResult> => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const body = data.body === "IPSAS" ? "IPSAS" : data.body === "IFRS" ? "IFRS" : null;
     const title = typeof data.title === "string" ? data.title.trim().slice(0, 200) : "";
     const url = typeof data.url === "string" ? data.url.trim() : "";
@@ -261,7 +266,7 @@ export const applyProposalToBranch = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { m, gh } = await github();
       const writable = data.files.filter((f) => f.action !== "delete" && typeof f.content === "string");
@@ -281,7 +286,7 @@ export const getBranchStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { m, gh } = await github();
       m.assertStudioBranch(data.branch);
@@ -298,7 +303,7 @@ export type RepoInfo = { fullName: string; defaultBranch: string; headSha: strin
 export const getStudioRepoInfo = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { gh } = await github();
       const base = await gh.defaultBranch();
@@ -314,7 +319,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string; prNumber: number; approvedHeadSha: string; confirm: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     if (data.confirm !== "APPROVE") return { ok: false as const, error: "confirmation_required" };
     try {
       const { m, gh } = await github();
@@ -333,7 +338,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
 export const listRepoBranches = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { gh } = await github();
       return { ok: true as const, branches: await gh.listBranches() };
@@ -345,7 +350,7 @@ export const listBranchCommits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { gh } = await github();
       return { ok: true as const, commits: await gh.listCommits(data.branch) };
@@ -357,7 +362,7 @@ export const getBranchRunLogs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     try {
       const { gh } = await github();
       const runs = await gh.workflowRuns(data.branch);
@@ -376,7 +381,7 @@ export const rerunFailedChecks = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
@@ -396,7 +401,7 @@ export const cancelBranchRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { branch: string }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
@@ -417,7 +422,7 @@ export const closeStudioPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { prNumber: number }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     try {
       const { gh } = await github();
@@ -431,7 +436,7 @@ export const commentOnPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { prNumber: number; body: unknown }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     const v = validateComment(data.body);
     if (!v.ok) return { ok: false as const, error: v.error };
@@ -451,7 +456,7 @@ export const requestRollback = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { prNumber: number }) => d)
   .handler(async ({ data, context }) => {
-    await assertStudioAdmin(context.supabase as never);
+    await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
     const now = Date.now();
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };

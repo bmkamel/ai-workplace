@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { redactPii } from "@/lib/ai-guard";
 
 // Public, unauthenticated, log-only endpoint. Echoes the event to the
 // server logs so we can inspect module-load + hydration failures in
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/api/public/client-telemetry")({
         try {
           const body = await request.text();
           // Cap at 8 KB to avoid log abuse
-          const safe = body.length > 8192 ? body.slice(0, 8192) + "…[truncated]" : body;
+          const safe = redactPii(body.length > 8192 ? body.slice(0, 8192) + "…[truncated]" : body);
           // eslint-disable-next-line no-console
           console.error("[client-telemetry]", safe);
         } catch {

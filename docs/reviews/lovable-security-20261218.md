@@ -104,3 +104,19 @@ production even though the app paths are hardened.
   and `live_cohorts` read policies narrowed from public to authenticated.
   Applied live via the Lovable database tool (no edit credits); parent
   re-runs the Lovable security panel to confirm the warning count.
+
+## Eight warnings re-run (2026-12-18 21:45) — verified and fixed
+Fresh panel: 8 warnings, no critical; academy_lessons warning gone.
+Verified each in code/DB (none merely outdated): cohort counts exposed to
+non-members, telemetry logged raw body (emails), standards_versions public
+read policy, CV summary interpolated into interview system prompt, dev-studio
+credit paths (admin gate was indirect), arbitrary ElevenLabs voice_id,
+anonymous contact triggering admin alerts, arbitrary paid JSearch job id.
+Fixes: non-member cohort enrolled=null; telemetry redactPii before logging;
+0020 drops standards_versions public read + anon SELECT (applied live, no
+credits); CV delimited as untrusted data, capped 2000 chars; dev-studio
+admin gate inlined (am_i_admin===true) at every surface + 20/h ceiling;
+TTS voice allowlist (configured voices only) + 10/h per user; contact
+3/10min/IP, honeypot, one unread alert per admin, no email in audit metadata;
+job-details id format allowlist + 20/h per signed-in user + cache.
+Parent re-runs Lovable panel to confirm count.

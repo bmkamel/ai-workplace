@@ -24,7 +24,7 @@ type Cohort = {
 };
 type Stats = {
   cohortId: string;
-  enrolled: number;
+  enrolled: number | null;
   leaderboard: RankedRow[];
   myRank: number | null;
 };
