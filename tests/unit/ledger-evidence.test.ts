@@ -116,9 +116,9 @@ describe("IR-07 ledger-event evidence + independent verifier", () => {
     const revenueOnInputVat = { ...aeCustomer, lines: aeCustomer.lines.map((l) =>
       l.account === "4011" ? { ...l, account: "1150" } : l) };
     expect(reproduceGrade([revenueOnInputVat]).passed).toBe(false);
-    const expenseOnAp = { ...egVendor, lines: egVendor.lines.map((l) =>
-      l.account === "6020" ? { ...l, account: "2010" } : l) };
-    expect(reproduceGrade([expenseOnAp]).passed).toBe(false);
+    const expenseOnAr = { ...egVendor, lines: egVendor.lines.map((l) =>
+      l.account === "6020" ? { ...l, account: "1100" } : l) };
+    expect(reproduceGrade([expenseOnAr]).passed).toBe(false);
   });
 
   it("normalisation rejects malformed events (period mismatch, two-sided line, bad account)", () => {
