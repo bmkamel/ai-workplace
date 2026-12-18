@@ -22,6 +22,10 @@ import {
   type ExistingAttemptRef,
   type GraderKind,
 } from "@/lib/attempt-evidence";
+import {
+  LEDGER_GRADER_ID, LEDGER_GRADER_VERSION, LEDGER_RUBRIC_VERSION,
+  normalizeLedgerEvents, reproduceGrade, type LedgerEvent,
+} from "@/lib/ledger-evidence";
 
 /**
  * Persist practice evidence (email / Excel / pressure) so it appears on the
@@ -75,6 +79,15 @@ const Input = z.discriminatedUnion("kind", [
     submissionId: z.string().uuid().optional(),
   }),
   z.object({
+    kind: z.literal("erp"),
+    system: z.string().min(1).max(40),
+    // Ledger events exactly as posted in the simulator; re-graded here.
+    // A clientScore may be sent by old clients and is ignored by design.
+    events: z.array(z.unknown()).min(1).max(50),
+    clientScore: z.number().optional(),
+    submissionId: z.string().uuid().optional(),
+  }),
+  z.object({
     kind: z.literal("pressure"),
     virtualDay: z.number().int().min(1).max(3650),
     checklist: z.array(z.boolean()).max(12),
@@ -98,6 +111,7 @@ const PRACTICE_VERSIONS: Record<
   microsoft: { scenarioVersion: "microsoft-suite/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-microsoft", graderKind: "deterministic" },
   pressure: { scenarioVersion: "pressure-events/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-pressure", graderKind: "self_reported" },
   country: { scenarioVersion: "country-tasks/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-country", graderKind: "deterministic" },
+  erp: { scenarioVersion: "erp-simulators/v1", rubricVersion: LEDGER_RUBRIC_VERSION, graderId: LEDGER_GRADER_ID, graderKind: "deterministic" },
 };
 const GRADER_VERSION = "practice-grader/v1";
 
@@ -113,6 +127,8 @@ type Graded = {
   feedback: string;
   feedback_ar?: string;
   payload: Record<string, unknown>;
+  passedOverride?: boolean;
+  ledgerEvents?: LedgerEvent[];
 };
 
 function grade(data: z.infer<typeof Input>): Graded {
@@ -239,6 +255,38 @@ function grade(data: z.infer<typeof Input>): Graded {
       },
     };
   }
+  if (data.kind === "erp") {
+    // Server re-grades journal balance / VAT account rules from the
+    // submitted lines; data.clientScore is never read (IR-07).
+    const events = normalizeLedgerEvents(data.events);
+    if (events.some((e) => e.system !== data.system)) {
+      throw new Error("Ledger events do not match the submitted system");
+    }
+    const result = reproduceGrade(events);
+    return {
+      kind: "erp",
+      itemId: data.system,
+      score: result.score,
+      passedOverride: result.passed,
+      ledgerEvents: events,
+      title_ar: `محاكي ERP: ${data.system}`,
+      title_en: `ERP simulator: ${data.system}`,
+      detail: `${events.length} ledger events · ${events[0].countryPackId} pack ${events[0].countryPackVersion}`,
+      strengths: result.checks.filter((c) => c.passed).map((c) => c.rule),
+      weakAreas: result.hardFailures.slice(0, 12),
+      feedback: result.passed
+        ? "Ledger events re-graded server-side: balanced journals, VAT accounts and amounts verified from stored events."
+        : `Ledger evidence did not pass server re-grading: ${result.hardFailures.join("; ")}`,
+      payload: {
+        detail: `${events.length} ledger events`,
+        system: data.system,
+        event_count: events.length,
+        country_pack_id: events[0].countryPackId,
+        country_pack_version: events[0].countryPackVersion,
+        hard_failures: result.hardFailures,
+      },
+    };
+  }
   // Pressure: rebuild the same deterministic event the panel showed.
   const task = buildPressureEvent({
     completedTasks: 10,
@@ -280,7 +328,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
     // neither name another learner nor supply a score/purpose.
     const { userId } = context;
     const graded = grade(data);
-    const passed = graded.score >= PRACTICE_PASS_THRESHOLD;
+    const passed = graded.passedOverride ?? graded.score >= PRACTICE_PASS_THRESHOLD;
     const versions = PRACTICE_VERSIONS[graded.kind];
     const { submissionId, ...submission } = data;
     const envelope = await buildAttemptEvidence({
@@ -290,7 +338,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       scenarioVersion: versions.scenarioVersion,
       rubricVersion: versions.rubricVersion,
       graderId: versions.graderId,
-      graderVersion: GRADER_VERSION,
+      graderVersion: graded.kind === "erp" ? LEDGER_GRADER_VERSION : GRADER_VERSION,
       graderKind: versions.graderKind,
       submissionId: submissionId ?? null,
       submission,
@@ -298,6 +346,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       maxScore: 100,
       passed,
       selfReported: graded.kind === "pressure",
+      ledgerEvents: graded.ledgerEvents,
     });
 
     const { supabaseAdmin } = await import(

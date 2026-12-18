@@ -62,6 +62,8 @@ type CountryTaskParams = {
   /** Filing task: days available in the stated filing window. */
   filingWindowDays: number;
   filingScenario: Bilingual;
+  /** Explicit identification appended to the payroll scenario (IR-10). */
+  payrollScenarioNote?: Bilingual;
 };
 
 /**
@@ -88,10 +90,13 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
       ar: "موظف مؤمن عليه؛ مكافأة نهاية الخدمة داخل نسب التأمينات (1%+1%) فلا مكافأة خليجية منفصلة",
       en: "Insured employee; end-of-service reward is inside insurance rates (1%+1%), no separate Gulf gratuity",
     },
-    filingWindowDays: 30,
+    // Calendar rule, not a fixed 30 days: Form 10 for a monthly period is
+    // due by the end of the following month, so the window depends on the
+    // period (Jan 2026 -> 28 Feb 2026 = 28 days; see egyptVatFilingDeadline).
+    filingWindowDays: 28,
     filingScenario: {
-      ar: "إقرار VAT نموذج 10 عن فترة شهرية يقدم خلال الشهر التالي",
-      en: "VAT Form 10 for a monthly period filed within the following month",
+      ar: "إقرار VAT نموذج 10 عن فترة يناير 2026 يقدم ويسدد بنهاية الشهر التالي للفترة (نهاية فبراير 2026)",
+      en: "VAT Form 10 for the January 2026 period is filed and paid by the end of the month following the period (end of February 2026)",
     },
   },
   SA: {
@@ -137,6 +142,10 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
     eosScenario: {
       ar: "وافد أجره الأساسي الشهري 10,000 درهم؛ مكافأة 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات (نحو 0.7 شهر)، ولا GPSSA للوافد",
       en: "Expatriate on AED 10,000 monthly basic pay; gratuity 21 days' basic pay per year for first 5 years (about 0.7 month), and no GPSSA for expatriates",
+    },
+    payrollScenarioNote: {
+      ar: "التحديد الكامل للحالة: مواطن إماراتي، أول التحاق بالعمل في 31 أكتوبر 2023 أو بعده، يعمل في القطاع الخاص في دبي (ليست جهة حكومية في أبوظبي أو الشارقة الخاضعة لأنظمة معاشات محلية أخرى)، خاضع لمرسوم بقانون 57/2023 لدى GPSSA، وراتب حساب الاشتراك هو راتب العقد الشهري المذكور قبل حصره بين 3,000 و70,000 درهم؛ لا دعم حكومي 2.5% لأن راتب الاشتراك بعد الحصر لا يقل عن 20,000 درهم.",
+      en: "Full case identification: an Emirati national, first employed on or after 31 Oct 2023, working in the private sector in Dubai (not an Abu Dhabi or Sharjah government entity under their separate local pension schemes), covered by GPSSA under Decree-Law 57/2023; the contribution salary is the stated monthly contract salary before clamping to AED 3,000-70,000, and the 2.5% government support does not apply because the clamped contribution salary is not below AED 20,000.",
     },
     filingWindowDays: 28,
     filingScenario: {
@@ -659,6 +668,25 @@ const round = (n: number, decimals: number) => {
   return Math.round(n * f) / f;
 };
 
+/**
+ * Egypt VAT Form 10 deadline (IR-10 calendar rule): a monthly period's
+ * return is filed and paid by the last day of the following month, so the
+ * day count varies by period (Jan -> 28/29 in Feb, Mar -> 30 in Apr,
+ * Dec -> 31 in Jan). Never approximate as a fixed 30 days.
+ */
+export function egyptVatFilingDeadline(period: string): { dueDate: string; windowDays: number } {
+  const m = /^(\d{4})-(\d{2})$/.exec(period);
+  if (!m) throw new Error("period must be YYYY-MM");
+  const year = Number(m[1]); const month = Number(m[2]);
+  if (month < 1 || month > 12) throw new Error("period month out of range");
+  const periodEnd = Date.UTC(year, month, 0);
+  const due = new Date(Date.UTC(year, month + 1, 0));
+  return {
+    dueDate: due.toISOString().slice(0, 10),
+    windowDays: Math.round((due.getTime() - periodEnd) / 86_400_000),
+  };
+}
+
 function buildTasks(pack: CountryPack): CountryTask[] {
   const p = COUNTRY_TASK_PARAMS[pack.code];
   if (!p || !pack.simulation) return [];
@@ -700,8 +728,8 @@ function buildTasks(pack: CountryPack): CountryTask[] {
         en: `${pack.name.en} payroll: employer cost`,
       },
       scenario: {
-        ar: `موظف في ${pack.name.ar} راتبه الشهري ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).${thresholdNote.ar}`,
-        en: `An employee in ${pack.name.en} has monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).${thresholdNote.en}`,
+        ar: `موظف في ${pack.name.ar} راتبه الشهري ${salary.toLocaleString("en-US")} ${cur}. احسب حصة صاحب العمل في ${p.institution.ar} بنسبة ${p.employerSocialPercent}% (وخصم الموظف ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} للمقارنة).${thresholdNote.ar}${p.payrollScenarioNote ? ` ${p.payrollScenarioNote.ar}` : ""}`,
+        en: `An employee in ${pack.name.en} has monthly salary ${salary.toLocaleString("en-US")} ${cur}. Compute the employer share to ${p.institution.en} at ${p.employerSocialPercent}% (employee share ${p.employeeSocialPercent}% = ${employeeShare.toLocaleString("en-US")} ${cur} for comparison).${thresholdNote.en}${p.payrollScenarioNote ? ` ${p.payrollScenarioNote.en}` : ""}`,
       },
       expectedAnswer: employerCost,
       unit: { ar: cur, en: cur },
@@ -832,7 +860,7 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
       {
         ...base, id: "country-ae-gpssa-gov-support", kind: "payroll-social",
         title: { ar: "الإمارات: دعم الحكومة في GPSSA دون 20,000 درهم", en: "UAE: GPSSA government support below AED 20,000" },
-        scenario: { ar: "مواطن إماراتي داخل جديد من 31 أكتوبر 2023 يعمل في القطاع الخاص براتب عقد شهري 15,000 درهم. احسب ما يدفعه صاحب العمل فعلياً شهرياً إلى GPSSA، علماً بأن حصة صاحب العمل 15% وحصة الموظف 11% وتتحمل الحكومة 2.5% من حصة صاحب العمل إذا قل راتب حساب الاشتراك عن 20,000 درهم.", en: "An Emirati new entrant from 31 Oct 2023 works in the private sector on AED 15,000 monthly contract salary. Compute what the employer actually pays monthly to GPSSA, given employer share 15%, employee 11%, and government bears 2.5% of the employer share when the contribution salary is under AED 20,000." },
+        scenario: { ar: "مواطن إماراتي أول التحاقه بالعمل في 31 أكتوبر 2023 أو بعده، يعمل في القطاع الخاص في دبي (ليست جهة حكومية في أبوظبي أو الشارقة) خاضعاً لمرسوم بقانون 57/2023 لدى GPSSA، وراتب حساب اشتراكه هو راتب عقده الشهري 15,000 درهم. احسب ما يدفعه صاحب العمل فعلياً شهرياً إلى GPSSA، علماً بأن حصة صاحب العمل 15% وحصة الموظف 11% وتتحمل الحكومة 2.5% من حصة صاحب العمل إذا قل راتب حساب الاشتراك عن 20,000 درهم.", en: "An Emirati first employed on or after 31 Oct 2023 works in the private sector in Dubai (not an Abu Dhabi or Sharjah government entity) under GPSSA Decree-Law 57/2023, with a contribution salary equal to the AED 15,000 monthly contract salary. Compute what the employer actually pays monthly to GPSSA, given employer share 15%, employee 11%, and government bears 2.5% of the employer share when the contribution salary is under AED 20,000." },
         expectedAnswer: 1875, unit: { ar: "AED", en: "AED" }, tolerance: 20,
         explanation: { ar: "راتب حساب الاشتراك 15,000 درهم داخل نطاق 3,000–70,000 ودون 20,000، فيدفع صاحب العمل فعلياً 12.5%: ‏15,000 × 12.5% = 1,875 درهماً، وتتحمل الحكومة 375 درهماً، ويدفع الموظف 15,000 × 11% = 1,650 درهماً. دفع 15% كاملة (2,250) يهمل الدعم الحكومي.", en: "Contribution salary AED 15,000 is inside the AED 3,000-70,000 band and under AED 20,000, so the employer effectively pays 12.5%: 15,000 x 12.5% = AED 1,875, government bears AED 375, and the employee pays 15,000 x 11% = AED 1,650. Paying the full 15% (AED 2,250) ignores the government support." },
         sourceSectionId: "payroll", xp: 40,

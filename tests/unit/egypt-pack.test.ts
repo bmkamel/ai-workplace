@@ -54,7 +54,7 @@ describe("Egypt country pack (EG) stabilisation", () => {
     // No separate Gulf gratuity: EOS reward sits inside NOSI rates.
     expect(eos?.expectedAnswer).toBe(0);
     const filing = COUNTRY_TASKS.find((t) => t.id === "country-eg-filing-deadline");
-    expect(filing?.expectedAnswer).toBe(30);
+    expect(filing?.expectedAnswer).toBe(28); // Jan 2026 period -> due 28 Feb 2026 (calendar rule, IR-10)
     expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(7);
     const floor = COUNTRY_TASKS.find((t) => t.id === "country-eg-nosi-floor");
     expect(floor?.expectedAnswer).toBe(506.25); // 2,700 floor x 18.75%
