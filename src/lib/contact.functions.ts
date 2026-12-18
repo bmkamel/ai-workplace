@@ -21,7 +21,7 @@ export const submitContact = createServerFn({ method: "POST" })
     try {
       const { getRequest } = await import("@tanstack/react-start/server");
       const { rateLimit, clientIp } = await import("@/lib/rate-limit");
-      if (!rateLimit(`contact:${clientIp(getRequest().headers)}`, 5, 10 * 60 * 1000)) {
+      if (!rateLimit(`contact:${clientIp(getRequest().headers)}`, 3, 10 * 60 * 1000)) {
         throw new Error("Too many submissions. Please try again later.");
       }
     } catch (e) {
@@ -70,7 +70,6 @@ export const submitContact = createServerFn({ method: "POST" })
       entity_id: row.id,
       metadata: {
         plan_code: data.planCode ?? null,
-        email: data.email,
         organization: data.organization ?? null,
       },
     });

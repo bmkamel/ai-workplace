@@ -112,11 +112,14 @@ export const synthesizeClonedVoice = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { rateLimit } = await import("@/lib/rate-limit");
+    if (!rateLimit(`tts:${context.userId}`, 10, 60 * 60 * 1000)) throw new Error("rate_limited");
     const { requireIntegrationKey } = await import("@/lib/integration-keys.server");
     const k = await requireIntegrationKey("elevenlabs");
-    const cfg = k.config as { default_voice_id?: string; model_id?: string };
-    const voiceId = data.voice_id ?? cfg.default_voice_id ?? "JBFqnCBsd6RMkjVDRZzb";
+    const cfg = k.config as { default_voice_id?: string; model_id?: string; allowed_voice_ids?: string[] };
+    const allowed = new Set([cfg.default_voice_id ?? "JBFqnCBsd6RMkjVDRZzb", ...(cfg.allowed_voice_ids ?? [])]);
+    const voiceId = data.voice_id && allowed.has(data.voice_id) ? data.voice_id : (cfg.default_voice_id ?? "JBFqnCBsd6RMkjVDRZzb");
     const res = await fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
       {

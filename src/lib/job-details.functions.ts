@@ -71,7 +71,11 @@ export const getJobDetails = createServerFn({ method: "GET" })
     if (!apiKey) return { job: null, configured: false };
     // External (paid) job details are only fetched for signed-in learners.
     const { getSignedInUserId } = await import("@/lib/signed-in-caller.server");
-    if (!(await getSignedInUserId())) return { job: null, configured: true, signInRequired: true };
+    const callerId = await getSignedInUserId();
+    if (!callerId) return { job: null, configured: true, signInRequired: true };
+    if (!/^[A-Za-z0-9_-]{8,200}$/.test(data.id)) return { job: null, configured: true };
+    const { rateLimit } = await import("@/lib/rate-limit");
+    if (!rateLimit(`job-details:${callerId}`, 20, 60 * 60 * 1000)) return { job: null, configured: true };
 
     const hit = cache.get(data.id);
     if (hit && Date.now() - hit.at < TTL_MS) return { job: hit.job, configured: true };

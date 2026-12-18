@@ -55,7 +55,7 @@ export const getCohortStats = createServerFn({ method: "POST" })
         isMe: r.user_id === context.userId,
       }));
       if (!joined.has(cohortId)) {
-        return { cohortId, enrolled: mine.length, leaderboard: [], myRank: null };
+        return { cohortId, enrolled: null, leaderboard: [], myRank: null };
       }
       const ranked = rankLeaderboard(board);
       return {
