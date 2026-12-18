@@ -13,7 +13,7 @@ import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from 
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
 import { assessAcademyCatalogue, assessInCompanyTraining, assessMultimodalLesson, gradeAcademyUnit } from "@/lib/academy-curriculum";
-import { assessInstitutionPortal, assessPartnerships, customiseProgramme, impactReport, institutionDashboard, manageCohort } from "@/lib/institutional-portals";
+import { assessDemoSandbox, assessInstitutionPortal, assessOfficialPitchPack, assessPartnerships, assessYouthProgramme, customiseProgramme, impactReport, institutionDashboard, manageCohort } from "@/lib/institutional-portals";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -481,6 +481,39 @@ function ToolsPage() {
       { id: "p4", agreementSigned: true, expiresOn: "2027-06-30", dataSharingConsent: false, seatsCommitted: 20, seatsUsed: 25 },
     ],
   });
+  const demoSandbox = assessDemoSandbox({
+    asOf: "2026-12-18", expiresOn: "2026-12-31", labelledAsDemo: true,
+    seedRecordCount: 12,
+    records: [{ id: "d1", origin: "seed" }, { id: "u9", origin: "real" }],
+    attemptedWrites: [{ id: "w2", target: "production" }],
+    externalSends: 0, recordCountAfterReset: 12,
+  });
+  const youthProgramme = assessYouthProgramme({
+    capacity: 3,
+    stages: [
+      { id: "foundations", mandatory: true },
+      { id: "erp", mandatory: true },
+      { id: "elective", mandatory: false },
+    ],
+    participants: [
+      { id: "y1", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp"], assessmentPassed: true, verifiedEmployment: true },
+      { id: "y2", isGraduateOrYouth: true, completedStageIds: ["foundations", "elective"], assessmentPassed: true, verifiedEmployment: true },
+      { id: "y3", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp", "elective"], assessmentPassed: true, verifiedEmployment: false },
+      { id: "y4", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp"], assessmentPassed: true, verifiedEmployment: true },
+    ],
+  });
+  const pitchPack = assessOfficialPitchPack({
+    asOf: "2026-12-18", maxSectionAgeDays: 180,
+    sections: [
+      { id: "problem", updatedOn: "2026-12-01", hasSource: true },
+      { id: "solution", updatedOn: "2026-12-01", hasSource: true },
+      { id: "evidence", updatedOn: "2026-12-01", hasSource: true },
+      { id: "impact", updatedOn: "2026-12-01", hasSource: false },
+      { id: "legal-ip", updatedOn: "2026-12-01", hasSource: true },
+    ],
+    claims: [{ id: "c1", hasEvidence: true }, { id: "c2", hasEvidence: false }],
+    subscriptionsStateDeclared: true,
+  });
   const contentGate = assessContentUnit({
     id: "uae-gpssa", claimedPublished: true, objectivesRecorded: true,
     sectionsTotal: 6, sectionsComplete: 6, gradedTasksTotal: 4, gradedTasksWithVerifiedKeys: 3,
@@ -859,6 +892,9 @@ function ToolsPage() {
           <div className="flex justify-between"><dt>{ar ? "برنامج مخصص بميزانية 40 ساعة: الساعات المختارة والإلزامي الناقص والتجاوز" : "Customised programme, 40-hour budget: selected hours, missing mandatory and overrun"}</dt><dd>{programme.totalSelectedHours} — {programme.missingMandatoryIds.join(", ")} — +{programme.overBudgetHours}</dd></div>
           <div className="flex justify-between"><dt>{ar ? "لوحة مؤسسية لمجموعتين: الإتقان والإكمال الموزونان بالمتدربين وحصة الخطر" : "Institution dashboard, two cohorts: learner-weighted mastery, completion and at-risk share"}</dt><dd>{instDashboard.weightedMasteryPct}% — {instDashboard.weightedCompletionPct}% — {instDashboard.atRiskSharePct}%</dd></div>
           <div className="flex justify-between"><dt>{ar ? "تقرير أثر: التخرج والتوظيف الموثق فقط ومكسب الإتقان وتكلفة الخريج" : "Impact report: graduation, verified employment only, mastery gain and cost per graduate"}</dt><dd>{impact.graduationRatePct}% — {impact.verifiedEmploymentRatePct}% — +{impact.masteryGainPoints} — {fmt((impact.costPerGraduateCents ?? 0) / 100)}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "عرض تجريبي معزول فيه سجل حقيقي وكتابة إنتاجية: العوائق والجاهزية" : "Isolated demo with a real record and a production write: blockers and readiness"}</dt><dd>{demoSandbox.blockers.join(", ")} — {demoSandbox.demoReady ? (ar ? "جاهز" : "ready") : (ar ? "غير جاهز" : "not ready")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "برنامج تأهيل خريجين بسعة 3: المؤهلون ونسبة التأهيل والتوظيف الموثق" : "Graduate programme, capacity 3: qualified, qualification rate and verified employment"}</dt><dd>{youthProgramme.qualifiedIds.join(", ")} — {youthProgramme.qualificationRatePct}% — {youthProgramme.verifiedEmploymentRatePct}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "حقيبة عرض رسمية: الاكتمال والقسم الناقص والادعاء بلا دليل والجاهزية" : "Official pitch pack: completeness, missing section, unsupported claim and readiness"}</dt><dd>{pitchPack.completenessPct}% — {pitchPack.missingSectionIds.join(", ")} — {pitchPack.unsupportedClaimIds.join(", ")} — {pitchPack.packReady ? (ar ? "جاهزة" : "ready") : (ar ? "غير جاهزة" : "not ready")}</dd></div>
           <div className="flex justify-between text-gold"><dt>{ar ? "الشراكات في 2026-12-18: النشطة واستغلال مقاعدها وأسباب إيقاف الباقي" : "Partnerships as of 2026-12-18: active, seat use and why the rest are inactive"}</dt><dd>{partnerships.activePartnerIds.join(", ")} — {partnerships.seatUtilisationPct}% — {partnerships.inactiveReasonsByPartner.p2.join(", ")}/{partnerships.inactiveReasonsByPartner.p3.join(", ")}/{partnerships.inactiveReasonsByPartner.p4.join(", ")}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست بوابة مؤسسية حقيقية ولا بيعاً مؤسسياً: عضو أو سجل من مؤسسة أخرى يُستبعد ويُسمّى، وبوابة بلا الدور المسؤول أو فوق مقاعدها المرخصة لا تُعد جاهزة، ومكرر في المجموعة يُرفض، وبرنامج ينقصه إلزامي أو متطلب سابق أو يتجاوز ميزانيته لا يُعتمد، وتقرير الأثر يحتسب التوظيف الموثق فقط ويستبعد غير الموثق صراحة، وشراكة غير موقعة أو منتهية أو بلا موافقة مشاركة بيانات ليست نشطة. مساعدك الذكي يشرح، والقاعدة المعلنة تحكم." : "A labelled training simulation with stated rules, not a real institutional portal or sale: a member or record from another institution is excluded and named, a portal without its accountable role or beyond its licensed seats is never ready, a duplicate learner is refused, a programme missing a mandatory module or prerequisite or over its hour budget is not approved, the impact report counts verified employment only and excludes the unverified explicitly, and an unsigned, expired or non-consented partnership is not active. Your smart assistant explains; the stated rule decides."}</p>
