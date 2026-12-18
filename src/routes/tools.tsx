@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { assessAiSystem, assessPlatform, assessSecurity, gradeStandardsCase } from "@/lib/mega-batch-1";
+import { assessCommandCenter, assessGrowth, assessPersonalAssistant, simulateDigitalTwin } from "@/lib/mega-batch-2";
 import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
@@ -435,6 +436,10 @@ function ToolsPage() {
 const megaSecurity = assessSecurity({codeObfuscated:true,secretsEncrypted:true,secretAgeDays:10,promptLeakBlocked:true,crossTenantAttempts:4,crossTenantBlocked:4,requestsPerMinute:500,rateLimit:120,attachments:[{name:"b.exe",scanClean:false,sizeMb:40}],auditEvents:[{id:"1",prev:"0",hash:"h1"},{id:"2",prev:"x",hash:"h2"}]});
 const megaAi = assessAiSystem({providers:[{name:"free",healthy:true,costPerCall:0}],steps:[{id:"plan",dependsOn:[],costCredits:2},{id:"act",dependsOn:["plan"],costCredits:3}],budgetCredits:10,userMemoryItems:7,institutionMemoryItems:3,institutionId:"i1",memoryInstitutionId:"i1",citations:[{source:"FTA",official:true}],proactiveTriggers:["deadline"],voiceLanguages:["ar","en"]});
 const megaIpsas = gradeStandardsCase({framework:"IPSAS",cashRevenue:1000,receivables:200,payables:150,depreciation:50,answers:[1,2,3],key:[1,2,9],criticalIndex:2});
+const megaGrowth = assessGrowth({freeFeatures:8,totalFeatures:10,plans:[{name:"pro",price:19}],paymentEnabled:false,legalEntity:false,seo:{title:true,description:true,canonical:true,hreflang:true},referrals:[{id:"r1",selfReferral:false,verified:true},{id:"r2",selfReferral:true,verified:true}],funnel:{visits:1000,signups:100,activated:60},mobile:{tapTargetPx:48,horizontalScroll:false},i18n:{arKeys:100,enKeys:100},brandAssets:["logo"],notifications:{sent:200,opened:50}});
+const megaTwin = simulateDigitalTwin({cash:12000,monthlyRevenue:10000,monthlyCost:9000,revenueShockPct:50,months:3});
+const megaCommand = assessCommandCenter({modules:[{name:"erp",health:90,alerts:1},{name:"ai",health:50,alerts:3}]});
+const megaAssistant = assessPersonalAssistant({tasks:[{id:"t1",priority:5,minutes:30},{id:"t2",priority:9,minutes:45}],availableMinutes:75,scenarioStore:[{id:"s1",price:0,published:true}],skills:[{name:"VAT",current:80,target:100,weight:2},{name:"Excel",current:50,target:50,weight:1}],contentDrafts:[{id:"d1",reviewed:true,sources:2}]});
 const uniPortal = assessInstitutionPortal({
     institutionId: "uni-1", type: "university", licensedSeats: 4,
     members: [
@@ -913,6 +918,16 @@ const uniPortal = assessInstitutionPortal({
           <div className="flex justify-between text-gold"><dt>{ar ? "فائض IPSAS والدرجة" : "IPSAS surplus and score"}</dt><dd>{fmt(megaIpsas.accrualSurplus)} — {megaIpsas.scorePct}%</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص: فجوة بيئة أو استعادة تمنع ادعاء الجاهزية، وكسر سلسلة التدقيق يُسمّى، وعنصر IPSAS حرج خاطئ يحجب الاجتياز. مساعدك الذكي يشرح، والقاعدة تحكم." : "Stated checkable rules: an environment or restore gap blocks readiness, a broken audit chain is named, and a wrong IPSAS critical item blocks passing. Your smart assistant explains; the rule decides."}</p>
+      </Card>
+
+      <Card title={ar ? "الدفعة الكبيرة 2: النمو والتوأم الرقمي ومركز القيادة والجاهزية" : "Mega batch 2: growth, digital twin, command center and readiness"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "المسار المجاني والتسجيل والتفعيل" : "Free share, signup and activation"}</dt><dd>{megaGrowth.freeSharePct}% — {megaGrowth.signupPct}% — {megaGrowth.activationPct}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "توأم رقمي بصدمة إيراد 50%: النقد بعد 3 أشهر" : "Digital twin, 50% revenue shock: cash after 3 months"}</dt><dd>{fmt(megaTwin.endCash)} — {megaTwin.runwayMonths}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "مركز القيادة: متوسط الصحة والأضعف" : "Command center: average health and weakest"}</dt><dd>{megaCommand.avgHealth}% — {megaCommand.weakest}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "مؤشر الجاهزية لسوق العمل" : "Job-market readiness index"}</dt><dd>{megaAssistant.readinessIndex}%</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة: الدفع يبقى مغلقاً حتى الكيان القانوني، والإحالة الذاتية مرفوضة، وصدمة الإيراد تُحسب على النقد لا على الوعود، والجاهزية موزونة بالمهارات. مساعدك الذكي يشرح، والقاعدة تحكم." : "Stated rules: payment stays off until a legal entity exists, self-referrals are refused, revenue shocks are priced in cash not promises, and readiness is skill-weighted. Your smart assistant explains; the rule decides."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">

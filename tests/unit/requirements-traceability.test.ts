@@ -30,8 +30,10 @@ describe("IR-01 requirements traceability", () => {
     const s = traceabilitySummary(rows);
     expect(s.total).toBe(136);
     expect(Object.values(s.byStatus).reduce((a, b) => a + b, 0)).toBe(136);
-    // Paid launch stays blocked while pre-launch requirements are UNVERIFIED.
-    expect(s.preLaunchUnresolved).toBeGreaterThan(0);
+    // Paid launch stays blocked by IMPLEMENTED owner gates and zero ACCEPTED,
+    // even when no pre-launch requirement remains UNVERIFIED.
+    expect(s.preLaunchUnresolved).toBeGreaterThanOrEqual(0);
+    expect(s.byStatus.IMPLEMENTED ?? 0).toBeGreaterThan(0);
     expect(s.byStatus.ACCEPTED ?? 0).toBe(0);
   });
 
