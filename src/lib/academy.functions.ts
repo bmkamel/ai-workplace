@@ -8,6 +8,29 @@ const SubmitInput = z.object({
   answers: z.array(z.number().int().nonnegative()).min(1).max(100),
 });
 
+/** Lessons are served only to signed-in learners; no direct table read. */
+export const getAcademyLessons = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1).max(64) }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.from("academy_lessons")
+      .select("id,order_idx,title_en,title_ar,content_en,content_ar,duration_min")
+      .eq("academy_slug", data.slug).order("order_idx");
+    if (error) throw new Error("Could not load lessons");
+    return rows ?? [];
+  });
+
+/** Lesson index (ids/slugs only) for certificate eligibility. */
+export const getAcademyLessonIndex = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.from("academy_lessons").select("id, academy_slug");
+    if (error) throw new Error("Could not load lesson index");
+    return rows ?? [];
+  });
+
 /** Safe quiz questions: answer keys/explanations never leave the server. */
 export const getLessonQuiz = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

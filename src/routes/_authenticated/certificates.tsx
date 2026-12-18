@@ -4,6 +4,7 @@ import { Award, Download, ShieldCheck, Plus, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
+import { getAcademyLessonIndex } from "@/lib/academy.functions";
 import { issueCertificate, listUpcomingCertificates, autoIssueEligibleCertificates, type UpcomingCertificate } from "@/lib/certificates.functions";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ function CertsPage() {
   const issue = useServerFn(issueCertificate);
   const fetchUpcoming = useServerFn(listUpcomingCertificates);
   const autoIssue = useServerFn(autoIssueEligibleCertificates);
+  const fetchLessonIndex = useServerFn(getAcademyLessonIndex);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [eligibleAcademies, setEligibleAcademies] = useState<{ slug: string; title_en: string; title_ar: string }[]>([]);
   const [workspaceCompleted, setWorkspaceCompleted] = useState<number>(0);
@@ -34,9 +36,9 @@ function CertsPage() {
   async function refresh() {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
-    const [{ data: c }, { data: lessons }, { data: progress }, { data: tasks }] = await Promise.all([
+    const [{ data: c }, lessons, { data: progress }, { data: tasks }] = await Promise.all([
       supabase.from("certificates").select("*").eq("user_id", u.user.id).order("issued_at", { ascending: false }),
-      supabase.from("academy_lessons").select("id, academy_slug"),
+      fetchLessonIndex().catch(() => []),
       supabase.from("academy_progress").select("lesson_id, score, total").eq("user_id", u.user.id),
       supabase.from("work_tasks").select("id, status, workspace_sessions!inner(user_id)").eq("workspace_sessions.user_id", u.user.id).eq("status", "approved" as never),
     ]);

@@ -80,7 +80,7 @@ writes after ownership checks; contact/telemetry rate limits (above).
 
 Staged, NOT applied (production DDL needs explicit owner approval):
 `db/proposed/0018_lovable_security_findings.sql` closes the direct
-PostgREST paths code cannot: academy lessons authenticated-only and quiz
+PostgREST paths code cannot: academy lessons server-only (no direct anon/authenticated read) and quiz
 table unreadable by learners; offers/contracts server-written (forged
 contract can no longer unlock company documents); FL members owner-insert
 only (no self-grant), invites owner-visible, products/missions/transactions
