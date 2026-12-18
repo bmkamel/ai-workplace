@@ -42,3 +42,20 @@ describe("BMK main theme", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+describe("theme first paint and gold contrast", () => {
+  it("applies saved/default theme before first paint, no dark flash", () => {
+    const root = readFileSync(new URL("../../src/routes/__root.tsx", import.meta.url), "utf8");
+    expect(root).toContain('data-theme="bmk-nexus-light"');
+    expect(root).toContain("bmk-theme-v3");
+    expect(root).toContain("cloud-white");
+    expect(root).not.toContain('"#0c2340"');
+  });
+  it("uses deep readable gold on light themes incl cloud-white", () => {
+    const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
+    const block = css.split("pale shimmer gold")[1] ?? "";
+    expect(block).toContain(':root[data-theme="cloud-white"] .text-shimmer-gold');
+    expect(block).toContain("#7a5c0e");
+    expect(block).not.toContain("#fff5d1");
+  });
+});
