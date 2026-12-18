@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Briefcase, Clock, Target, GraduationCap, Wrench, CheckCircle2 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section, BulletList } from "@/components/site/Section";
-import { getPathBySlug, careerPaths } from "@/data/career-paths";
+import { getPathBySlug, careerPaths, careerLevelLabel } from "@/data/career-paths";
 
 export const Route = createFileRoute("/career-paths/$slug")({
   loader: ({ params }) => {
@@ -64,7 +64,7 @@ function PathDetailPage() {
   return (
     <>
       <PageHeader
-        eyebrow={path.level}
+        eyebrow={careerLevelLabel(path.level, isAr)}
         title={isAr ? path.name.ar : path.name.en}
         subtitle={isAr ? path.summary.ar : path.summary.en}
       />
@@ -78,7 +78,7 @@ function PathDetailPage() {
         </Link>
 
         <div className="grid md:grid-cols-3 gap-4 mb-10">
-          <Meta icon={<Briefcase className="h-5 w-5" />} label={L.level} value={path.level} />
+          <Meta icon={<Briefcase className="h-5 w-5" />} label={L.level} value={careerLevelLabel(path.level, isAr)} />
           <Meta
             icon={<Clock className="h-5 w-5" />}
             label={L.duration}
@@ -127,7 +127,7 @@ function PathDetailPage() {
                   className="card-elevated p-4 hover:border-gold/60 transition-colors"
                 >
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-gold">
-                    {r.level}
+                    {careerLevelLabel(r.level, isAr)}
                   </span>
                   <h3 className="mt-1 font-display font-semibold text-cream">
                     {isAr ? r.name.ar : r.name.en}

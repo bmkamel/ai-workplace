@@ -55,12 +55,16 @@ describe("Egypt country pack (EG) stabilisation", () => {
     expect(eos?.expectedAnswer).toBe(0);
     const filing = COUNTRY_TASKS.find((t) => t.id === "country-eg-filing-deadline");
     expect(filing?.expectedAnswer).toBe(28); // Jan 2026 period -> due 28 Feb 2026 (calendar rule, IR-10)
-    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(11);
+    expect(COUNTRY_TASKS.filter((t) => t.countryCode === "EG")).toHaveLength(12);
     const floor = COUNTRY_TASKS.find((t) => t.id === "country-eg-nosi-floor");
     expect(floor?.expectedAnswer).toBe(506.25); // 2,700 floor x 18.75%
     expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-machinery-vat")?.expectedAnswer).toBe(100000);
     expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-corporate-tax")?.expectedAnswer).toBe(900000);
     expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-withholding-nonresident")?.expectedAnswer).toBe(100000);
     expect(COUNTRY_TASKS.find((t) => t.id === "country-eg-credit-note-vat")?.expectedAnswer).toBe(7000);
+    // Salary tax: base 300,000 after exemption; 0+1,500+2,250+26,000+22,500.
+    const salaryTax = COUNTRY_TASKS.find((t) => t.id === "country-eg-salary-tax-bands");
+    expect(salaryTax?.expectedAnswer).toBe(52250);
+    expect(salaryTax?.explanation.ar).toContain("52,250");
   });
 });
