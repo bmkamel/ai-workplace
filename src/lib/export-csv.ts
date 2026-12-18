@@ -1,20 +1,15 @@
-// Lightweight CSV export utility (Excel-compatible via UTF-8 BOM)
-export function exportToCSV(filename: string, rows: Array<Record<string, unknown>>) {
+// CSV export (Excel-compatible via UTF-8 BOM). Quoting, key union and the
+// spreadsheet formula-injection guard live in the pure export-engine
+// (ECS-S06-12); this helper only performs the browser download.
+import { buildCsv, safeExportFilename, type ExportRow } from "./export-engine";
+
+export function exportToCSV(filename: string, rows: ExportRow[]) {
   if (!rows.length) return;
-  const headers = Object.keys(rows[0]);
-  const escape = (v: unknown) => {
-    const s = v == null ? '' : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const csv = [
-    headers.join(','),
-    ...rows.map(r => headers.map(h => escape(r[h])).join(',')),
-  ].join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([buildCsv(rows)], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
-  a.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
+  a.download = safeExportFilename(filename, "csv");
   a.click();
   URL.revokeObjectURL(url);
 }
