@@ -11,6 +11,7 @@ import { assessCounterparties, assessOrgStructure, executiveBrief, foundVirtualC
 import { assessArchive, assessAttachmentPackage, assessCalendar, assessProjectPlan } from "@/lib/office-operations";
 import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from "@/lib/career-outcomes";
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
+import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -362,6 +363,52 @@ function ToolsPage() {
     ],
     seenItemIds: ["a", "b"],
   });
+  const placement = placeInVirtualCompany({
+    seats: 2, minMasteryPct: 70, minInterviewPct: 60,
+    requirements: [
+      { skillId: "accounting", weight: 3, minLevel: 4 },
+      { skillId: "excel", weight: 2, minLevel: 3 },
+      { skillId: "tax", weight: 1, minLevel: 3 },
+    ],
+    candidates: [
+      { id: "a", masteryPct: 80, interviewPct: 75, skillLevels: { accounting: 5, excel: 4, tax: 2 } },
+      { id: "b", masteryPct: 90, interviewPct: 88, skillLevels: { accounting: 4, excel: 5, tax: 4 } },
+      { id: "c", masteryPct: 65, interviewPct: 90, skillLevels: { accounting: 5, excel: 5, tax: 5 } },
+      { id: "d", masteryPct: 80, interviewPct: 80, skillLevels: { accounting: 5, excel: 3, tax: 3 } },
+      { id: "e", masteryPct: 75, interviewPct: 70, skillLevels: { accounting: 4, excel: 4, tax: 3 } },
+    ],
+  });
+  const independence = assessIndependence([
+    { id: "t1", complexityWeight: 2, assistance: "independent", firstAttemptCorrect: true, critical: false },
+    { id: "t2", complexityWeight: 3, assistance: "hint", firstAttemptCorrect: true, critical: false },
+    { id: "t3", complexityWeight: 1, assistance: "guided", firstAttemptCorrect: false, critical: false },
+    { id: "t4", complexityWeight: 4, assistance: "independent", firstAttemptCorrect: true, critical: true },
+  ]);
+  const passport = assessExperiencePassport({
+    asOf: "2026-12-18", requiredCompetencyIds: ["journals", "vat", "excel"], minVerifiedHours: 80,
+    entries: [
+      { id: "e1", competencyId: "journals", hours: 40, assessedScorePct: 90, evidenceId: "ev1", verified: true, expiresOn: "2027-06-01" },
+      { id: "e2", competencyId: "vat", hours: 30, assessedScorePct: 80, evidenceId: "ev2", verified: true, expiresOn: "2027-01-01" },
+      { id: "e3", competencyId: "excel", hours: 20, assessedScorePct: 70, evidenceId: "ev3", verified: false, expiresOn: "2027-06-01" },
+      { id: "e4", competencyId: "journals", hours: 10, assessedScorePct: 85, evidenceId: "ev1", verified: true, expiresOn: "2027-06-01" },
+      { id: "e5", competencyId: "payroll", hours: 15, assessedScorePct: 88, evidenceId: "ev5", verified: true, expiresOn: "2026-01-01" },
+    ],
+  });
+  const talent = searchTalent({
+    asOf: "2026-12-18", countryCode: "EG", minMasteryPct: 75, limit: 1,
+    requiredSkills: [{ skillId: "accounting", minLevel: 4 }, { skillId: "excel", minLevel: 3 }],
+    candidates: [
+      { anonymousId: "p1", countryCode: "EG", masteryPct: 90, skillLevels: { accounting: 5, excel: 4 }, consentExpiresOn: "2027-01-01", available: true },
+      { anonymousId: "p2", countryCode: "EG", masteryPct: 80, skillLevels: { accounting: 4, excel: 5 }, consentExpiresOn: "2027-01-01", available: true },
+      { anonymousId: "p3", countryCode: "EG", masteryPct: 95, skillLevels: { accounting: 5, excel: 5 }, consentExpiresOn: "2026-01-01", available: true },
+    ],
+  });
+  const recommendation = recommendCareerActions([
+    { skillId: "accounting", currentLevel: 3, requiredLevel: 5, weight: 3, weeksPerLevel: 4, prerequisiteSkillIds: [] },
+    { skillId: "vat", currentLevel: 2, requiredLevel: 4, weight: 2, weeksPerLevel: 3, prerequisiteSkillIds: ["accounting"] },
+    { skillId: "excel", currentLevel: 4, requiredLevel: 4, weight: 1, weeksPerLevel: 2, prerequisiteSkillIds: [] },
+    { skillId: "payroll", currentLevel: 1, requiredLevel: 3, weight: 2, weeksPerLevel: 2, prerequisiteSkillIds: [] },
+  ]);
   const contentGate = assessContentUnit({
     id: "uae-gpssa", claimedPublished: true, objectivesRecorded: true,
     sectionsTotal: 6, sectionsComplete: 6, gradedTasksTotal: 4, gradedTasksWithVerifiedKeys: 3,
@@ -708,6 +755,17 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "بوابة جودة وحدة تدّعي النشر: الاكتمال وعدد الفجوات وحالة النشر المُبلَّغة" : "Quality gate on a unit claiming publication: completeness, gap count and reported state"}</dt><dd>{contentGate.completenessPct}% — {contentGate.gaps.length} — {contentGate.reportedPublished ? (ar ? "منشورة" : "published") : (ar ? "غير منشورة" : "not published")}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص، وليست تشخيصاً معتمداً ولا نشراً فعلياً: تشخيص بأقل من عشر إجابات غير حاسم، وموضوع محجوب بمتطلب سابق لا يبدأ، ولا يُجاز موضوع إلا بثلاث حالات جديدة صحيحة متتالية بعد شرح كل خطأ، ولا تتكرر حالة في الاختبار التكيفي، ووحدة تدّعي النشر وتفشل في أي بوابة تُبلَّغ غير منشورة. الفيديو المخطط يبقى مخططاً غير منشور حتى يجتاز بوابته." : "Stated, checkable rules, not an accredited diagnosis or real publication: a diagnostic under ten answers is inconclusive, a prerequisite-blocked topic cannot start, a topic clears only after three consecutive correct new cases once every error is explained, no adaptive case repeats, and a unit claiming publication that fails any gate reports as not published. A planned video stays planned, not published, until it passes its gate."}</p>
+      </Card>
+
+      <Card title={ar ? "التعيين والاستقلالية وجواز الخبرة وبوابة الكفاءات والتوصيات" : "Placement, independence, experience passport, talent portal and recommendations"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "تعيين افتراضي لمقعدين: المُعيَّنون وقائمة الانتظار وأعلى درجة" : "Virtual placement, two seats: placed, waitlist and top score"}</dt><dd>{placement.placedIds.join(", ")} — {placement.waitlistIds.join(", ")} — {placement.scorePctByCandidate.b}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "الاستقلالية والكفاءة العملية والمستوى" : "Independence, practical competence and level"}</dt><dd>{independence.autonomyPct}% — {independence.practicalCompetencePct}% — {independence.level}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "جواز الخبرة: التغطية والساعات الموثقة والكفاءة الناقصة" : "Experience passport: coverage, verified hours and missing competency"}</dt><dd>{passport.coveragePct}% — {passport.verifiedHours} — {passport.missingCompetencyIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "بوابة الكفاءات: القائمة المختصرة المجهولة وسبب استبعاد الأقوى" : "Talent portal: anonymous shortlist and why the strongest was excluded"}</dt><dd>{talent.shortlistIds.join(", ")} — {talent.exclusionReasonsByCandidate.p3.join(", ")}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "التوصيات الشخصية: الجاهزية والخطوة التالية وأسابيع الإغلاق بالتوازي" : "Personal recommendations: readiness, next action and parallel weeks"}</dt><dd>{recommendation.readinessPct}% — {recommendation.nextActionSkillId} — {recommendation.parallelWeeks}</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست تعييناً أو اعتماداً أو تواصلاً حقيقياً: حد أدنى فاشل في مهارة أو إتقان يحجب التعيين مهما ارتفعت الدرجة، ومهمة حرجة بمساعدة تحجب وصف الاستقلالية، وجواز الخبرة يحتسب الموثق غير المنتهي فريد الدليل فقط، وبوابة الكفاءات تعرض معرفات مجهولة بموافقة سارية فقط والتواصل عبر المنصة، والتوصية تتبع الفجوة المقاسة ومتطلباتها السابقة." : "A labelled training simulation with stated rules, not a real appointment, accreditation or contact: a failed skill or mastery minimum blocks placement however high the score, a critical task done with help blocks the autonomous label, the passport counts only verified unexpired unique-evidence entries, the talent portal shows anonymous ids only under valid consent with contact through the platform, and recommendations follow the measured gap and its prerequisites."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
