@@ -12,6 +12,7 @@ import { assessArchive, assessAttachmentPackage, assessCalendar, assessProjectPl
 import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from "@/lib/career-outcomes";
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
+import { assessAcademyCatalogue, assessInCompanyTraining, assessMultimodalLesson, gradeAcademyUnit } from "@/lib/academy-curriculum";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -409,6 +410,25 @@ function ToolsPage() {
     { skillId: "excel", currentLevel: 4, requiredLevel: 4, weight: 1, weeksPerLevel: 2, prerequisiteSkillIds: [] },
     { skillId: "payroll", currentLevel: 1, requiredLevel: 3, weight: 2, weeksPerLevel: 2, prerequisiteSkillIds: [] },
   ]);
+  const academyCatalogue = assessAcademyCatalogue();
+  const academyUnit = gradeAcademyUnit({
+    academyId: "audit-tax", unitId: "uae-corporate-tax",
+    passedUnitIds: ["materiality"],
+    answers: { ct: 11250, "ct-below": 0 },
+  });
+  const multimodal = assessMultimodalLesson({
+    voice: { narrationRecorded: true, transcriptAr: true, transcriptEn: true },
+    text: { lessonAr: true, lessonEn: true, workedExample: true },
+    visual: { diagramPresent: true, altTextAr: true, altTextEn: false, captions: false },
+    videoState: "planned",
+  });
+  const inCompany = assessInCompanyTraining({
+    rotations: [
+      { id: "accounting", departmentId: "finance", hours: 40, mentorName: "أستاذة سارة", mentorSignedOff: true, criticalTaskPassed: true, assessedScorePct: 85 },
+      { id: "payroll", departmentId: "hr", hours: 30, mentorName: null, mentorSignedOff: true, criticalTaskPassed: true, assessedScorePct: 80 },
+      { id: "procurement", departmentId: "operations", hours: 30, mentorName: "أستاذ عمر", mentorSignedOff: true, criticalTaskPassed: false, assessedScorePct: 90 },
+    ],
+  });
   const contentGate = assessContentUnit({
     id: "uae-gpssa", claimedPublished: true, objectivesRecorded: true,
     sectionsTotal: 6, sectionsComplete: 6, gradedTasksTotal: 4, gradedTasksWithVerifiedKeys: 3,
@@ -766,6 +786,17 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "التوصيات الشخصية: الجاهزية والخطوة التالية وأسابيع الإغلاق بالتوازي" : "Personal recommendations: readiness, next action and parallel weeks"}</dt><dd>{recommendation.readinessPct}% — {recommendation.nextActionSkillId} — {recommendation.parallelWeeks}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست تعييناً أو اعتماداً أو تواصلاً حقيقياً: حد أدنى فاشل في مهارة أو إتقان يحجب التعيين مهما ارتفعت الدرجة، ومهمة حرجة بمساعدة تحجب وصف الاستقلالية، وجواز الخبرة يحتسب الموثق غير المنتهي فريد الدليل فقط، وبوابة الكفاءات تعرض معرفات مجهولة بموافقة سارية فقط والتواصل عبر المنصة، والتوصية تتبع الفجوة المقاسة ومتطلباتها السابقة." : "A labelled training simulation with stated rules, not a real appointment, accreditation or contact: a failed skill or mastery minimum blocks placement however high the score, a critical task done with help blocks the autonomous label, the passport counts only verified unexpired unique-evidence entries, the talent portal shows anonymous ids only under valid consent with contact through the platform, and recommendations follow the measured gap and its prerequisites."}</p>
+      </Card>
+
+
+      <Card title={ar ? "الأكاديميات والتعليم متعدد الوسائط والتدريب داخل الشركة" : "Academies, multimodal learning and in-company training"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "خمس أكاديميات: الوحدات والمهام المقيمة والعناصر الحرجة" : "Five academies: units, graded items and critical items"}</dt><dd>{academyCatalogue.unitCount} — {academyCatalogue.gradedItemCount} — {academyCatalogue.criticalItemCount}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "وحدة ضريبة شركات الإمارات بإجابات صحيحة ومتطلب سابق ناقص: الدرجة والاجتياز" : "UAE corporate-tax unit, correct answers, prerequisite missing: score and pass"}</dt><dd>{academyUnit.scorePct}% — {academyUnit.passed ? (ar ? "مجتازة" : "passed") : (ar ? "غير مجتازة" : "not passed")} — {academyUnit.blockedByPrerequisiteIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "درس صوت ونص ورسوم بلا ترجمة مرئية: الاكتمال والقناة الناقصة وحالة الفيديو" : "Voice, text and visual lesson without captions: completeness, missing channel and video state"}</dt><dd>{multimodal.completenessPct}% — {multimodal.missingChannels.join(", ")} — {multimodal.videoState === "planned" ? (ar ? "مخطط، غير منشور بعد" : "planned, not yet published") : multimodal.videoState}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "تدريب داخل الشركة الافتراضية: ساعات موقعة من مرشد ونسبة الإكمال" : "In-company training: mentor-signed hours and completion"}</dt><dd>{inCompany.signedHours}/{inCompany.totalHours} — {inCompany.completionPct}%</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص بمفاتيح إجابة محسوبة ومتحقق منها، وليست مؤهلاً معتمداً: وحدة محجوبة بمتطلب سابق لا تُحتسب مهما بلغت درجتها، وعنصر حرج خاطئ يحجب الاجتياز، ودرس تنقصه قناة لا يُنشر، والفيديو المخطط يبقى مخططاً غير منشور بعد، ودورة تدريب بلا توقيع مرشد مسمّى أو بمهمة حرجة راسبة لا تُحتسب ساعاتها. مساعدك الذكي يشرح، والمفتاح المتحقق منه يحكم." : "Stated, checkable rules with hand-computed verified answer keys, not an accredited qualification: a prerequisite-blocked unit never counts however high its score, a wrong critical item blocks passing, a lesson missing a channel is not published, a planned video stays planned and not yet published, and a rotation without a named mentor sign-off or with a failed critical task never counts its hours. Your smart assistant explains; the verified key decides."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
