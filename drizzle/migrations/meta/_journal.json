@@ -134,6 +134,13 @@
       "when": 1797612727800,
       "tag": "0018_security_server_only_offers_contracts_interviews",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797614865617,
+      "tag": "0019_least_privilege_grants",
+      "breakpoints": true
     }
   ]
 }
