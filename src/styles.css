@@ -552,7 +552,7 @@
   color: var(--foreground);
 }
 
-/* Light themes: pale shimmer gold (#fff5d1) is unreadable on light
+/* Light themes: pale shimmer gold is unreadable on light
    backgrounds; use deep readable gold stops instead. */
 :root[data-theme="bmk-nexus-light"] .text-shimmer-gold,
 :root[data-theme="cloud-white"] .text-shimmer-gold,
