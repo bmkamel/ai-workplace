@@ -13,9 +13,9 @@ import { MINI_CHALLENGES, getChallenge } from "../../src/data/mini-challenges";
 // Value gate: packs feed unique country-specific tasks/simulations with
 // retention mechanics — not reference pages only.
 describe("country-specific simulation tasks", () => {
-  it("every pack (25) feeds 4 graded tasks; Egypt/UAE deep-focus extras take the total to 111", () => {
+  it("every pack (25) feeds 4 graded tasks; Egypt/UAE deep-focus extras take the total to 115", () => {
     expect(COUNTRY_PACKS).toHaveLength(25);
-    expect(COUNTRY_TASKS).toHaveLength(111);
+    expect(COUNTRY_TASKS).toHaveLength(115);
     for (const pack of COUNTRY_PACKS) {
       const tasks = getCountryTasks(pack.code);
       expect(tasks.slice(0, 4).map((t) => t.kind)).toEqual([
@@ -24,7 +24,7 @@ describe("country-specific simulation tasks", () => {
         "end-of-service",
         "filing-deadline",
       ]);
-      expect(tasks).toHaveLength(pack.code === "EG" ? 9 : pack.code === "AE" ? 10 : 4);
+      expect(tasks).toHaveLength(pack.code === "EG" ? 11 : pack.code === "AE" ? 12 : 4);
       for (const t of tasks) {
         expect(t.scenario.ar.length).toBeGreaterThan(20);
         expect(t.scenario.en.length).toBeGreaterThan(20);
@@ -32,7 +32,7 @@ describe("country-specific simulation tasks", () => {
         expect(t.reviewAfterDays).toEqual([1, 3, 7, 21]);
       }
     }
-    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(111);
+    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(115);
   });
 
   it("answers are country-unique: same task kind, different correct numbers", () => {
@@ -100,10 +100,20 @@ describe("country-specific simulation tasks", () => {
     expect(gradeCountryTask("country-ae-gpssa-legacy-1999", 9000)?.correct).toBe(false);
     expect(gradeCountryTask("country-ae-gpssa-late-registration", 7200)?.correct).toBe(true);
     expect(gradeCountryTask("country-ae-gpssa-late-registration", 2400)?.correct).toBe(false);
+    // IR-10/11 completion batch: ETA rejection + Form 10 reconciliation,
+    // GPSSA GCC extension difference rule, alternative EOS savings.
+    expect(gradeCountryTask("country-eg-eta-rejected-input-vat", 14000)?.correct).toBe(true);
+    expect(gradeCountryTask("country-eg-eta-rejected-input-vat", 0)?.correct).toBe(false);
+    expect(gradeCountryTask("country-eg-form10-reconciliation", 77000)?.correct).toBe(true);
+    expect(gradeCountryTask("country-eg-form10-reconciliation", 84000)?.correct).toBe(false);
+    expect(gradeCountryTask("country-ae-gpssa-gcc-extension", 1800)?.correct).toBe(true);
+    expect(gradeCountryTask("country-ae-gpssa-gcc-extension", 1400)?.correct).toBe(false);
+    expect(gradeCountryTask("country-ae-eos-alternative-savings", 833)?.correct).toBe(true);
+    expect(gradeCountryTask("country-ae-eos-alternative-savings", 583)?.correct).toBe(false);
   });
 
   it("tasks are playable in mini-challenges with XP and a single correct option", () => {
-    expect(COUNTRY_TASK_MCQS).toHaveLength(111);
+    expect(COUNTRY_TASK_MCQS).toHaveLength(115);
     for (const mcq of COUNTRY_TASK_MCQS) {
       expect(getChallenge(mcq.key)?.key).toBe(mcq.key);
       expect(mcq.options).toHaveLength(4);
