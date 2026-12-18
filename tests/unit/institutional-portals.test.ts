@@ -208,3 +208,101 @@ describe("S10-08 partnership management", () => {
     expect(r.overUsedPartnerIds).toEqual([]);
   });
 });
+
+import { assessDemoSandbox, assessOfficialPitchPack, assessYouthProgramme } from "@/lib/institutional-portals";
+
+describe("S10-09 isolated live demo sandbox", () => {
+  it("seed-only labelled unexpired demo with verified reset is ready", () => {
+    const r = assessDemoSandbox({
+      asOf: "2026-12-18", expiresOn: "2026-12-31", labelledAsDemo: true,
+      seedRecordCount: 12,
+      records: [{ id: "d1", origin: "seed" }, { id: "d2", origin: "seed" }],
+      attemptedWrites: [{ id: "w1", target: "demo" }],
+      externalSends: 0, recordCountAfterReset: 12,
+    });
+    expect(r.blockers).toEqual([]);
+    expect(r.resetVerified).toBe(true);
+    expect(r.demoReady).toBe(true);
+  });
+  it("real record, production write, external send and expiry each block, named", () => {
+    const r = assessDemoSandbox({
+      asOf: "2027-01-05", expiresOn: "2026-12-31", labelledAsDemo: false,
+      seedRecordCount: 12,
+      records: [{ id: "d1", origin: "seed" }, { id: "u9", origin: "real" }],
+      attemptedWrites: [{ id: "w2", target: "production" }],
+      externalSends: 1, recordCountAfterReset: 13,
+    });
+    expect(r.realRecordIds).toEqual(["u9"]);
+    expect(r.productionWriteIds).toEqual(["w2"]);
+    expect(r.blockers).toEqual(["unlabelled", "expired", "real-records", "production-writes", "external-sends"]);
+    expect(r.resetVerified).toBe(false);
+    expect(r.demoReady).toBe(false);
+  });
+});
+
+describe("S10-10 youth and graduate qualification programme", () => {
+  it("capacity, eligibility, mandatory stages and verified employment only", () => {
+    // Capacity 3: eligible y1,y2,y3 admitted, y4 waitlisted, x1 ineligible.
+    // Qualified: y1 (all mandatory + assessment) and y3; y2 missed mandatory
+    // "erp" so not qualified despite passing. Rate 2/3 = 66.67%.
+    // Verified employment among qualified: y1 only = 1/2 = 50%.
+    const r = assessYouthProgramme({
+      capacity: 3,
+      stages: [
+        { id: "foundations", mandatory: true },
+        { id: "erp", mandatory: true },
+        { id: "elective", mandatory: false },
+      ],
+      participants: [
+        { id: "y1", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp"], assessmentPassed: true, verifiedEmployment: true },
+        { id: "y2", isGraduateOrYouth: true, completedStageIds: ["foundations", "elective"], assessmentPassed: true, verifiedEmployment: true },
+        { id: "y3", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp", "elective"], assessmentPassed: true, verifiedEmployment: false },
+        { id: "y4", isGraduateOrYouth: true, completedStageIds: ["foundations", "erp"], assessmentPassed: true, verifiedEmployment: true },
+        { id: "x1", isGraduateOrYouth: false, completedStageIds: ["foundations", "erp"], assessmentPassed: true, verifiedEmployment: true },
+      ],
+    });
+    expect(r.admittedIds).toEqual(["y1", "y2", "y3"]);
+    expect(r.waitlistIds).toEqual(["y4"]);
+    expect(r.ineligibleIds).toEqual(["x1"]);
+    expect(r.qualifiedIds).toEqual(["y1", "y3"]);
+    expect(r.qualificationRatePct).toBe(66.67);
+    expect(r.verifiedEmploymentRatePct).toBe(50);
+  });
+});
+
+describe("S10-11 official pitch pack gate", () => {
+  it("missing, unsourced, stale and unsupported items block readiness", () => {
+    // 5 of 7 sections present = 71.43%; impact unsourced; evidence updated
+    // 2026-01-01 is >180 days before 2026-12-18 so stale; claim c2 has no
+    // evidence. Subscriptions state declared, still not ready.
+    const r = assessOfficialPitchPack({
+      asOf: "2026-12-18", maxSectionAgeDays: 180,
+      sections: [
+        { id: "problem", updatedOn: "2026-12-01", hasSource: true },
+        { id: "solution", updatedOn: "2026-12-01", hasSource: true },
+        { id: "evidence", updatedOn: "2026-01-01", hasSource: true },
+        { id: "impact", updatedOn: "2026-12-01", hasSource: false },
+        { id: "legal-ip", updatedOn: "2026-12-01", hasSource: true },
+      ],
+      claims: [{ id: "c1", hasEvidence: true }, { id: "c2", hasEvidence: false }],
+      subscriptionsStateDeclared: true,
+    });
+    expect(r.missingSectionIds).toEqual(["roadmap", "live-demo"]);
+    expect(r.unsourcedSectionIds).toEqual(["impact"]);
+    expect(r.staleSectionIds).toEqual(["evidence"]);
+    expect(r.unsupportedClaimIds).toEqual(["c2"]);
+    expect(r.completenessPct).toBe(71.43);
+    expect(r.packReady).toBe(false);
+  });
+  it("complete sourced fresh pack with evidenced claims is ready", () => {
+    const ids = ["problem", "solution", "evidence", "impact", "legal-ip", "roadmap", "live-demo"];
+    const r = assessOfficialPitchPack({
+      asOf: "2026-12-18", maxSectionAgeDays: 180,
+      sections: ids.map((id) => ({ id, updatedOn: "2026-12-10", hasSource: true })),
+      claims: [{ id: "c1", hasEvidence: true }],
+      subscriptionsStateDeclared: true,
+    });
+    expect(r.completenessPct).toBe(100);
+    expect(r.packReady).toBe(true);
+  });
+});

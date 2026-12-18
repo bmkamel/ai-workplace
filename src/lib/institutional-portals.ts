@@ -1,4 +1,4 @@
-// Institutional portals engine (IR-01 ECS-S10-01..08).
+// Institutional portals engine (IR-01 ECS-S10-01..11).
 //
 // Pure, stated rules only. A portal for a university, a company or a
 // government body sees only its own institution's members and records:
@@ -238,5 +238,108 @@ export function assessPartnerships(input: { asOf: string; partners: Partnership[
     seatUtilisationPct:
       seatsCommitted > 0 ? round2((seatsUsed / seatsCommitted) * 100) : null,
     overUsedPartnerIds: active.filter((p) => p.seatsUsed > p.seatsCommitted).map((p) => p.id),
+  };
+}
+
+// --- S10-09 isolated live demo, S10-10 youth programme, S10-11 pitch pack ---
+
+export interface DemoRecord { id: string; origin: "seed" | "real" }
+export interface DemoWrite { id: string; target: "demo" | "production" }
+
+export function assessDemoSandbox(input: {
+  asOf: string;
+  expiresOn: string;
+  labelledAsDemo: boolean;
+  seedRecordCount: number;
+  records: DemoRecord[];
+  attemptedWrites: DemoWrite[];
+  externalSends: number;
+  recordCountAfterReset: number;
+}) {
+  const realRecordIds = input.records.filter((r) => r.origin === "real").map((r) => r.id);
+  const productionWriteIds = input.attemptedWrites
+    .filter((w) => w.target === "production").map((w) => w.id);
+  const expired = input.expiresOn < input.asOf;
+  const blockers: string[] = [];
+  if (!input.labelledAsDemo) blockers.push("unlabelled");
+  if (expired) blockers.push("expired");
+  if (realRecordIds.length > 0) blockers.push("real-records");
+  if (productionWriteIds.length > 0) blockers.push("production-writes");
+  if (input.externalSends > 0) blockers.push("external-sends");
+  return {
+    realRecordIds,
+    productionWriteIds,
+    expired,
+    blockers,
+    resetVerified: input.recordCountAfterReset === input.seedRecordCount,
+    demoReady: blockers.length === 0 && input.recordCountAfterReset === input.seedRecordCount,
+  };
+}
+
+export interface YouthParticipant {
+  id: string;
+  isGraduateOrYouth: boolean;
+  completedStageIds: string[];
+  assessmentPassed: boolean;
+  verifiedEmployment: boolean;
+}
+
+export function assessYouthProgramme(input: {
+  capacity: number;
+  stages: { id: string; mandatory: boolean }[];
+  participants: YouthParticipant[];
+}) {
+  const mandatoryIds = input.stages.filter((s) => s.mandatory).map((s) => s.id);
+  const ineligibleIds = input.participants.filter((p) => !p.isGraduateOrYouth).map((p) => p.id);
+  const eligible = input.participants.filter((p) => p.isGraduateOrYouth);
+  const admitted = eligible.slice(0, Math.max(0, input.capacity));
+  const waitlistIds = eligible.slice(Math.max(0, input.capacity)).map((p) => p.id);
+  const qualified = admitted.filter(
+    (p) => p.assessmentPassed && mandatoryIds.every((id) => p.completedStageIds.includes(id)),
+  );
+  const verifiedEmployed = qualified.filter((p) => p.verifiedEmployment).length;
+  return {
+    admittedIds: admitted.map((p) => p.id),
+    waitlistIds,
+    ineligibleIds,
+    qualifiedIds: qualified.map((p) => p.id),
+    qualificationRatePct: admitted.length > 0 ? round2((qualified.length / admitted.length) * 100) : null,
+    verifiedEmploymentRatePct:
+      qualified.length > 0 ? round2((verifiedEmployed / qualified.length) * 100) : null,
+  };
+}
+
+export const PITCH_PACK_SECTIONS = [
+  "problem", "solution", "evidence", "impact", "legal-ip", "roadmap", "live-demo",
+] as const;
+
+export function assessOfficialPitchPack(input: {
+  asOf: string;
+  maxSectionAgeDays: number;
+  sections: { id: string; updatedOn: string; hasSource: boolean }[];
+  claims: { id: string; hasEvidence: boolean }[];
+  subscriptionsStateDeclared: boolean;
+}) {
+  const present = new Map(input.sections.map((s) => [s.id, s]));
+  const missingSectionIds = PITCH_PACK_SECTIONS.filter((id) => !present.has(id));
+  const unsourcedSectionIds = input.sections.filter((s) => !s.hasSource).map((s) => s.id);
+  const dayMs = 86_400_000;
+  const staleSectionIds = input.sections
+    .filter((s) => (Date.parse(input.asOf) - Date.parse(s.updatedOn)) / dayMs > input.maxSectionAgeDays)
+    .map((s) => s.id);
+  const unsupportedClaimIds = input.claims.filter((c) => !c.hasEvidence).map((c) => c.id);
+  const completenessPct = round2(
+    ((PITCH_PACK_SECTIONS.length - missingSectionIds.length) / PITCH_PACK_SECTIONS.length) * 100,
+  );
+  return {
+    missingSectionIds,
+    unsourcedSectionIds,
+    staleSectionIds,
+    unsupportedClaimIds,
+    completenessPct,
+    packReady:
+      missingSectionIds.length === 0 && unsourcedSectionIds.length === 0 &&
+      staleSectionIds.length === 0 && unsupportedClaimIds.length === 0 &&
+      input.subscriptionsStateDeclared,
   };
 }
