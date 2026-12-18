@@ -70,8 +70,8 @@ export const MOROCCO_PACK: CountryPack = {
       },
       points: [
         {
-          ar: "النسبة العادية 20%، ومخفضة 10% و7% لسلع وخدمات محددة، وإعفاء مع حق الخصم للصادرات.",
-          en: "Standard 20%, reduced 10% and 7% for specified goods/services, exemption with deduction right for exports.",
+          ar: "النسبة العادية 20% ومخفضة 10% لسلع وخدمات محددة (ألغيت 7% في الإصلاح)، وإعفاء مع حق الخصم للصادرات.",
+          en: "Standard 20%, reduced 10% for specified goods/services (7% abolished in the reform), exemption with deduction right for exports.",
         },
         {
           ar: "تصريح شهري إذا بلغ رقم معاملات السنة السابقة الخاضع مليون درهم، وإلا فصلي غالباً للجدد/الصغار.",

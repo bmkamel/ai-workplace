@@ -134,3 +134,158 @@ official sources recorded on each pack; a row is only as strong as its test.
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open
   (proposed only, no production DDL).
+
+
+## Remaining Arab packs — Bahrain, Jordan, Lebanon, Syria, Iraq, Yemen, Palestine, Libya, Tunisia, Algeria, Morocco, Sudan (2026-12-19)
+
+Owner order: complete the remaining Arab countries in one mega batch at equal depth (Oman landed separately in PR #171). Each rises from 4 to 12 graded tasks (96 new; 243 total; Egypt 11, other Arab 12, Europe 4 gated). Rates stated in scenarios; conflict caveats in SY/YE/PS/SD; Algeria CNAS 25%+0.5%; Morocco VAT 20%/10%. Sign-off PENDING; subscriptions OFF.
+
+| Task | Country | Expected answer | Test | Sign-off |
+|---|---|---|---|---|
+| `country-bh-payroll-sio-bahraini-2026` | BH | 312 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-vat-invoice-discount-input` | BH | 2650 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-end-service-non-bahraini` | BH | 2800 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-vat-filing-month-end` | BH | 18 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-dmtt-top-up` | BH | 120000 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-excise-carbonated-vat` | BH | 3900 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-withholding-no-general-wht` | BH | 0 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-bh-credit-note-vat` | BH | 250 BHD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-payroll-ssc-branches` | JO | 391.5 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-gst-invoice-discount-input` | JO | 1980 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-end-service-not-ssc` | JO | 3150 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-sales-tax-filing-bimonthly` | JO | 19 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-corporate-tax-national-contribution` | JO | 45000 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-special-sales-tax-telecom` | JO | 3240 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-withholding-nonresident-gross-up` | JO | 5000 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-jo-credit-note-gst` | JO | 240 JOD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-payroll-nssf-ceilings` | LB | 16530000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-vat-invoice-discount-input` | LB | 25400000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-end-service-top-up` | LB | 220000000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-vat-filing-20-days` | LB | 15 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-corporate-tax-adjustments` | LB | 56400000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-excise-scheduled-rate-vat` | LB | 22120000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-withholding-nonresident-services` | LB | 17000000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-lb-credit-note-vat` | LB | 2200000 LBP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-payroll-social-total` | SY | 482000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-invoice-expenditure-levy` | SY | 5500000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-end-of-service-uninsured` | SY | 11700000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-filing-late-days` | SY | 30 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-corporate-tax-advance` | SY | 15000000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-excise-levy-category` | SY | 1000000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-withholding-nonresident-services` | SY | 1200000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sy-credit-note-levy` | SY | 1100000 SYP | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-payroll-social-total` | IQ | 340000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-invoice-sales-tax` | IQ | 150000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-end-of-service-contract` | IQ | 5400000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-filing-deadline-difference` | IQ | 30 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-corporate-tax-loss` | IQ | 24000000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-excise-tobacco-sales-tax` | IQ | 800000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-withholding-royalty` | IQ | 3000000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-iq-credit-note-sales-tax` | IQ | 660000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-payroll-social-total` | YE | 114000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-invoice-gst-net` | YE | 80000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-eos-uninsured-deep` | YE | 3150000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-gst-filing-late-days` | YE | 10 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-corporate-tax-advance` | YE | 6000000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-excise-telecom-rate` | YE | 200000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-withholding-nonresident` | YE | 1000000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-credit-note-gst` | YE | 1575000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-payroll-income-tax-no-social` | PS | 4650 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-invoice-vat-net` | PS | 5000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-eos-resignation-deep` | PS | 51000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-filing-late-days` | PS | 15 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-corporate-tax-advance` | PS | 50000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-excise-none` | PS | 0 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-withholding-nonresident` | PS | 10000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-credit-note-vat` | PS | 11600 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-payroll-employer-social-base` | LY | 675 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-invoice-stamp-duty-discount` | LY | 240 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-end-of-service-tiered-policy` | LY | 42750 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-filing-deadline-days-remaining` | LY | 50 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-corporate-tax-credit` | LY | 145000 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-excise-exempt-portion` | LY | 10000 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-withholding-nonresident-services` | LY | 5000 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ly-credit-note-partial-return` | LY | 5454 LYD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-payroll-cnss-employer-job-loss` | TN | 682.8 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-invoice-vat-discount` | TN | 1805 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-end-of-service-policy` | TN | 24000 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-filing-deadline-monthly-return` | TN | 18 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-corporate-tax-advances` | TN | 30000 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-excise-consumption-exempt` | TN | 14000 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-withholding-royalties` | TN | 3000 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-tn-credit-note-vat-return` | TN | 7140 TND | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-payroll-cnas-employer-25-plus-half` | DZ | 51000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-invoice-vat-discount` | DZ | 171000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-end-of-service-policy` | DZ | 2700000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-filing-deadline-g50` | DZ | 15 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-corporate-tax-ibs-advances` | DZ | 1000000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-excise-internal-consumption` | DZ | 540000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-withholding-nonresident-services` | DZ | 240000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-dz-credit-note-vat-return` | DZ | 476000 DZD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-payroll-cnss-employer-components` | MA | 1265.4 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-invoice-vat-20-10-mixed` | MA | 13000 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-end-of-service-hours-tiers` | MA | 79200 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-filing-deadline-vat-return` | MA | 18 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-corporate-tax-credits` | MA | 280000 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-excise-specific-units` | MA | 45000 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-withholding-royalties` | MA | 30000 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ma-credit-note-mixed-vat` | MA | 41000 MAD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-payroll-social-employer` | SD | 85000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-invoice-vat-discount` | SD | 161500 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-end-of-service-policy` | SD | 4000000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-filing-deadline-days-remaining` | SD | 12 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-corporate-tax-advances` | SD | 2000000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-excise-exempt-portion` | SD | 400000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-withholding-services` | SD | 200000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-sd-credit-note-vat-return` | SD | 936000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+
+Base tasks (pre-existing 4 per pack) also matrix-linked:
+
+| `country-bh-payroll-social` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-invoice-tax` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-end-of-service` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-filing-deadline` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-payroll-social` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-invoice-tax` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-end-of-service` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-filing-deadline` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-payroll-social` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-invoice-tax` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-end-of-service` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-filing-deadline` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-payroll-social` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-invoice-tax` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-end-of-service` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-filing-deadline` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-payroll-social` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-invoice-tax` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-end-of-service` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-filing-deadline` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-payroll-social` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-invoice-tax` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-end-of-service` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-filing-deadline` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-payroll-social` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-invoice-tax` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-end-of-service` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-filing-deadline` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-payroll-social` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-invoice-tax` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-end-of-service` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-filing-deadline` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-payroll-social` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-invoice-tax` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-end-of-service` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-filing-deadline` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-payroll-social` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-invoice-tax` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-end-of-service` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-filing-deadline` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-payroll-social` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-invoice-tax` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-end-of-service` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-filing-deadline` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-payroll-social` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-invoice-tax` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-end-of-service` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-filing-deadline` | SD | base task | `country-tasks.test.ts` | PENDING |
