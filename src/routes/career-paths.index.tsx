@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Briefcase, ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { PageHeader, Section } from "@/components/site/Section";
-import { careerPaths } from "@/data/career-paths";
+import { careerPaths, careerLevelLabel } from "@/data/career-paths";
 
 export const Route = createFileRoute("/career-paths/")({
   head: () => ({
@@ -72,7 +72,7 @@ function PathsPage() {
                     {isAr ? p.name.ar : p.name.en}
                   </h3>
                   <span className="mt-1 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
-                    {p.level}
+                    {careerLevelLabel(p.level, isAr)}
                   </span>
                 </div>
               </div>

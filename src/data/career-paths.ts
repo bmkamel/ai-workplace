@@ -18,6 +18,16 @@ export type PathDetail = {
   outcomes: BilingualList;
 };
 
+/** Arabic display label for a career-path level; English keeps the stored term. */
+export function careerLevelLabel(level: string, ar: boolean): string {
+  if (!ar) return level;
+  const labels: Record<string, string> = {
+    Entry: "مبتدئ", Core: "أساسي", Specialist: "متخصص",
+    Senior: "أول", Manager: "مدير", Executive: "تنفيذي",
+  };
+  return labels[level] ?? level;
+}
+
 export const careerPaths: PathDetail[] = [
   // ===================== ACCOUNTING =====================
   {

@@ -22,7 +22,7 @@ import {
 import { buildRemainingArabTasks } from "./country-tasks-arab";
 
 export type CountryTaskKind =
-  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax" | "withholding-tax" | "credit-note";
+  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax" | "withholding-tax" | "credit-note" | "salary-tax";
 
 export type CountryTask = {
   id: string;
@@ -889,6 +889,14 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
         expectedAnswer: 77000, unit: { ar: "EGP", en: "EGP" }, tolerance: 770,
         explanation: { ar: "ضريبة المخرجات 1,000,000 × 14% = 140,000، يخصم منها عكس الإشعار الدائن 50,000 × 14% = 7,000 وضريبة المدخلات المعتمدة 400,000 × 14% = 56,000، فالصافي المستحق 140,000 − 7,000 − 56,000 = 77,000 جنيه، ويطابق رصيد حسابي 2050 و1150 قبل الإقرار الذي يقدم بنهاية الشهر التالي. إهمال الإشعار الدائن يعطي 84,000 جنيه وهو الخطأ المستهدف.", en: "Output VAT is 1,000,000 x 14% = EGP 140,000, less the credit-note reversal 50,000 x 14% = EGP 7,000 and accepted input VAT 400,000 x 14% = EGP 56,000, so net payable is 140,000 - 7,000 - 56,000 = EGP 77,000, agreeing to accounts 2050 and 1150 before the return filed by the end of the following month. Ignoring the credit note gives EGP 84,000, the target error." },
         sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-eg-salary-tax-bands", kind: "salary-tax",
+        title: { ar: "مصر: ضريبة المرتبات بالشرائح والإعفاء الشخصي", en: "Egypt: salary tax bands and personal exemption" },
+        scenario: { ar: "موظف في مصر صافي دخله السنوي من المرتب بعد خصم حصة التأمينات الاجتماعية الخاصة به 320,000 جنيه، ولا خصومات أخرى له. احسب ضريبة المرتبات السنوية المستحقة، علماً بأن الإعفاء الشخصي 20,000 جنيه سنوياً، وشرائح صافي الدخل السنوي بعد الإعفاء (حتى 600,000 جنيه) هي: حتى 40,000 بنسبة 0%، ثم حتى 55,000 بنسبة 10%، ثم حتى 70,000 بنسبة 15%، ثم حتى 200,000 بنسبة 20%، ثم حتى 400,000 بنسبة 22.5%، ثم ما زاد بنسبة 25%، ويخصمها صاحب العمل شهرياً من المنبع.", en: "An employee in Egypt has annual net salary income of EGP 320,000 after deducting the employee social-insurance share, with no other deductions. Compute the annual salary tax due, given the EGP 20,000 annual personal exemption and the annual net-income bands after the exemption (up to EGP 600,000): 0% to 40,000, 10% to 55,000, 15% to 70,000, 20% to 200,000, 22.5% to 400,000 and 25% above, withheld monthly by the employer." },
+        expectedAnswer: 52250, unit: { ar: "EGP", en: "EGP" }, tolerance: 100,
+        explanation: { ar: "الوعاء بعد الإعفاء الشخصي 320,000 − 20,000 = 300,000 جنيه، ويحسب شريحة شريحة لا بسعر أعلى شريحة على الكل: 40,000 × 0% = 0، و15,000 × 10% = 1,500، و15,000 × 15% = 2,250، و130,000 × 20% = 26,000، و100,000 × 22.5% = 22,500، فالمجموع 52,250 جنيهاً سنوياً يخصم شهرياً من المنبع مع تسوية سنوية. تطبيق 22.5% على الوعاء كله يعطي 67,500 جنيه وهو الخطأ المستهدف، ونسيان الإعفاء الشخصي خطأ آخر.", en: "Taxable base after the personal exemption is 320,000 - 20,000 = EGP 300,000, taxed band by band, never at the top rate on the whole: 40,000 x 0% = 0, 15,000 x 10% = 1,500, 15,000 x 15% = 2,250, 130,000 x 20% = 26,000 and 100,000 x 22.5% = 22,500, totalling EGP 52,250 a year, withheld monthly with an annual settlement. Applying 22.5% to the whole base gives EGP 67,500, the target error; forgetting the personal exemption is another." },
+        sourceSectionId: "income-corporate-tax", xp: 40,
       },
     ];
   }
