@@ -6,6 +6,7 @@ import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
 import { closePeriod } from "@/lib/period-close";
 import { assessBoardMeeting, assessBusinessPlan, assessFeasibility, assessFinancialLeadership, forecastLiquidity, modelExpansion, simulateExecutiveDecision, startupProgress, volumeScenarios } from "@/lib/entrepreneurship";
 import { exportToCSV } from "@/lib/export-csv";
+import { assessApprovalChain, assessPromotionReadiness, assessTeamSimulation, simulateDecisionImpact } from "@/lib/virtual-workplace";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -160,6 +161,44 @@ function ToolsPage() {
     votesFor: 3, votesAgainst: 2, abstentions: 0, reservedMatter: false,
     actionItems: 5, actionItemsWithOwnerAndDueDate: 4,
   });
+  const [approvalAmount, setApprovalAmount] = useState(75000);
+  const approval = useMemo(() => {
+    try {
+      return assessApprovalChain({
+        amount: approvalAmount, requesterId: "learner",
+        steps: [
+          { role: "manager", approverId: "manager-1", decision: "approved" },
+          { role: "finance", approverId: "finance-1", decision: "approved" },
+        ],
+      });
+    } catch { return null; }
+  }, [approvalAmount]);
+  const decisionImpact = simulateDecisionImpact({
+    openingCash: 20000, baselineMonthlyProfit: 2000, months: 6,
+    decisions: [
+      { name: "hire", startMonth: 2, monthlyProfitDelta: -1500, oneOffCashDelta: -6000 },
+      { name: "price-rise", startMonth: 4, monthlyProfitDelta: 4000 },
+    ],
+  });
+  const promotion = assessPromotionReadiness({
+    competencies: [
+      { name: "accounting", score: 85, required: 80 },
+      { name: "excel", score: 70, required: 75 },
+      { name: "leadership", score: 60, required: 60 },
+    ],
+    tenureMonths: 14, requiredTenureMonths: 12,
+    performanceRating: 4, requiredPerformanceRating: 3.5,
+    openDisciplinaryCase: false,
+  });
+  const team = assessTeamSimulation({
+    members: [
+      { id: "a", capacityHours: 40, assignedHours: 45, skills: ["vat", "payroll"] },
+      { id: "b", capacityHours: 40, assignedHours: 30, skills: ["vat"] },
+      { id: "c", capacityHours: 20, assignedHours: 20, skills: ["excel"] },
+    ],
+    requiredSkills: ["vat", "payroll", "excel", "audit"],
+  });
+
   const leadership = assessFinancialLeadership({
     currentAssets: 200000, currentLiabilities: 100000, totalDebt: 150000, equity: 300000,
     annualRevenue: 1200000, grossProfit: 480000, netProfit: 120000,
@@ -424,6 +463,25 @@ function ToolsPage() {
           <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يكون تغير السعر والحجم أعلى من ‎-100%‎." : "Check your inputs: price and volume changes must be above -100%."}</p>
         )}
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة: قرار تنفيذي يُسعَّر في الربح والنقد معاً، وعضو مجلس متعارض المصالح لا يُحتسب في النصاب ولا يصوت، وبلا نصاب لا ينفذ أي قرار مهما كان الإجماع." : "A labelled training simulation: an executive decision is priced through profit and cash together, a conflicted director counts toward neither quorum nor votes, and without quorum no motion is valid however unanimous."}</p>
+      </Card>
+
+      <Card title={ar ? "محاكاة الشركة الافتراضية: الموافقات والقرارات والترقية والفريق" : "Virtual-company simulation: approvals, decisions, promotion and team"}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Num label={ar ? "مبلغ طلب الاعتماد" : "Approval request amount"} value={approvalAmount} onChange={setApprovalAmount} />
+        </div>
+        {approval ? (
+          <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+            <div className="flex justify-between"><dt>{ar ? "سلسلة الاعتماد المطلوبة لهذا المبلغ" : "Required approval chain for this amount"}</dt><dd>{approval.requiredRoles.join(" ← ")}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "بعد اعتماد المدير والمالية: الحالة والخطوة التالية" : "After manager and finance approval: status and next step"}</dt><dd>{approval.status === "approved" ? (ar ? "معتمد" : "Approved") : approval.status === "pending" ? (ar ? `قيد الانتظار: ${approval.nextRole}` : `Pending: ${approval.nextRole}`) : approval.status}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "قرارا توظيف ورفع سعر: ربح 6 أشهر قبل / بعد" : "Hiring and price decisions: 6-month profit before / after"}</dt><dd>{fmt(decisionImpact.baselineProfitCents / 100)} / {fmt(decisionImpact.projectedProfitCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "أدنى نقد شهري وأشهره، والنقد الختامي" : "Lowest monthly cash and its month, ending cash"}</dt><dd>{fmt(decisionImpact.minimumCashCents / 100)} ({ar ? "الشهر" : "month"} {decisionImpact.minimumCashMonth}) / {fmt(decisionImpact.endingCashCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "جاهزية الترقية والفجوة المانعة" : "Promotion readiness and the blocking gap"}</dt><dd>{promotion.readinessPct}% — {promotion.eligible ? (ar ? "مؤهل" : "Eligible") : promotion.gaps.join(", ")}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "الفريق: الاستغلال، الحمل الزائد، مهارة غير مغطاة" : "Team: utilisation, overload, uncovered skill"}</dt><dd>{team.utilisationPct}% — {team.overloadedMemberIds.join(", ") || "—"} — {team.uncoveredSkills.join(", ") || "—"}</dd></div>
+          </dl>
+        ) : (
+          <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يكون مبلغ الاعتماد موجباً." : "Check your inputs: the approval amount must be positive."}</p>
+        )}
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل الشركة الافتراضية، وليست اعتماداً أو ترقية حقيقية: طالب الاعتماد لا يعتمد طلبه، ولا يمنح الشخص نفسه اعتمادين، والترقية تُحجب بأي بوابة غير مستوفاة مهما ارتفعت الدرجة الإجمالية." : "A labelled training simulation inside the virtual company, not a real approval or promotion: a requester never approves their own request, one person never grants two approvals, and any unmet gate blocks promotion however high the overall score."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
