@@ -98,7 +98,7 @@ export function SiteHeader() {
             <Languages className="h-3.5 w-3.5" />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
-          <span className="hidden sm:inline-flex"><ThemeSwitcher /></span>
+          <ThemeSwitcher />
           {user ? (
             <>
               <NotificationsBell />
@@ -168,6 +168,17 @@ export function SiteHeader() {
           </a>
           {user ? (
             <>
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-md border border-border/60 px-3 py-2">
+                <span className="text-sm text-cream/90">{lang === "ar" ? "إعدادات المظهر والثيم" : "Appearance and theme settings"}</span>
+                <ThemeSwitcher />
+              </div>
+              <Link
+                to="/profile"
+                onClick={() => setOpen(false)}
+                className="rounded-md border border-border/60 px-4 py-2 text-center text-sm text-cream"
+              >
+                {lang === "ar" ? "إعداداتي الشخصية" : "My personal settings"}
+              </Link>
               <Link
                 to="/dashboard"
                 onClick={() => setOpen(false)}

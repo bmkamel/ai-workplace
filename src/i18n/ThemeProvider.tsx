@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export type ThemeId =
   | "bmk-nexus-light"
@@ -80,38 +81,75 @@ function applyBgColor(hex: string | null) {
   root.style.setProperty("--bg-glow-2", "transparent");
 }
 
+const HEX = /^#[0-9a-fA-F]{6}$/;
+export const THEME_METADATA_KEY = "bmk_theme";
+export const BG_METADATA_KEY = "bmk_bg_color";
+export function isThemeId(v: unknown): v is ThemeId {
+  return typeof v === "string" && THEMES.some((t) => t.id === v);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(DEFAULT_THEME);
   const [bgColor, setBgColorState] = useState<string | null>(null);
+  const signedIn = useRef(false);
+  const themeRef = useRef<ThemeId>(DEFAULT_THEME);
+  const bgRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    const saved = (typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY)) as ThemeId | null;
-    const initial = saved && THEMES.some((t) => t.id === saved) ? saved : DEFAULT_THEME;
-    setThemeState(initial);
-    document.documentElement.setAttribute("data-theme", initial);
-
-    const savedBg = typeof window !== "undefined" ? window.localStorage.getItem(BG_STORAGE_KEY) : null;
-    if (savedBg) {
-      setBgColorState(savedBg);
-      applyBgColor(savedBg);
-    }
-  }, []);
-
-  const setTheme = (id: ThemeId) => {
+  const applyTheme = (id: ThemeId) => {
+    themeRef.current = id;
     setThemeState(id);
     document.documentElement.setAttribute("data-theme", id);
     try { window.localStorage.setItem(STORAGE_KEY, id); } catch { /* ignore */ }
-    // Re-apply override on top of new theme (if any).
-    if (bgColor) applyBgColor(bgColor);
+    if (bgRef.current) applyBgColor(bgRef.current);
   };
-
-  const setBgColor = (hex: string | null) => {
+  const applyBg = (hex: string | null) => {
+    bgRef.current = hex;
     setBgColorState(hex);
     applyBgColor(hex);
     try {
       if (hex) window.localStorage.setItem(BG_STORAGE_KEY, hex);
       else window.localStorage.removeItem(BG_STORAGE_KEY);
     } catch { /* ignore */ }
+  };
+  // Personal settings live in the signed-in account metadata, so the same
+  // choice follows the user across computer, mobile and tablet with no
+  // database migration. Guests keep the device-local choice.
+  const persistPersonal = () => {
+    if (!signedIn.current) return;
+    void supabase.auth.updateUser({
+      data: { [THEME_METADATA_KEY]: themeRef.current, [BG_METADATA_KEY]: bgRef.current },
+    }).catch(() => { /* local choice remains saved on this device */ });
+  };
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    applyTheme(isThemeId(saved) ? saved : DEFAULT_THEME);
+    const savedBg = window.localStorage.getItem(BG_STORAGE_KEY);
+    if (savedBg && HEX.test(savedBg)) applyBg(savedBg);
+
+    const adoptAccountSettings = (metadata: Record<string, unknown> | undefined) => {
+      if (!metadata) return;
+      if (isThemeId(metadata[THEME_METADATA_KEY])) applyTheme(metadata[THEME_METADATA_KEY]);
+      const bg = metadata[BG_METADATA_KEY];
+      if (typeof bg === "string" && HEX.test(bg)) applyBg(bg);
+      else if (bg === null) applyBg(null);
+    };
+    void supabase.auth.getSession().then(({ data }) => {
+      signedIn.current = Boolean(data.session);
+      adoptAccountSettings(data.session?.user.user_metadata);
+    }).catch(() => { /* guest/local mode */ });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      signedIn.current = Boolean(session);
+      adoptAccountSettings(session?.user.user_metadata);
+    });
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setTheme = (id: ThemeId) => { applyTheme(id); persistPersonal(); };
+  const setBgColor = (hex: string | null) => {
+    applyBg(hex && HEX.test(hex) ? hex : null);
+    persistPersonal();
   };
 
   return (
