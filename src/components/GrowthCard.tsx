@@ -23,7 +23,7 @@ export function GrowthCard() {
     const ref = localStorage.getItem("bmk:ref");
     if (!ref) return;
     localStorage.removeItem("bmk:ref");
-    claim({ data: { referrerId: ref } })
+    claim({ data: { code: ref } })
       .then((r) => { if (r.ok) toast.success(ar ? `حصلت على ${REFERRAL_POINTS} نقطة ترحيب!` : `You earned ${REFERRAL_POINTS} welcome points!`); })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -32,7 +32,7 @@ export function GrowthCard() {
   if (!data) return null;
   const origin = "https://careersimulation.org";
   const profileUrl = `${origin}/u/${data.userId}`;
-  const refUrl = `${origin}/?ref=${data.userId}`;
+  const refUrl = data.referralCode ? `${origin}/?ref=${data.referralCode}` : origin;
   const copy = (s: string) => navigator.clipboard.writeText(s).then(() => toast.success(ar ? "تم النسخ" : "Copied"));
 
   return (

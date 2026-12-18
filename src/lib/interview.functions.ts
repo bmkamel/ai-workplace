@@ -16,6 +16,17 @@ async function callAI(messages: Msg[], jsonMode = false, userId?: string): Promi
   return content;
 }
 
+/**
+ * Interview transcripts and the offers they lead to are written by the server
+ * only (learners have read-only access), so a stored "system" message or an
+ * offer can never be planted from the browser. Callers verify that the
+ * interview belongs to the signed-in user before writing.
+ */
+async function interviewWriter() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
 export type PanelMember = { name: string; role: string; gender: "male" | "female" };
 
 const AR_FEMALE = ["سارة", "منى", "دينا", "ليلى", "هند", "رنا", "أمل", "نور", "ياسمين", "ريم"];
@@ -207,7 +218,7 @@ export const startInterview = createServerFn({ method: "POST" })
       },
     ], false, userId);
 
-    await supabase.from("interview_messages").insert([
+    await (await interviewWriter()).from("interview_messages").insert([
       { interview_id: interview.id, user_id: userId, role: "system", content: system },
       { interview_id: interview.id, user_id: userId, role: "assistant", persona: "panel", content: firstQuestion },
     ]);
@@ -236,7 +247,7 @@ export const sendInterviewMessage = createServerFn({ method: "POST" })
     if (!interview) throw new Error("Interview not found");
     if (interview.status !== "in_progress") throw new Error("Interview already finished");
 
-    await supabase.from("interview_messages").insert({
+    await (await interviewWriter()).from("interview_messages").insert({
       interview_id: interview.id,
       user_id: userId,
       role: "user",
@@ -346,7 +357,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         const jobTitle = lvl ? (ar ? lvl.name_ar : lvl.name_en) : "Virtual Role";
         const start = new Date();
         start.setDate(start.getDate() + 7);
-        await supabase.from("virtual_offers").insert({
+        await (await interviewWriter()).from("virtual_offers").insert({
           user_id: userId,
           interview_id: interview.id,
           virtual_company_id: interview.virtual_company_id,
@@ -365,7 +376,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       const closing = ar
         ? `[${hrName}]: شكراً لوقتك. انتهت المقابلة، يمكنك مراجعة التقييم النهائي الآن.`
         : `[${hrName}]: Thank you for your time. The interview is complete — you can review the final evaluation now.`;
-      await supabase.from("interview_messages").insert({
+      await (await interviewWriter()).from("interview_messages").insert({
         interview_id: interview.id,
         user_id: userId,
         role: "assistant",
@@ -410,14 +421,14 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
         .limit(1)
         .maybeSingle();
       if (lastUser?.id) {
-        await supabase.from("interview_messages").update({
+        await (await interviewWriter()).from("interview_messages").update({
           explanation_ar: expl.ar || null,
           explanation_en: expl.en || null,
         }).eq("id", lastUser.id);
       }
     }
 
-    await supabase.from("interview_messages").insert({
+    await (await interviewWriter()).from("interview_messages").insert({
       interview_id: interview.id,
       user_id: userId,
       role: "assistant",

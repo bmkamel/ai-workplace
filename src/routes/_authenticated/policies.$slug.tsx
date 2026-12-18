@@ -234,6 +234,7 @@ function ScenarioCard({
             kind: "policy_scenario",
             policySlug,
             scenarioKey: scenario.key,
+            answerKey: key,
           },
         });
         setAwarded(true);

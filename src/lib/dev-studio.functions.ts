@@ -372,7 +372,8 @@ export const rerunFailedChecks = createServerFn({ method: "POST" })
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
     try {
-      const { gh } = await github();
+      const { m, gh } = await github();
+      m.assertStudioBranch(String(data.branch ?? ""));
       const runs = await gh.workflowRuns(data.branch);
       const target = runs.find((r) => r.conclusion && !["success", "skipped", "neutral"].includes(r.conclusion));
       if (!target) return { ok: false as const, error: "no_failed_run" };
@@ -391,7 +392,9 @@ export const cancelBranchRun = createServerFn({ method: "POST" })
     if (!burstAllowed(lastCiControl.get(context.userId), now)) return { ok: false as const, error: "rate_limited" };
     lastCiControl.set(context.userId, now);
     try {
-      const { gh } = await github();
+      const { m, gh } = await github();
+      // CI control is limited to the Studio's own branches, like every other branch action.
+      m.assertStudioBranch(String(data.branch ?? ""));
       const runs = await gh.workflowRuns(data.branch);
       const target = runs.find((r) => r.status !== "completed");
       if (!target) return { ok: false as const, error: "no_running_run" };

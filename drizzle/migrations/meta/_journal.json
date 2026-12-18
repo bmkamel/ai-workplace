@@ -127,6 +127,13 @@
       "when": 1797497992390,
       "tag": "0017_standard_videos_published_read",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797612727800,
+      "tag": "0018_security_server_only_offers_contracts_interviews",
+      "breakpoints": true
     }
   ]
 }

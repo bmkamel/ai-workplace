@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { JOURNEY_QUESTS } from "@/data/journey-quests";
+import { POLICIES } from "@/data/company-policies";
+import { isClaimableDay, scenarioAnswerIsCorrect, stageComplete } from "@/lib/quest-rules";
 
 /**
  * Server-side reward catalog. The client never decides how many XP it
@@ -35,6 +37,8 @@ const awardSchema = z.object({
     .optional(),
   policySlug: z.string().min(1).max(80).optional(),
   scenarioKey: z.string().min(1).max(80).optional(),
+  /** The answer the learner picked; the server checks it against the scenario. */
+  answerKey: z.string().min(1).max(80).optional(),
 });
 
 type AwardInput = z.infer<typeof awardSchema>;
@@ -117,7 +121,50 @@ export const awardQuestXP = createServerFn({ method: "POST" })
       return { awarded: false, alreadyAwarded: false, amount: 0 };
     }
 
+    // A reward is paid only when the work behind it is on record for this learner.
+    const refused = { awarded: false, alreadyAwarded: false, amount: 0 };
+    const { supabase } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (data.kind === "journey_task" || data.kind === "journey_bonus") {
+      const stage = JOURNEY_QUESTS.find((s) => s.key === data.stageKey);
+      if (!stage) return refused;
+      const { data: rows, error: progressError } = await supabase
+        .from("journey_quest_progress")
+        .select("task_key")
+        .eq("user_id", userId)
+        .eq("stage_key", stage.key);
+      if (progressError) throw new Error(progressError.message);
+      const done = (rows ?? []).map((r) => r.task_key);
+      if (data.kind === "journey_task" && !done.includes(data.taskKey ?? "")) return refused;
+      if (data.kind === "journey_bonus" && !stageComplete(stage.tasks.map((t) => t.key), done)) return refused;
+    }
+
+    if (data.kind === "daily_task" || data.kind === "daily_bonus") {
+      if (!data.dayKey || !isClaimableDay(data.dayKey)) return refused;
+      if (data.kind === "daily_bonus") {
+        const reasons = Object.keys(DAILY_TASK_XP).map((k) => `u:${userId}:daily:${data.dayKey}:${k}`);
+        const { data: paid } = await supabaseAdmin
+          .from("points_ledger")
+          .select("reason")
+          .eq("user_id", userId)
+          .in("reason", reasons);
+        if (new Set((paid ?? []).map((r) => r.reason)).size !== reasons.length) return refused;
+      }
+    }
+
+    if (data.kind === "policy_scenario" && !scenarioAnswerIsCorrect(POLICIES, data.policySlug, data.scenarioKey, data.answerKey)) {
+      return refused;
+    }
+
+    if (data.kind === "onboarding_complete") {
+      const { data: ob } = await supabase
+        .from("user_onboarding")
+        .select("completed")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!ob?.completed) return refused;
+    }
 
     const { data: existing } = await supabaseAdmin
       .from("points_ledger")

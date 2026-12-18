@@ -75,13 +75,15 @@ Return ONLY JSON:
       ...outcome,
       at: new Date().toISOString(),
     } as never;
+    // Offers are written by the server only; the offer was read above as the caller's own.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (outcome.result !== "rejected" && outcome.new_salary && outcome.new_salary > 0) {
-      await supabase.from("virtual_offers").update({
+      await supabaseAdmin.from("virtual_offers").update({
         negotiation_outcome,
         virtual_salary: outcome.new_salary,
-      }).eq("id", offer.id);
+      }).eq("id", offer.id).eq("user_id", userId);
     } else {
-      await supabase.from("virtual_offers").update({ negotiation_outcome }).eq("id", offer.id);
+      await supabaseAdmin.from("virtual_offers").update({ negotiation_outcome }).eq("id", offer.id).eq("user_id", userId);
     }
 
     return outcome;

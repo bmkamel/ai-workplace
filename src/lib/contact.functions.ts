@@ -71,7 +71,20 @@ export const submitContact = createServerFn({ method: "POST" })
         .from("user_roles")
         .select("user_id")
         .eq("role", "admin");
-      const ids = [...new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))];
+      const adminIds = [...new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))] as string[];
+      // One unread contact alert per admin is enough: every message is already
+      // listed on the submissions screen, so a burst of submissions cannot bury
+      // the rest of the inbox.
+      const { data: unread } = adminIds.length
+        ? await supabaseAdmin
+            .from("notifications")
+            .select("user_id")
+            .eq("type", "contact")
+            .eq("is_read", false)
+            .in("user_id", adminIds)
+        : { data: [] as { user_id: string }[] };
+      const alreadyAlerted = new Set((unread ?? []).map((n) => n.user_id));
+      const ids = adminIds.filter((id) => !alreadyAlerted.has(id));
       if (ids.length) {
         const ar = data.locale === "ar";
         await supabaseAdmin.from("notifications").insert(

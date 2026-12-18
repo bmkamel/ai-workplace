@@ -75,7 +75,13 @@ export const getMyGrowth = createServerFn({ method: "GET" })
       context.supabase.from("profiles").select("is_public").eq("id", context.userId).maybeSingle(),
       context.supabase.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_id", context.userId),
     ]);
-    return { userId: context.userId, isPublic: !!p?.is_public, referrals: count ?? 0 };
+    const { referralCodeFor } = await import("@/lib/referral-code.server");
+    return {
+      userId: context.userId,
+      isPublic: !!p?.is_public,
+      referrals: count ?? 0,
+      referralCode: await referralCodeFor(context.userId),
+    };
   });
 
 export const setProfilePublic = createServerFn({ method: "POST" })
@@ -93,8 +99,14 @@ const MAX_REFERRALS_PER_30_DAYS = 5;
 /** Records a referral once per new user (accounts younger than 7 days) and rewards both sides. */
 export const claimReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ referrerId: z.string().uuid() }).parse(d))
-  .handler(async ({ context, data }) => {
+  .inputValidator((d) => z.object({ code: z.string().trim().min(40).max(120) }).parse(d))
+  .handler(async ({ context, data: input }) => {
+    // The invite code is signed by the server, so the reward can only go to
+    // the person whose invite link was actually shared, never to any account id.
+    const { referrerFromCode } = await import("@/lib/referral-code.server");
+    const referrerId = await referrerFromCode(input.code);
+    if (!referrerId) return { ok: false, reason: "invalid" };
+    const data = { referrerId };
     if (data.referrerId === context.userId) return { ok: false, reason: "self" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);

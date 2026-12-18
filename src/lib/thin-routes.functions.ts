@@ -34,6 +34,15 @@ export const getCohortStats = createServerFn({ method: "POST" })
       "@/integrations/supabase/client.server"
     );
     if (data.cohortIds.length === 0) return { stats: [] };
+    // Weekly results are shown only for cohorts the caller has joined (read
+    // through their own access); other cohorts return the seat count alone.
+    const { data: mineRows, error: mineError } = await context.supabase
+      .from("cohort_enrollments")
+      .select("cohort_id")
+      .eq("user_id", context.userId)
+      .in("cohort_id", data.cohortIds);
+    if (mineError) throw mineError;
+    const joined = new Set((mineRows ?? []).map((r) => r.cohort_id));
     const { data: rows, error } = await supabaseAdmin
       .from("cohort_enrollments")
       .select("cohort_id, user_id, weekly_xp")
@@ -45,6 +54,9 @@ export const getCohortStats = createServerFn({ method: "POST" })
         weeklyXp: Number(r.weekly_xp ?? 0),
         isMe: r.user_id === context.userId,
       }));
+      if (!joined.has(cohortId)) {
+        return { cohortId, enrolled: mine.length, leaderboard: [], myRank: null };
+      }
       const ranked = rankLeaderboard(board);
       return {
         cohortId,

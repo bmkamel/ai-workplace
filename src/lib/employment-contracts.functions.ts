@@ -87,8 +87,11 @@ export const acceptOfferAndCreateContract = createServerFn({ method: "POST" })
     const endDate = new Date(new Date(startDate).getTime() + 365 * 86400000).toISOString().slice(0, 10);
 
     const trainingPath = buildTrainingPath(offer.job_title);
+    if (offer.status !== "pending" && offer.status !== "accepted") throw new Error("Offer is no longer open");
 
-    const { data: contract, error: contractErr } = await supabase
+    // Offers and contracts are written by the server only; ownership is checked above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: contract, error: contractErr } = await supabaseAdmin
       .from("employment_contracts")
       .insert({
         user_id: userId,
@@ -115,10 +118,11 @@ export const acceptOfferAndCreateContract = createServerFn({ method: "POST" })
       .single();
     if (contractErr || !contract) throw new Error(contractErr?.message ?? "Failed to create contract");
 
-    await supabase
+    await supabaseAdmin
       .from("virtual_offers")
       .update({ status: "accepted", contract_id: contract.id })
-      .eq("id", offer.id);
+      .eq("id", offer.id)
+      .eq("user_id", userId);
 
     return { contractId: contract.id, reused: false };
   });
@@ -142,15 +146,22 @@ export const signContractAndStartWork = createServerFn({ method: "POST" })
     if (contract.user_id !== userId) throw new Error("Forbidden");
     if (contract.status === "signed" || contract.status === "active") {
       // idempotent
-    } else {
-      await supabase
+    } else if (contract.status === "pending_signature") {
+      // Only a contract the server issued from an earned offer can be activated.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: signErr } = await supabaseAdmin
         .from("employment_contracts")
         .update({
           status: "active",
           signature_name: data.signatureName,
           signed_at: new Date().toISOString(),
         })
-        .eq("id", contract.id);
+        .eq("id", contract.id)
+        .eq("user_id", userId)
+        .eq("status", "pending_signature");
+      if (signErr) throw new Error(signErr.message);
+    } else {
+      throw new Error("Contract cannot be signed");
     }
 
     // Ensure a workspace session exists for the contract's company
@@ -216,7 +227,8 @@ export const resignFromJob = createServerFn({ method: "POST" })
 
     // 2) Terminate any active employment contract for the same company
     if (session.virtual_company_id) {
-      await supabase
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin
         .from("employment_contracts")
         .update({ status: "terminated", end_date: lastDay })
         .eq("user_id", userId)
@@ -244,3 +256,28 @@ export const resignFromJob = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+
+// ============= declineOffer =============
+/** The learner turns down one of their own pending offers. */
+export const declineOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ offerId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: offer } = await supabase
+      .from("virtual_offers")
+      .select("id,user_id,status")
+      .eq("id", data.offerId)
+      .maybeSingle();
+    if (!offer || offer.user_id !== userId) throw new Error("Offer not found");
+    if (offer.status !== "pending") throw new Error("Only a pending offer can be declined");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("virtual_offers")
+      .update({ status: "declined" })
+      .eq("id", offer.id)
+      .eq("user_id", userId)
+      .eq("status", "pending");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

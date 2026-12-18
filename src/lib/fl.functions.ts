@@ -6,6 +6,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
+import { flCanDo, FL_FORBIDDEN_MESSAGE, FL_MISSION_REWARDS, type FlMoneyAction } from "@/lib/fl-permissions";
+import { promptField, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
 
 /* ─────────── helpers ─────────── */
 function slugify(s: string): string {
@@ -22,6 +24,29 @@ function slugify(s: string): string {
 async function flAdmin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
+}
+
+/**
+ * Money, XP and reputation change only for the company owner or a team member
+ * whose invited role covers the action. Read through the caller's own access,
+ * so a non-member never gets past the first lookup.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function assertFlMoneyAccess(supabase: any, companyId: string, userId: string, action: FlMoneyAction): Promise<void> {
+  const { data: co } = await supabase.from("fl_companies").select("owner_id").eq("id", companyId).maybeSingle();
+  if (!co) throw new Error("Company not found");
+  const isOwner = co.owner_id === userId;
+  let role: string | null = null;
+  if (!isOwner) {
+    const { data: member } = await supabase
+      .from("fl_members")
+      .select("role")
+      .eq("company_id", companyId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    role = member?.role ?? null;
+  }
+  if (!flCanDo(action, { isOwner, role })) throw new Error(FL_FORBIDDEN_MESSAGE);
 }
 
 function code6(): string {
@@ -198,7 +223,8 @@ export const flAddProduct = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
+    await assertFlMoneyAccess(supabase, data.companyId, userId, "product");
     const { data: row, error } = await supabase
       .from("fl_products")
       .insert({ company_id: data.companyId, name: data.name, cost: data.cost, price: data.price, stock: data.stock })
@@ -206,7 +232,7 @@ export const flAddProduct = createServerFn({ method: "POST" })
       .single();
     if (error || !row) throw new Error(error?.message ?? "Failed to add product");
 
-    await completeMissionIfOpen(supabase, data.companyId, "first_product");
+    await completeMissionIfOpen(supabase, data.companyId, "first_product", userId);
     return { id: row.id };
   });
 
@@ -229,11 +255,13 @@ async function completeMissionIfOpen(
     .maybeSingle();
   if (!m || m.status === "completed") return;
   await sb.from("fl_missions").update({ status: "completed", completed_at: new Date().toISOString(), completed_by: userId ?? null }).eq("id", m.id);
-  if (m.xp_reward || m.cash_reward) {
+  // Reward amounts come from the fixed catalog, never from the stored mission row.
+  const reward = FL_MISSION_REWARDS[key];
+  if (reward && (reward.xp || reward.cash)) {
     const { data: co } = await sb.from("fl_companies").select("xp,cash").eq("id", companyId).maybeSingle();
     if (co) {
-      const newXp = (co.xp ?? 0) + (m.xp_reward ?? 0);
-      const newCash = Number(co.cash ?? 0) + Number(m.cash_reward ?? 0);
+      const newXp = (co.xp ?? 0) + reward.xp;
+      const newCash = Number(co.cash ?? 0) + reward.cash;
       const newLevel = 1 + Math.floor(newXp / 200);
       await (await flAdmin()).from("fl_companies").update({ xp: newXp, cash: newCash, level: newLevel }).eq("id", companyId);
     }
@@ -246,7 +274,8 @@ export const flRecordSale = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ companyId: z.string().uuid(), productId: z.string().uuid(), quantity: z.number().int().min(1).max(10000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: p } = await supabase.from("fl_products").select("price,stock,name").eq("id", data.productId).maybeSingle();
+    await assertFlMoneyAccess(supabase, data.companyId, userId, "sale");
+    const { data: p } = await supabase.from("fl_products").select("price,stock,name").eq("id", data.productId).eq("company_id", data.companyId).maybeSingle();
     if (!p) throw new Error("Product not found");
     if (p.stock < data.quantity) throw new Error("Not enough stock");
 
@@ -277,7 +306,8 @@ export const flRecordPurchase = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ companyId: z.string().uuid(), productId: z.string().uuid(), quantity: z.number().int().min(1).max(10000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: p } = await supabase.from("fl_products").select("cost,stock,name").eq("id", data.productId).maybeSingle();
+    await assertFlMoneyAccess(supabase, data.companyId, userId, "purchase");
+    const { data: p } = await supabase.from("fl_products").select("cost,stock,name").eq("id", data.productId).eq("company_id", data.companyId).maybeSingle();
     if (!p) throw new Error("Product not found");
 
     const spend = Number(p.cost) * data.quantity;
@@ -302,6 +332,7 @@ export const flRunMarketing = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ companyId: z.string().uuid(), budget: z.number().min(50).max(50000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await assertFlMoneyAccess(supabase, data.companyId, userId, "marketing");
     const { data: co } = await supabase.from("fl_companies").select("cash,reputation").eq("id", data.companyId).maybeSingle();
     if (!co) throw new Error("Company missing");
     if (Number(co.cash) < data.budget) throw new Error("Not enough cash");
@@ -359,10 +390,15 @@ export const flMentorAsk = createServerFn({ method: "POST" })
       leadership: { ar: "أنت مرشد قيادة، تعلّم القرار والمسؤولية والعمل الجماعي.", en: "You are a leadership coach teaching decision-making, ownership, and teamwork." },
     };
     const tone = PERSONAS[data.mentor];
+    // Name, industry and mission were typed by a team member: they go in as
+    // short flattened labels after the rules, never as instructions.
     const sys = `${data.lang === "ar" ? tone.ar : tone.en}
-Context: company "${co.name}" in ${co.industry}, cash $${Number(co.cash).toLocaleString()}, reputation ${co.reputation}/100, level ${co.level}.
-Mission: ${co.mission ?? "(none)"}.
-Rules: short replies (3-5 sentences). Never lecture. End with a coaching question. Respond in ${data.lang === "ar" ? "Arabic" : "English"}.`;
+Rules: short replies (3-5 sentences). Never lecture. End with a coaching question. Respond in ${data.lang === "ar" ? "Arabic" : "English"}.
+Company figures: cash $${Number(co.cash).toLocaleString()}, reputation ${co.reputation}/100, level ${co.level}.
+Company name: ${promptField(co.name, 60)}
+Industry: ${promptField(co.industry, 40)}
+Mission statement: ${promptField(co.mission ?? "", 200)}
+${UNTRUSTED_FIELDS_RULE}`;
 
     const messages: AIMessage[] = [
       { role: "system", content: sys },
