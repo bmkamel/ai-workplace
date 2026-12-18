@@ -1,9 +1,10 @@
-# Egypt + Saudi Arabia + UAE + Kuwait proof matrix (IR-10 / IR-11, updated 2026-12-18)
+# Egypt + Saudi Arabia + UAE + Kuwait + Qatar proof matrix (IR-10 / IR-11, updated 2026-12-18)
 
 Owner decision 2026-12-18: Saudi Arabia joins Egypt and the UAE at equal
 deep focus in the two completion batches and the audit plan. Saudi graded
 tasks rise from 4 to 12 (Egypt 11, UAE 12; 123 country tasks in total).
 Kuwait follows in the Arab/Gulf order (2026-12-18): 4 to 12 tasks, 131 in total.
+Qatar follows Kuwait (2026-12-18): 4 to 12 tasks, 139 in total.
 
 Status: **evidence map, not professional sign-off.** No SME/lawyer signature
 exists yet; the "sign-off" column stays `PENDING` until a named reviewer
@@ -84,13 +85,31 @@ official sources recorded on each pack; a row is only as strong as its test.
 | ERP simulator workflows (KW VAT injection 0%, no VAT accounts) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
 
+## Qatar (QA, pack reviewed 2026-12-18, deepened 2026-12-18)
+
+| Task / workflow | Source (official) | Applicable entity | Evidence in product | Deterministic test | Sign-off |
+|---|---|---|---|---|---|
+| `country-qa-payroll-social` GRSIA employer 14% on QAR 10,000 example | GRSIA (pack source grsia.gov.qa) | Qatari employee; expatriates outside scheme | Graded task | `tests/unit/qatar-pack.test.ts` via country tasks | PENDING |
+| `country-qa-grsia-ceiling` wage QAR 120,000 clamps to 100,000, employer 14,000, employee max 7,000, paid by 5th | Social Insurance Law 1/2022 (pack §payroll-grsia, re-verified 2026-12-18) | Qatari private-sector employee | Graded task, uncapped trap named | `qatar-pack.test.ts` (16,800 trap fails) | PENDING |
+| `country-qa-grsia-housing-cap` basic 15,000 + social 1,000 + housing capped 6,000 = 22,000, employee 7% = 1,540 | Law 1/2022 contributory-wage definition (pack §payroll-grsia) | Qatari employee with housing above QAR 6,000 | Graded task | `qatar-pack.test.ts` (1,750 trap fails) | PENDING |
+| `country-qa-invoice-tax` + `country-qa-no-vat-invoice` no VAT in force, zero tax, nothing to 1150/2050 | GTA (pack §vat): GCC framework signed, VAT not implemented | Qatari professional-services seller, domestic invoice | Graded tasks; ERP simulation profile vatInForce=false | `qatar-pack.test.ts` (GCC 5% = 500 trap fails) | PENDING |
+| `country-qa-mixed-ownership-tax` 49% foreign share of 2,000,000 x 10% = 98,000, return via Dhareeba within 4 months | Income Tax Law 24/2018 (pack §corporate-tax) | Mixed Qatari/non-GCC-foreign company, non-petroleum; wholly Qatari/GCC-owned exempt | Graded task | `qatar-pack.test.ts` (200,000 whole-profit trap fails) | PENDING |
+| `country-qa-withholding-services` 5% x 400,000 = 20,000 final withholding, remitted by 16th of following month | Law 24/2018 withholding (pack §corporate-tax) | Qatari payer, non-resident technical-service provider without PE, no treaty relief | Graded task; gross-basis caveat in explanation | `qatar-pack.test.ts` | PENDING |
+| `country-qa-excise-energy` energy drinks 100% x 50,000 = 50,000, charged once at import/production | Excise Law 25/2018 (pack §vat) | Excise-registered importer/producer | Graded task | `qatar-pack.test.ts` (25,000 trap fails) | PENDING |
+| `country-qa-excise-sweetened` 10,000 litres at 9g/100ml x QAR 1.06 = 10,600 from 6 Jul 2026; 50% carbonated category abolished | Law 2/2026 amending Law 25/2018 (pack §vat) | Excise-registered sweetened-drink producer | Graded task | `qatar-pack.test.ts` | PENDING |
+| `country-qa-end-of-service` base gratuity at least 3 weeks' basic wage per year | Labour Law 14/2004 Art. 54 (pack §payroll-grsia) | Worker after 1 year of service | Graded task | `country-tasks.test.ts` | PENDING |
+| `country-qa-eos-basic` basic 13,000, weekly 3,000, 6 years = 54,000 on basic alone | Labour Law 14/2004 Art. 54 minimum, pro-rated | Expatriate worker, allowances excluded from base | Graded task | `qatar-pack.test.ts` (total-pay trap fails) | PENDING |
+| `country-qa-filing-deadline` income-tax return within 4 months of year-end via Dhareeba | GTA (pack §corporate-tax) | Annual income-tax filer | Graded task | `country-tasks.test.ts` | PENDING |
+| ERP simulator workflows (QA VAT injection 0%, no VAT accounts) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
+
+
 ## Open (honest)
 
 - Professional SME sign-off for every row above; Egypt/Saudi/UAE workflows
   end-to-end inside the ERP simulator screens (not only graded tasks),
   and pack effective-date rollover process for 2027 figures. GCC-extension,
   alternative-savings, ETA rejection lifecycle and Form 10 reconciliation
-  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12); Kuwait batch 2026-12-18 (131 country tasks: EG 11, SA 12, AE 12, KW 12). Every Egypt/Saudi/UAE/Kuwait task id is now required to appear in
+  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12); Kuwait batch 2026-12-18 (131 country tasks: EG 11, SA 12, AE 12, KW 12); Qatar batch 2026-12-18 (139 country tasks: EG 11, SA 12, AE 12, KW 12, QA 12). Every Egypt/Saudi/UAE/Kuwait/Qatar task id is now required to appear in
   this matrix by `country-tasks.test.ts` (IR-11 linkage test).
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open
