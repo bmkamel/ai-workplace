@@ -18,7 +18,18 @@ export function rateLimit(key: string, limit: number, windowMs: number, now = Da
 }
 
 export function clientIp(headers: Headers): string {
+  // Edge-set headers first: a caller can spoof x-forwarded-for to rotate
+  // rate-limit buckets, but cannot set cf-connecting-ip through Cloudflare.
+  const cf = headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
   const fwd = headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return headers.get("cf-connecting-ip") ?? headers.get("x-real-ip") ?? "unknown";
+  if (fwd) {
+    // Last hop is the one appended by the nearest proxy; earlier entries
+    // are caller-controlled.
+    const hops = fwd.split(",").map((h) => h.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return "unknown";
 }

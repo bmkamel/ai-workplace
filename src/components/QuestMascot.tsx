@@ -89,14 +89,14 @@ const DAILY_TASKS: DailyTask[] = [
     ar: "تفقّد لوحة التحكم وتقدّم رحلتك",
     en: "Check the dashboard & journey progress",
     to: "/dashboard",
-    xp: 20,
+    xp: 0,
   },
   {
     key: "read_policy",
     ar: "اقرأ سياسة شركة واحدة (مثل: صرف فاتورة)",
     en: "Read one company policy (e.g. Invoice Payment)",
     to: "/policies",
-    xp: 30,
+    xp: 0,
   },
   {
     key: "mini_challenge",
@@ -110,7 +110,7 @@ const DAILY_TASKS: DailyTask[] = [
     ar: "أنجز مهمة في سطح المكتب الافتراضي",
     en: "Knock out a virtual workspace task",
     to: "/workspace",
-    xp: 60,
+    xp: 0,
   },
 ];
 
@@ -191,20 +191,23 @@ export function QuestMascot() {
   const claimBonus = useCallback(async () => {
     if (bonusClaimed) return;
     try {
-      await award({
+      const res = await award({
         data: {
           kind: "daily_bonus",
           dayKey: todayKey(),
         },
       });
+      if (!res?.awarded && !res?.alreadyAwarded) return;
       window.localStorage.setItem(`bmk.daily.bonus.${todayKey()}`, "1");
       setBonusClaimed(true);
       refreshStreak();
-      toast.success(ar ? "أحسنت! 🏆" : "Amazing! 🏆", {
-        description: ar
-          ? `أكملت كل المهام اليومية — +${DAILY_BONUS_XP} XP إضافية`
-          : `All daily tasks done — bonus +${DAILY_BONUS_XP} XP awarded`,
-      });
+      if (res.awarded) {
+        toast.success(ar ? "أحسنت! 🏆" : "Amazing! 🏆", {
+          description: ar
+            ? `أكملت كل المهام اليومية — +${DAILY_BONUS_XP} XP إضافية`
+            : `All daily tasks done — bonus +${DAILY_BONUS_XP} XP awarded`,
+        });
+      }
     } catch {
       /* silent — will retry next time */
     }
@@ -405,9 +408,11 @@ export function QuestMascot() {
                   >
                     {ar ? t.ar : t.en}
                   </Link>
-                  <span className="text-[10px] text-gold/90 font-semibold">
-                    +{t.xp}
-                  </span>
+                  {t.xp > 0 && (
+                    <span className="text-[10px] text-gold/90 font-semibold">
+                      +{t.xp}
+                    </span>
+                  )}
                 </li>
               );
             })}

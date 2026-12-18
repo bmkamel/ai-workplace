@@ -32,6 +32,30 @@ export const submitContact = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Database-backed abuse caps: the in-memory IP limiter above is
+    // per-instance and caller IPs rotate, so anonymous floods could still
+    // fill the submissions table and trigger an email per message. Counts
+    // come from the table itself; alerts are suppressed before submissions
+    // are refused, since accepted messages remain listed for admins.
+    const { contactSubmissionAllowed, contactEmailAlertAllowed } = await import("@/lib/contact-guard");
+    const nowMs = Date.now();
+    const [{ count: sameEmail24h }, { count: global1h }] = await Promise.all([
+      supabaseAdmin
+        .from("contact_submissions")
+        .select("id", { count: "exact", head: true })
+        .ilike("email", data.email.replace(/[%_\\]/g, "\\$&"))
+        .gte("created_at", new Date(nowMs - 24 * 60 * 60 * 1000).toISOString()),
+      supabaseAdmin
+        .from("contact_submissions")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", new Date(nowMs - 60 * 60 * 1000).toISOString()),
+    ]);
+    const counts = { sameEmail24h: sameEmail24h ?? 0, global1h: global1h ?? 0 };
+    if (!contactSubmissionAllowed(counts)) {
+      throw new Error("Too many submissions. Please try again later.");
+    }
+    const emailAlertAllowed = contactEmailAlertAllowed(counts);
+
     // Resolve the visitor if a bearer token is present (optional).
     let userId: string | null = null;
     try {
@@ -115,14 +139,16 @@ export const submitContact = createServerFn({ method: "POST" })
     // Email notification is env-gated and best-effort; the submission is
     // already saved above and visible in /admin/contact-submissions.
     const { notifyContactSubmission } = await import("@/lib/contact-notify");
-    const emailNotification = await notifyContactSubmission({
+    const emailNotification = !emailAlertAllowed
+      ? ("skipped" as const)
+      : await notifyContactSubmission({
       name: data.name,
       email: data.email,
       organization: data.organization ?? null,
       message: data.message,
       planCode: data.planCode ?? null,
-      locale: data.locale,
-    });
+        locale: data.locale,
+      });
 
     return { ok: true as const, id: row.id, emailNotification };
   });
@@ -136,14 +162,17 @@ export const verifyEmailProvider = createServerFn({ method: "POST" })
     if (!token) throw new Error("Unauthorized");
     const { data: u } = await supabaseAdmin.auth.getUser(token);
     if (!u?.user) throw new Error("Unauthorized");
-    const { data: isAdmin } = await supabaseAdmin.rpc("am_i_admin");
-    if (!isAdmin) {
-      const { data: roles } = await supabaseAdmin
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", u.user.id)
-        .eq("role", "admin");
-      if (!roles?.length) throw new Error("Forbidden");
+    // am_i_admin() under the service role has no auth.uid(), so it cannot
+    // vouch for this caller; check the caller's own role row directly.
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", u.user.id)
+      .eq("role", "admin");
+    if (!roles?.length) throw new Error("Forbidden");
+    const { rateLimit } = await import("@/lib/rate-limit");
+    if (!rateLimit(`verify-email-provider:${u.user.id}`, 5, 60 * 60 * 1000)) {
+      return { ok: false as const, error: "rate_limited" };
     }
 
     const resendKey = process.env["RESEND_API_KEY"];
@@ -164,7 +193,7 @@ export const verifyEmailProvider = createServerFn({ method: "POST" })
     } catch {
       /* non-JSON body */
     }
-    if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+    if (!res.ok) return { ok: false as const, error: `HTTP ${res.status}` };
     if (parsed.outcome !== "verified") {
       return { ok: false as const, error: parsed.error ?? `outcome=${parsed.outcome ?? "unknown"}` };
     }
