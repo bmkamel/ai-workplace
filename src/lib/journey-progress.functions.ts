@@ -1,16 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { deriveJourneyProgress, nextJourneyStage, type JourneyStageKey as PureJourneyStageKey } from "@/lib/graduate-journey";
 
-export type JourneyStageKey =
-  | "discover"
-  | "jobs"
-  | "interview"
-  | "training"
-  | "contract"
-  | "workspace"
-  | "certificate";
+export type JourneyStageKey = PureJourneyStageKey;
 
-export type JourneyProgress = Record<JourneyStageKey, boolean> & { activeInterviewId: string | null };
+export type JourneyProgress = Record<JourneyStageKey, boolean> & {
+  activeInterviewId: string | null;
+  nextStage: JourneyStageKey | null;
+};
 
 export const getJourneyProgress = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -22,7 +19,7 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
         supabase.from("cv_analyses").select("id").eq("user_id", userId).limit(1),
         supabase
           .from("user_onboarding")
-          .select("completed")
+          .select("completed,country_id,industry_id,job_level_id")
           .eq("user_id", userId)
           .maybeSingle(),
         supabase
@@ -36,7 +33,7 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
           .select("id,status,signed_at,training_path")
           .eq("user_id", userId),
         supabase.from("virtual_offers").select("id,status").eq("user_id", userId),
-        supabase.from("workspace_sessions").select("id").eq("user_id", userId).limit(1),
+        supabase.from("workspace_sessions").select("id,tasks_completed").eq("user_id", userId),
         supabase.from("certificates").select("id").eq("user_id", userId).limit(1),
       ]);
 
@@ -47,29 +44,36 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
     const ivRows = interviews.data ?? [];
     const ctRows = contracts.data ?? [];
     const offRows = offers.data ?? [];
-
-    const interviewCompleted = ivRows.some(
-      (r: any) => r.status === "completed" || !!r.completed_at,
-    );
-    const trainingPicked =
-      ivRows.some((r: any) => r.training_plan && Object.keys(r.training_plan).length > 0) ||
-      ctRows.some((r: any) => Array.isArray(r.training_path) && r.training_path.length > 0);
-    const offerAccepted = offRows.some((r: any) =>
-      ["accepted", "signed", "active"].includes(r.status),
-    );
-    const contractSigned = ctRows.some(
-      (r: any) => !!r.signed_at || ["signed", "active"].includes(r.status),
-    );
+    const progress = deriveJourneyProgress({
+      onboarding: onboarding.data
+        ? {
+            completed: onboarding.data.completed === true,
+            countryId: onboarding.data.country_id,
+            industryId: onboarding.data.industry_id,
+            jobLevelId: onboarding.data.job_level_id,
+          }
+        : null,
+      cvAnalysisCount: cv.data?.length ?? 0,
+      interviews: ivRows.map((r: any) => ({
+        status: r.status ?? null,
+        completedAt: r.completed_at ?? null,
+        hasTrainingPlan: !!r.training_plan && Object.keys(r.training_plan).length > 0,
+      })),
+      contracts: ctRows.map((r: any) => ({
+        status: r.status ?? null,
+        signedAt: r.signed_at ?? null,
+        hasTrainingPath: Array.isArray(r.training_path) && r.training_path.length > 0,
+      })),
+      offers: offRows.map((r: any) => ({ status: r.status ?? null })),
+      workspaceSessions: (workspace.data ?? []).map((r: any) => ({
+        tasksCompleted: r.tasks_completed ?? null,
+      })),
+      certificateCount: certs.data?.length ?? 0,
+    });
 
     return {
+      ...progress,
       activeInterviewId: ivRows.find((row) => row.status === "in_progress")?.id ?? null,
-      discover:
-        (cv.data?.length ?? 0) > 0 || onboarding.data?.completed === true,
-      jobs: ivRows.length > 0 || offRows.length > 0,
-      interview: interviewCompleted,
-      training: trainingPicked,
-      contract: offerAccepted || contractSigned,
-      workspace: (workspace.data?.length ?? 0) > 0,
-      certificate: (certs.data?.length ?? 0) > 0,
+      nextStage: nextJourneyStage(progress),
     };
   });

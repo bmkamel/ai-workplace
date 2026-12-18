@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, ChevronRight, ChevronLeft, Upload, Sparkles, Globe2, Building2, Briefcase, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
-import { analyzeCv } from "@/lib/onboarding.functions";
+import { analyzeCv, saveOnboarding } from "@/lib/onboarding.functions";
 import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-n
 import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
 import { entitlementFromPrimary } from "@/lib/country-entitlement";
-import { loadPreferredAddress, savePreferredAddress, type AddressTitle } from "@/lib/preferred-name";
+import { loadPreferredAddress, savePreferredAddress, syncPreferredAddressFromMetadata, type AddressTitle } from "@/lib/preferred-name";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -46,6 +46,7 @@ function OnboardingPage() {
   const navigate = useNavigate();
   const ar = lang === "ar";
   const callAnalyze = useServerFn(analyzeCv);
+  const callSaveOnboarding = useServerFn(saveOnboarding);
 
   const [step, setStep] = useState(0);
   const [countries, setCountries] = useState<Country[]>([]);
@@ -64,6 +65,9 @@ function OnboardingPage() {
   const [preferredName, setPreferredName] = useState(() => loadPreferredAddress().preferredName);
   const [addressTitle, setAddressTitle] = useState<AddressTitle>(() => loadPreferredAddress().title);
   const [saveError, setSaveError] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const t = ar
     ? {
@@ -132,53 +136,83 @@ function OnboardingPage() {
       };
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      const { data: authData } = await supabase.auth.getUser();
-      const uid = authData.user?.id;
-      const [{ data: c }, { data: i }, { data: l }, { data: u }] = await Promise.all([
-        supabase.from("countries").select("id,code,name_en,name_ar,currency_symbol").eq("is_active", true).order("name_en"),
-        supabase.from("industries").select("id,slug,name_en,name_ar,description_en,description_ar").eq("is_active", true).order("name_en"),
-        supabase.from("job_levels").select("id,slug,name_en,name_ar,description_en,description_ar,rank,category").eq("is_active", true).order("rank"),
-        uid
-          ? supabase
-              .from("user_onboarding")
-              .select("country_id,industry_id,job_level_id,current_step,completed")
-              .eq("user_id", uid)
-              .maybeSingle()
-          : Promise.resolve({ data: null }),
-      ]);
-      setCountries(sortByCountryPackOrder((c ?? []) as Country[]));
-      setIndustries((i ?? []) as Industry[]);
-      setLevels((l ?? []) as JobLevel[]);
-      if (u) {
-        setCountryId(u.country_id);
-        setIndustryId(u.industry_id);
-        setLevelId(u.job_level_id);
-        if (u.completed) {
-          navigate({ to: "/journey", replace: true });
-          return;
+      setLoadingOptions(true);
+      setLoadError(false);
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || !authData.user) throw new Error("Session unavailable");
+        const uid = authData.user.id;
+        const synced = syncPreferredAddressFromMetadata(
+          authData.user.user_metadata as Record<string, unknown>,
+          typeof authData.user.user_metadata?.full_name === "string"
+            ? authData.user.user_metadata.full_name
+            : null,
+        );
+        if (!cancelled && synced.preferredName) {
+          setPreferredName(synced.preferredName);
+          setAddressTitle(synced.title);
         }
-        setStep(Math.min(Math.max((u.current_step ?? 1) - 1, 0), steps.length - 1));
+        const [countriesResult, industriesResult, levelsResult, onboardingResult] = await Promise.all([
+          supabase.from("countries").select("id,code,name_en,name_ar,currency_symbol").eq("is_active", true).order("name_en"),
+          supabase.from("industries").select("id,slug,name_en,name_ar,description_en,description_ar").eq("is_active", true).order("name_en"),
+          supabase.from("job_levels").select("id,slug,name_en,name_ar,description_en,description_ar,rank,category").eq("is_active", true).order("rank"),
+          supabase
+            .from("user_onboarding")
+            .select("country_id,industry_id,job_level_id,current_step,completed")
+            .eq("user_id", uid)
+            .maybeSingle(),
+        ]);
+        const failed = [countriesResult, industriesResult, levelsResult, onboardingResult].find((r) => r.error);
+        if (failed?.error) throw failed.error;
+        if (cancelled) return;
+        const c = countriesResult.data;
+        const i = industriesResult.data;
+        const l = levelsResult.data;
+        const u = onboardingResult.data;
+        if (!c?.length || !i?.length || !l?.length) throw new Error("Onboarding options unavailable");
+        setCountries(sortByCountryPackOrder(c as Country[]));
+        setIndustries(i as Industry[]);
+        setLevels(l as JobLevel[]);
+        if (u) {
+          setCountryId(u.country_id);
+          setIndustryId(u.industry_id);
+          setLevelId(u.job_level_id);
+          if (u.completed && u.country_id && u.industry_id && u.job_level_id) {
+            navigate({ to: "/journey", replace: true });
+            return;
+          }
+          setStep(Math.min(Math.max((u.current_step ?? 1) - 1, 0), steps.length - 1));
+        }
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoadingOptions(false);
       }
     })();
-  }, [navigate]);
+    return () => { cancelled = true; };
+  }, [navigate, reloadKey]);
 
   async function persistStep(stepIndex: number, selection: OnboardingSelection) {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) throw new Error("Session unavailable");
-    const userId = u.user.id;
-    return saveOnboardingStep(selection, stepIndex, async (selected, nextStep) => supabase.from("user_onboarding").upsert(
-      {
-        user_id: userId,
-        country_id: selected.countryId,
-        industry_id: selected.industryId,
-        job_level_id: selected.levelId,
-        current_step: nextStep + 1,
-        completed: false,
-        completed_at: null,
-      },
-      { onConflict: "user_id" },
-    ));
+    return saveOnboardingStep(selection, stepIndex, async (selected, nextStep) => {
+      try {
+        await callSaveOnboarding({
+          data: {
+            countryId: selected.countryId,
+            industryId: selected.industryId,
+            levelId: selected.levelId,
+            currentStep: nextStep + 1,
+            complete: false,
+            preferredName,
+            addressTitle,
+          },
+        });
+        return { error: null };
+      } catch (error) {
+        return { error };
+      }
+    });
   }
 
   async function advanceTo(next: number, overrides: Partial<OnboardingSelection> = {}) {
@@ -254,41 +288,34 @@ function OnboardingPage() {
 
   async function finish() {
     if (saving) return;
+    if (!countryId || !industryId || !levelId) {
+      setSaveError(true);
+      setStep(!countryId ? 0 : !industryId ? 2 : 3);
+      return;
+    }
     setSaving(true);
     setSaveError(false);
     try {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) throw new Error("Session unavailable");
-      const { error: upErr } = await supabase.from("user_onboarding").upsert(
-        {
-          user_id: auth.user.id,
-          country_id: countryId,
-          industry_id: industryId,
-          job_level_id: levelId,
-          current_step: steps.length,
-          completed: true,
-          completed_at: new Date().toISOString(),
+      await callSaveOnboarding({
+        data: {
+          countryId,
+          industryId,
+          levelId,
+          currentStep: steps.length,
+          complete: true,
+          preferredName,
+          addressTitle,
         },
-        { onConflict: "user_id" },
-      );
-      if (upErr) {
-        setSaveError(true);
-        return;
-      }
-      // Best-effort idempotent XP award via server fn (service-role)
+      });
       try {
-        await awardQuestXP({
-          data: {
-            kind: "onboarding_complete",
-          },
-        });
+        await awardQuestXP({ data: { kind: "onboarding_complete" } });
       } catch (err) {
         console.warn("points award skipped", (err as Error).message);
       }
       savePreferredAddress({ preferredName, title: addressTitle });
       toast.success(ar ? "تم حفظ الإعداد" : "Setup saved");
       navigate({ to: "/journey" });
-    } catch (e) {
+    } catch {
       setSaveError(true);
     } finally {
       setSaving(false);
@@ -344,8 +371,17 @@ function OnboardingPage() {
         })}
       </ol>
 
+      {loadingOptions && <p role="status" className="mb-4 text-sm text-cream/70">{ar ? "جارٍ تحميل خيارات الإعداد…" : "Loading onboarding options…"}</p>}
+      {loadError && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-100">
+          <p>{ar ? "تعذّر تحميل خيارات الإعداد الأولي. لم تُفقد اختياراتك؛ تحقق من الاتصال ثم حاول مرة أخرى." : "Onboarding options could not be loaded. Your choices are not lost; check your connection and try again."}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => setReloadKey((key) => key + 1)}>
+            {ar ? "إعادة المحاولة" : "Retry"}
+          </Button>
+        </div>
+      )}
       {saveError && <p role="alert" className="mb-4 text-sm text-destructive">{ar ? "تعذّر حفظ هذه الخطوة. بقيت اختياراتك؛ حاول مرة أخرى." : "This step could not be saved. Your choices remain; please try again."}</p>}
-      <fieldset disabled={saving} aria-busy={saving} className="min-w-0 rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
+      <fieldset disabled={saving || loadingOptions || loadError} aria-busy={saving || loadingOptions} className="min-w-0 rounded-2xl border border-border/40 bg-card/40 p-6 md:p-8">
         {step === 0 && (
           <div>
             <div className="flex items-center gap-2 text-gold mb-2"><Globe2 className="h-5 w-5" /><h2 className="font-display text-xl">{t.chooseCountry}</h2></div>

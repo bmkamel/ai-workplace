@@ -1,12 +1,27 @@
 # Clean graduate journey — E2E contract (IR-18) + attempt evidence (IR-07)
 
-Status: **contract, not proof.** The unit contract tests
-(`tests/unit/graduate-journey-contract.test.ts`,
-`tests/unit/attempt-evidence.test.ts`) pin the behaviour below in code. A
-live clean-journey run has **not** been executed yet: it needs a genuinely
-fresh graduate account on an isolated environment (preview and production
-share one database), which is an owner/infra gate. Do not claim IR-18
-closed until a run record (below) exists.
+Status: **contract, not proof** — now with a runnable harness. The unit contract
+tests (`tests/unit/graduate-journey-contract.test.ts`,
+`tests/unit/graduate-journey.test.ts`, `tests/unit/attempt-evidence.test.ts`)
+pin the behaviour below in code, and `tests/e2e/graduate_journey.py`
+executes the deterministic legs against a fresh account and writes an
+evidence record. A live clean-journey run has **not** been executed yet:
+it needs a genuinely fresh graduate account on an isolated environment
+(preview and production share one database), which is an owner/infra
+gate. Do not claim IR-18 closed until a run record (below) exists.
+
+Entry blockers fixed 2026-12-19 (owner order: start the complete
+graduate journey): direct /auth signup now lands on onboarding (was the
+CV builder); the confirmation email returns to the intended step (was
+the bare origin); OAuth signup records consent versions and continues
+to onboarding after the origin return; onboarding saves are
+server-validated (`saveOnboarding`: session-derived user, active
+country/industry/level references, no completion with null selections)
+and the preferred form of address persists in auth metadata across
+devices; onboarding/virtual-jobs load failures show an honest error
+with retry instead of an empty grid; journey stages flip only on their
+own evidence (accepted offer ≠ signed contract, opened workspace
+session ≠ work done, completed flag with null selections ≠ discover).
 
 ## Environment preconditions
 
@@ -67,6 +82,24 @@ closed until a run record (below) exists.
   (key-sorted) submission exactly as graded, so the same input + versions
   always reproduce the same fingerprint and score; raw learner content is
   not stored in the envelope.
+
+## Running the harness
+
+```bash
+BMK_BASE_URL=https://<isolated-staging-origin> \
+BMK_E2E_EMAIL=<fresh-graduate-test-account> \
+BMK_E2E_PASSWORD=<test-account-password> \
+python tests/e2e/graduate_journey.py
+# add BMK_E2E_MOBILE=1 for the mobile-viewport pass
+```
+
+The harness refuses the production host unless
+`BMK_E2E_ALLOW_PRODUCTION=1` is set for an owner-approved test account,
+never creates accounts, masks the account in evidence, and exits 2 with
+a BLOCKED record naming the exact missing input. Deterministic legs:
+sign-in → onboarding (Egypt, skip CV, industry, level, save) → journey →
+virtual jobs → dashboard → transcript → certificates → relogin
+persistence. Interview/workspace AI grading remains observed-only.
 
 ## Evidence to file per live run
 
