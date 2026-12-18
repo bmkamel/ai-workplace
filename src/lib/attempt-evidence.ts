@@ -30,6 +30,12 @@
  * index closes the concurrent-duplicate race when the owner approves it.
  */
 
+import {
+  ledgerEvidencePayload,
+  parseLedgerEvidencePayload,
+  type LedgerEvent,
+} from "@/lib/ledger-evidence";
+
 export type AttemptPurpose = "practice" | "credential";
 export type GraderKind = "deterministic" | "ai" | "self_reported";
 
@@ -62,6 +68,9 @@ export type AttemptEvidenceInput = {
   maxScore: number;
   passed: boolean;
   selfReported?: boolean;
+  /** Server-validated ledger events (ERP simulator evidence, IR-07). Stored
+   *  in the payload so grading is reproducible from the server record. */
+  ledgerEvents?: LedgerEvent[];
 };
 
 export type AttemptEvidenceEnvelope = {
@@ -82,6 +91,7 @@ export type AttemptEvidenceEnvelope = {
   selfReported: boolean;
   serverVerified: true;
   credentialEligible: boolean;
+  ledgerEvents: LedgerEvent[] | null;
 };
 
 /** Deterministic JSON: object keys sorted recursively, array order kept. */
@@ -198,6 +208,7 @@ export async function buildAttemptEvidence(
     selfReported,
     serverVerified: true,
     credentialEligible: false,
+    ledgerEvents: input.ledgerEvents?.length ? input.ledgerEvents : null,
   };
   envelope.credentialEligible = isCredentialEligible(envelope);
   return envelope;
@@ -222,6 +233,7 @@ export function attemptEvidencePayload(
     submission_hash: envelope.submissionHash,
     self_reported: envelope.selfReported,
     server_verified: true,
+    ...(envelope.ledgerEvents ? ledgerEvidencePayload(envelope.ledgerEvents) : {}),
   };
 }
 
@@ -235,6 +247,7 @@ export type StoredAttemptEvidence = {
   submissionHash: string;
   selfReported: boolean;
   credentialEligible: boolean;
+  ledgerEvents: LedgerEvent[] | null;
 };
 
 /** Parse the envelope back out of a stored payload; null for legacy rows. */
@@ -254,6 +267,7 @@ export function parseAttemptEvidencePayload(
     submissionHash: str("submission_hash"),
     selfReported: payload.self_reported === true,
     credentialEligible: false,
+    ledgerEvents: parseLedgerEvidencePayload(payload),
   };
   // Never trust the stored flag; re-derive from the fields + row outcome.
   parsed.credentialEligible = isCredentialEligible({ ...parsed, passed });

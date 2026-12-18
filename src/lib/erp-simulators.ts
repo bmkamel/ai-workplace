@@ -316,6 +316,7 @@ export interface SimDoc {
   party: string; ref: string; date: string; dueDate?: string; dimension?: string;
   netCents: number; taxRate: number; taxCents: number; grossCents: number;
   account: string; status: string; lines: SimLine[]; period: string;
+  countryPackId?: string; countryPackVersion?: string;
 }
 export interface SimState { docs: SimDoc[]; closedPeriods: string[]; seq: number }
 export const emptySimState = (): SimState => ({ docs: [], closedPeriods: [], seq: 0 });
@@ -325,6 +326,7 @@ export const toCents = (n: number) => Math.round(n * 100);
 export interface SimInput {
   system: SimSystemId; screenId: string; party?: string; ref: string; date: string;
   dueDate?: string; dimension?: string; amount: number; taxRate?: number; account?: string;
+  countryPackId?: string; countryPackVersion?: string;
 }
 export type SimResult = { ok: true; state: SimState; doc: SimDoc } | { ok: false; error: string; errorAr: string };
 
@@ -406,6 +408,7 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
     dimension: input.dimension, netCents: net, taxRate, taxCents: taxC, grossCents: gross,
     account: account || (screen.kind === "customer-invoice" ? "4011" : "6020"),
     status: screen.workflow[screen.workflow.length - 1], lines, period,
+    countryPackId: input.countryPackId, countryPackVersion: input.countryPackVersion,
   };
   const closedPeriods = screen.kind === "period-close"
     ? [...new Set([...state.closedPeriods, `${input.system}:${periodOf(input.ref.match(/\d{4}-\d{2}/)?.[0] ? input.ref.match(/\d{4}-\d{2}/)![0] + "-01" : input.date)}`])]

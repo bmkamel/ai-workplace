@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
+import { useSubmissionId } from "@/components/use-submission-id";
 import { COUNTRY_PACKS, getCountryPack } from "@/data/country-packs";
 import { countryAccess, entitledSimulationProfile } from "@/lib/country-entitlement";
 import { useCountryEntitlement } from "@/hooks/use-country-entitlement";
@@ -25,6 +28,9 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
   const [country, setCountry] = useState("EG");
   const [form, setForm] = useState<Record<string, string>>({ date: new Date().toISOString().slice(0, 10), amount: "1000" });
   const key = `bmk-erp-sim-${system}-v1`;
+  const saveEvidence = useServerFn(submitPracticeEvidence);
+  const submission = useSubmissionId();
+  const [evidence, setEvidence] = useState<"idle" | "saving" | "saved" | "failed">("idle");
 
   useEffect(() => {
     try { const raw = localStorage.getItem(key); if (raw) setState(JSON.parse(raw) as SimState); } catch { /* fresh ledger */ }
@@ -51,11 +57,33 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
       system, screenId: screen.id, party: form.party, ref: form.ref ?? "", date: form.date ?? "",
       dueDate: form.dueDate || undefined, dimension: form.dimension || undefined,
       amount: parseFloat(form.amount || "0"), taxRate: explicit ?? countryRate, account: form.account || undefined,
+      countryPackId: country, countryPackVersion: getCountryPack(country)?.reviewedAt ?? "unversioned",
     });
     if (!result.ok) { toast.error(ar ? result.errorAr : result.error); return; }
     persist(result.state);
     toast.success(`${ar ? "تم الترحيل" : "Posted"} ${result.doc.ref} — ${screen.workflow[screen.workflow.length - 1]}`);
     setForm((f) => ({ ...f, ref: "", party: f.party }));
+  }
+
+  function submitEvidence() {
+    const packVersion = getCountryPack(country)?.reviewedAt ?? "unversioned";
+    const events = state.docs.filter((d) => d.system === system).slice(-50).map((d) => ({
+      documentType: d.kind, system: d.system, screenId: d.screenId, ref: d.ref,
+      date: d.date, period: d.period,
+      countryPackId: d.countryPackId ?? country,
+      countryPackVersion: d.countryPackVersion ?? packVersion,
+      netCents: d.netCents, taxRatePercent: d.taxRate, taxCents: d.taxCents,
+      grossCents: d.grossCents,
+      lines: d.lines.map((l) => ({ account: l.account, debitCents: l.debitCents, creditCents: l.creditCents })),
+    }));
+    if (!events.length) { toast.error(ar ? "رحّل مستنداً واحداً على الأقل قبل حفظ الدليل" : "Post at least one document before saving evidence"); return; }
+    const payload = { kind: "erp" as const, system, events };
+    setEvidence("saving");
+    saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
+      .then((r) => { submission.reset(); setEvidence("saved");
+        toast.success(ar ? `حُفظ دليل الممارسة على الخادم وأعيد تصحيحه هناك: ${r.score}%` : `Practice evidence saved and re-graded on the server: ${r.score}%`); })
+      .catch(() => { setEvidence("failed");
+        toast.error(ar ? "تعذر حفظ الدليل على الخادم؛ دفتر المتصفح المحلي ليس دليلاً رسمياً" : "Could not save server evidence; the browser ledger is not official evidence"); });
   }
 
   const inputCls = "w-full rounded border border-black/20 bg-white px-3 py-2 text-sm text-neutral-900";
@@ -117,6 +145,19 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
                 {screen.kind === "report" ? (ar ? "تشغيل التقرير" : "Run report") : screen.kind === "period-close" ? (ar ? "إغلاق الفترة" : "Close period") : (ar ? "حفظ وترحيل" : "Save & Post")}
               </button>
               <span className="text-xs text-neutral-500">{ar ? "أخطاء شائعة:" : "Common errors:"} {screen.errors.join(" · ")}</span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded bg-neutral-50 p-3">
+              <button onClick={submitEvidence} disabled={evidence === "saving"}
+                className="rounded bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                {ar ? "حفظ دليل الممارسة على الخادم" : "Save practice evidence on the server"}
+              </button>
+              <span className="text-xs text-neutral-600">
+                {ar ? "دفتر التدريب في متصفحك ذاكرة ممارسة محلية فقط وليس دليلاً رسمياً. عند الحفظ ترسل أحداث الدفتر إلى الخادم ليعيد مساعدك الذكي تصحيح التوازن وحسابات ضريبة القيمة المضافة من القيود نفسها؛ هذا دليل ممارسة لا شهادة اعتماد."
+                     : "The browser training ledger is a local practice cache only, not official evidence. Saving sends the ledger events to the server, which re-grades balance and VAT accounts from the lines themselves; this is practice evidence, not a credential."}
+                {evidence === "saved" ? (ar ? " حُفظ الدليل على الخادم." : " Evidence saved on the server.")
+                  : evidence === "failed" ? (ar ? " فشل الحفظ؛ أعد المحاولة." : " Save failed; retry.") : ""}
+              </span>
             </div>
 
             <h4 className="mt-5 text-sm font-semibold">{ar ? "مستندات دفتر التدريب" : "Training ledger documents"} ({docs.length})</h4>

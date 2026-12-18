@@ -15,7 +15,7 @@
  * evidence is a learner-attested checklist completion (labelled as such on
  * the transcript), not an independently verified close/audit.
  */
-export type PracticeKind = "email" | "excel" | "pressure" | "microsoft" | "country";
+export type PracticeKind = "email" | "excel" | "pressure" | "microsoft" | "country" | "erp";
 export type Bilingual = { ar: string; en: string };
 
 export const PRACTICE_PASS_THRESHOLD = 70;
@@ -28,7 +28,7 @@ export function practiceChallengeKey(kind: PracticeKind, itemId: string): string
 export function parsePracticeKey(
   key: string,
 ): { kind: PracticeKind; itemId: string } | null {
-  const m = /^practice:(email|excel|pressure|microsoft|country):(.+)$/.exec(key);
+  const m = /^practice:(email|excel|pressure|microsoft|country|erp):(.+)$/.exec(key);
   if (!m) return null;
   return { kind: m[1] as PracticeKind, itemId: m[2] };
 }
@@ -77,6 +77,7 @@ export const PRACTICE_KIND_LABELS: Record<PracticeKind, Bilingual> = {
   },
   microsoft: { ar: "حزمة Microsoft 365 العملية", en: "Microsoft 365 practical suite" },
   country: { ar: "مهام الدولة المُقيَّمة", en: "Assessed country tasks" },
+  erp: { ar: "محاكيات ERP ودفتر التدريب", en: "ERP simulators & training ledger" },
 };
 
 /** Competency each practice kind evidences on the transcript. */
@@ -109,6 +110,13 @@ export const PRACTICE_COMPETENCIES: Record<
       en: "Deadline management, month-end close & audit readiness",
     },
     category: { ar: "جاهزية وظيفية", en: "Job readiness" },
+  },
+  erp: {
+    name: {
+      ar: "ترحيل مستندات ERP بقيود متوازنة وضريبة قيمة مضافة صحيحة الحساب",
+      en: "ERP document posting with balanced journals and correct VAT accounts",
+    },
+    category: { ar: "أنظمة ERP", en: "ERP systems" },
   },
 };
 
