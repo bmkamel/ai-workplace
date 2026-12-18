@@ -4,8 +4,8 @@
 -- Lovable would replay it and fail on already-applied objects.
 begin;
 revoke execute on function public.erp_post_journal_entry(date, text, jsonb) from public, anon;
-revoke execute on function public.am_i_admin() from public, anon;
-grant execute on function public.am_i_admin() to authenticated;
+-- am_i_admin stays anon-executable: public pages call it and it returns
+-- false for anonymous visitors; revoking it broke the public smoke check.
 revoke execute on function public.fl_company_insert_guard() from public, anon, authenticated;
 revoke execute on function bmk_internal.guard_fl_transactions() from public, anon, authenticated;
 revoke execute on function public.guard_interview_grading() from public, anon, authenticated;

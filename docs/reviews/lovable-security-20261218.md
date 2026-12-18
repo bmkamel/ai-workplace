@@ -98,7 +98,8 @@ production even though the app paths are hardened.
   `src/lib/xlsx-lite.ts` (stored-OOXML writer, zip/shared-strings reader,
   formulas never evaluated) with unit tests.
 - `db/proposed/0019_security_warnings.sql`: anonymous execute revoked on
-  `erp_post_journal_entry` and `am_i_admin`; trigger guard functions no
+  `erp_post_journal_entry` (`am_i_admin` stays anon-executable: public
+  pages call it, it returns false for visitors, revoking broke smoke); trigger guard functions no
   longer executable via the API; `daily_case_studies`, `office_exercises`
   and `live_cohorts` read policies narrowed from public to authenticated.
   Applied live via the Lovable database tool (no edit credits); parent
