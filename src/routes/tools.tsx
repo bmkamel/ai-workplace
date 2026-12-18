@@ -9,6 +9,7 @@ import { exportToCSV } from "@/lib/export-csv";
 import { assessApprovalChain, assessPromotionReadiness, assessTeamSimulation, simulateDecisionImpact } from "@/lib/virtual-workplace";
 import { assessCounterparties, assessOrgStructure, executiveBrief, foundVirtualCompany, simulateCrisis } from "@/lib/virtual-company";
 import { assessArchive, assessAttachmentPackage, assessCalendar, assessProjectPlan } from "@/lib/office-operations";
+import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from "@/lib/career-outcomes";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -285,6 +286,50 @@ function ToolsPage() {
       { id: "docs", durationDays: 4, dependsOn: ["design"], ownerId: null, percentComplete: 0, dueDay: 9 },
       { id: "launch", durationDays: 1, dependsOn: ["build", "docs"], ownerId: "x", percentComplete: 0, dueDay: 8 },
     ],
+  });
+
+  const cv = analyseCv({
+    requiredSkills: [
+      { id: "excel", weight: 3, requiredLevel: 4, critical: false },
+      { id: "vat", weight: 2, requiredLevel: 3, critical: false },
+      { id: "erp", weight: 3, requiredLevel: 4, critical: true },
+      { id: "english", weight: 2, requiredLevel: 3, critical: false },
+    ],
+    candidateLevels: { excel: 4, vat: 3, erp: 2, english: 3 },
+    requiredSections: ["summary", "experience", "education", "skills", "certifications", "projects"],
+    presentSections: ["summary", "experience", "education", "skills", "certifications", "projects"],
+    achievementsTotal: 5, achievementsQuantified: 3,
+  });
+  const interview = assessInterview({
+    criteria: [
+      { id: "technical", weight: 40, score: 80 },
+      { id: "communication", weight: 25, score: 60 },
+      { id: "problem-solving", weight: 20, score: 70 },
+      { id: "ethics", weight: 15, score: 100, ethics: true },
+    ],
+    answers: [
+      { situation: true, task: true, action: true, result: true },
+      { situation: true, task: true, action: true, result: false },
+      { situation: true, task: false, action: true, result: true },
+    ],
+  });
+  const careerPath = assessCareerPath({
+    levels: ["junior", "accountant", "senior", "chief"],
+    currentLevel: "accountant", targetLevel: "senior",
+    nextLevelRequirements: [
+      { id: "erp-level-4", weight: 40, met: false, monthsToClose: 8 },
+      { id: "vat", weight: 20, met: true, monthsToClose: 0 },
+      { id: "tenure-12-months", weight: 20, met: false, monthsToClose: 3 },
+      { id: "certification", weight: 20, met: false, monthsToClose: 6 },
+    ],
+  });
+  const performance = assessPerformance({
+    kpis: [
+      { id: "close-timeliness", weight: 30, attainmentPct: 90 },
+      { id: "accuracy", weight: 40, attainmentPct: 100 },
+      { id: "collections", weight: 30, attainmentPct: 80 },
+    ],
+    previousScorePct: 84, selfScorePct: 95, managerScorePct: 91,
   });
 
   const leadership = assessFinancialLeadership({
@@ -605,6 +650,17 @@ function ToolsPage() {
           <div className="flex justify-between text-gold"><dt>{ar ? "المشروع: مدة المسار الحرج، والمهام الحرجة، والتقدم الموزون، والمتأخر" : "Project: critical-path days, critical tasks, weighted progress, overdue"}</dt><dd>{project.projectDurationDays} — {project.criticalTaskIds.join(", ")} — {project.progressPct}% — {project.overdueTaskIds.join(", ")}</dd></div>
         </dl>
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة داخل المكتب الافتراضي، وليست إرسالاً أو أرشفة أو جدولة حقيقية: المرفق غير المفحوص أو المصاب يُرفض ولا يُفترض آمناً، والمستند المحتجَز قانونياً لا يصبح مؤهلاً للإتلاف مهما قدم، ودورة الاعتماد بين المهام تُبطل الجدولة وتُسمّى صراحة." : "A labelled training simulation inside the virtual office, not real sending, archiving or scheduling: an unscanned or infected attachment is refused and never assumed safe, a document on legal hold never becomes eligible for disposal however old it is, and a task dependency cycle invalidates the schedule and is named explicitly."}</p>
+      </Card>
+
+
+      <Card title={ar ? "النتائج المهنية: السيرة والمقابلة والمسار وتقييم الأداء" : "Career outcomes: CV, interview, career path and performance"}>
+        <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+          <div className="flex justify-between"><dt>{ar ? "سيرة ذاتية كاملة الأقسام: مطابقة المهارات والدرجة وفجوة ERP الحرجة" : "Complete-section CV: skill match, score and the critical ERP gap"}</dt><dd>{cv.skillMatchPct}% — {cv.scorePct}% — {cv.criticalGapSkillIds.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "مقابلة موزونة: الإجمالي وأضعف معيار وإجابات STAR الكاملة" : "Weighted interview: total, weakest criterion and complete STAR answers"}</dt><dd>{interview.totalPct}% — {interview.weakestCriterionId} — {interview.starCompleteAnswers}/{interview.starTotalAnswers}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "المسار من محاسب إلى محاسب أول: الجاهزية وأشهر إغلاق الفجوات بالتوازي" : "Accountant to senior: readiness and months to close gaps in parallel"}</dt><dd>{careerPath.readinessPct}% — {careerPath.estimatedMonthsToNextLevel}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "تقييم الأداء: الدرجة والتقدير والاتجاه عن الفترة السابقة" : "Performance: score, rating and trend versus the previous period"}</dt><dd>{performance.scorePct}% — {performance.rating} — +{performance.trendPoints}</dd></div>
+        </dl>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة بقواعد محددة، وليست قرار توظيف أو ترقية حقيقياً ولا تقييماً معتمداً: فجوة مهارة حرجة تحجب جاهزية السيرة مهما ارتفعت الدرجة، ودرجة أخلاقيات دون 60 تحجب اجتياز المقابلة، ولا يُتخطى مستوى مهني، ومؤشر أداء دون 60 يفرض خطة تحسين." : "A labelled training simulation with stated rules, not a real hiring or promotion decision or an accredited assessment: a critical skill gap blocks CV readiness however high the score, an ethics score below 60 blocks passing the interview, no career level is skipped, and a KPI below 60 forces an improvement plan."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
