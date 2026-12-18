@@ -6,7 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { Calendar, Users, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { cohortSeats, type RankedRow } from "@/lib/thin-routes";
-import { getCohortStats, leaveCohort } from "@/lib/thin-routes.functions";
+import { getCohortStats, leaveCohort, enrollCohort } from "@/lib/thin-routes.functions";
 
 export const Route = createFileRoute("/_authenticated/cohorts")({
   head: () => ({ meta: [{ title: "الأفواج التدريبية — BMK" }] }),
@@ -34,6 +34,7 @@ function CohortsPage() {
   const ar = lang === "ar";
   const fetchStats = useServerFn(getCohortStats);
   const leaveFn = useServerFn(leaveCohort);
+  const enrollFn = useServerFn(enrollCohort);
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [stats, setStats] = useState<Record<string, Stats>>({});
   const [joined, setJoined] = useState<Set<string>>(new Set());
@@ -67,9 +68,8 @@ function CohortsPage() {
       setBusy(null);
       return;
     }
-    const { error } = await supabase
-      .from("cohort_enrollments")
-      .insert({ cohort_id: c.id, user_id: u.user.id });
+    let error: Error | null = null;
+    try { await enrollFn({ data: { cohortId: c.id } }); } catch (e) { error = e as Error; }
     setBusy(null);
     if (error) toast.error(error.message);
     else {

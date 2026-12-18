@@ -347,7 +347,8 @@ export const sendManagerMessage = createServerFn({ method: "POST" })
     ];
 
     const reply = await callAI(msgs);
-    const { error: replySaveError } = await supabase.from("manager_messages").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: replySaveError } = await supabaseAdmin.from("manager_messages").insert({
       session_id: data.sessionId, user_id: userId, role: "manager", content: reply,
     });
     if (replySaveError) throw new Error(replySaveError.message);

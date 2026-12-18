@@ -1,0 +1,92 @@
+# Lovable security review — 2026-12-18
+
+Owner screenshot: **4 critical findings, 10 warnings**; automatic checks
+showed Database security (1), Public tool access (no count shown),
+Vulnerable dependencies (6); advanced check ran ~19h earlier.
+The Lovable connector exposes no security-findings tool, so the exact
+finding texts could not be read programmatically; the panel itself must be
+opened in the browser to name each finding. Everything below was verified
+directly against the live database catalog and the code at main `54f7b6e`.
+
+## Verified live (read-only catalog queries)
+
+- All public tables have RLS enabled; no table lacks a policy.
+- 22 permissive `USING (true)` SELECT policies — all on public reference
+  content (countries, currencies, lessons, standards versions, page
+  visibility, site theme, cohorts list, …). No user-private table is
+  world-readable. `certificates_public` view is `security_invoker=true`
+  and exposes only id/reference/kind/titles/recipient/issued_at.
+- `ai_provider_keys` and `integration_keys` (api_key columns) are
+  admin-only by policy; profiles/user_roles/contact_submissions are
+  own-or-admin. Storage buckets `avatars` and the database-export bucket
+  are private; avatar objects are own-folder only.
+- **Broad grants (real issue):** `anon` and `authenticated` hold
+  INSERT/UPDATE/DELETE on ~184 tables and TRUNCATE/TRIGGER/REFERENCES on
+  all 190. RLS gates rows, but TRUNCATE is not governed by RLS.
+  Fix staged as `db/proposed/0017_least_privilege_grants.sql` —
+  **not applied; production DDL needs explicit owner approval.**
+- SECURITY DEFINER functions executable by anon: `has_role`,
+  `fl_is_member`, `fl_is_owner` (RLS helpers, boolean only), three trigger
+  guards, and `paypal_public_status`. No data-returning definer RPC is
+  anon-executable.
+
+## Verified in code
+
+- **Formula code execution (fixed):** the embedded spreadsheet engine used
+  `eval()` on the learner's IF condition and `Function()` for arithmetic —
+  a formula such as `=IF(alert(1),1,2)` executed in the learner's browser.
+  Replaced with a safe arithmetic/comparison parser; injection tests added.
+- **Public endpoints (hardened):** contact submission and client-telemetry
+  had honeypot/size caps but no rate limit. Added per-IP fixed-window
+  limits (contact 5/10min, telemetry 60/min; per-instance, documented).
+- Webhooks verify signatures (Stripe, PayPal, generic HMAC) and fail
+  closed when unconfigured; cron hooks require `x-cron-secret`; paid
+  external-jobs calls require sign-in; test-auth bypass is gated to
+  non-production local hosts with a server-only token.
+- No service-role key in client code; `.env` carries publishable values only.
+
+## Still open / blockers
+
+1. Exact 4 critical + 10 warning texts: open Lovable → Security →
+   Review findings in the browser and record them; do not guess.
+2. Apply proposed migration 0017 (owner approval) to remove broad grants.
+3. Vulnerable dependencies (6): `xlsx@0.18.5` has known advisories with no
+   fixed npm release (used for export/import in two places — plan a
+   replacement); remaining packages need the panel's advisory list before
+   upgrading blindly. Dependabot PR #75 (zod 3→4) is held for bun.lock.
+4. Leaked-password protection / auth settings cannot be read via the
+   connector; verify in Lovable/Supabase auth settings in the browser.
+
+## Named findings (owner, 2026-12-18 evening) and fixes
+
+Critical: company docs access, public academy lessons, free reward points,
+self-grant company access. Warnings: dev-studio credits, FL cross-user,
+shared cash, AI mentor/manager steering, cohorts, contact flood, interview
+system role, referral points, inflate resources.
+
+Code fixes (live on publish): quest XP proof gates (today-only daily,
+daily bonus needs all tasks, journey needs progress rows, policy scenario
+server-graded against the catalog answer, onboarding must be completed);
+referral points require completed onboarding; academy quiz questions served
+by a server function with safe columns only; FL owner/CEO gate for shared
+cash/invites/member removal, invite-role whitelist, product↔company match,
+member gate, mission proof gates, service-role writes, mentor prompt treats
+company fields as untrusted; interview history drops forged system rows and
+system/assistant/offer writes are service-role; manager reply service-role,
+client transcript stored as a user record; cohort enroll and mentor
+book/cancel server-side with capacity/field checks; Dev Studio shared
+20/hour AI ceiling across all AI surfaces; contracts/offers service-role
+writes after ownership checks; contact/telemetry rate limits (above).
+
+Staged, NOT applied (production DDL needs explicit owner approval):
+`db/proposed/0018_lovable_security_findings.sql` closes the direct
+PostgREST paths code cannot: academy lessons authenticated-only and quiz
+table unreadable by learners; offers/contracts server-written (forged
+contract can no longer unlock company documents); FL members owner-insert
+only (no self-grant), invites owner-visible, products/missions/transactions
+member-read/server-write, company-insert resource clamp; interview/manager
+messages user-turn-only insert; ai_manager_memory server-written; mentor
+sessions and cohort enrollments server-written. Apply with 0017, then run
+the verification queries at the end of each file and re-run Lovable checks.
+Until 0017+0018 are applied, the RLS-level findings remain open in
+production even though the app paths are hardened.

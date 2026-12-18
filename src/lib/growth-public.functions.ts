@@ -114,6 +114,11 @@ export const claimReferral = createServerFn({ method: "POST" })
     if (!created || Date.now() - created > 7 * 864e5) return { ok: false, reason: "not_new" };
     // Throwaway accounts must not mint points: require a confirmed email and cap rewards per referrer.
     if (!u?.user?.email_confirmed_at) return { ok: false, reason: "unverified" };
+    // Referral points require a real, completed onboarding — a throwaway
+    // verified mailbox alone must not mint points for either side.
+    const { data: ob } = await supabaseAdmin.from("user_onboarding")
+      .select("completed").eq("user_id", context.userId).maybeSingle();
+    if (!ob?.completed) return { ok: false, reason: "onboarding_incomplete" };
     const { data: ref } = await supabaseAdmin.from("profiles").select("id").eq("id", data.referrerId).maybeSingle();
     if (!ref) return { ok: false, reason: "unknown" };
     const { count: recent } = await supabaseAdmin

@@ -6,7 +6,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { mentorBookingState } from "@/lib/thin-routes";
-import { getMentorProfiles } from "@/lib/thin-routes.functions";
+import { getMentorProfiles, bookMentorSession, cancelMentorSession } from "@/lib/thin-routes.functions";
 
 export const Route = createFileRoute("/_authenticated/mentors")({
   head: () => ({ meta: [{ title: "المرشدون المهنيون — BMK" }] }),
@@ -35,6 +35,8 @@ function MentorsPage() {
   const { lang } = useLang();
   const ar = lang === "ar";
   const fetchProfiles = useServerFn(getMentorProfiles);
+  const bookFn = useServerFn(bookMentorSession);
+  const cancelFn = useServerFn(cancelMentorSession);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [userId, setUserId] = useState<string | null>(null);
@@ -66,16 +68,11 @@ function MentorsPage() {
   async function book(s: Session) {
     if (!userId) return;
     setBusy(s.id);
-    const { data, error } = await supabase
-      .from("mentor_sessions")
-      .update({ mentee_id: userId, status: "booked" })
-      .eq("id", s.id)
-      .eq("status", "open")
-      .is("mentee_id", null)
-      .select("id");
+    let data: { booked: boolean } | null = null; let error: Error | null = null;
+    try { data = await bookFn({ data: { sessionId: s.id } }); } catch (e) { error = e as Error; }
     setBusy(null);
     if (error) toast.error(error.message);
-    else if (!data || data.length === 0)
+    else if (!data?.booked)
       toast.error(ar ? "حجز متعلم آخر هذه الجلسة للتو. اختر جلسة أخرى." : "Another learner just booked this session. Pick another one.");
     else {
       toast.success(ar ? "تم حجز الجلسة. ستجدها في قسم جلساتي." : "Session booked. Find it under My sessions.");
@@ -86,15 +83,11 @@ function MentorsPage() {
   async function cancel(s: Session) {
     if (!userId) return;
     setBusy(s.id);
-    const { data, error } = await supabase
-      .from("mentor_sessions")
-      .update({ mentee_id: null, status: "open" })
-      .eq("id", s.id)
-      .eq("mentee_id", userId)
-      .select("id");
+    let data: { cancelled: boolean } | null = null; let error: Error | null = null;
+    try { data = await cancelFn({ data: { sessionId: s.id } }); } catch (e) { error = e as Error; }
     setBusy(null);
     if (error) toast.error(error.message);
-    else if (!data || data.length === 0)
+    else if (!data?.cancelled)
       toast.error(ar ? "تعذر إلغاء الحجز. حدّث الصفحة وحاول مجدداً." : "Could not cancel. Refresh and try again.");
     else {
       toast.success(ar ? "أُلغي حجزك وأصبحت الجلسة متاحة لغيرك." : "Booking cancelled; the session is open again.");

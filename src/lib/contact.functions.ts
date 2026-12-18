@@ -17,6 +17,16 @@ const contactSchema = z.object({
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => contactSchema.parse(d))
   .handler(async ({ data }) => {
+    // Public endpoint: blunt spam floods (5 submissions / 10 min / IP).
+    try {
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const { rateLimit, clientIp } = await import("@/lib/rate-limit");
+      if (!rateLimit(`contact:${clientIp(getRequest().headers)}`, 5, 10 * 60 * 1000)) {
+        throw new Error("Too many submissions. Please try again later.");
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith("Too many")) throw e;
+    }
     // Silent bot rejection.
     if (data.website && data.website.trim().length > 0) return { ok: true as const, id: null, emailNotification: "skipped" as const };
 

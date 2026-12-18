@@ -34,11 +34,31 @@ export function cellValue(sheet:Sheet,ref:string,seen=new Set<string>()):number{
         return String(cellValue(sheet,String.fromCharCode(ma[1].charCodeAt(0)+Number(colIdx)-1)+row,new Set(seen)));}
     return String(NaN);});
   e=e.replace(/(SUM|AVERAGE|MAX|MIN|COUNT)\(([A-Z]+\d+:[A-Z]+\d+)\)/g,(_m,f,r)=>{const v=rangeRefs(r).map(x=>cellValue(sheet,x,new Set(seen)));return String(f==="SUM"?v.reduce((a,b)=>a+b,0):f==="AVERAGE"?v.reduce((a,b)=>a+b,0)/v.length:f==="MAX"?Math.max(...v):f==="MIN"?Math.min(...v):v.length);});
-  e=e.replace(/IF\(([^,]+),([^,]+),([^)]+)\)/g,(_m,c,a,b)=>{const cond=c.replace(/([A-Z]+\d+)/g,(x:string)=>String(cellValue(sheet,x,new Set(seen))));return eval(cond)?a:b;});
+  e=e.replace(/IF\(([^,]+),([^,]+),([^)]+)\)/g,(_m,c,a,b)=>{
+    const cond=c.replace(/([A-Z]+\d+)/g,(x:string)=>String(cellValue(sheet,x,new Set(seen))));
+    const m=cond.trim().match(/^([\d+\-*/().\s%]+?)(>=|<=|<>|>|<|=)([\d+\-*/().\s%]+)$/);
+    if(!m) return "NaN";
+    const l=safeArithmetic(m[1]),r=safeArithmetic(m[3]);
+    const ok=m[2]===">"?l>r:m[2]==="<"?l<r:m[2]===">="?l>=r:m[2]==="<="?l<=r:m[2]==="<>"?l!==r:l===r;
+    return ok?a:b;});
   e=e.replace(/([A-Z]+\d+)/g,(x:string)=>String(cellValue(sheet,x,new Set(seen))));
-  e=e.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
-  if(!/^[\d+\-*/().\s]+$/.test(e)) return NaN;
-  return Function(`"use strict";return(${e})`)();
+  return safeArithmetic(e);
+}
+
+/** Safe arithmetic evaluator: numbers, + - * / %, parentheses, unary minus.
+ * No dynamic code execution — learner formulas can never execute code. */
+export function safeArithmetic(expr:string):number{
+  const src=expr.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+  if(!/^[\d+\-*/().\s]+$/.test(src)) return NaN;
+  let i=0;
+  const peek=()=>src[i];
+  const skip=()=>{while(src[i]===" ")i++;};
+  function parseExpr():number{let v=parseTerm();for(;;){skip();if(peek()==="+"){i++;v+=parseTerm();}else if(peek()==="-"){i++;v-=parseTerm();}else return v;}}
+  function parseTerm():number{let v=parseFactor();for(;;){skip();if(peek()==="*"){i++;v*=parseFactor();}else if(peek()==="/"){i++;v/=parseFactor();}else return v;}}
+  function parseFactor():number{skip();if(peek()==="-"){i++;return -parseFactor();}if(peek()==="+"){i++;return parseFactor();}
+    if(peek()==="("){i++;const v=parseExpr();skip();if(peek()!==")")return NaN;i++;return v;}
+    const m=src.slice(i).match(/^\d+(?:\.\d+)?/);if(!m)return NaN;i+=m[0].length;return Number(m[0]);}
+  const v=parseExpr();skip();return i===src.length?v:NaN;
 }
 export type TutorFeedback={ok:boolean;ar:string;en:string;hintAr:string;hintEn:string};
 export function tutorCheck(sheet:Sheet,ref:string,expected:number,formulaPattern:string):TutorFeedback{
