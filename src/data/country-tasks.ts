@@ -21,7 +21,7 @@ import {
 } from "./country-packs";
 
 export type CountryTaskKind =
-  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax";
+  "payroll-social" | "invoice-tax" | "end-of-service" | "filing-deadline" | "corporate-tax" | "excise-tax" | "withholding-tax" | "credit-note";
 
 export type CountryTask = {
   id: string;
@@ -853,6 +853,22 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
         explanation: { ar: "السعر العام لضريبة الشركات في مصر 22.5%: ‏4,000,000 × 22.5% = 900,000 جنيه، تقيد مصروف ضريبة مقابل التزام ضريبي، ولا تخلط مع ضريبة القيمة المضافة 14% أو التأمينات.", en: "Egypt's general corporate tax rate is 22.5%: 4,000,000 x 22.5% = EGP 900,000, recorded as tax expense against a tax liability, not confused with 14% VAT or social insurance." },
         sourceSectionId: "income-corporate-tax", xp: 40,
       },
+      {
+        ...base, id: "country-eg-withholding-nonresident", kind: "withholding-tax",
+        title: { ar: "مصر: خصم من المنبع على خدمات غير مقيم 20%", en: "Egypt: 20% withholding on non-resident services" },
+        scenario: { ar: "شركة مصرية دفعت 500,000 جنيه مقابل خدمات قدمها غير مقيم، ولا توجد اتفاقية ازدواج ضريبي تخفض النسبة. احسب مبلغ الخصم من المنبع الذي يورد لمصلحة الضرائب المصرية، علماً بأن النسبة 20% على خدمات غير المقيمين.", en: "An Egyptian company pays EGP 500,000 for services rendered by a non-resident, with no tax treaty reducing the rate. Compute the withholding tax remitted to the Egyptian Tax Authority, given the rate is 20% on non-resident services." },
+        expectedAnswer: 100000, unit: { ar: "EGP", en: "EGP" }, tolerance: 1000,
+        explanation: { ar: "الخصم من المنبع 500,000 × 20% = 100,000 جنيه يورد لمصلحة الضرائب، ويستلم غير المقيم 400,000 جنيه صافياً. لا يخلط الخصم مع ضريبة القيمة المضافة 14% ولا مع ضريبة الشركات 22.5%، وهو التزام على الدافع لا مصروف إضافي عليه ما لم يتفق على تحمل الضريبة.", en: "Withholding is 500,000 x 20% = EGP 100,000 remitted to the Tax Authority, and the non-resident receives EGP 400,000 net. It is not 14% VAT or 22.5% corporate tax, and it is the payer's remittance obligation, not an extra expense unless gross-up was agreed." },
+        sourceSectionId: "income-corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-eg-credit-note-vat", kind: "credit-note",
+        title: { ar: "مصر: إشعار دائن ETA وعكس ضريبة المخرجات", en: "Egypt: ETA credit note reversing output VAT" },
+        scenario: { ar: "باعت شركة مصرية مسجلة بضاعة بفاتورة إلكترونية ETA صافيها 200,000 جنيه وضريبة قيمة مضافة 14%، ثم رد العميل بضاعة صافيها 50,000 جنيه فأصدرت الشركة إشعاراً دائناً إلكترونياً مرتبطاً بالفاتورة الأصلية في الفترة نفسها. احسب مبلغ ضريبة المخرجات الذي يعكس (يخفض) في حساب 2050.", en: "A registered Egyptian company sells goods on an ETA e-invoice of EGP 200,000 net plus 14% VAT, then the customer returns goods of EGP 50,000 net and the company issues an electronic credit note linked to the original invoice in the same period. Compute the output VAT reversed (reduced) in account 2050." },
+        expectedAnswer: 7000, unit: { ar: "EGP", en: "EGP" }, tolerance: 70,
+        explanation: { ar: "يعكس من ضريبة المخرجات 50,000 × 14% = 7,000 جنيه: مدين مردودات مبيعات 50,000 ومدين ضريبة مخرجات 2050 بمبلغ 7,000، ودائن ذمم العملاء 1100 بمبلغ 57,000 جنيه. لا تعدل الفاتورة الأصلية ولا يحذف قيدها؛ يعالج الرد بإشعار دائن مرتبط بها ويظهر أثره في إقرار نموذج 10 للفترة.", en: "Output VAT reversed is 50,000 x 14% = EGP 7,000: debit sales returns 50,000 and debit output VAT 2050 by 7,000, credit receivables 1100 by EGP 57,000. The original invoice and its entry are never edited or deleted; the return is handled by a linked credit note reflected in the period's Form 10." },
+        sourceSectionId: "e-invoicing-eta", xp: 40,
+      },
     ];
   }
   if (pack.code === "AE") {
@@ -887,6 +903,22 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
         scenario: { ar: "وافد في الإمارات أجره الأساسي الشهري الأخير 12,000 درهم وأتم 7 سنوات خدمة مستمرة وانتهت خدمته بما يستحق المكافأة كاملة. احسب مكافأة نهاية الخدمة: 21 يوم أجر أساسي عن كل سنة من أول 5 سنوات و30 يوماً عما زاد، والأجر اليومي هو الأساسي مقسوماً على 30.", en: "An expatriate in the UAE has last monthly basic pay of AED 12,000 and 7 years of continuous service ending with full gratuity entitlement. Compute end-of-service gratuity: 21 days' basic pay per year for the first 5 years and 30 days thereafter, daily pay being basic divided by 30." },
         expectedAnswer: 66000, unit: { ar: "AED", en: "AED" }, tolerance: 660,
         explanation: { ar: "الأيام المستحقة: 5 × 21 + 2 × 30 = 165 يوماً. الأجر اليومي 12,000 ÷ 30 = 400 درهم، فالمكافأة 165 × 400 = 66,000 درهم، ولا GPSSA للوافد.", en: "Entitled days: 5 x 21 + 2 x 30 = 165 days. Daily pay is 12,000 / 30 = AED 400, so gratuity is 165 x 400 = AED 66,000, with no GPSSA for expatriates." },
+        sourceSectionId: "payroll", xp: 40,
+      },
+      {
+        ...base, id: "country-ae-gpssa-legacy-1999", kind: "payroll-social",
+        title: { ar: "الإمارات: GPSSA قانون 7/1999 بسقف 50,000 درهم", en: "UAE: GPSSA Law 7/1999 capped at AED 50,000" },
+        scenario: { ar: "مواطن إماراتي مؤمن عليه لدى GPSSA قبل 31 أكتوبر 2023 فيبقى خاضعاً لقانون 7/1999، يعمل في القطاع الخاص في دبي (ليست جهة حكومية في أبوظبي أو الشارقة)، وراتب عقده الشهري 60,000 درهم. احسب ما يدفعه صاحب العمل فعلياً شهرياً إلى GPSSA، علماً بأن حصة صاحب العمل 15% تتحمل الحكومة منها 2.5% في القطاع الخاص دون حد 20,000 درهم، وحصة الموظف 5%، وراتب حساب الاشتراك محصور بين 1,000 و50,000 درهم.", en: "An Emirati insured with GPSSA before 31 Oct 2023 remains under Law 7/1999, works in the private sector in Dubai (not an Abu Dhabi or Sharjah government entity), and has a monthly contract salary of AED 60,000. Compute what the employer actually pays monthly to GPSSA, given the employer share is 15% with government bearing 2.5% in the private sector with no AED 20,000 threshold, the employee share is 5%, and the contribution salary is clamped to AED 1,000-50,000." },
+        expectedAnswer: 6250, unit: { ar: "AED", en: "AED" }, tolerance: 65,
+        explanation: { ar: "الراتب يحصر عند سقف نظام 1999 وهو 50,000 درهم لا سقف 70,000 في نظام 2023، ويدفع صاحب العمل فعلياً 12.5%: ‏50,000 × 12.5% = 6,250 درهماً، وتتحمل الحكومة 1,250 درهماً، ويدفع الموظف 50,000 × 5% = 2,500 درهم (إجمالي 20%). تطبيق نظام 2023 (11% وسقف 70,000 وحد دعم 20,000) على مؤمن قديم هو الخطأ المستهدف.", en: "Salary clamps at the 1999 cap of AED 50,000, not the 2023 cap of AED 70,000, and the employer effectively pays 12.5%: 50,000 x 12.5% = AED 6,250, government bears AED 1,250, and the employee pays 50,000 x 5% = AED 2,500 (20% total). Applying the 2023 regime (11%, AED 70,000 cap, AED 20,000 support threshold) to a legacy insured is the target error." },
+        sourceSectionId: "payroll", xp: 40,
+      },
+      {
+        ...base, id: "country-ae-gpssa-late-registration", kind: "payroll-social",
+        title: { ar: "الإمارات: غرامة تأخير تسجيل GPSSA", en: "UAE: GPSSA late-registration penalty" },
+        scenario: { ar: "شركة خاصة في دبي أخرت تسجيل 3 مواطنين إماراتيين لدى GPSSA مدة 12 يوماً بعد مهلة التسجيل البالغة 30 يوماً من التحاق كل منهم بالعمل. احسب إجمالي مبلغ التأخير المستحق، علماً بأنه 200 درهم عن كل يوم تأخير لكل مؤمن عليه.", en: "A Dubai private company registers 3 Emirati employees with GPSSA 12 days after the 30-day registration deadline from each joining date. Compute the total late amount due, given it is AED 200 per day of delay per insured." },
+        expectedAnswer: 7200, unit: { ar: "AED", en: "AED" }, tolerance: 75,
+        explanation: { ar: "مبلغ التأخير 3 مؤمنين × 12 يوماً × 200 درهم = 7,200 درهم، وهو مبلغ إضافي لا يعفي من الاشتراكات نفسها المستحقة من تاريخ الالتحاق. التسجيل خلال 30 يوماً وإبلاغ انتهاء الخدمة خلال 15 يوماً والسداد من أول الشهر التالي حتى يوم 15 منه.", en: "The late amount is 3 insured x 12 days x AED 200 = AED 7,200, an additional amount that does not remove the contributions themselves due from the joining date. Register within 30 days, notify end of service within 15 days, and pay from the 1st to the 15th of the following month." },
         sourceSectionId: "payroll", xp: 40,
       },
     ];
