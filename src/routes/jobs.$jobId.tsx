@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/$jobId")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { t?: string } => ({
     t: typeof search.t === "string" ? search.t : undefined,
   }),
   head: () => ({
