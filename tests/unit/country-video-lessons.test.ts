@@ -32,4 +32,23 @@ describe("country video lesson plans", () => {
     expect(getCountryVideoLessonPlans("EG")).toHaveLength(6);
     expect(getCountryVideoLessonPlans("AE")).toHaveLength(6);
   });
+
+  it("scripts a worked example into every Egypt/Saudi/UAE section (equal focus)", () => {
+    for (const code of ["EG", "SA", "AE"]) {
+      const plans = getCountryVideoLessonPlans(code);
+      expect(plans).toHaveLength(6);
+      for (const plan of plans) {
+        // Production record carries the example; the scene narrates it.
+        expect(plan.production.workedExample, plan.id).toBeTruthy();
+        expect(
+          plan.scenes.some((s) => s.en === plan.production.workedExample),
+          plan.id,
+        ).toBe(true);
+        expect(plan.scenes.some((s) => s.ar.includes("مثال النص")), plan.id).toBe(true);
+        // Still a plan, never a published video claim.
+        expect(plan.production.stage).toBe("planned");
+        expect(plan.production.videoUrl).toBeNull();
+      }
+    }
+  });
 });
