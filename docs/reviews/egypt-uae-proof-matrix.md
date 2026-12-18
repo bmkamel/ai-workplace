@@ -23,6 +23,8 @@ official sources recorded on each pack; a row is only as strong as its test.
 | `country-eg-end-of-service` EOS inside NOSI rates (1%+1%), no Gulf gratuity | Pack §payroll/labour | Insured employee | Graded task, expected 0 separate gratuity | `egypt-pack.test.ts` | PENDING |
 | `country-eg-withholding-nonresident` 20% WHT on non-resident services, EGP 500,000 → 100,000 withheld, 400,000 net | ETA / pack §income-corporate-tax (20% unless treaty reduces) | Egyptian payer, non-resident service provider, no treaty relief | Graded task; journal in explanation (remittance obligation, not VAT/corporate tax) | `country-tasks.test.ts` IR-10/11 block (14% trap fails) | PENDING |
 | `country-eg-credit-note-vat` ETA credit note reverses output VAT 50,000 × 14% = 7,000 in 2050 | ETA e-invoicing (pack §e-invoicing-eta) + Law 67/2016 14% | Registered seller, return in same period, credit note linked to original e-invoice | Graded task; full reversal journal (returns 50,000 + 2050 7,000 / receivables 1100 57,000), Form 10 effect | `country-tasks.test.ts` IR-10/11 block (full-invoice trap fails) | PENDING |
+| `country-eg-eta-rejected-input-vat` rejected ETA invoice reverses input VAT 100,000 × 14% = 14,000 out of 1150 | ETA e-invoicing lifecycle (pack §e-invoicing-eta): rejection/cancellation only within the window ETA sets per document type; after it, linked credit/debit note | Registered buyer rejecting a wrong supplier e-invoice in-window | Graded task; no Form 10 deduction while rejected | `country-tasks.test.ts` IR-10/11 completion block (0 trap fails) | PENDING |
+| `country-eg-form10-reconciliation` output 140,000 − credit note 7,000 − input 56,000 = 77,000 net payable | ETA Form 10 + Law 67/2016 14% (pack §vat) | Monthly VAT registrant, accepted ETA invoices, no carried balances | Graded end-to-end reconciliation task tied to 2050/1150 | `country-tasks.test.ts` IR-10/11 completion block (84,000 trap fails) | PENDING |
 | ERP simulator vendor/customer invoice, payment, VAT return, period close (EG VAT injection 14%) | Model chart 1150/2050/1100/2010/1020; pack simulation profile | Training entity (simulation, not a real filing) | Server ledger-event evidence (`practice:erp:<system>`), practice-only, re-graded by `reproduceGrade` | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
 ## UAE (AE, pack reviewed 2026-12-17)
@@ -38,15 +40,17 @@ official sources recorded on each pack; a row is only as strong as its test.
 | `country-ae-filing-deadline` VAT 28 days after period end | FTA (pack §vat) | Quarterly VAT registrant | Graded task | `uae-pack.test.ts` | PENDING |
 | `country-ae-gpssa-legacy-1999` employer effectively 12.5% at 50,000 cap = 6,250; employee 5% = 2,500; government 2.5% with no 20,000 threshold | GPSSA Law 7/1999 rates/caps (pack source, re-verified 2026-12-18) | **Emirati insured before 31 Oct 2023, private sector in Dubai**, contract salary AED 60,000 clamped to 1,000–50,000 | Graded task with full case identification; 2023-regime traps named | `country-tasks.test.ts` IR-10/11 block (7,500 and 9,000 traps fail) | PENDING |
 | `country-ae-gpssa-late-registration` AED 200/day/insured × 3 × 12 days = 7,200 | GPSSA registration within 30 days (pack §payroll) | Dubai private employer registering Emiratis late | Graded task; contributions still due from joining date | `country-tasks.test.ts` IR-10/11 block | PENDING |
+| `country-ae-gpssa-gcc-extension` Bahraini government employee in Dubai: employer capped at UAE 15% = 3,000, employee 7% + 2% difference = 1,800, total 4,800 | GPSSA GCC Insurance Protection Extension (gpssa.gov.ae GCC overview, re-verified 2026-12-18): home-country law, employer share not above Emirati share, employee bears variance; Bahrain government 17%/7% on basic + social allowance | GCC national working in UAE outside home country | Graded task with full case identification | `country-tasks.test.ts` IR-10/11 completion block (1,400 trap fails) | PENDING |
+| `country-ae-eos-alternative-savings` employer basic contribution 8.33% × 10,000 = 833 after 5 years (5.83% before), transfer within 15 days, voluntary employee top-up ≤25% | Cabinet Resolution 96/2023 Art. 6-7 (pack §payroll; re-verified 2026-12-18) | Private-sector employer voluntarily enrolled, employee >5 years service | Graded task; not deducted from salary, pre-enrolment gratuity preserved | `country-tasks.test.ts` IR-10/11 completion block (583 trap fails) | PENDING |
 | ERP simulator workflows (AE VAT injection 5%) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
 ## Open (honest)
 
-- Professional SME sign-off for every row above; GCC-extension and
-  alternative-savings cases, Egypt e-invoice rejection/cancellation-window
-  lifecycle and payroll-to-Form-10 reconciliation end-to-end in the ERP
-  simulator (IR-11 remainder), and pack effective-date rollover process
-  for 2027 figures. Every Egypt/UAE task id is now required to appear in
+- Professional SME sign-off for every row above; Egypt/UAE workflows
+  end-to-end inside the ERP simulator screens (not only graded tasks),
+  and pack effective-date rollover process for 2027 figures. GCC-extension,
+  alternative-savings, ETA rejection lifecycle and Form 10 reconciliation
+  graded cases closed 2026-12-18 (115 country tasks: EG 11, AE 12). Every Egypt/UAE task id is now required to appear in
   this matrix by `country-tasks.test.ts` (IR-11 linkage test).
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open
