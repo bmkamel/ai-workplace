@@ -4,7 +4,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
 import { closePeriod } from "@/lib/period-close";
-import { assessBusinessPlan, assessFeasibility, forecastLiquidity, modelExpansion, startupProgress, volumeScenarios } from "@/lib/entrepreneurship";
+import { assessBoardMeeting, assessBusinessPlan, assessFeasibility, assessFinancialLeadership, forecastLiquidity, modelExpansion, simulateExecutiveDecision, startupProgress, volumeScenarios } from "@/lib/entrepreneurship";
 import { exportToCSV } from "@/lib/export-csv";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
@@ -143,6 +143,28 @@ function ToolsPage() {
     feas?.viable ?? false,
   ), [feasInvest, feas]);
   const startup = startupProgress({ idea: true, validation: true, registration: true });
+
+  const [execPriceChange, setExecPriceChange] = useState(10);
+  const [execVolumeChange, setExecVolumeChange] = useState(-10);
+  const execDecision = useMemo(() => {
+    try {
+      return simulateExecutiveDecision({
+        openingCash: 50000, unitsPerMonth: Math.max(0, Math.round(feasUnits)),
+        pricePerUnit: feasPrice, variableCostPerUnit: feasVar, monthlyFixedCosts: feasFixed,
+        priceChangePct: execPriceChange, volumeChangePct: execVolumeChange, fixedCostChangePct: 0, months: 3,
+      });
+    } catch { return null; }
+  }, [feasUnits, feasPrice, feasVar, feasFixed, execPriceChange, execVolumeChange]);
+  const board = assessBoardMeeting({
+    totalDirectors: 7, presentDirectors: 6, conflictedDirectors: 1,
+    votesFor: 3, votesAgainst: 2, abstentions: 0, reservedMatter: false,
+    actionItems: 5, actionItemsWithOwnerAndDueDate: 4,
+  });
+  const leadership = assessFinancialLeadership({
+    currentAssets: 200000, currentLiabilities: 100000, totalDebt: 150000, equity: 300000,
+    annualRevenue: 1200000, grossProfit: 480000, netProfit: 120000,
+    cash: 60000, monthlyCashOutflow: 30000, receivables: 100000,
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
@@ -379,6 +401,29 @@ function ToolsPage() {
           <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يتجاوز سعر الوحدة تكلفتها المتغيرة قبل أي توسع." : "Check your inputs: price must exceed variable cost before any expansion."}</p>
         )}
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية: النمو مقيد بالطاقة الفعلية، ومراحل التأسيس لا تُتخطى، وخطة بفجوة تمويل لا تُعد جاهزة مهما اكتملت أقسامها." : "A training simulation: growth is capped by real capacity, startup stages cannot be skipped, and a plan with a funding gap is never ready however complete its sections."}</p>
+      </Card>
+
+      <Card title={ar ? "محاكاة الإدارة التنفيذية ومجلس الإدارة والقيادة المالية" : "Executive, board and financial-leadership simulation"}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Num label={ar ? "تغير السعر %" : "Price change %"} value={execPriceChange} onChange={setExecPriceChange} />
+          <Num label={ar ? "تغير حجم المبيعات %" : "Sales-volume change %"} value={execVolumeChange} onChange={setExecVolumeChange} />
+        </div>
+        {execDecision ? (
+          <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+            <div className="flex justify-between"><dt>{ar ? "الربح الشهري قبل القرار / بعده" : "Monthly profit before / after the decision"}</dt><dd>{fmt(execDecision.baselineMonthlyProfitCents / 100)} / {fmt(execDecision.projectedMonthlyProfitCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "الإيراد الشهري بعد القرار وهامشه" : "Revenue after the decision and its margin"}</dt><dd>{fmt(execDecision.projectedMonthlyRevenueCents / 100)} ({execDecision.projectedMarginPct}%)</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "النقد بعد 3 أشهر (افتتاحي 50,000)" : "Cash after 3 months (opening 50,000)"}</dt><dd>{fmt(execDecision.cashAfterPeriodCents / 100)}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "حكم القرار" : "Decision verdict"}</dt><dd>{execDecision.verdict === "improves-profit" ? (ar ? "يزيد الربح عند هذه المدخلات" : "Improves profit at these inputs") : execDecision.verdict === "destroys-profit" ? (ar ? "يدمر الربح رغم أي نمو في الإيراد" : "Destroys profit despite any revenue growth") : (ar ? "لا تغيير في الربح" : "No change in profit")}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "مجلس إدارة من 7: حاضر 6، متعارض المصالح 1، مؤيد 3 ومعارض 2" : "Board of 7: 6 present, 1 conflicted, 3 for and 2 against"}</dt><dd>{ar ? `النصاب ${board.quorumRequired}، المؤهلون ${board.eligibleDirectors}، القرار ${board.motionPassed ? "نافذ" : "غير نافذ"}` : `Quorum ${board.quorumRequired}, eligible ${board.eligibleDirectors}, motion ${board.motionPassed ? "passed" : "not passed"}`}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "اكتمال سجل إجراءات المجلس (مسؤول وموعد)" : "Board action register complete (owner and due date)"}</dt><dd>{board.actionRegisterCompletePct}%</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "القيادة المالية: نسبة التداول / الدين إلى حقوق الملكية" : "Financial leadership: current ratio / debt to equity"}</dt><dd>{leadership.currentRatio} / {leadership.debtToEquity}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "هامش صافي الربح / أشهر تغطية النقد / أيام التحصيل" : "Net margin / cash runway months / collection days"}</dt><dd>{leadership.netMarginPct}% / {leadership.cashRunwayMonths} / {leadership.receivablesDays}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "درجة القيادة المالية وأضعف مجال" : "Financial-leadership score and weakest area"}</dt><dd>{leadership.scorePct}% — {leadership.weakestArea === "cash-runway" ? (ar ? "تغطية النقد" : "cash runway") : leadership.weakestArea}</dd></div>
+          </dl>
+        ) : (
+          <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يكون تغير السعر والحجم أعلى من ‎-100%‎." : "Check your inputs: price and volume changes must be above -100%."}</p>
+        )}
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية معلنة: قرار تنفيذي يُسعَّر في الربح والنقد معاً، وعضو مجلس متعارض المصالح لا يُحتسب في النصاب ولا يصوت، وبلا نصاب لا ينفذ أي قرار مهما كان الإجماع." : "A labelled training simulation: an executive decision is priced through profit and cash together, a conflicted director counts toward neither quorum nor votes, and without quorum no motion is valid however unanimous."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">

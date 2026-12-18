@@ -376,3 +376,238 @@ export function modelExpansion(input: ExpansionInput): ExpansionResult {
     worthwhile: projectedProfit > currentProfit,
   };
 }
+
+// Executive decision, board governance and owner financial leadership
+// (S09-09/10/11). Same rules: learner inputs, deterministic, cents-based.
+// A decision that destroys cash is named, a meeting without quorum cannot
+// pass anything however unanimous, and conflicted directors never vote.
+
+export interface ExecutiveDecisionInput {
+  openingCash: number;
+  unitsPerMonth: number;
+  pricePerUnit: number;
+  variableCostPerUnit: number;
+  monthlyFixedCosts: number;
+  /** Decision levers, in percent, e.g. price +10 with volume -10. */
+  priceChangePct: number;
+  volumeChangePct: number;
+  fixedCostChangePct: number;
+  months: number;
+}
+
+export interface ExecutiveDecisionResult {
+  baselineMonthlyProfitCents: number;
+  projectedUnitsPerMonth: number;
+  projectedMonthlyRevenueCents: number;
+  projectedMonthlyProfitCents: number;
+  incrementalMonthlyProfitCents: number;
+  projectedMarginPct: number;
+  cashAfterPeriodCents: number;
+  /** Months until cash runs out at the projected loss; null if profitable. */
+  cashRunwayMonths: number | null;
+  verdict: "improves-profit" | "destroys-profit" | "no-change";
+}
+
+/**
+ * Executive-management simulation (S09-09): one pricing/volume/cost decision
+ * is priced through contribution, margin and cash together, so a revenue
+ * gain that loses money or drains cash cannot masquerade as success.
+ */
+export function simulateExecutiveDecision(input: ExecutiveDecisionInput): ExecutiveDecisionResult {
+  const price = cents(input.pricePerUnit);
+  const variable = nonNegative(input.variableCostPerUnit, "variable cost per unit");
+  const fixed = nonNegative(input.monthlyFixedCosts, "monthly fixed costs");
+  const openingCash = cents(input.openingCash);
+  if (!Number.isInteger(input.unitsPerMonth) || input.unitsPerMonth < 0)
+    throw new Error("units per month must be a non-negative integer");
+  if (!Number.isInteger(input.months) || input.months < 1 || input.months > 36)
+    throw new Error("months must be an integer between 1 and 36");
+  for (const [value, name] of [
+    [input.priceChangePct, "price change"],
+    [input.volumeChangePct, "volume change"],
+    [input.fixedCostChangePct, "fixed cost change"],
+  ] as const) {
+    if (!Number.isFinite(value) || value <= -100 || value > 1000)
+      throw new Error(`${name} must be above -100% and at most 1000%`);
+  }
+  const baselineProfit = (price - variable) * input.unitsPerMonth - fixed;
+  const projectedUnits = Math.round(input.unitsPerMonth * (1 + input.volumeChangePct / 100));
+  const projectedPrice = Math.round(price * (1 + input.priceChangePct / 100));
+  const projectedFixed = Math.round(fixed * (1 + input.fixedCostChangePct / 100));
+  const projectedRevenue = projectedPrice * projectedUnits;
+  const projectedProfit = (projectedPrice - variable) * projectedUnits - projectedFixed;
+  const incremental = projectedProfit - baselineProfit;
+  return {
+    baselineMonthlyProfitCents: baselineProfit,
+    projectedUnitsPerMonth: projectedUnits,
+    projectedMonthlyRevenueCents: projectedRevenue,
+    projectedMonthlyProfitCents: projectedProfit,
+    incrementalMonthlyProfitCents: incremental,
+    projectedMarginPct:
+      projectedRevenue === 0 ? 0 : Math.round((projectedProfit / projectedRevenue) * 10000) / 100,
+    cashAfterPeriodCents: openingCash + projectedProfit * input.months,
+    cashRunwayMonths:
+      projectedProfit >= 0
+        ? null
+        : Math.round((Math.max(0, openingCash) / -projectedProfit) * 100) / 100,
+    verdict: incremental > 0 ? "improves-profit" : incremental < 0 ? "destroys-profit" : "no-change",
+  };
+}
+
+export interface BoardMeetingInput {
+  totalDirectors: number;
+  presentDirectors: number;
+  /** Present but conflicted on this motion: excluded from quorum and voting. */
+  conflictedDirectors: number;
+  votesFor: number;
+  votesAgainst: number;
+  abstentions: number;
+  /** Reserved matters need a special majority of eligible directors. */
+  reservedMatter: boolean;
+  /** Action items minuted, and how many carry both an owner and a due date. */
+  actionItems: number;
+  actionItemsWithOwnerAndDueDate: number;
+}
+
+export interface BoardMeetingResult {
+  quorumRequired: number;
+  eligibleDirectors: number;
+  quorumMet: boolean;
+  votesRequired: number;
+  motionPassed: boolean;
+  /** Why, in machine-readable form for the UI to translate. */
+  outcome: "passed" | "failed-vote" | "no-quorum";
+  actionRegisterCompletePct: number;
+}
+
+/**
+ * Board-meeting governance (S09-10): quorum is a majority of the whole
+ * board, conflicted directors count toward neither quorum nor votes, an
+ * ordinary motion needs more than half of eligible directors and a reserved
+ * matter at least three quarters. No quorum, no valid decision.
+ */
+export function assessBoardMeeting(input: BoardMeetingInput): BoardMeetingResult {
+  const fields: Array<[number, string]> = [
+    [input.totalDirectors, "total directors"],
+    [input.presentDirectors, "present directors"],
+    [input.conflictedDirectors, "conflicted directors"],
+    [input.votesFor, "votes for"],
+    [input.votesAgainst, "votes against"],
+    [input.abstentions, "abstentions"],
+    [input.actionItems, "action items"],
+    [input.actionItemsWithOwnerAndDueDate, "action items with owner and due date"],
+  ];
+  for (const [value, name] of fields) {
+    if (!Number.isInteger(value) || value < 0) throw new Error(`${name} must be a non-negative integer`);
+  }
+  if (input.totalDirectors < 1) throw new Error("a board needs at least one director");
+  if (input.presentDirectors > input.totalDirectors)
+    throw new Error("present directors cannot exceed total directors");
+  if (input.conflictedDirectors > input.presentDirectors)
+    throw new Error("conflicted directors cannot exceed present directors");
+  const eligible = input.presentDirectors - input.conflictedDirectors;
+  if (input.votesFor + input.votesAgainst + input.abstentions > eligible)
+    throw new Error("votes cast cannot exceed eligible (non-conflicted, present) directors");
+  if (input.actionItemsWithOwnerAndDueDate > input.actionItems)
+    throw new Error("owned action items cannot exceed total action items");
+  const quorumRequired = Math.floor(input.totalDirectors / 2) + 1;
+  const quorumMet = eligible >= quorumRequired;
+  const votesRequired = input.reservedMatter
+    ? Math.ceil((eligible * 3) / 4)
+    : Math.floor(eligible / 2) + 1;
+  const motionPassed = quorumMet && input.votesFor >= votesRequired;
+  return {
+    quorumRequired,
+    eligibleDirectors: eligible,
+    quorumMet,
+    votesRequired,
+    motionPassed,
+    outcome: !quorumMet ? "no-quorum" : motionPassed ? "passed" : "failed-vote",
+    actionRegisterCompletePct:
+      input.actionItems === 0
+        ? 100
+        : Math.round((input.actionItemsWithOwnerAndDueDate / input.actionItems) * 10000) / 100,
+  };
+}
+
+export interface FinancialLeadershipInput {
+  currentAssets: number;
+  currentLiabilities: number;
+  totalDebt: number;
+  equity: number;
+  annualRevenue: number;
+  grossProfit: number;
+  netProfit: number;
+  cash: number;
+  monthlyCashOutflow: number;
+  receivables: number;
+}
+
+export type LeadershipArea = "liquidity" | "leverage" | "margin" | "cash-runway" | "collections";
+
+export interface FinancialLeadershipResult {
+  currentRatio: number | null;
+  debtToEquity: number | null;
+  grossMarginPct: number | null;
+  netMarginPct: number | null;
+  cashRunwayMonths: number | null;
+  receivablesDays: number | null;
+  /** 0-100 across the five areas; each area is scored against a stated band. */
+  scorePct: number;
+  weakestArea: LeadershipArea;
+  areaScores: Record<LeadershipArea, number>;
+}
+
+const band = (value: number, weak: number, strong: number): number =>
+  value <= weak ? 0 : value >= strong ? 100 : Math.round(((value - weak) / (strong - weak)) * 100);
+
+/**
+ * Owner financial-leadership dashboard (S09-11): liquidity, leverage,
+ * margins, cash runway and collections scored against explicit bands, with
+ * the weakest area named so the owner knows where to act first. Ratios with
+ * a zero denominator are null, never invented.
+ */
+export function assessFinancialLeadership(input: FinancialLeadershipInput): FinancialLeadershipResult {
+  const ca = nonNegative(input.currentAssets, "current assets");
+  const cl = nonNegative(input.currentLiabilities, "current liabilities");
+  const debt = nonNegative(input.totalDebt, "total debt");
+  const equity = cents(input.equity);
+  const revenue = nonNegative(input.annualRevenue, "annual revenue");
+  const gross = cents(input.grossProfit);
+  const net = cents(input.netProfit);
+  const cash = cents(input.cash);
+  const outflow = nonNegative(input.monthlyCashOutflow, "monthly cash outflow");
+  const receivables = nonNegative(input.receivables, "receivables");
+
+  const currentRatio = cl === 0 ? null : Math.round((ca / cl) * 100) / 100;
+  const debtToEquity = equity <= 0 ? null : Math.round((debt / equity) * 100) / 100;
+  const grossMarginPct = revenue === 0 ? null : Math.round((gross / revenue) * 10000) / 100;
+  const netMarginPct = revenue === 0 ? null : Math.round((net / revenue) * 10000) / 100;
+  const cashRunwayMonths =
+    outflow === 0 ? null : Math.round((Math.max(0, cash) / outflow) * 100) / 100;
+  const receivablesDays =
+    revenue === 0 ? null : Math.round(((receivables / revenue) * 365) * 10) / 10;
+
+  const areaScores: Record<LeadershipArea, number> = {
+    liquidity: currentRatio === null ? 100 : band(currentRatio, 1, 2),
+    leverage: debtToEquity === null ? 0 : band(2 - debtToEquity, 0, 1.5),
+    margin: netMarginPct === null ? 0 : band(netMarginPct, 0, 15),
+    "cash-runway": cashRunwayMonths === null ? 100 : band(cashRunwayMonths, 1, 6),
+    collections: receivablesDays === null ? 0 : band(90 - receivablesDays, 0, 60),
+  };
+  const areas = Object.keys(areaScores) as LeadershipArea[];
+  const weakestArea = areas.reduce((worst, area) =>
+    areaScores[area] < areaScores[worst] ? area : worst,
+  );
+  return {
+    currentRatio,
+    debtToEquity,
+    grossMarginPct,
+    netMarginPct,
+    cashRunwayMonths,
+    receivablesDays,
+    scorePct: Math.round(areas.reduce((sum, area) => sum + areaScores[area], 0) / areas.length),
+    weakestArea,
+    areaScores,
+  };
+}
