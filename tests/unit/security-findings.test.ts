@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { sanitizeInterviewHistory } from "@/lib/interview-history";
 import { rateLimit } from "@/lib/rate-limit";
 import { getPolicyBySlug, POLICIES } from "@/data/company-policies";
