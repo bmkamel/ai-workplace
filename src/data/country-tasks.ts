@@ -208,10 +208,13 @@ export const COUNTRY_TASK_PARAMS: Record<string, CountryTaskParams> = {
     employerSocialPercent: 14.5,
     employeeSocialPercent: 8,
     exampleSalary: 1000,
-    eosMonthsPerYear: 0.5,
+    // Labour Law 53/2023 Art. 61: at least one month's final basic wage
+    // per year for service from 31 Jul 2023 (this scenario is wholly
+    // after that date); the old 15-days scale covers earlier service.
+    eosMonthsPerYear: 1,
     eosScenario: {
-      ar: "وافد؛ مكافأة نصف شهر عن كل سنة من أول 3 سنوات وشهر بعدها",
-      en: "Expatriate; gratuity half month per year for first 3 years, one month thereafter",
+      ar: "غير عُماني خدمته كاملة بعد 31 يوليو 2023؛ مكافأة أجر أساسي شهر عن كل سنة خدمة (قانون العمل 53/2023 مادة 61)",
+      en: "Non-Omani whose service is wholly after 31 Jul 2023; gratuity one month's basic wage per year of service (Labour Law 53/2023 Art. 61)",
     },
     filingWindowDays: 30,
     filingScenario: {
@@ -1185,10 +1188,100 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
       },
     ];
   }
+  if (pack.code === "OM") {
+    // Oman is next in the Arab/Gulf order after Qatar. Figures
+    // re-verified 2026-12-19: SPF (Decree 52/2023) Omani branches —
+    // old age/disability/death employer 11% / employee 7.5% and work
+    // injury employer 1%, both on wage capped at OMR 3,000/month
+    // (Art. 52); job security 0.5%/0.5%, maternity employer 1% (from
+    // Jul 2024) and sick/extraordinary leave employer 1% (from
+    // 19 Jul 2026), all uncapped — employer 14.5%, employee 8% below
+    // the cap. Non-Omanis: maternity + sick branches only for now;
+    // the 9%-of-basic savings scheme replacing gratuity starts by
+    // 19 Jul 2027 (Decree 60/2025), work injury from Jul 2028.
+    // Income tax 15% standard, 3% qualifying small establishments,
+    // 55% petroleum; withholding 10% of gross on royalties, R&D,
+    // software, management and service fees to non-residents without
+    // a PE, remitted within 14 days after month-end. VAT 5% (Decree
+    // 121/2020), mandatory registration above OMR 38,500, quarterly
+    // return/payment within 30 days, reverse charge on imported
+    // services. Excise: tobacco/pork/alcohol/energy drinks 100%,
+    // carbonated and sugar-sweetened drinks 50% of retail price.
+    // EOS Labour Law 53/2023 Art. 61: at least one month's final
+    // basic wage per year from 31 Jul 2023; earlier service at the
+    // old scale (15 days/year for the first three years). Personal
+    // income tax (Decree 56/2025): 5% above OMR 42,000/year from 2028.
+    return [
+      {
+        ...base, id: "country-om-spf-ceiling", kind: "payroll-social",
+        title: { ar: "عُمان: سقف أجر صندوق الحماية الاجتماعية", en: "Oman: SPF contributory-wage ceiling" },
+        scenario: { ar: "موظف عُماني أجره الشهري الكامل 4,000 ريال. احسب حصة صاحب العمل الشهرية في صندوق الحماية الاجتماعية، علماً بأن فرعي الشيخوخة والعجز والوفاة (11% لصاحب العمل) وإصابات العمل (1%) يحسبان على أجر بسقف 3,000 ريال، وأن الأمان الوظيفي 0.5% والأمومة 1% والإجازات المرضية والطارئة 1% تحسب على الأجر الكامل دون سقف.", en: "An Omani employee earns a full monthly wage of OMR 4,000. Compute the employer's monthly Social Protection Fund share, given the old-age/disability/death branch (11% employer) and work-injury branch (1%) apply to wage capped at OMR 3,000, while job security 0.5%, maternity 1% and sick/extraordinary leave 1% apply to the full wage uncapped." },
+        expectedAnswer: 460, unit: { ar: "OMR", en: "OMR" }, tolerance: 0.5,
+        explanation: { ar: "المحصور بالسقف: (11% + 1%) × 3,000 = 360 ريالاً، وغير المحصور: (0.5% + 1% + 1%) × 4,000 = 100 ريال، والمجموع 460 ريالاً. حصة الموظف: 7.5% × 3,000 + 0.5% × 4,000 = 245 ريالاً. تطبيق 14.5% على كامل 4,000 يعطي 580 ريالاً وهو الخطأ المستهدف؛ السقف 3,000 يخص فرعين فقط لا كل الفروع.", en: "Capped branches: (11% + 1%) x 3,000 = OMR 360; uncapped: (0.5% + 1% + 1%) x 4,000 = OMR 100; total OMR 460. The employee pays 7.5% x 3,000 + 0.5% x 4,000 = OMR 245. Applying 14.5% to the full OMR 4,000 gives OMR 580, the target error; the OMR 3,000 ceiling binds only two branches, not all of them." },
+        sourceSectionId: "payroll-spf", xp: 40,
+      },
+      {
+        ...base, id: "country-om-spf-non-omani", kind: "payroll-social",
+        title: { ar: "عُمان: اشتراكات صاحب العمل عن موظف غير عُماني", en: "Oman: employer SPF contributions for a non-Omani employee" },
+        scenario: { ar: "موظف غير عُماني أجره الشهري 2,000 ريال في ديسمبر 2026. احسب اشتراكات صندوق الحماية الاجتماعية الشهرية على صاحب العمل عنه، علماً بأن فرعي الأمومة (1%) والإجازات المرضية والطارئة (1% منذ 19 يوليو 2026) يشملانه، وأن نظام الادخار بنسبة 9% من الأجر الأساسي لم يبدأ بعد وسيبدأ بحلول 19 يوليو 2027.", en: "A non-Omani employee earns OMR 2,000 monthly in December 2026. Compute the employer's monthly Social Protection Fund contributions for this employee, given the maternity branch (1%) and sick/extraordinary-leave branch (1% since 19 Jul 2026) cover non-Omanis, while the 9%-of-basic savings scheme has not started yet and begins by 19 Jul 2027." },
+        expectedAnswer: 40, unit: { ar: "OMR", en: "OMR" }, tolerance: 0.5,
+        explanation: { ar: "(1% أمومة + 1% إجازات مرضية وطارئة) × 2,000 = 40 ريالاً على صاحب العمل، ولا اشتراك على الموظف. لا فرع شيخوخة ولا أمان وظيفي لغير العُماني، ونظام الادخار 9% لا يخصم قبل بدئه؛ إضافته الآن تعطي 220 ريالاً وهو الخطأ المستهدف، وفرع إصابات العمل لغير العُمانيين يبدأ في يوليو 2028.", en: "(1% maternity + 1% sick/extraordinary leave) x 2,000 = OMR 40 from the employer, with nothing from the employee. There is no pension or job-security branch for non-Omanis, and the 9% savings scheme is not charged before it starts; adding it now gives OMR 220, the target error, and work-injury cover for non-Omanis starts in Jul 2028." },
+        sourceSectionId: "payroll-spf", xp: 40,
+      },
+      {
+        ...base, id: "country-om-small-establishment-tax", kind: "corporate-tax",
+        title: { ar: "عُمان: ضريبة المنشأة الصغيرة المؤهلة 3%", en: "Oman: 3% qualifying small-establishment tax" },
+        scenario: { ar: "منشأة عُمانية صغيرة تستوفي جميع شروط التأهل (رأس المال والدخل الإجمالي وعدد العمال وطبيعة النشاط غير المستبعد) دخلها الخاضع للضريبة 40,000 ريال. احسب ضريبة الدخل المستحقة.", en: "A small Omani establishment meeting every qualifying condition (capital, gross income, headcount and a non-excluded activity) has taxable income of OMR 40,000. Compute the income tax due." },
+        expectedAnswer: 1200, unit: { ar: "OMR", en: "OMR" }, tolerance: 1,
+        explanation: { ar: "النسبة المخفضة للمنشآت الصغيرة المؤهلة 3%: 40,000 × 3% = 1,200 ريال، وتقدم إقراراً مبسطاً. النسبة القياسية 15% تعطي 6,000 ريال وهو الخطأ المستهدف؛ التأهل مشروط باستيفاء جميع الشروط معاً، فإخلال شرط واحد يعيد المنشأة إلى 15%، والدخل النفطي بنسبة 55% خارج هذا السيناريو.", en: "The qualifying small-establishment rate is 3%: 40,000 x 3% = OMR 1,200, with a simplified return. The standard 15% gives OMR 6,000, the target error; qualification requires every condition together, so failing one returns the establishment to 15%, and petroleum income at 55% is outside this scenario." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-om-withholding-services", kind: "withholding-tax",
+        title: { ar: "عُمان: ضريبة استقطاع 10% على رسوم إدارة لغير مقيم", en: "Oman: 10% withholding on non-resident management fees" },
+        scenario: { ar: "شركة عُمانية تدفع رسوم إدارة إجمالية 80,000 ريال لشركة أجنبية لا منشأة دائمة لها في عُمان، دون إعفاء اتفاقية. احسب ضريبة الاستقطاع الواجب خصمها وتوريدها.", en: "An Omani company pays gross management fees of OMR 80,000 to a foreign company with no permanent establishment in Oman, with no treaty relief. Compute the withholding tax to deduct and remit." },
+        expectedAnswer: 8000, unit: { ar: "OMR", en: "OMR" }, tolerance: 1,
+        explanation: { ar: "ضريبة الاستقطاع 10% من الإجمالي: 80,000 × 10% = 8,000 ريال تخصم وتورد لجهاز الضرائب خلال 14 يوماً من نهاية شهر الدفع، فيستلم مقدم الخدمة 72,000 ريال. تشمل القائمة الإتاوات والبحث والتطوير واستخدام البرمجيات ورسوم الإدارة والخدمات؛ معاملتها كمصروف صاف دون استقطاع هي الخطأ المستهدف.", en: "Withholding is 10% of gross: 80,000 x 10% = OMR 8,000 deducted and remitted to the Tax Authority within 14 days after the end of the payment month, so the provider receives OMR 72,000. The list covers royalties, R&D, software use, management fees and service fees; treating it as a net expense with no withholding is the target error." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-om-vat-reverse-charge", kind: "invoice-tax",
+        title: { ar: "عُمان: الاحتساب العكسي لخدمات مستوردة", en: "Oman: reverse charge on imported services" },
+        scenario: { ar: "شركة عُمانية مسجلة في ضريبة القيمة المضافة اشترت خدمات استشارية من مورد خارج عُمان بقيمة 20,000 ريال دون ضريبة في الفاتورة، وتستخدمها كلياً في توريدات خاضعة. احسب ضريبة القيمة المضافة التي تحتسبها ذاتياً بالآلية العكسية بنسبة 5%.", en: "An Omani VAT-registered company buys consultancy services from a supplier outside Oman for OMR 20,000 with no tax on the invoice, using them wholly for taxable supplies. Compute the VAT it self-accounts for under the reverse charge at 5%." },
+        expectedAnswer: 1000, unit: { ar: "OMR", en: "OMR" }, tolerance: 1,
+        explanation: { ar: "الاحتساب العكسي: 20,000 × 5% = 1,000 ريال ضريبة مخرجات على المشتري في إقراره الربع سنوي، ويخصمها ضريبة مدخلات في الإقرار نفسه لاستخدامها في توريدات خاضعة، فصافي النقد صفر دون إعفاء من الإثبات. تسجيل صفر لأن المورد الأجنبي لم يفرض ضريبة هو الخطأ المستهدف، وقيمة الخدمات المستوردة تدخل في حد التسجيل 38,500 ريال.", en: "Reverse charge: 20,000 x 5% = OMR 1,000 output VAT self-accounted by the buyer in its quarterly return, deducted as input VAT in the same return because the services serve taxable supplies, so net cash is zero but reporting is not optional. Recording zero because the foreign supplier charged no tax is the target error, and imported-service values count toward the OMR 38,500 registration threshold." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-om-excise-carbonated", kind: "excise-tax",
+        title: { ar: "عُمان: الضريبة الانتقائية على المشروبات الغازية", en: "Oman: excise tax on carbonated drinks" },
+        scenario: { ar: "مستورد عُماني مسجل في الضريبة الانتقائية يستورد مشروبات غازية سعر بيعها بالتجزئة 10,000 ريال وسعر جملة شرائها 6,000 ريال. احسب الضريبة الانتقائية المستحقة عند الاستيراد بنسبة 50% من سعر التجزئة.", en: "An excise-registered Omani importer imports carbonated drinks with a retail selling price of OMR 10,000 bought wholesale for OMR 6,000. Compute the excise due on import at 50% of the retail price." },
+        expectedAnswer: 5000, unit: { ar: "OMR", en: "OMR" }, tolerance: 1,
+        explanation: { ar: "المشروبات الغازية والمحلاة بالسكر 50% من سعر البيع بالتجزئة: 10,000 × 50% = 5,000 ريال تستحق مرة واحدة عند الاستيراد أو الإنتاج المحلي. الحساب على سعر الجملة يعطي 3,000 ريال وهو الخطأ المستهدف؛ التبغ والكحول ومنتجات الخنزير ومشروبات الطاقة بنسبة 100%، والانتقائية منفصلة عن ضريبة القيمة المضافة 5%.", en: "Carbonated and sugar-sweetened drinks bear 50% of the retail selling price: 10,000 x 50% = OMR 5,000, charged once on import or local production. Using the wholesale price gives OMR 3,000, the target error; tobacco, alcohol, pork products and energy drinks bear 100%, and excise is separate from 5% VAT." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-om-pit-not-yet", kind: "corporate-tax",
+        title: { ar: "عُمان: ضريبة دخل الأفراد قبل سريانها", en: "Oman: personal income tax before it takes effect" },
+        scenario: { ar: "فرد دخله السنوي الإجمالي 60,000 ريال في عام 2027. احسب ضريبة دخل الأفراد المستحقة عليه عن ذلك العام، علماً بأن الضريبة المقررة بالمرسوم 56/2025 بنسبة 5% على ما فوق 42,000 ريال سنوياً تسري من بداية 2028.", en: "An individual has total annual income of OMR 60,000 in 2027. Compute the personal income tax due for that year, given the tax enacted by Decree 56/2025 at 5% above OMR 42,000 a year applies from the start of 2028." },
+        expectedAnswer: 0, unit: { ar: "OMR", en: "OMR" }, tolerance: 0,
+        explanation: { ar: "لا ضريبة دخل أفراد عن 2027 لأن السريان من 2028، فالمستحق صفر ولا خصم من الرواتب قبل ذلك. تطبيق 5% على ما فوق 42,000 يعطي 900 ريال وهو الخطأ المستهدف لهذا العام؛ من 2028 يصبح الحساب على الشريحة فوق الحد لا على كامل الدخل.", en: "No personal income tax is due for 2027 because the tax applies from 2028, so the amount is zero with no salary withholding before then. Applying 5% above OMR 42,000 gives OMR 900, the target error for this year; from 2028 the charge falls on the slice above the threshold, not on total income." },
+        sourceSectionId: "corporate-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-om-eos-split", kind: "end-of-service",
+        title: { ar: "عُمان: مكافأة نهاية خدمة مقسومة قبل قانون 2023 وبعده", en: "Oman: end-of-service gratuity split across the 2023 law" },
+        scenario: { ar: "عامل غير عُماني آخر أجر أساسي شهري له 600 ريال، خدم سنتين قبل 31 يوليو 2023 ثم ثلاث سنوات بعدها. احسب مكافأة نهاية الخدمة، علماً بأن خدمة ما قبل قانون العمل 53/2023 تحسب بأجر 15 يوماً عن كل سنة من أول ثلاث سنوات، وخدمة ما بعده بأجر أساسي شهر كامل عن كل سنة (مادة 61).", en: "A non-Omani worker with a final monthly basic wage of OMR 600 served two years before 31 Jul 2023 and three years after it. Compute the end-of-service gratuity, given pre-Labour Law 53/2023 service counts at 15 days' wage per year for the first three years and later service at one full month's basic wage per year (Art. 61)." },
+        expectedAnswer: 2400, unit: { ar: "OMR", en: "OMR" }, tolerance: 1,
+        explanation: { ar: "قبل القانون: سنتان × نصف شهر × 600 = 600 ريال، وبعده: 3 سنوات × شهر × 600 = 1,800 ريال، والمجموع 2,400 ريال على آخر أجر أساسي وحده دون البدلات. تطبيق شهر كامل على السنوات الخمس يعطي 3,000 ريال وهو الخطأ المستهدف؛ ومن بدء نظام الادخار بحلول 19 يوليو 2027 يستبدل بالمكافأة عن الخدمة اللاحقة اشتراك صاحب عمل 9% من الأساسي.", en: "Before the law: 2 years x half a month x 600 = OMR 600; after it: 3 years x one month x 600 = OMR 1,800; total OMR 2,400 on the final basic wage alone, allowances excluded. Applying a full month to all five years gives OMR 3,000, the target error; once the savings scheme starts by 19 Jul 2027, an employer 9%-of-basic contribution replaces gratuity for later service." },
+        sourceSectionId: "payroll-spf", xp: 40,
+      },
+    ];
+  }
   return [];
 }
 
-/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait/Qatar carry deep-focus extras). */
+/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE/Kuwait/Qatar/Oman carry deep-focus extras). */
 export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
   ...buildTasks(pack),
   ...buildDeepFocusTasks(pack),
