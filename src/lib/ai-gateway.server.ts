@@ -335,6 +335,9 @@ async function checkAndIncrementUsage(userId: string): Promise<void> {
 export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   const startedAt = Date.now();
   if (opts.userId) await checkAndIncrementUsage(opts.userId);
+  // IR-12: learner PII (email/phone/IBAN/card/keys) never leaves the platform.
+  const { redactPii } = await import("./ai-guard");
+  opts = { ...opts, messages: opts.messages.map((m) => m.role === "user" ? { ...m, content: redactPii(m.content) } : m) };
 
   // Explicit provider — no fallback
   if (opts.provider) {

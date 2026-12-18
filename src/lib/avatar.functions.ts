@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { DIRECT_AI_TIMEOUT_MS, classifyProviderStatus, directAiFailureMessage, isTimeoutError } from "@/lib/ai-guard";
 
 const GenInput = z.object({
   prompt: z.string().min(3).max(500).optional(),
@@ -28,12 +29,15 @@ export const generateAvatar = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => GenInput.parse(d))
   .handler(async ({ data, context }) => {
     const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("Missing LOVABLE_API_KEY");
+    if (!key) throw new Error(directAiFailureMessage("missing_key"));
 
     const basePrompt = data.prompt?.trim() || STYLE_PROMPTS[data.style];
     const fullPrompt = `${basePrompt}. Square 1:1 aspect ratio, centered face, high quality photorealistic portrait, suitable for a professional profile avatar.`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+    let res: Response;
+    try {
+      res = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+      signal: AbortSignal.timeout(DIRECT_AI_TIMEOUT_MS),
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -41,13 +45,15 @@ export const generateAvatar = createServerFn({ method: "POST" })
         messages: [{ role: "user", content: fullPrompt }],
         modalities: ["image", "text"],
       }),
-    });
+      });
+    } catch (err) {
+      if (isTimeoutError(err)) throw new Error(directAiFailureMessage("timeout"));
+      throw err;
+    }
 
     if (!res.ok) {
-      const txt = await res.text().catch(() => "");
-      if (res.status === 429) throw new Error("تم تجاوز حد الاستخدام، حاول لاحقاً.");
-      if (res.status === 402) throw new Error("نفدت الأرصدة. أضف رصيداً من إعدادات المنصة.");
-      throw new Error(`AI gateway error: ${res.status} ${txt.slice(0, 200)}`);
+      // Never surface the provider body to the learner.
+      throw new Error(directAiFailureMessage(classifyProviderStatus(res.status)));
     }
 
     const json = await res.json();
