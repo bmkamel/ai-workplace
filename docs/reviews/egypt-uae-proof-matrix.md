@@ -1,4 +1,8 @@
-# Egypt + UAE proof matrix (IR-10 / IR-11, updated 2026-12-18)
+# Egypt + Saudi Arabia + UAE proof matrix (IR-10 / IR-11, updated 2026-12-18)
+
+Owner decision 2026-12-18: Saudi Arabia joins Egypt and the UAE at equal
+deep focus in the two completion batches and the audit plan. Saudi graded
+tasks rise from 4 to 12 (Egypt 11, UAE 12; 123 country tasks in total).
 
 Status: **evidence map, not professional sign-off.** No SME/lawyer signature
 exists yet; the "sign-off" column stays `PENDING` until a named reviewer
@@ -44,13 +48,30 @@ official sources recorded on each pack; a row is only as strong as its test.
 | `country-ae-eos-alternative-savings` employer basic contribution 8.33% × 10,000 = 833 after 5 years (5.83% before), transfer within 15 days, voluntary employee top-up ≤25% | Cabinet Resolution 96/2023 Art. 6-7 (pack §payroll; re-verified 2026-12-18) | Private-sector employer voluntarily enrolled, employee >5 years service | Graded task; not deducted from salary, pre-enrolment gratuity preserved | `country-tasks.test.ts` IR-10/11 completion block (583 trap fails) | PENDING |
 | ERP simulator workflows (AE VAT injection 5%) | Model chart; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
 
+## Saudi Arabia (SA, pack reviewed 2026-12-17, deepened 2026-12-18)
+
+| Task / workflow | Source (official) | Applicable entity | Evidence in product | Deterministic test | Sign-off |
+|---|---|---|---|---|---|
+| `country-sa-payroll-social` legacy GOSI employer 11.75%, wage clamped SAR 1,500-45,000 | GOSI contributory-wage limits (pack source) | Saudi insured before 3 Jul 2024, basic + housing | Graded task, cap SAR 5,287.50 | `tests/unit/saudi-pack.test.ts` | PENDING |
+| `country-sa-gosi-new-entrant` employer 12.75% / employee 10.75% from Jul 2026 | GOSI new Social Insurance Law (Royal Decree M/273), annuities 10% per side Jul 2026-Jun 2027 rising to 11% in 2028 | Saudi first insured on/after 3 Jul 2024, no earlier period | Graded task, legacy-rate trap named | `saudi-pack.test.ts` (1,275) | PENDING |
+| `country-sa-gosi-non-saudi` hazards only 2% employer, nil employee | GOSI branches (pack §payroll-gosi) | Non-Saudi employee | Graded task | `saudi-pack.test.ts` (200) | PENDING |
+| `country-sa-invoice-tax` VAT 15% to input 1150 | ZATCA VAT (pack §vat) | Registered supplier, ZATCA e-invoice | Graded task; ERP VAT injection 15% | `saudi-pack.test.ts` (75,000) | PENDING |
+| `country-sa-zakat-base` 2.5% of zakat base, adjusted-profit floor, Hijri prorating | ZATCA Implementing Regulations for Zakat Collection | Wholly Saudi/GCC-owned, Hijri year | Graded task, profit-basis trap named | `saudi-pack.test.ts` (100,000) | PENDING |
+| `country-sa-mixed-ownership` 20% foreign profit share + 2.5% Saudi base share | ZATCA income tax + zakat regulations | 60% non-GCC / 40% Saudi resident company | Graded task, single-regime trap named | `saudi-pack.test.ts` (160,000) | PENDING |
+| `country-sa-withholding-management` management fees 20%, royalties 15%, technical 5%, remit by day 10 | ZATCA withholding-tax guideline (pack §zakat-income-tax) | Saudi payer, non-resident no PE | Graded task, classification traps named | `saudi-pack.test.ts` (100,000) | PENDING |
+| `country-sa-zatca-credit-note` linked credit note reverses output VAT, issue by 15th of next month | ZATCA e-invoicing Fatoora (pack §e-invoicing-zatca) | B2B standard invoice cleared, goods return | Graded task, full reversal journal | `saudi-pack.test.ts` (30,000) | PENDING |
+| `country-sa-vat-return-reconciliation` output 300,000 - credit note 30,000 - input 120,000 = 150,000; monthly above SAR 40m supplies | ZATCA VAT return rules (pack §vat) | Registered company, valid e-invoices | Graded end-to-end reconciliation tied to 2050/1150 | `saudi-pack.test.ts` (150,000) | PENDING |
+| `country-sa-end-of-service` + `country-sa-eos-resignation` half month first 5 years, month after; resignation 5-10 years two-thirds | Saudi Labour Law (HRSD, pack source) | Employee resigning ordinarily after 7 years | Graded tasks | `saudi-pack.test.ts` (100,000; 36,000) | PENDING |
+| `country-sa-filing-deadline` zakat/income-tax return within 120 days of year-end | ZATCA (pack §zakat-income-tax) | Annual zakat/income-tax filer | Graded task | `country-tasks.test.ts` | PENDING |
+| ERP simulator workflows (SA VAT injection 15%, GOSI/zakat accounts separate) | Model chart 1150/2050; pack simulation profile | Training entity (simulation) | Server ledger-event evidence, practice-only | `erp-simulators.test.ts`, `ledger-evidence.test.ts` | PENDING |
+
 ## Open (honest)
 
-- Professional SME sign-off for every row above; Egypt/UAE workflows
+- Professional SME sign-off for every row above; Egypt/Saudi/UAE workflows
   end-to-end inside the ERP simulator screens (not only graded tasks),
   and pack effective-date rollover process for 2027 figures. GCC-extension,
   alternative-savings, ETA rejection lifecycle and Form 10 reconciliation
-  graded cases closed 2026-12-18 (115 country tasks: EG 11, AE 12). Every Egypt/UAE task id is now required to appear in
+  graded cases closed 2026-12-18; Saudi equal-focus batch 2026-12-18 (123 country tasks: EG 11, SA 12, AE 12). Every Egypt/Saudi/UAE task id is now required to appear in
   this matrix by `country-tasks.test.ts` (IR-11 linkage test).
 - Ledger evidence is practice evidence only. Credential-track attempts,
   cross-device continuity proof and migration 0016 application remain open

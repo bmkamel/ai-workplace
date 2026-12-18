@@ -197,7 +197,7 @@ const SAUDI_PACK_BASE: CountryPack = {
       points: [
         { ar: "النسبة القياسية 15% على معظم السلع والخدمات، مع إعفاءات ونسبة صفر لقطاعات محددة.", en: "Standard rate 15% on most goods/services, with exemptions and zero-rating for specific sectors." },
         { ar: "التسجيل إلزامي عند تجاوز التوريدات الخاضعة 375,000 ريال خلال 12 شهراً، واختياري من 187,500 ريال.", en: "Mandatory registration above SAR 375,000 taxable supplies in 12 months; voluntary from SAR 187,500." },
-        { ar: "الإقرار شهري للمنشآت الكبيرة وربع سنوي لغيرها عبر بوابة ZATCA، والسداد بنهاية الشهر التالي للفترة.", en: "Monthly returns for large taxpayers, quarterly otherwise via ZATCA, payable by end of the month after the period." },
+        { ar: "الفترة الضريبية شهرية إن تجاوزت التوريدات السنوية 40,000,000 ريال وربع سنوية لغيرها، والإقرار والسداد عبر بوابة ZATCA بنهاية الشهر التالي للفترة.", en: "The tax period is monthly where annual supplies exceed SAR 40,000,000 and quarterly otherwise; the return is filed and paid via ZATCA by the end of the month after the period." },
         { ar: "فواتير إلكترونية متوافقة مع متطلبات ZATCA وحفظ السجلات 6 سنوات على الأقل.", en: "ZATCA-compliant e-invoices and records retained at least 6 years." },
       ],
     },
@@ -208,7 +208,8 @@ const SAUDI_PACK_BASE: CountryPack = {
         { ar: "الزكاة 2.5% على الوعاء الزكوي للمنشآت السعودية والخليجية المملوكة لمواطنين، وفق لائحة ZATCA.", en: "Zakat at 2.5% on the zakat base for Saudi/GCC-owned entities under ZATCA rules." },
         { ar: "ضريبة دخل 20% على حصة الشريك الأجنبي في الأرباح الخاضعة، مع قواعد خاصة لقطاعات محددة.", en: "Income tax at 20% on the foreign partner's share of taxable profit, with sector-specific rules." },
         { ar: "إقرار سنوي خلال 120 يوماً من نهاية السنة المالية، وقوائم مالية مدققة ترفع عبر منصة قوائم.", en: "Annual return within 120 days of financial year-end; audited statements filed via the Qawaem platform." },
-        { ar: "ضريبة استقطاع على مدفوعات لغير مقيمين بنسب تختلف حسب نوع الدفع.", en: "Withholding tax on payments to non-residents at rates varying by payment type." },
+        { ar: "الوعاء الزكوي مقياس صافي أموال لا ربح: حقوق الملكية والالتزامات طويلة الأجل وتعديلات نظامية ناقص الحسميات المقررة، والربح الصافي المعدل حد أدنى للوعاء، والنسبة 2.5% للسنة الهجرية وتعدل بأيام السنة إن اختلفت؛ الملكية المختلطة تخضع للزكاة على حصة السعودي/الخليجي ولضريبة الدخل على حصة الأجنبي بنسبة الملكية معاً.", en: "The zakat base is a net-funds measure, not profit: equity, long-term liabilities and statutory adjustments less prescribed deductions, with adjusted net profit as a floor; the rate is 2.5% for a Hijri year, prorated by days otherwise. Mixed ownership bears zakat on the Saudi/GCC share and income tax on the foreign share pro rata, both at once." },
+        { ar: "ضريبة استقطاع على مدفوعات من مصدر سعودي لغير مقيمين: أتعاب إدارة 20%، إتاوات 15%، خدمات فنية واستشارية وأرباح موزعة وإيجارات وفوائد قروض وتأمين 5%، ومدفوعات أخرى 15%، وتورد خلال الأيام العشرة الأولى من الشهر التالي للدفع.", en: "Withholding tax on Saudi-source payments to non-residents: management fees 20%, royalties 15%, technical/consulting services, dividends, rent, loan charges and insurance 5%, other payments 15%, remitted within the first ten days of the month after payment." },
       ],
     },
     {
@@ -216,6 +217,7 @@ const SAUDI_PACK_BASE: CountryPack = {
       title: { ar: "الرواتب والتأمينات ونهاية الخدمة", en: "Payroll, GOSI & End of Service" },
       points: [
         { ar: "التأمينات GOSI على أجر الاشتراك (أساسي + سكن، بحد أدنى 1,500 ريال وحد أقصى 45,000 ريال شهرياً للسعودي، فيقف اشتراك صاحب العمل عند 5,287.50 ريال والموظف عند 4,387.50 ريال في النظام السابق مهما ارتفع الأجر): سعودي قبل 3 يوليو 2024 يدفع 9.75% وصاحب العمل 11.75%؛ الداخل الجديد من ذلك التاريخ 10.75%/12.75% من يوليو 2026 وترتفع حتى 2028؛ غير السعودي أخطار مهنية 2% على صاحب العمل فقط.", en: "GOSI on the contribution wage (basic + housing, SAR 1,500 minimum to SAR 45,000 maximum per month for Saudis, so on the legacy system the employer share caps at SAR 5,287.50 and the employee share at SAR 4,387.50 however high the wage): Saudis insured before 3 Jul 2024 pay 9.75% with employer 11.75%; new entrants from that date pay 10.75%/12.75% from Jul 2026, rising to 2028; non-Saudis are occupational-hazards only at 2% on the employer." },
+        { ar: "فروع GOSI: معاشات وساند 0.75% على كل طرف للسعودي وأخطار مهنية 2% على صاحب العمل للجميع؛ تسدد الاشتراكات خلال الأيام الخمسة عشر الأولى من الشهر التالي، وغرامة التأخير 2% من الاشتراك المستحق عن كل شهر تأخير أو جزء منه.", en: "GOSI branches: annuities and SANED at 0.75% per side for Saudis, occupational hazards at 2% on the employer for everyone; contributions are paid within the first fifteen days of the following month, with a late penalty of 2% of the contribution due per month or part of a month." },
         { ar: "نظام حماية الأجور يلزم تحويل الرواتب عبر البنوك ورفع ملفات الأجور على منصة مدد.", en: "Wage Protection System requires bank salary transfers and wage-file uploads via Mudad." },
         { ar: "مكافأة نهاية الخدمة: أجر نصف شهر عن كل سنة من أول 5 سنوات، وأجر شهر عما زاد، بشروط نظام العمل وحالات الاستقالة.", en: "End-of-service award: half a month's wage per year for the first 5 years, one month thereafter, per Labour Law and resignation rules." },
         { ar: "عند الاستقالة تستحق المكافأة بنسب: ثلثها بعد سنتين إلى 5 سنوات، وثلثاها بعد 5 إلى 10، وكاملة بعد 10 سنوات.", en: "On resignation the award is fractional: one-third after 2–5 years, two-thirds after 5–10, full after 10 years." },
@@ -228,14 +230,16 @@ const SAUDI_PACK_BASE: CountryPack = {
       points: [
         { ar: "مرحلة الإصدار والحفظ: فواتير إلكترونية بصيغة منظمة مع QR وختم/توقيع، وحفظ السجلات 6 سنوات على الأقل.", en: "Generation phase: structured e-invoices with QR and stamp/signature, records retained at least 6 years." },
         { ar: "مرحلة الربط والتكامل: ربط أنظمة الفوترة بمنصة ZATCA على موجات حسب الإيرادات؛ فواتير B2B تعتمد/تختم قبل الإصدار وفواتير B2C تبلغ خلال 24 ساعة.", en: "Integration phase: invoicing systems connect to ZATCA in revenue-based waves; B2B invoices are cleared/stamped before issue and B2C invoices reported within 24 hours." },
-        { ar: "الفاتورة الضريبية تحمل الرقم الضريبي للبائع والمشتري في B2B، وأي تعديل بإشعار دائن/مدين إلكتروني مرتبط بالأصل.", en: "B2B tax invoices carry seller and buyer VAT numbers; adjustments use linked electronic credit/debit notes." },
+        { ar: "الفاتورة الضريبية تحمل الرقم الضريبي للبائع والمشتري في B2B، وأي تعديل بإشعار دائن/مدين إلكتروني مرتبط بالأصل يصدر في موعد أقصاه اليوم الخامس عشر من الشهر التالي لشهر واقعة التعديل، والفاتورة الصادرة لا تعدل ولا تحذف.", en: "B2B tax invoices carry seller and buyer VAT numbers; adjustments use linked electronic credit/debit notes issued no later than the 15th day of the month after the adjustment event, and an issued invoice is never edited or deleted." },
+        { ar: "موجات الربط تنخفض بعتبة الإيرادات: الموجة 24 لمن تجاوزت إيراداته الخاضعة 375,000 ريال حتى 30 يونيو 2026، والموجة 25 لمن تجاوزت 187,500 ريال في أي من 2022 إلى 2025 للربط بحلول 1 فبراير 2027، وتخطر ZATCA المستهدفين قبل موعدهم بستة أشهر على الأقل.", en: "Integration waves descend by revenue threshold: wave 24 above SAR 375,000 VAT-subject revenue by 30 June 2026, wave 25 above SAR 187,500 in any of 2022-2025 to integrate by 1 February 2027; ZATCA notifies targeted taxpayers at least six months ahead." },
       ],
     },
   ],
   filingCalendar: [
     { item: { ar: "إقرار VAT", en: "VAT return" }, cadence: { ar: "شهري أو ربع سنوي حسب الحجم", en: "Monthly or quarterly by size" }, note: { ar: "بنهاية الشهر التالي للفترة", en: "By end of month after period" } },
     { item: { ar: "إقرار الزكاة/ضريبة الدخل", en: "Zakat / income-tax return" }, cadence: { ar: "سنوي", en: "Annual" }, note: { ar: "خلال 120 يوماً من نهاية السنة المالية", en: "Within 120 days of year-end" } },
-    { item: { ar: "اشتراكات GOSI", en: "GOSI contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "سداد شهري وفق جدول GOSI", en: "Monthly payment per GOSI schedule" } },
+    { item: { ar: "اشتراكات GOSI", en: "GOSI contributions" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "خلال الأيام الخمسة عشر الأولى من الشهر التالي", en: "Within the first fifteen days of the following month" } },
+    { item: { ar: "ضريبة الاستقطاع", en: "Withholding tax" }, cadence: { ar: "عند الدفع لغير مقيم", en: "On payment to a non-resident" }, note: { ar: "تورد خلال الأيام العشرة الأولى من الشهر التالي للدفع", en: "Remitted within the first ten days of the month after payment" } },
     { item: { ar: "رواتب وحماية أجور", en: "Payroll & WPS" }, cadence: { ar: "شهري", en: "Monthly" }, note: { ar: "تحويل بنكي وملف مدد", en: "Bank transfer and Mudad wage file" } },
     { item: { ar: "فوترة إلكترونية ZATCA", en: "ZATCA e-invoicing" }, cadence: { ar: "عند كل فاتورة", en: "Per invoice" }, note: { ar: "اعتماد B2B وإبلاغ B2C خلال 24 ساعة حسب الموجة", en: "B2B clearance, B2C reporting within 24h by wave" } },
   ],

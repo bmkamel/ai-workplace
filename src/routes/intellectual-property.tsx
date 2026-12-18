@@ -142,7 +142,7 @@ function IntellectualPropertyPage() {
             <p className="text-cream/75 leading-relaxed">{t.legal1}</p>
             <p className="mt-3 text-cream/75 leading-relaxed">
               {t.legal2a}
-              <strong className="text-gold">bmkamel@ymail.com</strong>
+              <strong className="text-gold">info@careersimulation.org</strong>
               {t.legal2b}
             </p>
           </div>
