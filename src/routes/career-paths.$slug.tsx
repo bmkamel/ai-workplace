@@ -25,7 +25,7 @@ export const Route = createFileRoute("/career-paths/$slug")({
   },
   notFoundComponent: () => (
     <Section>
-      <h1 className="font-display text-3xl text-cream">Path not found</h1>
+      <h1 className="font-display text-3xl text-cream">المسار غير موجود / Path not found</h1>
       <Link to="/career-paths" className="text-gold hover:underline mt-4 inline-block">
         ← Back to career paths
       </Link>

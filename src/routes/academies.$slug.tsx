@@ -33,7 +33,7 @@ export const Route = createFileRoute("/academies/$slug")({
   },
   notFoundComponent: () => (
     <Section>
-      <h1 className="font-display text-3xl text-cream">Academy not found</h1>
+      <h1 className="font-display text-3xl text-cream">الأكاديمية غير موجودة / Academy not found</h1>
       <Link to="/academies" className="text-gold hover:underline mt-4 inline-block">
         ← Back to academies
       </Link>

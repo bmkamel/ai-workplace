@@ -11,6 +11,7 @@ import {
   GraduationCap, Dumbbell, Keyboard, CheckCircle2, XCircle, ArrowLeft, Clock,
 } from "lucide-react";
 import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
+import { OFFICE_LESSONS_EN } from "@/data/office-lessons-en";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
 import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
@@ -126,7 +127,7 @@ function LearnTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
                     <span>{APP_LABEL[l.app]}</span>
                   </div>
                   <ul className="mt-2 text-xs text-cream/70 list-disc pr-4 ps-4 space-y-0.5">
-                    {l.objectives_ar.slice(0, 2).map((o, i) => <li key={i}>{o}</li>)}
+                    {(ar ? l.objectives_ar : (OFFICE_LESSONS_EN[l.id]?.objectives ?? l.objectives_ar)).slice(0, 2).map((o, i) => <li key={i}>{o}</li>)}
                   </ul>
                 </div>
               </div>
@@ -182,28 +183,28 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
             <div className="rounded-lg bg-navy-deep/40 border border-border/30 p-3 mb-4">
               <div className="text-xs text-gold font-semibold mb-1">{ar ? "أهداف الدرس" : "Objectives"}</div>
               <ul className="text-sm text-cream/80 list-disc pr-5 ps-5 space-y-1">
-                {lesson.objectives_ar.map((o, i) => <li key={i}>{o}</li>)}
+                {(ar ? lesson.objectives_ar : (OFFICE_LESSONS_EN[lesson.id]?.objectives ?? lesson.objectives_ar)).map((o, i) => <li key={i}>{o}</li>)}
               </ul>
             </div>
 
             <div className="prose prose-invert prose-sm max-w-none prose-headings:text-gold prose-strong:text-cream prose-code:text-gold prose-table:text-cream prose-th:text-gold">
-              <ReactMarkdown>{lesson.body_ar}</ReactMarkdown>
+              <ReactMarkdown>{ar ? lesson.body_ar : (OFFICE_LESSONS_EN[lesson.id]?.body ?? lesson.body_ar)}</ReactMarkdown>
             </div>
 
-            {lesson.example_ar && (
+            {(ar ? lesson.example_ar : OFFICE_LESSONS_EN[lesson.id]?.example) && (
               <div className="mt-4 rounded-lg border border-gold/30 bg-gold/5 p-3">
                 <div className="text-xs text-gold font-semibold mb-1">{ar ? "مثال عملي" : "Example"}</div>
                 <div className="prose prose-invert prose-sm max-w-none">
-                  <ReactMarkdown>{lesson.example_ar}</ReactMarkdown>
+                  <ReactMarkdown>{ar ? lesson.example_ar : OFFICE_LESSONS_EN[lesson.id]?.example}</ReactMarkdown>
                 </div>
               </div>
             )}
 
-            {lesson.pitfalls_ar?.length ? (
+            {(ar ? lesson.pitfalls_ar : OFFICE_LESSONS_EN[lesson.id]?.pitfalls)?.length ? (
               <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/5 p-3">
                 <div className="text-xs text-red-300 font-semibold mb-1">{ar ? "أخطاء شائعة" : "Common pitfalls"}</div>
                 <ul className="text-sm text-cream/80 list-disc pr-5 ps-5 space-y-1">
-                  {lesson.pitfalls_ar.map((p, i) => <li key={i}>{p}</li>)}
+                  {(ar ? lesson.pitfalls_ar : OFFICE_LESSONS_EN[lesson.id]?.pitfalls)?.map((p, i) => <li key={i}>{p}</li>)}
                 </ul>
               </div>
             ) : null}
@@ -260,7 +261,7 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
               })}
             </div>
             {picked !== null && (
-              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{q.explain_ar}</div>
+              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{ar ? q.explain_ar : (q.explain_en ?? `Correct answer: ${q.options_en[q.correct]}`)}</div>
             )}
             <div className="mt-4 flex justify-end">
               <button

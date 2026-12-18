@@ -17,7 +17,7 @@ export const Route = createFileRoute("/challenge")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  errorComponent: () => <div className="p-12 text-center text-cream/70">Could not load leaderboard.</div>,
+  errorComponent: () => <div className="p-12 text-center text-cream/70">تعذر تحميل لوحة الصدارة. / Could not load leaderboard.</div>,
   notFoundComponent: () => <div className="p-12 text-center text-cream/70">Not found.</div>,
   component: ChallengePage,
 });

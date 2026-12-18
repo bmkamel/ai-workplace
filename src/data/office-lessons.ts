@@ -13,6 +13,7 @@ export type QuizQ = {
   options_en: string[];
   correct: number; // index
   explain_ar: string;
+  explain_en?: string;
 };
 
 export type Lesson = {

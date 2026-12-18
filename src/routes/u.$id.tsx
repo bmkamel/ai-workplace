@@ -24,7 +24,7 @@ export const Route = createFileRoute("/u/$id")({
     };
   },
   notFoundComponent: () => (
-    <div className="mx-auto max-w-xl p-12 text-center text-cream/70">This profile is private or does not exist.</div>
+    <div className="mx-auto max-w-xl p-12 text-center text-cream/70">هذا الملف خاص أو غير موجود. / This profile is private or does not exist.</div>
   ),
   errorComponent: () => <div className="mx-auto max-w-xl p-12 text-center text-cream/70">Could not load profile.</div>,
   component: PublicProfilePage,
