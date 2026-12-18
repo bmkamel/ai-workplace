@@ -817,13 +817,14 @@ function buildTasks(pack: CountryPack): CountryTask[] {
 
 
 /**
- * Deep-focus extra graded tasks for Egypt and the UAE (owner focus
- * 2026-12-17): the generic four tasks only tested the NOSI/GPSSA caps.
+ * Deep-focus extra graded tasks for Egypt, Saudi Arabia and the UAE
+ * (owner focus 2026-12-17, Saudi added at equal focus 2026-12-18):
+ * the generic four tasks only tested the NOSI/GOSI/GPSSA caps.
  * These inject the next layer of each pack into assessment — NOSI floor,
  * Egypt 5% production-equipment VAT, Egypt 22.5% corporate tax, GPSSA
  * government support below AED 20,000, UAE corporate-tax threshold,
  * 2026 volumetric excise, and UAE gratuity beyond five years. Figures
- * are the packs' official-source figures (ETA/NOSI, FTA/GPSSA).
+ * are the packs' official-source figures (ETA/NOSI, ZATCA/GOSI, FTA/GPSSA).
  */
 function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
   const base = { countryCode: pack.code, reviewAfterDays: [1, 3, 7, 21] };
@@ -955,10 +956,78 @@ function buildDeepFocusTasks(pack: CountryPack): CountryTask[] {
       },
     ];
   }
+  if (pack.code === "SA") {
+    return [
+      {
+        ...base, id: "country-sa-gosi-new-entrant", kind: "payroll-social",
+        title: { ar: "السعودية: GOSI الداخل الجديد من يوليو 2026", en: "Saudi: GOSI new entrant from July 2026" },
+        scenario: { ar: "سعودي أول اشتراك له في التأمينات الاجتماعية في 3 يوليو 2024 أو بعده دون أي مدة اشتراك سابقة، فيخضع لنظام التأمينات الاجتماعية الجديد، وأجر اشتراكه (الأساسي + بدل السكن) 10,000 ريال شهرياً في أغسطس 2026. احسب حصة صاحب العمل الشهرية في GOSI، علماً بأن فرع المعاشات 10% على كل طرف من يوليو 2026، وساند 0.75% على كل طرف، والأخطار المهنية 2% على صاحب العمل.", en: "A Saudi first insured on or after 3 July 2024 with no earlier contribution period is under the new Social Insurance Law, with a contribution wage (basic + housing) of SAR 10,000 a month in August 2026. Compute the employer's monthly GOSI share, given annuities are 10% per side from July 2026, SANED 0.75% per side, and occupational hazards 2% on the employer." },
+        expectedAnswer: 1275, unit: { ar: "SAR", en: "SAR" }, tolerance: 15,
+        explanation: { ar: "حصة صاحب العمل للداخل الجديد من يوليو 2026 إلى يونيو 2027 هي 12.75% (معاشات 10% + ساند 0.75% + أخطار مهنية 2%): 10,000 × 12.75% = 1,275 ريالاً، وحصة الموظف 10.75% = 1,075 ريالاً. تطبيق نسب النظام السابق 11.75%/9.75% على داخل جديد هو الخطأ المستهدف، وترتفع المعاشات نصف نقطة على كل طرف كل يوليو حتى 11% في 2028.", en: "The new-entrant employer share from July 2026 to June 2027 is 12.75% (annuities 10% + SANED 0.75% + occupational hazards 2%): 10,000 x 12.75% = SAR 1,275, and the employee share is 10.75% = SAR 1,075. Applying the legacy 11.75%/9.75% rates to a new entrant is the target error; annuities rise half a point per side each July to 11% in 2028." },
+        sourceSectionId: "payroll-gosi", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-gosi-non-saudi", kind: "payroll-social",
+        title: { ar: "السعودية: GOSI غير السعودي أخطار مهنية فقط", en: "Saudi: GOSI for non-Saudis is hazards only" },
+        scenario: { ar: "موظف غير سعودي في شركة سعودية أجر اشتراكه (الأساسي + بدل السكن) 10,000 ريال شهرياً. احسب ما يدفعه صاحب العمل شهرياً إلى GOSI عن هذا الموظف، وما يخصم من الموظف نفسه.", en: "A non-Saudi employee in a Saudi company has a contribution wage (basic + housing) of SAR 10,000 a month. Compute what the employer pays monthly to GOSI for this employee, and what is deducted from the employee." },
+        expectedAnswer: 200, unit: { ar: "SAR", en: "SAR" }, tolerance: 5,
+        explanation: { ar: "غير السعودي يخضع لفرع الأخطار المهنية فقط بنسبة 2% على صاحب العمل: 10,000 × 2% = 200 ريال، ولا يخصم منه شيء ولا معاشات ولا ساند له. خصم نسبة السعودي منه أو تحميل صاحب العمل 11.75% خطأ شائع في الرواتب المختلطة.", en: "A non-Saudi is covered by occupational hazards only at 2% on the employer: 10,000 x 2% = SAR 200, with nothing deducted from the employee and no annuities or SANED. Deducting the Saudi rate from him, or charging the employer 11.75%, is the common mixed-payroll error." },
+        sourceSectionId: "payroll-gosi", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-zakat-base", kind: "corporate-tax",
+        title: { ar: "السعودية: الزكاة على الوعاء الزكوي لا على الربح", en: "Saudi: zakat on the zakat base, not profit" },
+        scenario: { ar: "شركة سعودية مملوكة بالكامل لمواطنين سعوديين سنتها المالية هجرية، ووعاؤها الزكوي المحسوب وفق لائحة جباية الزكاة (حقوق الملكية والالتزامات طويلة الأجل بعد الحسميات النظامية) 4,000,000 ريال، وربحها الصافي المعدل 1,000,000 ريال. احسب الزكاة المستحقة، علماً بأن نسبتها 2.5% من الوعاء الزكوي للسنة الهجرية.", en: "A wholly Saudi-owned company with a Hijri financial year has a zakat base computed under the Zakat Collection Regulations (equity and long-term liabilities after statutory deductions) of SAR 4,000,000 and adjusted net profit of SAR 1,000,000. Compute zakat due at 2.5% of the zakat base for a Hijri year." },
+        expectedAnswer: 100000, unit: { ar: "SAR", en: "SAR" }, tolerance: 1000,
+        explanation: { ar: "الزكاة 4,000,000 × 2.5% = 100,000 ريال على الوعاء الزكوي، وهو مقياس صافي أموال لا مقياس ربح، فقد تستحق الزكاة في سنة خسارة. الربح المعدل حد أدنى للوعاء لا بديل عنه: لو قل الوعاء المحسوب عن الربح المعدل لكان الربح المعدل هو الوعاء. وتعدل النسبة بأيام السنة إن لم تكن هجرية، والإقرار والسداد خلال 120 يوماً من نهاية السنة المالية.", en: "Zakat is 4,000,000 x 2.5% = SAR 100,000 on the zakat base, a net-funds measure rather than a profit measure, so zakat can be due in a loss year. Adjusted profit is a floor for the base, not a substitute: if the computed base were below adjusted profit, adjusted profit would be the base. The rate is prorated by days for a non-Hijri year, and filing and payment are within 120 days of year-end." },
+        sourceSectionId: "zakat-income-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-mixed-ownership", kind: "corporate-tax",
+        title: { ar: "السعودية: ملكية مختلطة زكاة وضريبة دخل معاً", en: "Saudi: mixed ownership pays zakat and income tax" },
+        scenario: { ar: "شركة مقيمة في السعودية مملوكة بنسبة 60% لشريك أجنبي غير خليجي و40% لشريك سعودي، سنتها المالية هجرية، ربحها الصافي المعدل 1,000,000 ريال ووعاؤها الزكوي 4,000,000 ريال. احسب إجمالي ما يستحق عليها من زكاة وضريبة دخل معاً، علماً بأن ضريبة الدخل 20% على حصة الأجنبي من الربح والزكاة 2.5% على حصة السعودي من الوعاء.", en: "A Saudi resident company owned 60% by a non-GCC foreign partner and 40% by a Saudi partner, with a Hijri financial year, has adjusted net profit of SAR 1,000,000 and a zakat base of SAR 4,000,000. Compute its total zakat plus income tax, given income tax is 20% on the foreign share of profit and zakat 2.5% on the Saudi share of the base." },
+        expectedAnswer: 160000, unit: { ar: "SAR", en: "SAR" }, tolerance: 1600,
+        explanation: { ar: "الملكية المختلطة تخضع للنظامين معاً بنسبة الملكية: ضريبة دخل 20% × (60% × 1,000,000) = 120,000 ريال، وزكاة 2.5% × (40% × 4,000,000) = 40,000 ريال، والإجمالي 160,000 ريال. اختيار نظام واحد للشركة كلها أو تطبيق النسبتين على الربح نفسه خطأ مستهدف.", en: "Mixed ownership is under both regimes pro rata: income tax 20% x (60% x 1,000,000) = SAR 120,000, zakat 2.5% x (40% x 4,000,000) = SAR 40,000, total SAR 160,000. Choosing one regime for the whole company, or applying both rates to the same profit, is the target error." },
+        sourceSectionId: "zakat-income-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-withholding-management", kind: "withholding-tax",
+        title: { ar: "السعودية: استقطاع أتعاب إدارة لغير مقيم 20%", en: "Saudi: 20% withholding on non-resident management fees" },
+        scenario: { ar: "شركة سعودية دفعت 500,000 ريال أتعاب إدارة لشركة أم غير مقيمة لا منشأة دائمة لها في المملكة، مقابل خدمات من مصدر سعودي. احسب ضريبة الاستقطاع التي تحجزها الشركة وتوردها إلى ZATCA، علماً بأن أتعاب الإدارة تخضع لـ20% والإتاوات 15% والخدمات الفنية والاستشارية 5%.", en: "A Saudi company pays SAR 500,000 in management fees to a non-resident parent with no permanent establishment in the Kingdom, for Saudi-source services. Compute the withholding tax it deducts and remits to ZATCA, given management fees are 20%, royalties 15%, and technical and consulting services 5%." },
+        expectedAnswer: 100000, unit: { ar: "SAR", en: "SAR" }, tolerance: 1000,
+        explanation: { ar: "الاستقطاع 500,000 × 20% = 100,000 ريال يورد إلى ZATCA خلال الأيام العشرة الأولى من الشهر التالي للدفع، وتستلم الشركة الأم 400,000 ريال صافياً ما لم يتفق على تحمل الضريبة. تصنيف الدفعة هو القرار: أتعاب إدارة 20% لا خدمات فنية 5% (25,000) ولا إتاوات 15% (75,000).", en: "Withholding is 500,000 x 20% = SAR 100,000, remitted to ZATCA within the first ten days of the month after payment, and the parent receives SAR 400,000 net unless gross-up was agreed. Classifying the payment is the decision: management fees 20%, not technical services 5% (SAR 25,000) or royalties 15% (SAR 75,000)." },
+        sourceSectionId: "zakat-income-tax", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-zatca-credit-note", kind: "credit-note",
+        title: { ar: "السعودية: إشعار دائن ZATCA وعكس ضريبة المخرجات", en: "Saudi: ZATCA credit note reversing output VAT" },
+        scenario: { ar: "باعت شركة سعودية مسجلة بضاعة لمنشأة أخرى بفاتورة ضريبية إلكترونية قياسية معتمدة من منصة فاتورة صافيها 800,000 ريال وضريبة قيمة مضافة 15%، ثم رد العميل بضاعة صافيها 200,000 ريال. احسب ضريبة المخرجات التي تعكس بإشعار دائن إلكتروني مرتبط بالفاتورة الأصلية في حساب 2050.", en: "A registered Saudi company sells goods to another business on a standard e-invoice cleared by the Fatoora platform, SAR 800,000 net plus 15% VAT, then the customer returns goods of SAR 200,000 net. Compute the output VAT reversed by an electronic credit note linked to the original invoice in account 2050." },
+        expectedAnswer: 30000, unit: { ar: "SAR", en: "SAR" }, tolerance: 300,
+        explanation: { ar: "يعكس من ضريبة المخرجات 200,000 × 15% = 30,000 ريال: مدين مردودات مبيعات 200,000 ومدين ضريبة مخرجات 2050 بمبلغ 30,000، ودائن ذمم العملاء 1100 بمبلغ 230,000 ريال. الفاتورة الصادرة لا تعدل ولا تحذف؛ يصدر إشعار دائن إلكتروني مرتبط بها يخضع للاعتماد نفسه في B2B، ويصدر في موعد أقصاه اليوم الخامس عشر من الشهر التالي لشهر واقعة التعديل.", en: "Output VAT reversed is 200,000 x 15% = SAR 30,000: debit sales returns 200,000 and debit output VAT 2050 by 30,000, credit receivables 1100 by SAR 230,000. An issued invoice is never edited or deleted; a linked electronic credit note is issued, cleared the same way in B2B, no later than the 15th day of the month after the month of the adjustment event." },
+        sourceSectionId: "e-invoicing-zatca", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-vat-return-reconciliation", kind: "filing-deadline",
+        title: { ar: "السعودية: مطابقة دفتر VAT مع إقرار ZATCA", en: "Saudi: VAT ledger to ZATCA return reconciliation" },
+        scenario: { ar: "في فترة ضريبية واحدة باعت شركة سعودية مسجلة بضاعة صافيها 2,000,000 ريال بضريبة 15%، وأصدرت إشعاراً دائناً إلكترونياً لمردودات صافيها 200,000 ريال، واشترت مدخلات صافيها 800,000 ريال بضريبة 15% بفواتير إلكترونية صحيحة، ولا أرصدة مرحلة. احسب صافي ضريبة القيمة المضافة المستحقة في إقرار ZATCA عن الفترة.", en: "In one tax period a registered Saudi company sells goods of SAR 2,000,000 net at 15% VAT, issues an electronic credit note for returns of SAR 200,000 net, and buys inputs of SAR 800,000 net at 15% on valid e-invoices, with no carried balances. Compute net VAT payable in the ZATCA return for the period." },
+        expectedAnswer: 150000, unit: { ar: "SAR", en: "SAR" }, tolerance: 1500,
+        explanation: { ar: "ضريبة المخرجات 2,000,000 × 15% = 300,000، يخصم منها عكس الإشعار الدائن 200,000 × 15% = 30,000 وضريبة المدخلات 800,000 × 15% = 120,000، فالصافي 150,000 ريال يطابق حسابي 2050 و1150 قبل الإقرار. الفترة شهرية إن تجاوزت التوريدات السنوية 40,000,000 ريال وربع سنوية لغيرها، والإقرار والسداد بنهاية الشهر التالي للفترة. إهمال الإشعار الدائن يعطي 180,000 ريال.", en: "Output VAT is 2,000,000 x 15% = SAR 300,000, less the credit-note reversal 200,000 x 15% = SAR 30,000 and input VAT 800,000 x 15% = SAR 120,000, so net payable is SAR 150,000, agreeing to accounts 2050 and 1150 before the return. The period is monthly where annual supplies exceed SAR 40,000,000 and quarterly otherwise, filed and paid by the end of the month after the period. Ignoring the credit note gives SAR 180,000." },
+        sourceSectionId: "vat", xp: 40,
+      },
+      {
+        ...base, id: "country-sa-eos-resignation", kind: "end-of-service",
+        title: { ar: "السعودية: مكافأة نهاية خدمة عند الاستقالة بعد 7 سنوات", en: "Saudi: end-of-service award on resignation after 7 years" },
+        scenario: { ar: "موظف في السعودية آخر أجر شهري له 12,000 ريال وأتم 7 سنوات خدمة ثم استقال استقالة عادية لا تدخل في حالات الاستحقاق الكامل الاستثنائية. احسب مكافأة نهاية الخدمة المستحقة، علماً بأن الاستحقاق الكامل أجر نصف شهر عن كل سنة من أول 5 سنوات وأجر شهر عما زاد، وأن المستقيل بعد 5 إلى 10 سنوات يستحق ثلثي المكافأة.", en: "An employee in Saudi Arabia with a last monthly wage of SAR 12,000 completes 7 years of service and resigns ordinarily, outside the exceptional full-entitlement cases. Compute the end-of-service award due, given full entitlement is half a month's wage per year for the first 5 years and one month thereafter, and a resigner after 5 to 10 years receives two-thirds of the award." },
+        expectedAnswer: 36000, unit: { ar: "SAR", en: "SAR" }, tolerance: 400,
+        explanation: { ar: "المكافأة الكاملة: 5 × 6,000 + 2 × 12,000 = 54,000 ريال. الاستقالة بعد 7 سنوات في شريحة 5 إلى 10 سنوات فتستحق الثلثين: 54,000 × 2/3 = 36,000 ريال. دفع الكاملة عند الاستقالة العادية أو حساب نصف شهر عن السنوات كلها خطآن مستهدفان، ويراعى رصيد الإجازات غير المستعملة منفصلاً.", en: "The full award is 5 x 6,000 + 2 x 12,000 = SAR 54,000. Resignation after 7 years falls in the 5-to-10-year band, so two-thirds is due: 54,000 x 2/3 = SAR 36,000. Paying the full award on ordinary resignation, or half a month for every year, are the target errors; unused leave balance is settled separately." },
+        sourceSectionId: "payroll-gosi", xp: 40,
+      },
+    ];
+  }
   return [];
 }
 
-/** All country simulation tasks, in pack rollout order (Egypt/UAE carry deep-focus extras). */
+/** All country simulation tasks, in pack rollout order (Egypt/Saudi/UAE carry deep-focus extras). */
 export const COUNTRY_TASKS: CountryTask[] = COUNTRY_PACKS.flatMap((pack) => [
   ...buildTasks(pack),
   ...buildDeepFocusTasks(pack),
