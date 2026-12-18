@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Languages, LayoutDashboard, LogOut } from "lucide-react";
+import { Menu, X, Languages, LayoutDashboard, LogOut, Building2 } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -79,6 +79,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href="https://bmknexus.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-gold/60 px-2.5 py-1.5 text-xs font-semibold text-gold hover:bg-gold/10 transition-colors"
+            aria-label={lang === "ar" ? "الانتقال إلى منصة BMK Nexus" : "Go to BMK Nexus"}
+            title={lang === "ar" ? "الانتقال إلى منصة BMK Nexus" : "Go to BMK Nexus"}
+          >
+            <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">BMK Nexus</span>
+          </a>
           <button
             onClick={toggle}
             className="inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-1.5 text-xs font-medium text-cream/90 hover:border-gold hover:text-gold transition-colors"
@@ -145,6 +156,16 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          <a
+            href="https://bmknexus.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-md font-semibold text-gold hover:bg-white/5"
+          >
+            <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {lang === "ar" ? "الانتقال إلى منصة BMK Nexus" : "Go to BMK Nexus"}
+          </a>
           {user ? (
             <>
               <Link
