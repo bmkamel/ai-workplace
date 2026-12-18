@@ -31,6 +31,12 @@ separate observed defects from risks before spending effort.
   still UNVERIFIED. The ~62% estimate is not derived from the matrix and
   is not a release metric. Owner confirmation of scopes/NOT_APPLICABLE
   remains open. See docs/reviews/ir-01-traceability-20261218.md.
+- Batch 5: IR-07 partial — assessed country tasks graded server-side
+  (practice:country:* evidence rows + envelope, idempotent submissionId,
+  no expected-answer leak on wrong attempts, cross-device solved state;
+  browser no longer decides correctness). Still open within IR-07: ERP
+  simulator ledger events, career-track mocks, proposed migration 0016
+  columns/unique index (owner approval; shared preview/prod database).
 - Next:
-  IR-07 server-side graded attempts; IR-10/11 Egypt+UAE workflow matrix;
+  IR-10/11 Egypt+UAE workflow matrix;
   IR-12/13 live AI/video proof; IR-03/15/16/17/18 owner/legal/infra gates.

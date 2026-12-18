@@ -1,5 +1,6 @@
 /**
- * Practice evidence — email training, Excel tasks and pressure events
+ * Practice evidence — email training, Excel tasks, pressure events and
+ * assessed country tasks (numeric, re-graded server-side; IR-07)
  * (month-end close / surprise audit / deadline rush).
  *
  * Storage: the existing `mini_challenge_attempts` table (no migration).
@@ -14,7 +15,7 @@
  * evidence is a learner-attested checklist completion (labelled as such on
  * the transcript), not an independently verified close/audit.
  */
-export type PracticeKind = "email" | "excel" | "pressure" | "microsoft";
+export type PracticeKind = "email" | "excel" | "pressure" | "microsoft" | "country";
 export type Bilingual = { ar: string; en: string };
 
 export const PRACTICE_PASS_THRESHOLD = 70;
@@ -27,7 +28,7 @@ export function practiceChallengeKey(kind: PracticeKind, itemId: string): string
 export function parsePracticeKey(
   key: string,
 ): { kind: PracticeKind; itemId: string } | null {
-  const m = /^practice:(email|excel|pressure|microsoft):(.+)$/.exec(key);
+  const m = /^practice:(email|excel|pressure|microsoft|country):(.+)$/.exec(key);
   if (!m) return null;
   return { kind: m[1] as PracticeKind, itemId: m[2] };
 }
@@ -75,6 +76,7 @@ export const PRACTICE_KIND_LABELS: Record<PracticeKind, Bilingual> = {
     en: "Pressure, month-end close & surprise audit",
   },
   microsoft: { ar: "حزمة Microsoft 365 العملية", en: "Microsoft 365 practical suite" },
+  country: { ar: "مهام الدولة المُقيَّمة", en: "Assessed country tasks" },
 };
 
 /** Competency each practice kind evidences on the transcript. */
@@ -93,6 +95,13 @@ export const PRACTICE_COMPETENCIES: Record<
   microsoft: {
     name: { ar: "Microsoft 365: Excel/Word/Outlook/PowerPoint/Teams/OneDrive/SharePoint/Power BI", en: "Microsoft 365: Excel/Word/Outlook/PowerPoint/Teams/OneDrive/SharePoint/Power BI" },
     category: { ar: "مهارات مكتبية", en: "Office skills" },
+  },
+  country: {
+    name: {
+      ar: "تطبيق قواعد الدولة: الضرائب والتأمينات وقانون العمل",
+      en: "Applying country rules: tax, social insurance & labour law",
+    },
+    category: { ar: "معرفة محلية", en: "Local knowledge" },
   },
   pressure: {
     name: {

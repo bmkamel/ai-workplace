@@ -5,6 +5,7 @@ import { EMAIL_SCENARIOS, scoreEmailReply } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-tasks";
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
 import { microsoftTaskById } from "@/data/microsoft-suite";
+import { COUNTRY_TASKS, gradeCountryTask } from "@/data/country-tasks";
 import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
 import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
 import { EXCEL_COURSE_PREFIX, gradeExcelModule } from "@/lib/excel-course";
@@ -67,6 +68,13 @@ const Input = z.discriminatedUnion("kind", [
     submissionId: z.string().uuid().optional(),
   }),
   z.object({
+    kind: z.literal("country"),
+    taskId: z.string().min(1).max(80),
+    // The learner's numeric answer only; correctness/score are decided here.
+    answer: z.number().finite(),
+    submissionId: z.string().uuid().optional(),
+  }),
+  z.object({
     kind: z.literal("pressure"),
     virtualDay: z.number().int().min(1).max(3650),
     checklist: z.array(z.boolean()).max(12),
@@ -89,6 +97,7 @@ const PRACTICE_VERSIONS: Record<
   excel: { scenarioVersion: "excel-tasks/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-excel", graderKind: "deterministic" },
   microsoft: { scenarioVersion: "microsoft-suite/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-microsoft", graderKind: "deterministic" },
   pressure: { scenarioVersion: "pressure-events/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-pressure", graderKind: "self_reported" },
+  country: { scenarioVersion: "country-tasks/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-country", graderKind: "deterministic" },
 };
 const GRADER_VERSION = "practice-grader/v1";
 
@@ -102,6 +111,7 @@ type Graded = {
   strengths: string[];
   weakAreas: string[];
   feedback: string;
+  feedback_ar?: string;
   payload: Record<string, unknown>;
 };
 
@@ -199,6 +209,36 @@ function grade(data: z.infer<typeof Input>): Graded {
         checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })) },
     };
   }
+  if (data.kind === "country") {
+    const task = COUNTRY_TASKS.find((t) => t.id === data.taskId);
+    const result = task ? gradeCountryTask(task.id, data.answer) : null;
+    if (!task || !result) throw new Error("Unknown country task");
+    // The explanation (which states the expected answer) is feedback only
+    // after a correct attempt; a wrong attempt never receives it.
+    const wrongEn = "Not correct. Review the related pack section, then retry.";
+    const wrongAr = "الإجابة غير صحيحة. راجع قسم الحزمة المرتبط بالمهمة ثم أعد المحاولة.";
+    return {
+      kind: "country",
+      itemId: task.id,
+      score: result.correct ? 100 : 0,
+      title_ar: task.title.ar,
+      title_en: task.title.en,
+      detail: `${task.countryCode} · ${task.kind}`,
+      strengths: result.correct ? [task.sourceSectionId] : [],
+      weakAreas: result.correct ? [] : [task.sourceSectionId],
+      feedback: result.correct ? result.explanation.en : wrongEn,
+      feedback_ar: result.correct ? result.explanation.ar : wrongAr,
+      payload: {
+        detail: `${task.countryCode} · ${task.kind}`,
+        country_code: task.countryCode,
+        task_kind: task.kind,
+        source_section: task.sourceSectionId,
+        submitted_answer: data.answer,
+        unit_en: task.unit.en,
+        correct: result.correct,
+      },
+    };
+  }
   // Pressure: rebuild the same deterministic event the panel showed.
   const task = buildPressureEvent({
     completedTasks: 10,
@@ -269,11 +309,12 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       score: number;
       passed: boolean;
       createdAt: string;
+      feedback: string;
     } | null> => {
       if (!envelope.submissionId) return null;
       const { data: row, error } = await supabaseAdmin
         .from("mini_challenge_attempts")
-        .select("id, user_id, challenge_key, score, passed, payload, created_at")
+        .select("id, user_id, challenge_key, score, passed, feedback, payload, created_at")
         .eq("user_id", userId)
         .contains("payload", { submission_id: envelope.submissionId } as never)
         .maybeSingle();
@@ -296,6 +337,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
         score: row.score,
         passed: row.passed,
         createdAt: row.created_at,
+        feedback: row.feedback ?? "",
       };
     };
 
@@ -322,6 +364,8 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
           rubricVersion: envelope.rubricVersion,
           submissionId: envelope.submissionId,
           submissionHash: envelope.submissionHash,
+          feedback: existing.feedback,
+          feedbackAr: graded.feedback_ar ?? "",
         };
       }
       return null;
@@ -377,5 +421,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       rubricVersion: envelope.rubricVersion,
       submissionId: envelope.submissionId,
       submissionHash: envelope.submissionHash,
+      feedback: graded.feedback,
+      feedbackAr: graded.feedback_ar ?? "",
     };
   });
