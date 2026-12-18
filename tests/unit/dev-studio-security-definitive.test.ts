@@ -26,6 +26,8 @@ describe("dev-studio warning: the three AI spending paths", () => {
 
   test("authorization is the exact admin role row, never an opaque RPC", () => {
     expect(s).not.toContain("am_i_admin");
-    expect(s).toContain('data?.role !== "admin"');
+    expect(s).toContain('studioRole?.role !== "admin"');
+    // Inlined in every handler so authorization is traceable per surface.
+    expect(s.split('studioRole?.role !== "admin"').length - 1).toBe(17);
   });
 });

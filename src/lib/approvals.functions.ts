@@ -12,32 +12,6 @@ import { assertDistinctApprover, assertNotSelfApproval } from "@/lib/security-wa
  * the service role only after every check passes.
  */
 
-type CallerClient = {
-  from: (table: string) => {
-    select: (cols: string) => {
-      eq: (col: string, val: string) => {
-        eq: (col: string, val: string) => {
-          maybeSingle: () => Promise<{ data: { role: string } | null; error: unknown }>;
-        };
-      };
-    };
-  };
-};
-
-async function assertApproverAdmin(supabase: CallerClient, userId: string) {
-  // Exact role row for the caller, read with the caller's own RLS-bound
-  // client (own-row policy), failing closed on any error or missing row.
-  const { data, error } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error || !data || data.role !== "admin") {
-    throw new Error("Only an authorised approver may decide / البت مقصور على معتمِد مخوَّل");
-  }
-}
-
 const DecideInput = z
   .object({
     requestId: z.string().uuid(),
@@ -49,7 +23,15 @@ export const decideWorkflowRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => DecideInput.parse(i))
   .handler(async ({ data, context }) => {
-    await assertApproverAdmin(context.supabase as CallerClient, context.userId);
+    const { data: approverRole, error: approverRoleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (approverRoleError || approverRole?.role !== "admin") {
+      throw new Error("Only an authorised approver may decide / البت مقصور على معتمِد مخوَّل");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: req, error } = await supabaseAdmin
       .from("workflow_requests")
@@ -103,7 +85,15 @@ export const approvePayrollRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => ApprovePayrollInput.parse(i))
   .handler(async ({ data, context }) => {
-    await assertApproverAdmin(context.supabase as CallerClient, context.userId);
+    const { data: approverRole, error: approverRoleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (approverRoleError || approverRole?.role !== "admin") {
+      throw new Error("Only an authorised approver may decide / البت مقصور على معتمِد مخوَّل");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: run, error } = await supabaseAdmin
       .from("payroll_runs")

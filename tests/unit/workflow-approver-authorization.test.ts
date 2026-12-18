@@ -9,10 +9,10 @@ describe("workflow approver authorization (critical finding 2026-12-19)", () => 
     expect(s).toContain('.from("user_roles")');
     expect(s).toContain('.eq("user_id", userId)');
     expect(s).toContain('.eq("role", "admin")');
-    expect(s).toContain("data.role !== \"admin\"");
+    expect(s).toContain("approverRole?.role !== \"admin\"");
     // Both decision surfaces check before any service-role write.
-    expect(s.match(/await assertApproverAdmin\(context\.supabase/g)).toHaveLength(2);
-    const firstCheck = s.indexOf("await assertApproverAdmin");
+    expect(s.match(/approverRole\?\.role !== "admin"/g)).toHaveLength(2);
+    const firstCheck = s.indexOf(".from(\"user_roles\")");
     const firstAdminClient = s.indexOf("client.server");
     expect(firstCheck).toBeGreaterThan(-1);
     expect(firstCheck).toBeLessThan(firstAdminClient);
