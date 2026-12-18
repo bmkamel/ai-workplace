@@ -4,7 +4,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
 import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
 import { closePeriod } from "@/lib/period-close";
-import { assessFeasibility, forecastLiquidity, volumeScenarios } from "@/lib/entrepreneurship";
+import { assessBusinessPlan, assessFeasibility, forecastLiquidity, modelExpansion, startupProgress, volumeScenarios } from "@/lib/entrepreneurship";
 import { exportToCSV } from "@/lib/export-csv";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
@@ -122,6 +122,27 @@ function ToolsPage() {
   const feas = useMemo(() => { try { return assessFeasibility(feasInput); } catch { return null; } }, [feasInvest, feasFixed, feasPrice, feasVar, feasUnits]);
   const feasScenarios = useMemo(() => { try { return volumeScenarios(feasInput, 50); } catch { return null; } }, [feasInvest, feasFixed, feasPrice, feasVar, feasUnits]);
   const liq = useMemo(() => forecastLiquidity({ openingCash: 50000, monthlyReceipts: feas ? feas.monthlyRevenueCents / 100 : 0, monthlyPayments: feasFixed + feasVar * Math.max(0, Math.round(feasUnits)), months: 6 }), [feas, feasFixed, feasVar, feasUnits]);
+
+  const [expGrowth, setExpGrowth] = useState(50);
+  const [expCapacity, setExpCapacity] = useState(400);
+  const [expStepFixed, setExpStepFixed] = useState(6000);
+  const expansion = useMemo(() => {
+    try {
+      return modelExpansion({
+        pricePerUnit: feasPrice, variableCostPerUnit: feasVar,
+        currentUnitsPerMonth: Math.max(0, Math.round(feasUnits)), growthPct: expGrowth,
+        capacityUnitsPerMonth: Math.max(0, Math.round(expCapacity)),
+        currentMonthlyFixedCosts: feasFixed, additionalMonthlyFixedCosts: expStepFixed,
+        workingCapitalPctOfRevenue: 15,
+      });
+    } catch { return null; }
+  }, [feasPrice, feasVar, feasUnits, feasFixed, expGrowth, expCapacity, expStepFixed]);
+  const plan = useMemo(() => assessBusinessPlan(
+    { "executive-summary": true, market: true, operations: true, marketing: true, financials: true, risks: true, team: true },
+    { initialInvestment: feasInvest, workingCapital: 30000, ownFunds: 60000, loan: 70000, investorFunds: 20000 },
+    feas?.viable ?? false,
+  ), [feasInvest, feas]);
+  const startup = startupProgress({ idea: true, validation: true, registration: true });
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
@@ -332,6 +353,32 @@ function ToolsPage() {
           <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يتجاوز سعر الوحدة تكلفتها المتغيرة، وإلا لا يحقق أي حجم مبيعات التعادل." : "Check your inputs: price must exceed variable cost per unit, otherwise no sales volume breaks even."}</p>
         )}
         <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية بمدخلات تضعها أنت، وليست توقعاً للسوق ولا نصيحة استثمارية أو عرض تمويل." : "A training simulation using your inputs, not a market forecast, investment advice, or a financing offer."}</p>
+      </Card>
+
+      <Card title={ar ? "خطة العمل والتوسع بعد دراسة الجدوى" : "Business plan and expansion after feasibility"}>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Num label={ar ? "نمو الحجم المستهدف %" : "Target volume growth %"} value={expGrowth} onChange={setExpGrowth} />
+          <Num label={ar ? "الطاقة القصوى (وحدة شهرياً)" : "Capacity (units per month)"} value={expCapacity} onChange={setExpCapacity} />
+          <Num label={ar ? "تكاليف ثابتة إضافية شهرياً" : "Additional monthly fixed costs"} value={expStepFixed} onChange={setExpStepFixed} />
+        </div>
+        {expansion ? (
+          <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+            <div className="flex justify-between"><dt>{ar ? "الحجم المستهدف / القابل للبيع فعلياً" : "Target units / actually sellable"}</dt><dd>{expansion.targetUnitsPerMonth} / {expansion.projectedUnitsPerMonth}{expansion.capacityConstrained ? (ar ? ` (طلب غير ملبى: ${expansion.unservedUnitsPerMonth})` : ` (unserved demand: ${expansion.unservedUnitsPerMonth})`) : ""}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "الربح الشهري الحالي / بعد التوسع" : "Monthly profit now / after expansion"}</dt><dd>{fmt(expansion.currentMonthlyProfitCents / 100)} / {fmt(expansion.projectedMonthlyProfitCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "نقطة التعادل الجديدة (وحدة شهرياً)" : "New break-even (units per month)"}</dt><dd>{expansion.newBreakEvenUnitsPerMonth}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "رأس مال عامل إضافي (15% من الإيراد)" : "Extra working capital (15% of revenue)"}</dt><dd>{fmt(expansion.incrementalWorkingCapitalCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "صافي نقد الشهر الأول بعد رأس المال العامل" : "First-month net cash after working capital"}</dt><dd>{fmt(expansion.firstMonthNetCashCents / 100)}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "هل يضيف التوسع ربحاً؟" : "Does expansion add profit?"}</dt><dd>{expansion.worthwhile ? (ar ? "نعم عند هذه المدخلات" : "Yes at these inputs") : (ar ? "لا، تلتهم التكاليف الإضافية النمو" : "No, step costs absorb the growth")}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "اكتمال خطة العمل (الأقسام السبعة)" : "Business-plan completeness (seven sections)"}</dt><dd>{plan.completenessPct}%</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "استخدامات التمويل / مصادره" : "Funding uses / sources"}</dt><dd>{fmt(plan.usesCents / 100)} / {fmt(plan.sourcesCents / 100)}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "فجوة التمويل" : "Funding gap"}</dt><dd>{fmt(plan.fundingGapCents / 100)}</dd></div>
+            <div className="flex justify-between text-gold"><dt>{ar ? "جاهزية الخطة للمراجعة" : "Plan ready for review"}</dt><dd>{plan.readyForReview ? (ar ? "جاهزة" : "Ready") : (ar ? "غير جاهزة بعد" : "Not yet")}</dd></div>
+            <div className="flex justify-between"><dt>{ar ? "محاكاة التأسيس: مراحل مكتملة بالتتابع" : "Startup simulation: sequential stages complete"}</dt><dd>{startup.completedStages.length}/6 ({startup.progressPct}%)</dd></div>
+          </dl>
+        ) : (
+          <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: يجب أن يتجاوز سعر الوحدة تكلفتها المتغيرة قبل أي توسع." : "Check your inputs: price must exceed variable cost before any expansion."}</p>
+        )}
+        <p className="text-xs text-cream/50 mt-3">{ar ? "محاكاة تدريبية: النمو مقيد بالطاقة الفعلية، ومراحل التأسيس لا تُتخطى، وخطة بفجوة تمويل لا تُعد جاهزة مهما اكتملت أقسامها." : "A training simulation: growth is capped by real capacity, startup stages cannot be skipped, and a plan with a funding gap is never ready however complete its sections."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
