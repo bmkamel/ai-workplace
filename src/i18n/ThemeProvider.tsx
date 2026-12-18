@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type ThemeId =
+  | "bmk-nexus-light"
   | "bmk-navy-gold"
   | "sunrise-coral"
   | "royal-navy"
@@ -23,7 +24,8 @@ export type ThemeMeta = {
 };
 
 export const THEMES: ThemeMeta[] = [
-  { id: "bmk-navy-gold",    name_ar: "الرئيسي: كحلي وذهبي", name_en: "Main: Navy & Gold", swatches: ["#0A234E", "#1B3A6B", "#C9A227", "#E8C96A", "#F6F8FC"] },
+  { id: "bmk-nexus-light",  name_ar: "الرئيسي الفاتح: مثل Nexus", name_en: "Main Light: Nexus", swatches: ["#F6F8FC", "#FFFFFF", "#0A234E", "#1B3A6B", "#C9A227", "#E8C96A"] },
+  { id: "bmk-navy-gold",    name_ar: "كحلي وذهبي داكن", name_en: "Navy & Gold Dark", swatches: ["#0A234E", "#1B3A6B", "#C9A227", "#E8C96A", "#F6F8FC"] },
   { id: "sunrise-coral",    name_ar: "شروق نيلي ومرجاني", name_en: "Sunrise Indigo & Coral", swatches: ["#1e1b4b", "#312e81", "#fb7185", "#fdba74"] },
   { id: "royal-navy",       name_ar: "كحلي ملكي",     name_en: "Royal Navy",       swatches: ["#07182f", "#0c2340", "#c9a84c", "#f5f0e0"] },
   { id: "midnight-indigo",  name_ar: "إنديغو الليل",  name_en: "Midnight Indigo",  swatches: ["#0a0a1a", "#141432", "#4f46e5", "#e2e8f0"] },
@@ -38,11 +40,12 @@ export const THEMES: ThemeMeta[] = [
   { id: "paper-ink",        name_ar: "ورق وحبر",       name_en: "Paper & Ink",      swatches: ["#f5f3ee", "#e8e4dd", "#2d2d2d", "#0d0d0d"] },
 ];
 
-// v2: owner approved navy/gold as the main theme on 2026-12-18; every prior
-// theme remains selectable in ThemeSwitcher and is preserved below.
-const STORAGE_KEY = "bmk-theme-v2";
+// v3: owner corrected the main theme on 2026-12-18 to the light Nexus
+// background; the dark navy/gold theme and every prior theme remain
+// selectable in ThemeSwitcher and are preserved below.
+const STORAGE_KEY = "bmk-theme-v3";
 const BG_STORAGE_KEY = "bmk-bg-color";
-export const DEFAULT_THEME: ThemeId = "bmk-navy-gold";
+export const DEFAULT_THEME: ThemeId = "bmk-nexus-light";
 
 type Ctx = {
   theme: ThemeId;

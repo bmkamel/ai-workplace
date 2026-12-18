@@ -1,6 +1,6 @@
 # AI State — BMK Career Simulation (updated 2026-12-18)
 
-- Brand/theme (owner-approved 2026-12-18): approved BMK Career Simulation logo (BMK symbol + Business • Management • Knowledge + Career Simulation) is the site logo in header/footer/certificate verify; navy/gold `bmk-navy-gold` is the main/default theme. All previous themes remain selectable in ThemeSwitcher — do not remove them.
+- Brand/theme (owner-approved 2026-12-18): approved BMK Career Simulation logo (BMK symbol + Business • Management • Knowledge + Career Simulation) is the site logo in header/footer/certificate verify; light Nexus `bmk-nexus-light` (background #F6F8FC, navy #0A234E/#1B3A6B, gold #C9A227/#E8C96A) is the main/default theme; dark `bmk-navy-gold` remains selectable. All previous themes remain selectable in ThemeSwitcher — do not remove them.
 
 - Live: careersimulation.org published from Lovable (project 3156d2e7). Free GitHub sync to this repo is connected (verified 2026-12-17); publish only via the free Publish button. Zero Lovable edit credits — never use Lovable edit messages to transfer or publish work. Keep published.
 - Completion vs full vision ~62% (see goal completion-matrix). Subscriptions OFF, no marketing, no selling illusion.

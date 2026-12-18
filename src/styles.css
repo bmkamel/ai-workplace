@@ -112,6 +112,7 @@
   }
 
   /* Light themes: soften ambient glows so the page stays light */
+  :root[data-theme="bmk-nexus-light"] body,
   :root[data-theme="cloud-white"] body,
   :root[data-theme="warm-sand"] body,
   :root[data-theme="sage-cream"] body,
@@ -490,4 +491,48 @@
   --ring: var(--gold);
   --bg-glow-1: rgb(201 162 39 / 16%);
   --bg-glow-2: rgb(27 58 107 / 35%);
+}
+
+/* BMK main light theme — Nexus light background (owner correction
+   2026-12-18). Nexus palette: #0A234E #1B3A6B #C9A227 #E8C96A #F6F8FC.
+   Brand tokens follow the existing light-theme convention (navy tokens are
+   light surfaces, cream is the dark text token) so components that use
+   bg-navy/text-cream stay readable. The dark bmk-navy-gold theme above and
+   every earlier theme remain selectable and unchanged. */
+:root[data-theme="bmk-nexus-light"] {
+  --navy-deep: #EAF0F7;
+  --navy: #F6F8FC;
+  --navy-light: #DCE6F2;
+  --gold: #C9A227;
+  --gold-soft: #E8C96A;
+  --cream: #0A234E;
+  --background: #F6F8FC;
+  --foreground: #0A234E;
+  --card: #FFFFFF;
+  --card-foreground: #0A234E;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A234E;
+  --muted: #EAF0F7;
+  --muted-foreground: #1B3A6B;
+  --primary: #0A234E;
+  --primary-foreground: #F6F8FC;
+  --secondary: #E8C96A;
+  --secondary-foreground: #0A234E;
+  --accent: #C9A227;
+  --accent-foreground: #0A234E;
+  --border: rgb(27 58 107 / 18%);
+  --input: rgb(27 58 107 / 28%);
+  --ring: #C9A227;
+  --bg-glow-1: rgb(232 201 106 / 18%);
+  --bg-glow-2: rgb(27 58 107 / 10%);
+}
+:root[data-theme="bmk-nexus-light"] .card-elevated {
+  background: linear-gradient(180deg, #FFFFFF, #F6F8FC);
+  border: 1px solid rgb(27 58 107 / 16%);
+  box-shadow: 0 10px 30px rgb(10 35 78 / 8%);
+}
+:root[data-theme="bmk-nexus-light"] .hero-gradient {
+  background:
+    radial-gradient(ellipse at top, rgb(232 201 106 / 22%), transparent 70%),
+    linear-gradient(180deg, #FFFFFF, #F6F8FC);
 }
