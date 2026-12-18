@@ -269,7 +269,7 @@ function AuthPage() {
             type="button"
             disabled={busy}
             onClick={() => handleOAuth("google")}
-            className="w-full rounded-md border border-border/60 bg-white text-navy-deep py-2.5 text-sm font-semibold hover:bg-cream transition-colors disabled:opacity-60"
+            className="w-full rounded-md border border-slate-300 bg-white text-[#0A234E] py-2.5 text-sm font-semibold hover:bg-[#EAF0F7] transition-colors disabled:opacity-60"
           >
             {t.google}
           </button>
