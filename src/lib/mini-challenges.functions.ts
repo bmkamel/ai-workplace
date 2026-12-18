@@ -1,7 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MINI_CHALLENGES, type MiniChallenge } from "@/data/mini-challenges";
+import {
+  MINI_CHALLENGES,
+  type InterviewChallenge,
+  type JournalChallenge,
+  type MCQChallenge,
+  type MiniChallenge,
+} from "@/data/mini-challenges";
 import { gradeJournal, notGradedResult, parseAiScore, type GradeResult } from "@/lib/mini-challenge-grading";
 
 const submitSchema = z.object({
@@ -115,10 +121,10 @@ async function gradeInterview(userId: string,
  * catalog data file is imported only by server functions, so it is
  * not part of the client bundle.
  */
-export type PublicMiniChallenge = Omit<
-  MiniChallenge,
-  "correctKey" | "explanationAr" | "explanationEn" | "expected" | "rubricAr" | "rubricEn"
-> & { rubricAr?: string[]; rubricEn?: string[] };
+export type PublicMiniChallenge =
+  | Omit<MCQChallenge, "correctKey" | "explanationAr" | "explanationEn">
+  | Omit<JournalChallenge, "expected">
+  | InterviewChallenge;
 
 function toPublicChallenge(c: MiniChallenge): PublicMiniChallenge {
   if (c.type === "mcq") {
