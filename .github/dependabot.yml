@@ -1,0 +1,21 @@
+# Dependabot must use the bun ecosystem: qa installs with
+# `bun install --frozen-lockfile`, so update PRs have to update bun.lock.
+# The npm ecosystem only updates package-lock.json, which made every such
+# PR fail qa at install time (e.g. #74 vite, #75 zod).
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # zod 4 is a major migration, not an automated bump; it needs a
+      # dedicated compatibility review before it can land.
+      - dependency-name: "zod"
+        update-types: ["version-update:semver-major"]
