@@ -24,6 +24,12 @@ import {
 } from "./dev-studio";
 
 const lastCall = new Map<string, number>();
+/** Shared hourly AI-credit ceiling across every Dev Studio AI surface, so
+ * alternating proposal/review/standards calls cannot bypass the burst limit. */
+async function studioAiAllowed(userId: string): Promise<boolean> {
+  const { rateLimit } = await import("./rate-limit");
+  return rateLimit(`dev-studio:${userId}`, 20, 60 * 60 * 1000);
+}
 
 /** Which adapters are really connected. AI planning runs via any configured provider. */
 export const getStudioCapabilities = createServerFn({ method: "GET" })
@@ -81,6 +87,7 @@ export const generateDevProposal = createServerFn({ method: "POST" })
     const now = Date.now();
     if (!burstAllowed(lastCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastCall.set(context.userId, now);
+    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
@@ -142,6 +149,7 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
     const now = Date.now();
     if (!burstAllowed(lastReviewCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastReviewCall.set(context.userId, now);
+    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
     try {
       const { m, gh } = await github();
       m.assertStudioBranch(data.branch);
@@ -208,6 +216,7 @@ export const summariseStandardUpdate = createServerFn({ method: "POST" })
     const now = Date.now();
     if (!burstAllowed(lastStandardsCall.get(context.userId), now)) return { ok: false, error: "rate_limited" };
     lastStandardsCall.set(context.userId, now);
+    if (!(await studioAiAllowed(context.userId))) return { ok: false, error: "rate_limited" };
     const { aiJSON, aiErrorMessage } = await import("./ai-gateway.server");
     try {
       const { data: raw, result } = await aiJSON({
