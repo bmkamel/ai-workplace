@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Workflow, Plus, Check, X } from "lucide-react";
+import { decideWorkflowRequest } from "@/lib/approvals.functions";
 
 export const Route = createFileRoute("/_authenticated/workflows")({
   head: () => ({ meta: [{ title: "محرك الموافقات — BMK" }] }),
@@ -44,21 +45,13 @@ function WorkflowsPage() {
   }
 
   async function decide(r: Req, decision: "approved" | "rejected") {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
-    const role = ROLES[r.current_step - 1] ?? "Approver";
-    await supabase.from("workflow_approvals").insert({
-      request_id: r.id, user_id: u.user.id, step: r.current_step,
-      approver_role: role, decision,
-    });
-    if (decision === "rejected") {
-      await supabase.from("workflow_requests").update({ status: "rejected" }).eq("id", r.id);
-    } else if (r.current_step >= r.total_steps) {
-      await supabase.from("workflow_requests").update({ status: "approved", current_step: r.total_steps }).eq("id", r.id);
-    } else {
-      await supabase.from("workflow_requests").update({ current_step: r.current_step + 1 }).eq("id", r.id);
+    // Server-only decision: segregation of duties forbids self-approval.
+    try {
+      await decideWorkflowRequest({ data: { requestId: r.id, decision } });
+      toast.success(ar ? "تم تسجيل القرار" : "Decision recorded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : ar ? "تعذر تسجيل القرار" : "Decision failed");
     }
-    toast.success(ar ? "تم تسجيل القرار" : "Decision recorded");
     load();
   }
 

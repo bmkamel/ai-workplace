@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   aiConfigured,
@@ -36,7 +37,7 @@ async function studioAiAllowed(userId: string, calls = 1): Promise<boolean> {
   // Charge every provider call the surface may make, not just the request:
   // a grounded proposal spends two AI calls and must count as two.
   for (let i = 0; i < calls; i++) {
-    if (!rateLimit(`dev-studio:${userId}`, 20, 60 * 60 * 1000)) return false;
+    if (!rateLimit(`dev-studio:${userId}`, 10, 60 * 60 * 1000)) return false;
   }
   return true;
 }
@@ -88,7 +89,7 @@ async function readGroundingFiles(files: Array<{ path: string; action: string }>
 /** Ask the AI for a plan + proposed diff, then refine it against the real repository when connected. Nothing is written, applied or deployed. */
 export const generateDevProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { prompt: unknown; lang?: unknown }) => d)
+  .inputValidator((d: unknown) => z.object({ prompt: z.string().min(1).max(8000), lang: z.enum(["ar", "en"]).optional() }).strict().parse(d))
   .handler(async ({ data, context }): Promise<ProposalResult> => {
     const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
     if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
@@ -153,7 +154,7 @@ export type ReviewResult =
 /** Advisory AI review of the REAL diff on a studio branch. Never approves, merges or changes status. */
 export const reviewBranchWithAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string; lang?: unknown }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/), lang: z.enum(["ar", "en"]).optional() }).strict().parse(d))
   .handler(async ({ data, context }): Promise<ReviewResult> => {
     const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
     if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
@@ -195,7 +196,7 @@ export const reviewBranchWithAI = createServerFn({ method: "POST" })
 /** Read the current content of one file from the default branch (path safety enforced server-side). */
 export const readRepoFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { path: string }) => d)
+  .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(300) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     try {
@@ -217,7 +218,7 @@ const lastStandardsCall = new Map<string, number>();
 /** Summarise an IFRS/IPSAS update from the admin's own notes. No web access; never invents provisions. */
 export const summariseStandardUpdate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { body: unknown; title: unknown; url: unknown; notes: unknown }) => d)
+  .inputValidator((d: unknown) => z.object({ body: z.enum(["IFRS", "IPSAS"]), title: z.string().min(1).max(200), url: z.string().url().max(500), notes: z.string().min(20).max(4000) }).strict().parse(d))
   .handler(async ({ data, context }): Promise<StandardsSummaryResult> => {
     const { data: isStudioAdmin, error: studioAdminError } = await context.supabase.rpc("am_i_admin");
     if (studioAdminError || isStudioAdmin !== true) throw new Error("Forbidden: admin only");
@@ -262,17 +263,24 @@ async function github() {
 
 function fail(e: unknown) {
   const code = (e as { code?: string }).code ?? (e as Error).message;
-  console.error("dev-studio", code, (e as Error).message);
+  console.error("dev-studio", String(code).slice(0, 80));
   return { ok: false as const, error: String(code) };
 }
 
 /** Write an approved-for-review proposal to a studio/* branch and open a PR (idempotent). */
 export const applyProposalToBranch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { sessionId: string; title: string; files: ApplyFile[] }) => {
-    if (typeof d.sessionId !== "string" || !Array.isArray(d.files) || d.files.length === 0 || d.files.length > 12) throw new Error("invalid_input");
-    return d;
-  })
+  .inputValidator((d: unknown) =>
+    z.object({
+      sessionId: z.string().min(1).max(120),
+      title: z.string().min(1).max(200),
+      files: z.array(z.object({
+        path: z.string().min(1).max(300),
+        action: z.enum(["create", "modify", "delete"]),
+        content: z.string().max(100000).nullable(),
+      }).strict()).min(1).max(12),
+    }).strict().parse(d),
+  )
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     try {
@@ -292,7 +300,7 @@ export const applyProposalToBranch = createServerFn({ method: "POST" })
 /** Real diff + CI results from the isolated runner for a studio branch. */
 export const getBranchStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     try {
@@ -325,7 +333,7 @@ export const getStudioRepoInfo = createServerFn({ method: "GET" })
 /** Explicit admin approval of an exact commit, then merge. Refuses unless checks are green. */
 export const approveAndMerge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string; prNumber: number; approvedHeadSha: string; confirm: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/), prNumber: z.number().int().positive(), approvedHeadSha: z.string().regex(/^[0-9a-f]{40}$/), confirm: z.literal("APPROVE") }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     if (data.confirm !== "APPROVE") return { ok: false as const, error: "confirmation_required" };
@@ -335,7 +343,7 @@ export const approveAndMerge = createServerFn({ method: "POST" })
       const headSha = await gh.headSha(data.branch);
       const checks = await gh.checks(headSha);
       const sha = await gh.merge(data.prNumber, { approvedBy: context.userId, headSha: data.approvedHeadSha }, headSha, checks.state, checks.realSuccess);
-      console.info("dev-studio merge", { by: context.userId, pr: data.prNumber, sha });
+      console.info("dev-studio merge", { pr: data.prNumber });
       return { ok: true as const, mergeSha: sha };
     } catch (e) { return fail(e); }
   });
@@ -356,7 +364,7 @@ export const listRepoBranches = createServerFn({ method: "GET" })
 /** Recent commits on a branch (history view). Read-only. */
 export const listBranchCommits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     try {
@@ -368,7 +376,7 @@ export const listBranchCommits = createServerFn({ method: "POST" })
 /** Real CI state per branch: workflow runs + log excerpts of failed jobs. Read-only. */
 export const getBranchRunLogs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     try {
@@ -387,7 +395,7 @@ const lastCiControl = new Map<string, number>();
 /** Safe retry: re-run only failed jobs of the latest failed run on a branch. Rate-limited. */
 export const rerunFailedChecks = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     const now = Date.now();
@@ -407,7 +415,7 @@ export const rerunFailedChecks = createServerFn({ method: "POST" })
 /** Cancel the newest in-progress run on a branch. Rate-limited. */
 export const cancelBranchRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { branch: string }) => d)
+  .inputValidator((d: unknown) => z.object({ branch: z.string().regex(/^studio\/[a-z0-9-]{3,60}$/) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     const now = Date.now();
@@ -428,7 +436,7 @@ export const cancelBranchRun = createServerFn({ method: "POST" })
 /** Close a studio PR (return to draft; branch and commits are kept). */
 export const closeStudioPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { prNumber: number }) => d)
+  .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
@@ -442,7 +450,7 @@ export const closeStudioPr = createServerFn({ method: "POST" })
 /** Post an admin review comment on a PR. Body is validated (bounded plain text). */
 export const commentOnPr = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { prNumber: number; body: unknown }) => d)
+  .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive(), body: z.string().min(1).max(4000) }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
@@ -462,7 +470,7 @@ export const commentOnPr = createServerFn({ method: "POST" })
  */
 export const requestRollback = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { prNumber: number }) => d)
+  .inputValidator((d: unknown) => z.object({ prNumber: z.number().int().positive() }).strict().parse(d))
   .handler(async ({ data, context }) => {
     await requireStudioAdmin(context.supabase as never);
     if (!Number.isInteger(data.prNumber) || data.prNumber < 1) return { ok: false as const, error: "invalid_input" };
@@ -472,7 +480,7 @@ export const requestRollback = createServerFn({ method: "POST" })
     try {
       const { gh } = await github();
       const pr = await gh.createRevertPr(data.prNumber, context.userId);
-      console.info("dev-studio rollback PR", { by: context.userId, reverts: data.prNumber, pr: pr.number });
+      console.info("dev-studio rollback PR", { reverts: data.prNumber, pr: pr.number });
       return { ok: true as const, pr };
     } catch (e) { return fail(e); }
   });

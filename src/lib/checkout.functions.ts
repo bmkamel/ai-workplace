@@ -1,6 +1,8 @@
 import { PAID_SUBSCRIPTIONS_ENABLED } from "@/lib/subscription-launch";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { trustedCheckoutOrigin } from "@/lib/security-warnings-6";
 
 /** Grant every feature listed on a plan as an entitlement row. */
 async function grantPlanEntitlements(
@@ -21,8 +23,10 @@ async function grantPlanEntitlements(
 /** Start a checkout session for a plan. */
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { planCode: string; billing: "month" | "year"; origin: string }) => d)
+  .inputValidator((d: unknown) => z.object({ planCode: z.string().min(1).max(64), billing: z.enum(["month", "year"]), origin: z.string().max(200) }).strict().parse(d))
   .handler(async ({ data, context }) => {
+    // Never trust a caller-supplied origin for redirect URLs.
+    const origin = trustedCheckoutOrigin(data.origin);
     const { data: plan, error } = await context.supabase
       .from("subscription_plans")
       .select("id, code, price_month_cents, price_year_cents, currency, features")
@@ -37,7 +41,7 @@ export const startCheckout = createServerFn({ method: "POST" })
 
     // Enterprise = talk to sales, never charge on the checkout page.
     if (plan.code === "enterprise") {
-      return { url: `${data.origin}/contact?plan=enterprise`, gateway: "contact" as const };
+      return { url: `${origin}/contact?plan=enterprise`, gateway: "contact" as const };
     }
 
     if (amount <= 0) {
@@ -65,12 +69,12 @@ export const startCheckout = createServerFn({ method: "POST" })
           gateway: "free",
         });
       }
-      return { url: `${data.origin}/dashboard?activated=free`, gateway: "free" as const };
+      return { url: `${origin}/dashboard?activated=free`, gateway: "free" as const };
     }
     const { createCheckoutSession, isStripeCheckoutReady } = await import("./payment-gateway.server");
     // Never start a card payment that cannot be fulfilled (missing keys/webhook secret).
     if (!isStripeCheckoutReady()) {
-      return { url: `${data.origin}/contact?plan=${encodeURIComponent(plan.code)}`, gateway: "unavailable" as const };
+      return { url: `${origin}/contact?plan=${encodeURIComponent(plan.code)}`, gateway: "unavailable" as const };
     }
     const session = await createCheckoutSession({
       userId: context.userId,
@@ -78,8 +82,8 @@ export const startCheckout = createServerFn({ method: "POST" })
       billing: data.billing,
       amountCents: amount,
       currency: plan.currency,
-      successUrl: `${data.origin}/dashboard?checkout=success`,
-      cancelUrl: `${data.origin}/pricing?checkout=cancel`,
+      successUrl: `${origin}/dashboard?checkout=success`,
+      cancelUrl: `${origin}/pricing?checkout=cancel`,
     });
     return { url: session.url, gateway: session.gateway };
   });

@@ -57,7 +57,8 @@ async function postToServer(ev: TelemetryEvent) {
     await fetch("/api/public/client-telemetry", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(ev),
+      // Server logs only kind + query-free route; never send message/stack/UA.
+      body: JSON.stringify({ kind: ev.kind, route: ev.route.split(/[?#]/)[0] }),
       keepalive: true,
     });
   } catch {
@@ -73,7 +74,7 @@ function record(kind: TelemetryKind, message: string, extra: Partial<TelemetryEv
   const ev: TelemetryEvent = {
     kind,
     message,
-    route: window.location.pathname + window.location.search,
+    route: window.location.pathname,
     userAgent: navigator.userAgent,
     at: new Date().toISOString(),
     ...extra,
