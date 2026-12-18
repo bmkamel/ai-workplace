@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle, BookOpen, Clock, Award } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
-import { submitQuiz, getLessonQuiz } from "@/lib/academy.functions";
+import { submitQuiz, getLessonQuiz, getAcademyLessons } from "@/lib/academy.functions";
 import { toast } from "sonner";
 import { TTSReader } from "@/components/tts/TTSReader";
 
@@ -24,6 +24,7 @@ function AcademyPage() {
   const navigate = useNavigate();
   const submit = useServerFn(submitQuiz);
   const fetchQuiz = useServerFn(getLessonQuiz);
+  const fetchLessons = useServerFn(getAcademyLessons);
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [progress, setProgress] = useState<Map<string, Progress>>(new Map());
@@ -40,8 +41,8 @@ function AcademyPage() {
   useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
-      const [{ data: l }, { data: p }] = await Promise.all([
-        supabase.from("academy_lessons").select("id,order_idx,title_en,title_ar,content_en,content_ar,duration_min").eq("academy_slug", slug).order("order_idx"),
+      const [l, { data: p }] = await Promise.all([
+        fetchLessons({ data: { slug } }).catch(() => []),
         u.user ? supabase.from("academy_progress").select("lesson_id,score,total").eq("user_id", u.user.id) : Promise.resolve({ data: [] }),
       ]);
       setLessons((l ?? []) as Lesson[]);

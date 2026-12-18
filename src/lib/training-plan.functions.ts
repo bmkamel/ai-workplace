@@ -209,7 +209,7 @@ export const acceptOfferWithTrainingPath = createServerFn({ method: "POST" })
       new Set(data.trainingPath.filter((i) => i.type === "academy").map((i) => i.key)),
     );
     if (academySlugs.length > 0) {
-      const { data: lessons } = await supabase
+      const { data: lessons } = await supabaseAdmin
         .from("academy_lessons")
         .select("id")
         .in("academy_slug", academySlugs);
