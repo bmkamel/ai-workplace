@@ -1,137 +1,137 @@
-id	name	owner	gate	status	evidence	commit_pr
-ECS-S01-01	الاستقلال الكامل عن Lovable	01/02	G1	UNVERIFIED		
-ECS-S01-02	توحيد المصدر والإصلاحات السابقة	01/02	G1	UNVERIFIED		
-ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	01/02	G1	UNVERIFIED		
-ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	01/02	G1	UNVERIFIED		
-ECS-S01-05	CI/CD وإدارة الإصدارات	01/02	G1	UNVERIFIED		
-ECS-S01-06	لوحة مراقبة صحة المنصة	01/02	G1	UNVERIFIED		
-ECS-S02-01	حماية الكود والخوارزميات	02	G2	UNVERIFIED		
-ECS-S02-02	تشفير المفاتيح والأسرار	02	G2	UNVERIFIED		
-ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	02	G2	UNVERIFIED		
-ECS-S02-04	عزل المستخدمين والمؤسسات	02	G2	UNVERIFIED		
-ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	02	G2	UNVERIFIED		
-ECS-S02-06	حماية API والملفات والمرفقات	02	G2	UNVERIFIED		
-ECS-S02-07	سجل الملكية الفكرية والتراخيص	02	G2	UNVERIFIED		
-ECS-S02-08	سجل التدقيق الأمني المركزي	02	G2	UNVERIFIED		
-ECS-S03-01	BMK AI Gateway المستقل	03	G3	UNVERIFIED		
-ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	03	G3	UNVERIFIED		
-ECS-S03-03	اختيار النموذج والمزود تلقائياً	03	G3	UNVERIFIED		
-ECS-S03-04	الذاكرة المستمرة للمستخدم	03	G3	UNVERIFIED		
-ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	03	G3	UNVERIFIED		
-ECS-S03-06	محرك المعرفة والمعايير المهنية	03	G3	UNVERIFIED		
-ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	03	G3	UNVERIFIED		
-ECS-S03-08	التحقق من صحة مخرجات AI	03	G3	UNVERIFIED		
-ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	03	G3	UNVERIFIED		
-ECS-S03-10	إدارة التكاليف والحصص	03	G3	UNVERIFIED		
-ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	03	G3	UNVERIFIED		
-ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	04	G4	UNVERIFIED		
-ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	04	G4	UNVERIFIED		
-ECS-S04-03	المخزون والمشتريات والمبيعات	04	G4	UNVERIFIED		
-ECS-S04-04	الأصول الثابتة والإهلاك	04	G4	UNVERIFIED		
-ECS-S04-05	الرواتب والموارد البشرية	04	G4	UNVERIFIED		
-ECS-S04-06	الخزينة والبنوك والتسويات	04	G4	UNVERIFIED		
-ECS-S04-07	التكاليف والتسعير والربحية	04	G4	UNVERIFIED		
-ECS-S04-08	الموازنات والتخطيط المالي	04	G4	UNVERIFIED		
-ECS-S04-09	الضرائب والعملات المتعددة	04	G4	UNVERIFIED		
-ECS-S04-10	القوائم المالية والإقفال	04	G4	UNVERIFIED		
-ECS-S04-11	المراجعة والرقابة الداخلية	04	G4	UNVERIFIED		
-ECS-S04-12	محاكيات SAP وOracle وDynamics	04	G4	UNVERIFIED		
-ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	04	G4	UNVERIFIED		
-ECS-S04-14	المحاسبة الحكومية وIPSAS	04	G4	UNVERIFIED		
-ECS-S04-15	المعايير الدولية IFRS	04	G4	UNVERIFIED		
-ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	05	G5	UNVERIFIED		
-ECS-S05-02	الهيكل التنظيمي والإدارات	05	G5	UNVERIFIED		
-ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	05	G5	UNVERIFIED		
-ECS-S05-04	المدير المباشر والزملاء الافتراضيون	05	G5	UNVERIFIED		
-ECS-S05-05	العملاء والموردون والبنوك الافتراضية	05	G5	UNVERIFIED		
-ECS-S05-06	محرك الوقت والأحداث اليومية	05	G5	UNVERIFIED		
-ECS-S05-07	التكليفات الاستباقية والمتابعة	05	G5	UNVERIFIED		
-ECS-S05-08	دورة الموافقات والصلاحيات	05	G5	UNVERIFIED		
-ECS-S05-09	الأزمات والمشكلات التجارية	05	G5	UNVERIFIED		
-ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	05	G5	UNVERIFIED		
-ECS-S05-11	الترقيات والمسؤوليات المهنية	05	G5	UNVERIFIED		
-ECS-S05-12	محاكاة العمل الجماعي	05	G5	UNVERIFIED		
-ECS-S06-01	البريد المؤسسي الوارد والصادر	03	G6	UNVERIFIED		
-ECS-S06-02	المرفقات والمستندات التجارية	03	G6	UNVERIFIED		
-ECS-S06-03	مكالمات AI صوتية واردة وصادرة	03	G6	UNVERIFIED		
-ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	03	G6	UNVERIFIED		
-ECS-S06-05	ورش عمل جماعية مع الوكلاء	03	G6	UNVERIFIED		
-ECS-S06-06	محاكي Excel والجداول المالية	03	G6	UNVERIFIED		
-ECS-S06-07	محاكي Word والتقارير	03	G6	UNVERIFIED		
-ECS-S06-08	محاكي PowerPoint والعروض الإدارية	03	G6	UNVERIFIED		
-ECS-S06-09	إدارة الملفات والأرشفة	03	G6	UNVERIFIED		
-ECS-S06-10	تقويم العمل والمواعيد	03	G6	UNVERIFIED		
-ECS-S06-11	إدارة المهام والمشروعات	03	G6	UNVERIFIED		
-ECS-S06-12	تصدير المستندات والتقارير	03	G6	UNVERIFIED		
-ECS-S07-01	Accounting for Non-Accountants	04	G7	UNVERIFIED		
-ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	04	G7	UNVERIFIED		
-ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	04	G7	UNVERIFIED		
-ECS-S07-04	أكاديمية IFRS وIPSAS	04	G7	UNVERIFIED		
-ECS-S07-05	أكاديمية المراجعة والضرائب	04	G7	UNVERIFIED		
-ECS-S07-06	أكاديمية ERP وOffice	04	G7	UNVERIFIED		
-ECS-S07-07	أكاديمية الإدارة والموارد البشرية	04	G7	UNVERIFIED		
-ECS-S07-08	أكاديمية المشتريات والعمليات	04	G7	UNVERIFIED		
-ECS-S07-09	التشخيص الذكي لمستوى المتعلم	04	G7	UNVERIFIED		
-ECS-S07-10	التعليم بالصوت والنص والرسوم	04	G7	UNVERIFIED		
-ECS-S07-11	التدريب داخل الشركة الافتراضية	04	G7	UNVERIFIED		
-ECS-S07-12	شرح أسباب الأخطاء وإعادة التدريب	04	G7	UNVERIFIED		
-ECS-S07-13	اختبارات تكيفية بحالات جديدة	04	G7	UNVERIFIED		
-ECS-S07-14	مصنع المحتوى التعليمي مع مراجعة الجودة	04	G7	UNVERIFIED		
-ECS-S08-01	تحليل السيرة الذاتية	05	G8	UNVERIFIED		
-ECS-S08-02	المقابلات الوظيفية الذكية	05	G8	UNVERIFIED		
-ECS-S08-03	التعيين داخل الشركات الافتراضية	05	G8	UNVERIFIED		
-ECS-S08-04	المسارات المهنية والترقيات	05	G8	UNVERIFIED		
-ECS-S08-05	تقييم الأداء المستمر	05	G8	UNVERIFIED		
-ECS-S08-06	قياس الاستقلالية والكفاءة العملية	05	G8	UNVERIFIED		
-ECS-S08-07	جواز الخبرة الرقمية	05	G8	UNVERIFIED		
-ECS-S08-08	ملف أدلة الأعمال والإنجازات	05	G8	UNVERIFIED		
-ECS-S08-09	شهادات قابلة للتحقق	05	G8	UNVERIFIED		
-ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	05	G8	UNVERIFIED		
-ECS-S08-11	توصيات المسار المهني الشخصي	05	G8	UNVERIFIED		
-ECS-S09-01	محاكاة تأسيس مشروع من الصفر	05	G9	UNVERIFIED		
-ECS-S09-02	إعداد دراسات الجدوى	05	G9	UNVERIFIED		
-ECS-S09-03	إعداد خطط الأعمال	05	G9	UNVERIFIED		
-ECS-S09-04	التسعير وتحليل الربحية	05	G9	UNVERIFIED		
-ECS-S09-05	إدارة السيولة والتمويل	05	G9	UNVERIFIED		
-ECS-S09-06	محاكاة القرارات الاستثمارية	05	G9	UNVERIFIED		
-ECS-S09-07	إدارة المخاطر والأزمات	05	G9	UNVERIFIED		
-ECS-S09-08	التوسع والنمو التجاري	05	G9	UNVERIFIED		
-ECS-S09-09	محاكاة الإدارة التنفيذية	05	G9	UNVERIFIED		
-ECS-S09-10	اجتماعات مجلس الإدارة	05	G9	UNVERIFIED		
-ECS-S09-11	مسار القيادة المالية لأصحاب الأعمال	05	G9	UNVERIFIED		
-ECS-S10-01	بوابة الجامعات والكليات	05	G10	UNVERIFIED		
-ECS-S10-02	بوابة المؤسسات والشركات	05	G10	UNVERIFIED		
-ECS-S10-03	بوابة الجهات الحكومية والاقتصادية	05	G10	UNVERIFIED		
-ECS-S10-04	إدارة مجموعات الطلاب والمتدربين	05	G10	UNVERIFIED		
-ECS-S10-05	تخصيص البرامج التدريبية	05	G10	UNVERIFIED		
-ECS-S10-06	لوحات متابعة الأداء والإتقان	05	G10	UNVERIFIED		
-ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	05	G10	UNVERIFIED		
-ECS-S10-08	إدارة الشراكات المؤسسية	05	G10	UNVERIFIED		
-ECS-S10-09	وضع العرض التجريبي الحي المعزول	05	G10	UNVERIFIED		
-ECS-S10-10	برامج تأهيل الشباب والخريجين	05	G10	UNVERIFIED		
-ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	05	G10	UNVERIFIED		
-ECS-S11-01	إطلاق مجاني أولي	02	G11	UNVERIFIED		
-ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	02	G11	UNVERIFIED		
-ECS-S11-03	خطط اشتراكات احترافية مستقبلية	02	G11	UNVERIFIED		
-ECS-S11-04	التراخيص المؤسسية والجامعية	02	G11	UNVERIFIED		
-ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	02	G11	UNVERIFIED		
-ECS-S11-06	تحسين SEO	02	G11	UNVERIFIED		
-ECS-S11-07	برنامج الإحالات والدعوات	02	G11	UNVERIFIED		
-ECS-S11-08	تحليلات الاستخدام والنمو	02	G11	UNVERIFIED		
-ECS-S11-09	تحسين تجربة الهاتف	02	G11	UNVERIFIED		
-ECS-S11-10	العربية والإنجليزية بالكامل	02	G11	UNVERIFIED		
-ECS-S11-11	هوية بصرية احترافية	02	G11	UNVERIFIED		
-ECS-S11-12	إشعارات التفاعل والمتابعة	02	G11	UNVERIFIED		
-ECS-S12-01	مركز قيادة موحد لإدارة تجربة المستخدم	01/02	G12 + domain gate	UNVERIFIED		
-ECS-S12-02	توأم رقمي للمؤسسة الافتراضية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-03	محاكي الأزمات الاقتصادية والمالية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-04	بطولات وتحديات مهنية تطبيقية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-05	محاكي العمل الحر والاستشارات	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-06	محاكي التفاوض والعقود	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-07	محاكي المراجعة والتحقيق المالي	04	G12 + domain gate	UNVERIFIED		
-ECS-S12-08	مختبر القرارات الإدارية	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-09	مساعد مهني شخصي مستمر	03	G12 + domain gate	UNVERIFIED		
-ECS-S12-10	متجر السيناريوهات المهنية المستقبلية	02	G12 + domain gate	UNVERIFIED		
-ECS-S12-11	مؤشر الجاهزية لسوق العمل	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-12	خريطة الكفاءات والمهارات المفقودة	05	G12 + domain gate	UNVERIFIED		
-ECS-S12-13	نظام تطوير المحتوى بمساعدة AI	04	G12 + domain gate	UNVERIFIED		
+id	name	owner	gate	dependencies	acceptance_test	release_scope	status	evidence	commit_pr
+ECS-S01-01	الاستقلال الكامل عن Lovable	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «الاستقلال الكامل عن Lovable» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	UNVERIFIED		
+ECS-S01-02	توحيد المصدر والإصلاحات السابقة	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «توحيد المصدر والإصلاحات السابقة» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	DEPLOYED	Free GitHub sync verified 2026-12-17; trees identical after divergence fix	PR #64
+ECS-S01-03	بيئات تطوير واختبار وإنتاج مستقلة	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «بيئات تطوير واختبار وإنتاج مستقلة» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	UNVERIFIED		
+ECS-S01-04	النسخ الاحتياطي والاستعادة الآلية	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «النسخ الاحتياطي والاستعادة الآلية» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	UNVERIFIED		
+ECS-S01-05	CI/CD وإدارة الإصدارات	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «CI/CD وإدارة الإصدارات» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	TESTED	qa gate green on exact head incl. public-route smoke	PR #122
+ECS-S01-06	لوحة مراقبة صحة المنصة	Platform/DevOps	G1	NONE	اختبار آلي/تشغيلي موثق يثبت عمل «لوحة مراقبة صحة المنصة» في بيئة معزولة مع دليل استعادة أو تراجع عند الفشل	pre-launch	UNVERIFIED		
+ECS-S02-01	حماية الكود والخوارزميات	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «حماية الكود والخوارزميات» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-02	تشفير المفاتيح والأسرار	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «تشفير المفاتيح والأسرار» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-03	حماية تعليمات الذكاء الاصطناعي	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «حماية تعليمات الذكاء الاصطناعي» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-04	عزل المستخدمين والمؤسسات	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «عزل المستخدمين والمؤسسات» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-05	منع سرقة المحتوى والاستخراج الجماعي	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «منع سرقة المحتوى والاستخراج الجماعي» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-06	حماية API والملفات والمرفقات	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «حماية API والملفات والمرفقات» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S02-07	سجل الملكية الفكرية والتراخيص	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «سجل الملكية الفكرية والتراخيص» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	DEPLOYED	COPYRIGHT.md merged and verified on main 2026-12-15	PR #24
+ECS-S02-08	سجل التدقيق الأمني المركزي	Security/Legal	G2	ECS-S01-02	اختبار سلبي موثق يثبت أن «سجل التدقيق الأمني المركزي» يمنع الوصول غير المصرح ولا يسرب بيانات بين المستخدمين	pre-launch	UNVERIFIED		
+ECS-S03-01	BMK AI Gateway المستقل	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «BMK AI Gateway المستقل» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	IMPLEMENTED	AI gateway + free-first routing built; no surface live-tested yet (IR-12 open)	PR #33
+ECS-S03-02	AI Orchestrator لتنسيق الوكلاء	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «AI Orchestrator لتنسيق الوكلاء» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-03	اختيار النموذج والمزود تلقائياً	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «اختيار النموذج والمزود تلقائياً» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	IMPLEMENTED	Provider/model routing built; live fallback proof pending IR-12	PR #33
+ECS-S03-04	الذاكرة المستمرة للمستخدم	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «الذاكرة المستمرة للمستخدم» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-05	ذاكرة مستقلة لكل مؤسسة	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «ذاكرة مستقلة لكل مؤسسة» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-06	محرك المعرفة والمعايير المهنية	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «محرك المعرفة والمعايير المهنية» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-07	التخطيط والتنفيذ متعدد الخطوات	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «التخطيط والتنفيذ متعدد الخطوات» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-08	التحقق من صحة مخرجات AI	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «التحقق من صحة مخرجات AI» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-09	الذكاء الاستباقي دون انتظار طلب المستخدم	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «الذكاء الاستباقي دون انتظار طلب المستخدم» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S03-10	إدارة التكاليف والحصص	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «إدارة التكاليف والحصص» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	IMPLEMENTED	AI quota per subscription merged; atomicity/cost ceiling proof pending IR-12	PR #57
+ECS-S03-11	تفاعل صوتي ونصي بالعربية والإنجليزية	AI	G3	ECS-S01-02;ECS-S02-02	اختبار حي لكل سطح يثبت أن «تفاعل صوتي ونصي بالعربية والإنجليزية» يرد فعلياً أو يعلن NOT_GRADED/التعذر دون درجة مخترعة، مع حد تكلفة	pre-launch	UNVERIFIED		
+ECS-S04-01	الأستاذ العام والمحرك المحاسبي الموحد	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الأستاذ العام والمحرك المحاسبي الموحد» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	TESTED	Atomic browser training ledger; aging FIFO + period VAT clearing tested	PR #117
+ECS-S04-02	العملاء والموردون والتحصيل والمدفوعات	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «العملاء والموردون والتحصيل والمدفوعات» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	TESTED	AR/AP aging with FIFO settlement allocation and as-of cutoff tested	PR #117
+ECS-S04-03	المخزون والمشتريات والمبيعات	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «المخزون والمشتريات والمبيعات» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-04	الأصول الثابتة والإهلاك	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الأصول الثابتة والإهلاك» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-05	الرواتب والموارد البشرية	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الرواتب والموارد البشرية» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-06	الخزينة والبنوك والتسويات	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الخزينة والبنوك والتسويات» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-07	التكاليف والتسعير والربحية	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «التكاليف والتسعير والربحية» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-08	الموازنات والتخطيط المالي	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الموازنات والتخطيط المالي» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-09	الضرائب والعملات المتعددة	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «الضرائب والعملات المتعددة» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	TESTED	Period VAT return clears 2050/1150 to 2051, repeat refused; Egypt/UAE graded tax tasks	PR #117
+ECS-S04-10	القوائم المالية والإقفال	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «القوائم المالية والإقفال» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	IMPLEMENTED	Period close + trial balance in ERP simulators; full month-close oracle pending IR-06	PR #59
+ECS-S04-11	المراجعة والرقابة الداخلية	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «المراجعة والرقابة الداخلية» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-12	محاكيات SAP وOracle وDynamics	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «محاكيات SAP وOracle وDynamics» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	TESTED	SAP 15 T-code screens, MIRO 3-way match, guided+free practice	PR #51
+ECS-S04-13	محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «محاكيات Odoo وQuickBooks وSage وNetSuite وغيرها» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	TESTED	7 non-SAP simulators, 8-9 screens each, balanced journals	PR #59
+ECS-S04-14	المحاسبة الحكومية وIPSAS	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «المحاسبة الحكومية وIPSAS» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	UNVERIFIED		
+ECS-S04-15	المعايير الدولية IFRS	Finance/ERP	G4	ECS-S01-02	حالة محاسبية مستقلة بأرقام متوقعة تثبت أن «المعايير الدولية IFRS» يرحل قيوداً متوازنة وتتطابق تقاريره مع الأستاذ	pre-launch	IMPLEMENTED	79 IFRS/IPSAS standards in academies; depth uneven, IPSAS 45-49 unapplied	PR #25
+ECS-S05-01	تأسيس شركات افتراضية متعددة الأنشطة	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «تأسيس شركات افتراضية متعددة الأنشطة» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-02	الهيكل التنظيمي والإدارات	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «الهيكل التنظيمي والإدارات» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-03	الرئيس التنفيذي والمدير المالي الذكي	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «الرئيس التنفيذي والمدير المالي الذكي» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-04	المدير المباشر والزملاء الافتراضيون	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «المدير المباشر والزملاء الافتراضيون» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	TESTED	Virtual colleagues, manager brief, meetings with minutes/action items + memory	PR #48
+ECS-S05-05	العملاء والموردون والبنوك الافتراضية	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «العملاء والموردون والبنوك الافتراضية» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-06	محرك الوقت والأحداث اليومية	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «محرك الوقت والأحداث اليومية» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	TESTED	Pressure mechanics: virtual clock, month-end close, surprise audit	PR #28
+ECS-S05-07	التكليفات الاستباقية والمتابعة	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «التكليفات الاستباقية والمتابعة» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	IMPLEMENTED	Deterministic AI-manager daily brief on dashboard; live AI follow-up unproven	PR #27
+ECS-S05-08	دورة الموافقات والصلاحيات	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «دورة الموافقات والصلاحيات» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-09	الأزمات والمشكلات التجارية	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «الأزمات والمشكلات التجارية» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-10	تأثير قرارات المستخدم على نتائج الشركة	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «تأثير قرارات المستخدم على نتائج الشركة» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-11	الترقيات والمسؤوليات المهنية	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «الترقيات والمسؤوليات المهنية» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S05-12	محاكاة العمل الجماعي	Workplace simulation	G5	ECS-S04-01;ECS-S03-04	رحلة مستخدم نظيفة من البداية للنهاية تثبت أن «محاكاة العمل الجماعي» يعمل داخل الشركة الافتراضية ويحفظ أثره	pre-launch	UNVERIFIED		
+ECS-S06-01	البريد المؤسسي الوارد والصادر	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «البريد المؤسسي الوارد والصادر» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	IMPLEMENTED	Professional email training, 4 scenarios, deterministic rubric; not a live mailbox	PR #28
+ECS-S06-02	المرفقات والمستندات التجارية	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «المرفقات والمستندات التجارية» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-03	مكالمات AI صوتية واردة وصادرة	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «مكالمات AI صوتية واردة وصادرة» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-04	اجتماعات تفاعلية بأسلوب Teams	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «اجتماعات تفاعلية بأسلوب Teams» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	TESTED	Deterministic meetings with minutes/action items; not Teams-grade live meetings	PR #48
+ECS-S06-05	ورش عمل جماعية مع الوكلاء	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «ورش عمل جماعية مع الوكلاء» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-06	محاكي Excel والجداول المالية	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «محاكي Excel والجداول المالية» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	DEPLOYED	Embedded Excel spreadsheet live in office-skills, verified 2026-12-17	PR #65
+ECS-S06-07	محاكي Word والتقارير	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «محاكي Word والتقارير» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	TESTED	Microsoft 365 graded tasks incl. Word (24 tasks)	PR #55
+ECS-S06-08	محاكي PowerPoint والعروض الإدارية	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «محاكي PowerPoint والعروض الإدارية» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	TESTED	Microsoft 365 graded tasks incl. PowerPoint (24 tasks)	PR #55
+ECS-S06-09	إدارة الملفات والأرشفة	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «إدارة الملفات والأرشفة» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-10	تقويم العمل والمواعيد	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «تقويم العمل والمواعيد» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-11	إدارة المهام والمشروعات	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «إدارة المهام والمشروعات» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S06-12	تصدير المستندات والتقارير	Office skills	G6	ECS-S05-04	مهمة عملية مقيمة تثبت أن «تصدير المستندات والتقارير» ينتج مخرجاً قابلاً للفحص ويحفظ دليل الأداء	pre-launch	UNVERIFIED		
+ECS-S07-01	Accounting for Non-Accountants	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «Accounting for Non-Accountants» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	TESTED	Non-accountants path, 8 units	PR #58
+ECS-S07-02	المحاسبة من الصفر حتى الاحتراف	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «المحاسبة من الصفر حتى الاحتراف» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-03	أكاديمية المحاسبة المالية والإدارية	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية المحاسبة المالية والإدارية» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-04	أكاديمية IFRS وIPSAS	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية IFRS وIPSAS» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	IMPLEMENTED	IFRS/IPSAS academy, 79 standards; depth uneven	PR #25
+ECS-S07-05	أكاديمية المراجعة والضرائب	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية المراجعة والضرائب» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-06	أكاديمية ERP وOffice	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية ERP وOffice» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	TESTED	ERP + Office academies backed by simulators and Microsoft tasks	PR #59
+ECS-S07-07	أكاديمية الإدارة والموارد البشرية	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية الإدارة والموارد البشرية» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-08	أكاديمية المشتريات والعمليات	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «أكاديمية المشتريات والعمليات» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-09	التشخيص الذكي لمستوى المتعلم	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «التشخيص الذكي لمستوى المتعلم» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-10	التعليم بالصوت والنص والرسوم	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «التعليم بالصوت والنص والرسوم» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-11	التدريب داخل الشركة الافتراضية	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «التدريب داخل الشركة الافتراضية» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-12	شرح أسباب الأخطاء وإعادة التدريب	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «شرح أسباب الأخطاء وإعادة التدريب» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-13	اختبارات تكيفية بحالات جديدة	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «اختبارات تكيفية بحالات جديدة» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S07-14	مصنع المحتوى التعليمي مع مراجعة الجودة	Learning content	G7	ECS-S04-15	وحدة كاملة بمهمة مقيمة تثبت أن «مصنع المحتوى التعليمي مع مراجعة الجودة» يعلم ويختبر بمفاتيح إجابة متحقق منها	pre-launch	UNVERIFIED		
+ECS-S08-01	تحليل السيرة الذاتية	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «تحليل السيرة الذاتية» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-02	المقابلات الوظيفية الذكية	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «المقابلات الوظيفية الذكية» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-03	التعيين داخل الشركات الافتراضية	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «التعيين داخل الشركات الافتراضية» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-04	المسارات المهنية والترقيات	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «المسارات المهنية والترقيات» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-05	تقييم الأداء المستمر	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «تقييم الأداء المستمر» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-06	قياس الاستقلالية والكفاءة العملية	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «قياس الاستقلالية والكفاءة العملية» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-07	جواز الخبرة الرقمية	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «جواز الخبرة الرقمية» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-08	ملف أدلة الأعمال والإنجازات	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «ملف أدلة الأعمال والإنجازات» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	TESTED	Practice evidence saved and re-graded server-side into transcript	PR #34
+ECS-S08-09	شهادات قابلة للتحقق	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «شهادات قابلة للتحقق» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	IMPLEMENTED	Experience certificate competency transcript; broad job-readiness wording under IR-08	PR #27
+ECS-S08-10	بوابة الشركات والباحثين عن الكفاءات	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «بوابة الشركات والباحثين عن الكفاءات» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S08-11	توصيات المسار المهني الشخصي	Career outcomes	G8	ECS-S07-09;ECS-S05-04	رحلة خريج نظيفة تثبت أن «توصيات المسار المهني الشخصي» يبني دليلاً قابلاً للتحقق دون ادعاء توظيف أو اعتماد غير مثبت	pre-launch	UNVERIFIED		
+ECS-S09-01	محاكاة تأسيس مشروع من الصفر	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «محاكاة تأسيس مشروع من الصفر» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-02	إعداد دراسات الجدوى	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «إعداد دراسات الجدوى» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-03	إعداد خطط الأعمال	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «إعداد خطط الأعمال» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-04	التسعير وتحليل الربحية	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «التسعير وتحليل الربحية» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-05	إدارة السيولة والتمويل	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «إدارة السيولة والتمويل» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-06	محاكاة القرارات الاستثمارية	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «محاكاة القرارات الاستثمارية» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-07	إدارة المخاطر والأزمات	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «إدارة المخاطر والأزمات» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-08	التوسع والنمو التجاري	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «التوسع والنمو التجاري» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-09	محاكاة الإدارة التنفيذية	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «محاكاة الإدارة التنفيذية» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-10	اجتماعات مجلس الإدارة	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «اجتماعات مجلس الإدارة» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S09-11	مسار القيادة المالية لأصحاب الأعمال	Entrepreneurship	G9	ECS-S04-07;ECS-S05-01	سيناريو مقيم بأرقام متوقعة يثبت أن «مسار القيادة المالية لأصحاب الأعمال» يحسب النتائج ويشرح أثر القرار	institutional	UNVERIFIED		
+ECS-S10-01	بوابة الجامعات والكليات	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «بوابة الجامعات والكليات» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-02	بوابة المؤسسات والشركات	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «بوابة المؤسسات والشركات» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-03	بوابة الجهات الحكومية والاقتصادية	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «بوابة الجهات الحكومية والاقتصادية» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-04	إدارة مجموعات الطلاب والمتدربين	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «إدارة مجموعات الطلاب والمتدربين» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-05	تخصيص البرامج التدريبية	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «تخصيص البرامج التدريبية» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-06	لوحات متابعة الأداء والإتقان	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «لوحات متابعة الأداء والإتقان» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-07	تقارير الأثر المجتمعي والاقتصادي	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «تقارير الأثر المجتمعي والاقتصادي» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-08	إدارة الشراكات المؤسسية	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «إدارة الشراكات المؤسسية» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-09	وضع العرض التجريبي الحي المعزول	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «وضع العرض التجريبي الحي المعزول» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-10	برامج تأهيل الشباب والخريجين	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «برامج تأهيل الشباب والخريجين» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S10-11	حقيبة عرض المشروع أمام الجهات الرسمية	Institutional	G10	ECS-S08-08;ECS-S02-04	تجربة مؤسسية معزولة تثبت أن «حقيبة عرض المشروع أمام الجهات الرسمية» يعزل بيانات المؤسسة ويعرض تقدماً حقيقياً قابلاً للتدقيق	institutional	UNVERIFIED		
+ECS-S11-01	إطلاق مجاني أولي	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «إطلاق مجاني أولي» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	DEPLOYED	Free launch live at careersimulation.org; subscriptions OFF	PR #122
+ECS-S11-02	الإبقاء على مسار مجاني مفيد مستقبلاً	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «الإبقاء على مسار مجاني مفيد مستقبلاً» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-03	خطط اشتراكات احترافية مستقبلية	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «خطط اشتراكات احترافية مستقبلية» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-04	التراخيص المؤسسية والجامعية	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «التراخيص المؤسسية والجامعية» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-05	تهيئة الدفع دون تفعيله قبل القرار	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «تهيئة الدفع دون تفعيله قبل القرار» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	IMPLEMENTED	Payment built but PAID_SUBSCRIPTIONS_ENABLED=false; no live sale (IR-16 open)	docs/AI_STATE.md
+ECS-S11-06	تحسين SEO	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «تحسين SEO» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-07	برنامج الإحالات والدعوات	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «برنامج الإحالات والدعوات» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-08	تحليلات الاستخدام والنمو	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «تحليلات الاستخدام والنمو» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-09	تحسين تجربة الهاتف	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «تحسين تجربة الهاتف» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-10	العربية والإنجليزية بالكامل	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «العربية والإنجليزية بالكامل» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	IMPLEMENTED	Arabic/English toggle live; URL not localised/indexable yet	docs/AI_STATE.md
+ECS-S11-11	هوية بصرية احترافية	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «هوية بصرية احترافية» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S11-12	إشعارات التفاعل والمتابعة	Growth/Commercial	G11	ECS-S02-07	فحص حي على النطاق المنشور يثبت أن «إشعارات التفاعل والمتابعة» يعمل كما يدعي دون تفعيل دفع قبل بوابات الإطلاق	pre-launch	UNVERIFIED		
+ECS-S12-01	مركز قيادة موحد لإدارة تجربة المستخدم	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «مركز قيادة موحد لإدارة تجربة المستخدم» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-02	توأم رقمي للمؤسسة الافتراضية	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «توأم رقمي للمؤسسة الافتراضية» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-03	محاكي الأزمات الاقتصادية والمالية	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «محاكي الأزمات الاقتصادية والمالية» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-04	بطولات وتحديات مهنية تطبيقية	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «بطولات وتحديات مهنية تطبيقية» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-05	محاكي العمل الحر والاستشارات	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «محاكي العمل الحر والاستشارات» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-06	محاكي التفاوض والعقود	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «محاكي التفاوض والعقود» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-07	محاكي المراجعة والتحقيق المالي	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «محاكي المراجعة والتحقيق المالي» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-08	مختبر القرارات الإدارية	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «مختبر القرارات الإدارية» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-09	مساعد مهني شخصي مستمر	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «مساعد مهني شخصي مستمر» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-10	متجر السيناريوهات المهنية المستقبلية	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «متجر السيناريوهات المهنية المستقبلية» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-11	مؤشر الجاهزية لسوق العمل	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «مؤشر الجاهزية لسوق العمل» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-12	خريطة الكفاءات والمهارات المفقودة	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «خريطة الكفاءات والمهارات المفقودة» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
+ECS-S12-13	نظام تطوير المحتوى بمساعدة AI	Future product	G12 + domain gate	ECS-S05-04;ECS-S08-06	نموذج أولي مقيم يثبت أن «نظام تطوير المحتوى بمساعدة AI» يقدم قيمة عملية فوق الأساسيات المكتملة، بعد إغلاق بوابات ما قبل الإطلاق	future	UNVERIFIED		
