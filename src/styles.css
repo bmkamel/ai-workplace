@@ -460,3 +460,33 @@
   --bg-glow-1: oklch(0.62 0.22 20 / 22%);      /* coral glow */
   --bg-glow-2: oklch(0.55 0.20 280 / 28%);     /* indigo glow */
 }
+
+/* BMK main theme — owner-approved navy/gold identity (2026-12-18).
+   All earlier themes above remain selectable and unchanged. */
+:root[data-theme="bmk-navy-gold"] {
+  --navy-deep: oklch(0.18 0.05 255);   /* #07182f */
+  --navy: oklch(0.23 0.06 258);         /* #0c2340 */
+  --navy-light: oklch(0.40 0.08 240);
+  --gold: oklch(0.78 0.13 85);          /* #c9a84c */
+  --gold-soft: oklch(0.88 0.08 88);
+  --cream: oklch(0.98 0.008 90);
+  --background: var(--navy-deep);
+  --foreground: var(--cream);
+  --card: oklch(0.26 0.055 256);
+  --card-foreground: var(--cream);
+  --popover: oklch(0.26 0.055 256);
+  --popover-foreground: var(--cream);
+  --muted: oklch(0.30 0.05 256);
+  --muted-foreground: oklch(0.82 0.02 90);
+  --primary: var(--gold);
+  --primary-foreground: var(--navy-deep);
+  --secondary: var(--navy-light);
+  --secondary-foreground: var(--cream);
+  --accent: var(--gold);
+  --accent-foreground: var(--navy-deep);
+  --border: oklch(0.55 0.09 85 / 35%);
+  --input: oklch(0.45 0.05 256 / 60%);
+  --ring: var(--gold);
+  --bg-glow-1: oklch(0.78 0.13 85 / 16%);
+  --bg-glow-2: oklch(0.40 0.08 240 / 35%);
+}

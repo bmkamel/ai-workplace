@@ -4,7 +4,7 @@ import { Menu, X, Languages, LayoutDashboard, LogOut } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import bmkLogo from "@/assets/bmk-logo.png";
+import { BmkLogo } from "@/components/site/BmkLogo";
 import { NotificationsBell } from "@/components/site/NotificationsBell";
 import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
 import { usePageVisibility, useIsAdmin } from "@/hooks/use-page-visibility";
@@ -58,13 +58,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-border/40 bg-navy-deep/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" className="flex items-center gap-2 group">
-          <img
-            src={bmkLogo}
-            alt="BMK"
-            width={36}
-            height={36}
-            className="h-9 w-9 rounded-full object-cover"
-          />
+          <BmkLogo variant="header" />
           <span className="hidden sm:inline font-display text-sm md:text-base font-bold tracking-tight text-cream truncate max-w-[180px] md:max-w-none">
             {lang === "ar" ? "محاكاة المسارات المهنية" : "Career Simulation"}
           </span>

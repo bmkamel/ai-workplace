@@ -4,7 +4,7 @@ import { ShieldCheck, ShieldAlert, Printer } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { verifyCertificateByRef } from "@/lib/certificates.functions";
 import { useLang } from "@/i18n/LanguageProvider";
-import bmkLogo from "@/assets/bmk-logo.png";
+import { BmkLogo } from "@/components/site/BmkLogo";
 
 export const Route = createFileRoute("/verify/$ref")({
   head: () => ({
@@ -71,7 +71,7 @@ function VerifyPage() {
         <article className="relative rounded-2xl border-4 border-gold/50 bg-gradient-to-br from-navy-deep via-navy to-navy-deep p-10 lg:p-14 text-center overflow-hidden print:bg-white print:text-black print:border-amber-700">
           <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, var(--gold) 1px, transparent 1px), radial-gradient(circle at 80% 80%, var(--gold) 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
 
-          <img src={bmkLogo} alt="BMK" className="h-20 w-20 mx-auto rounded-full mb-4 relative" />
+          <BmkLogo variant="certificate" />
           <p className="text-gold uppercase tracking-[0.3em] text-xs mb-2 relative print:text-amber-700">BMK Enterprise Career Simulation</p>
           <h1 className="font-display text-3xl lg:text-4xl font-bold text-cream mb-6 relative print:text-black">
             {ar ? "شهادة خبرة" : "Certificate of Experience"}
