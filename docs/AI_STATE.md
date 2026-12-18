@@ -37,3 +37,5 @@
  IR-01 institutional-completion batch (PR #157, 2026-12-18): pure additions to `src/lib/institutional-portals.ts` — isolated live-demo sandbox (seed-only records, production writes and external sends block and are named, expiry and unlabelled block, reset must restore the exact seed count), youth/graduate qualification programme (eligibility and capacity with waitlist, mandatory-stage plus assessment gate, verified employment among the qualified only), and official pitch-pack gate (seven required sections sourced and fresh, unsupported claims named, subscriptions state must be declared) — hand-computed oracle tests and /tools rows. S10-09/10/11 TESTED, completing the S10 institutional family. Counts: UNVERIFIED 40, IMPLEMENTED 13, TESTED 79, DEPLOYED 4, ACCEPTED 0. Training simulation only: no real demo tenant, programme enrolment, official submission, subscription or institutional sale is claimed or enabled.
 
 - Mega batch 1 PR #159.
+
+- Mega batch 1 qa retrigger.
