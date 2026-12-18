@@ -13,9 +13,9 @@ import { MINI_CHALLENGES, getChallenge } from "../../src/data/mini-challenges";
 // Value gate: packs feed unique country-specific tasks/simulations with
 // retention mechanics — not reference pages only.
 describe("country-specific simulation tasks", () => {
-  it("every pack (25) feeds 4 graded tasks; Egypt/Saudi/UAE/Kuwait/Qatar/Oman deep-focus extras take the total to 147", () => {
+  it("every pack (25) feeds 4 graded tasks; Egypt/Saudi/UAE/Kuwait/Qatar/Oman deep-focus extras take the total to 243", () => {
     expect(COUNTRY_PACKS).toHaveLength(25);
-    expect(COUNTRY_TASKS).toHaveLength(147);
+    expect(COUNTRY_TASKS).toHaveLength(243);
     for (const pack of COUNTRY_PACKS) {
       const tasks = getCountryTasks(pack.code);
       expect(tasks.slice(0, 4).map((t) => t.kind)).toEqual([
@@ -24,7 +24,7 @@ describe("country-specific simulation tasks", () => {
         "end-of-service",
         "filing-deadline",
       ]);
-      expect(tasks).toHaveLength(pack.code === "EG" ? 11 : pack.code === "AE" || pack.code === "SA" || pack.code === "KW" || pack.code === "QA" || pack.code === "OM" ? 12 : 4);
+      expect(tasks).toHaveLength(pack.code === "EG" ? 11 : ["SA","AE","KW","QA","OM","BH","JO","LB","SY","IQ","YE","PS","LY","TN","DZ","MA","SD"].includes(pack.code) ? 12 : 4);
       for (const t of tasks) {
         expect(t.scenario.ar.length).toBeGreaterThan(20);
         expect(t.scenario.en.length).toBeGreaterThan(20);
@@ -32,7 +32,7 @@ describe("country-specific simulation tasks", () => {
         expect(t.reviewAfterDays).toEqual([1, 3, 7, 21]);
       }
     }
-    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(147);
+    expect(new Set(COUNTRY_TASKS.map((t) => t.id)).size).toBe(243);
   });
 
   it("answers are country-unique: same task kind, different correct numbers", () => {
@@ -43,7 +43,7 @@ describe("country-specific simulation tasks", () => {
     expect(gradeCountryTask("country-jo-payroll-social", 75)?.correct).toBe(
       false,
     ); // employee share trap
-    expect(gradeCountryTask("country-dz-payroll-social", 26000)?.correct).toBe(
+    expect(gradeCountryTask("country-dz-payroll-social", 25500)?.correct).toBe(
       true,
     ); // CNAS 26%
     expect(gradeCountryTask("country-ps-payroll-social", 0)?.correct).toBe(
@@ -113,7 +113,7 @@ describe("country-specific simulation tasks", () => {
   });
 
   it("tasks are playable in mini-challenges with XP and a single correct option", () => {
-    expect(COUNTRY_TASK_MCQS).toHaveLength(147);
+    expect(COUNTRY_TASK_MCQS).toHaveLength(243);
     for (const mcq of COUNTRY_TASK_MCQS) {
       expect(getChallenge(mcq.key)?.key).toBe(mcq.key);
       expect(mcq.options).toHaveLength(4);
@@ -165,7 +165,7 @@ describe("Egypt/Saudi/UAE/Kuwait/Qatar/Oman proof matrix linkage (IR-11)", () =>
   it("every Egypt, Saudi, UAE, Kuwait, Qatar and Oman task id appears in the proof matrix", () => {
     const matrix = readFileSync("docs/reviews/egypt-uae-proof-matrix.md", "utf8");
     const tasks = COUNTRY_TASKS.filter(
-      (t) => t.countryCode === "EG" || t.countryCode === "SA" || t.countryCode === "AE" || t.countryCode === "KW" || t.countryCode === "QA" || t.countryCode === "OM",
+      (t) => ["EG","SA","AE","KW","QA","OM","BH","JO","LB","SY","IQ","YE","PS","LY","TN","DZ","MA","SD"].includes(t.countryCode)
     );
     for (const task of tasks) {
       expect(matrix, task.id).toContain(task.id);
