@@ -45,7 +45,7 @@ function gradeMcq(selected?: string, correct?: string, lang: "ar" | "en" = "ar")
   };
 }
 
-async function gradeInterview(
+async function gradeInterview(userId: string, 
   question: string,
   answer: string,
   rubric: string[],
@@ -83,6 +83,8 @@ async function gradeInterview(
       feedback?: string;
     }>({
       operation: "mini_challenge_interview",
+      userId,
+      agentCode: "interview",
       messages: [
         { role: "system", content: sys },
         { role: "user", content: user },
@@ -126,7 +128,7 @@ export const submitMiniChallenge = createServerFn({ method: "POST" })
     } else {
       const rubric = data.lang === "ar" ? def.rubricAr : def.rubricEn;
       const question = data.lang === "ar" ? def.questionAr : def.questionEn;
-      result = await gradeInterview(question, data.answer ?? "", rubric, def.topic, data.lang);
+      result = await gradeInterview(userId, question, data.answer ?? "", rubric, def.topic, data.lang);
     }
 
     // IR-08: an AI grading failure is NOT_GRADED — never persist it as an

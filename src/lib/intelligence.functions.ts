@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat, aiJSON } from "@/lib/ai-gateway.server";
+import { validateAiGrade } from "@/lib/ai-guard";
 
 /** Analyze a pasted document (invoice / contract / policy) — extract structured fields + risks. */
 export const analyzeDocument = createServerFn({ method: "POST" })
@@ -15,6 +16,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const system = `You are a finance document analyst. Extract structured data and flag risks. Output JSON: { extracted: object, summary: string, risk_flags: [{severity:"low"|"medium"|"high", reason:string}] }`;
     const { data: parsed } = await aiJSON<{ extracted: unknown; summary: string; risk_flags: unknown[] }>({
+      userId, operation: "document_analysis", agentCode: "intelligence",
       messages: [
         { role: "system", content: system },
         { role: "user", content: `Doc type: ${data.docType}\nTitle: ${data.title ?? "—"}\n---\n${data.sourceText}` },
@@ -73,6 +75,7 @@ export const runFraudScan = createServerFn({ method: "POST" })
 
     const text = list.slice(0, 30).map((e) => `${e.entry_date} | ${e.description ?? ""} | ${e.total_amount}`).join("\n");
     const ai = await aiChat({
+      userId, operation: "fraud_scan", agentCode: "intelligence",
       messages: [
         { role: "system", content: "You are a forensic accountant. From a list of journal entries, return JSON {alerts:[{severity,rule,finding}]} only when something is suspicious (duplicates, weekend posting, vague descriptions, just-below-threshold splits)." },
         { role: "user", content: text },
@@ -108,26 +111,31 @@ export const submitOfficeExercise = createServerFn({ method: "POST" })
 
     const system = `You are a senior finance manager evaluating an Office (${ex.app}) deliverable. Output JSON: { score: 0-100, feedback: string }`;
     const { data: parsed } = await aiJSON<{ score: number; feedback: string }>({
+      userId, operation: "office_exercise_grade", agentCode: "intelligence",
       messages: [
         { role: "system", content: system },
         { role: "user", content: `Brief: ${ex.brief_en}\n---\nSubmission:\n${data.submission}` },
       ],
     });
 
+    // IR-12: an invalid/missing AI grade is NOT_GRADED — no invented score,
+    // no "evaluated" status, and no achievement for an ungraded submission.
+    const grade = validateAiGrade(parsed);
     const { data: row, error } = await supabase.from("office_submissions").insert({
       user_id: userId,
       exercise_id: data.exerciseId,
       submission: data.submission,
-      ai_score: parsed?.score ?? null,
-      ai_feedback: parsed?.feedback ?? null,
-      status: "evaluated",
+      ai_score: grade.status === "graded" ? grade.score : null,
+      ai_feedback: grade.status === "graded" ? grade.feedback : null,
+      status: grade.status === "graded" ? "evaluated" : "not_graded",
     }).select().single();
     if (error) throw error;
+    if (grade.status !== "graded") return { ok: true, submission: row, graded: false };
 
     // Log achievement via privileged client (client-side INSERT is revoked for safety)
     const code = ex.app === "excel" ? "excel_tasks" : ex.app === "word" ? "word_docs" : "ppt_decks";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("user_achievements").insert({ user_id: userId, achievement_code: code, amount: 1, evidence_type: "office_submission", evidence_ref: row.id });
 
-    return { ok: true, submission: row };
+    return { ok: true, submission: row, graded: true };
   });

@@ -2,21 +2,34 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat } from "@/lib/ai-gateway.server";
+import { DIRECT_AI_TIMEOUT_MS, classifyProviderStatus, directAiFailureMessage, isTimeoutError, redactPii } from "@/lib/ai-guard";
 
 const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
 const CHAT_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const EMBED_MODEL = "google/gemini-embedding-001";
 
 async function embed(text: string): Promise<number[]> {
-  const apiKey = process.env.LOVABLE_API_KEY!;
-  const res = await fetch(EMBED_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: EMBED_MODEL, input: text }),
-  });
-  if (!res.ok) throw new Error(`Embed failed: ${res.status} ${await res.text()}`);
+  const apiKey = process.env.LOVABLE_API_KEY;
+  if (!apiKey) throw new Error(directAiFailureMessage("missing_key"));
+  let res: Response;
+  try {
+    res = await fetch(EMBED_URL, {
+      signal: AbortSignal.timeout(DIRECT_AI_TIMEOUT_MS),
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: EMBED_MODEL, input: redactPii(text) }),
+    });
+  } catch (err) {
+    if (isTimeoutError(err)) throw new Error(directAiFailureMessage("timeout"));
+    throw err;
+  }
+  if (!res.ok) throw new Error(directAiFailureMessage(classifyProviderStatus(res.status)));
   const json = await res.json();
-  return json.data[0].embedding as number[];
+  const vec = json?.data?.[0]?.embedding;
+  if (!Array.isArray(vec) || vec.some((n: unknown) => typeof n !== "number" || !Number.isFinite(n))) {
+    throw new Error(directAiFailureMessage("upstream_error"));
+  }
+  return vec as number[];
 }
 
 /** Ingest a knowledge document — chunks by paragraphs, embeds each chunk. Admin-only. */
