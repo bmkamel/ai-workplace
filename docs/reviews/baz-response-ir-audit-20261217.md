@@ -23,7 +23,14 @@ separate observed defects from risks before spending effort.
   but GitHub App lacks workflow-file permission (403 creating tree with
   .github/workflows/qa-smoke.yml); that labelling remains open. Authenticated E2E remains NOT RUN until
   isolated staging exists (IR-03/IR-18); IR-02 is not claimed fully closed.
+- Batch 4: IR-01 traceability — all 136 requirements carry owner,
+  dependencies, acceptance test, gate and release scope; CI validator
+  rejects claimed statuses without evidence and TESTED/DEPLOYED/ACCEPTED
+  without a PR/commit reference. Honest counts: UNVERIFIED 107,
+  IMPLEMENTED 11, TESTED 14, DEPLOYED 4, ACCEPTED 0; pre-launch 72/101
+  still UNVERIFIED. The ~62% estimate is not derived from the matrix and
+  is not a release metric. Owner confirmation of scopes/NOT_APPLICABLE
+  remains open. See docs/reviews/ir-01-traceability-20261218.md.
 - Next:
-  IR-01 traceability statuses;
   IR-07 server-side graded attempts; IR-10/11 Egypt+UAE workflow matrix;
   IR-12/13 live AI/video proof; IR-03/15/16/17/18 owner/legal/infra gates.
