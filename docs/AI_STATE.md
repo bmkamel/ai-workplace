@@ -1,7 +1,6 @@
 # AI State — BMK Career Simulation (updated 2026-12-18)
 
 - Mega batch 1 of 2 (owner order 2026-12-18, zero Lovable credits): pure `src/lib/mega-batch-1.ts` platform/security/AI/IPSAS-IFRS/assignments/email/voice-gate/workshop/certificate engines, oracle tests, /tools card. Honest gates remain IMPLEMENTED not TESTED: S01-01 independent host, S01-03 isolated environments, S01-04 real restore, S03-01 live AI provider, S06-03 telephony. No live call, accreditation, subscription or DDL claimed.
-
 - Brand/theme (owner-approved 2026-12-18): approved BMK Career Simulation logo (BMK symbol + Business • Management • Knowledge + Career Simulation) is the site logo in header/footer/certificate verify; light Nexus `bmk-nexus-light` (background #F6F8FC, navy #0A234E/#1B3A6B, gold #C9A227/#E8C96A) is the main/default theme; dark `bmk-navy-gold` remains selectable. All previous themes remain selectable in ThemeSwitcher — do not remove them.
 
 - Live: careersimulation.org published from Lovable (project 3156d2e7). Free GitHub sync to this repo is connected (verified 2026-12-17); publish only via the free Publish button. Zero Lovable edit credits — never use Lovable edit messages to transfer or publish work. Keep published.

@@ -13,6 +13,7 @@ import { analyseCv, assessCareerPath, assessInterview, assessPerformance } from 
 import { assessContentUnit, diagnoseLearner, planRetraining, runAdaptiveSession } from "@/lib/learning-engine";
 import { assessExperiencePassport, assessIndependence, placeInVirtualCompany, recommendCareerActions, searchTalent } from "@/lib/career-placement";
 import { assessAcademyCatalogue, assessInCompanyTraining, assessMultimodalLesson, gradeAcademyUnit } from "@/lib/academy-curriculum";
+import { assessAiSystem, assessPlatform, assessSecurity, gradeStandardsCase } from "@/lib/mega-batch-1";
 import { assessDemoSandbox, assessInstitutionPortal, assessOfficialPitchPack, assessPartnerships, assessYouthProgramme, customiseProgramme, impactReport, institutionDashboard, manageCohort } from "@/lib/institutional-portals";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
@@ -434,7 +435,7 @@ function ToolsPage() {
 const megaSecurity = assessSecurity({codeObfuscated:true,secretsEncrypted:true,secretAgeDays:10,promptLeakBlocked:true,crossTenantAttempts:4,crossTenantBlocked:4,requestsPerMinute:500,rateLimit:120,attachments:[{name:"b.exe",scanClean:false,sizeMb:40}],auditEvents:[{id:"1",prev:"0",hash:"h1"},{id:"2",prev:"x",hash:"h2"}]});
 const megaAi = assessAiSystem({providers:[{name:"free",healthy:true,costPerCall:0}],steps:[{id:"plan",dependsOn:[],costCredits:2},{id:"act",dependsOn:["plan"],costCredits:3}],budgetCredits:10,userMemoryItems:7,institutionMemoryItems:3,institutionId:"i1",memoryInstitutionId:"i1",citations:[{source:"FTA",official:true}],proactiveTriggers:["deadline"],voiceLanguages:["ar","en"]});
 const megaIpsas = gradeStandardsCase({framework:"IPSAS",cashRevenue:1000,receivables:200,payables:150,depreciation:50,answers:[1,2,3],key:[1,2,9],criticalIndex:2});
-const uniPortal = assessInstitutionPortal({
+  const uniPortal = assessInstitutionPortal({
     institutionId: "uni-1", type: "university", licensedSeats: 4,
     members: [
       { id: "a", institutionId: "uni-1", role: "admin" },
@@ -906,12 +907,12 @@ const uniPortal = assessInstitutionPortal({
 
       <Card title={ar ? "الدفعة الكبيرة 1: المنصة والأمان والذكاء وIPSAS" : "Mega batch 1: platform, security, AI and IPSAS"}>
         <dl className="mt-4 space-y-1 text-cream/80 text-sm">
-          <div className="flex justify-between"><dt>{ar ? "صحة المنصة والفجوات" : "Platform health and gaps"}</dt><dd>{megaPlatform.healthPct}% — {megaPlatform.gaps.join(", ")}</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "صحة المنصة ومتوسط زمن الاستجابة والفجوات" : "Platform health, latency and gaps"}</dt><dd>{megaPlatform.healthPct}% — {megaPlatform.avgLatencyMs}ms — {megaPlatform.gaps.join(", ")}</dd></div>
           <div className="flex justify-between"><dt>{ar ? "عزل المستأجرين وفجوات الأمان" : "Tenant isolation and security gaps"}</dt><dd>{megaSecurity.isolationPct}% — {megaSecurity.gaps.join(", ")}</dd></div>
-          <div className="flex justify-between"><dt>{ar ? "مزود الذكاء وتكلفة الخطة" : "AI provider and plan cost"}</dt><dd>{megaAi.selectedProvider} — {megaAi.totalCostCredits}</dd></div>
-          <div className="flex justify-between text-gold"><dt>{ar ? "فائض IPSAS والدرجة" : "IPSAS surplus and score"}</dt><dd>{fmt(megaIpsas.accrualSurplus)} — {megaIpsas.scorePct}%</dd></div>
+          <div className="flex justify-between"><dt>{ar ? "مزود الذكاء المختار وتكلفة الخطة" : "Selected AI provider and plan cost"}</dt><dd>{megaAi.selectedProvider} — {megaAi.totalCostCredits}</dd></div>
+          <div className="flex justify-between text-gold"><dt>{ar ? "فائض IPSAS على أساس الاستحقاق والدرجة" : "IPSAS accrual surplus and score"}</dt><dd>{fmt(megaIpsas.accrualSurplus)} — {megaIpsas.scorePct}%</dd></div>
         </dl>
-        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص: فجوة بيئة أو استعادة تمنع ادعاء الجاهزية، وكسر سلسلة التدقيق يُسمّى، وعنصر IPSAS حرج خاطئ يحجب الاجتياز. مساعدك الذكي يشرح، والقاعدة تحكم." : "Stated checkable rules: an environment or restore gap blocks readiness, a broken audit chain is named, and a wrong IPSAS critical item blocks passing. Your smart assistant explains; the rule decides."}</p>
+        <p className="text-xs text-cream/50 mt-3">{ar ? "قواعد معلنة قابلة للفحص: فجوة بيئة أو نسخ احتياطي أو استعادة تمنع ادعاء الجاهزية، وكسر سلسلة التدقيق أو تجاوز حد الاستخراج يُسمّى صراحة، والذكاء يختار أرخص مزود سليم ضمن الميزانية، وعنصر حرج خاطئ في IPSAS يحجب الاجتياز. مساعدك الذكي يشرح، والقاعدة المعلنة تحكم." : "Stated checkable rules: an environment, backup or restore gap blocks any readiness claim, a broken audit chain or extraction-limit breach is named, AI picks the cheapest healthy provider within budget, and a wrong IPSAS critical item blocks passing. Your smart assistant explains; the stated rule decides."}</p>
       </Card>
 
       <div className="rounded-xl border border-gold/30 bg-gold/5 p-5 flex flex-wrap items-center justify-between gap-3">
