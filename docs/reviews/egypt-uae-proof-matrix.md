@@ -184,7 +184,7 @@ Owner order: complete the remaining Arab countries in one mega batch at equal de
 | `country-iq-credit-note-sales-tax` | IQ | 660000 IQD | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ye-payroll-social-total` | YE | 114000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ye-invoice-gst-net` | YE | 80000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
-| `country-ye-end-of-service` | YE | 3150000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ye-eos-uninsured-deep` | YE | 3150000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ye-gst-filing-late-days` | YE | 10 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ye-corporate-tax-advance` | YE | 6000000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ye-excise-telecom-rate` | YE | 200000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
@@ -192,7 +192,7 @@ Owner order: complete the remaining Arab countries in one mega batch at equal de
 | `country-ye-credit-note-gst` | YE | 1575000 YER | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ps-payroll-income-tax-no-social` | PS | 4650 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ps-invoice-vat-net` | PS | 5000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
-| `country-ps-end-of-service` | PS | 51000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+| `country-ps-eos-resignation-deep` | PS | 51000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ps-filing-late-days` | PS | 15 days | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ps-corporate-tax-advance` | PS | 50000 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-ps-excise-none` | PS | 0 ILS | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |

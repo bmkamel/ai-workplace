@@ -1020,7 +1020,7 @@ const SEEDS: ArabTaskSeed[] = [
     "sourceSectionId": "YE-general-sales-tax"
   },
   {
-    "id": "country-ye-end-of-service",
+    "id": "country-ye-eos-uninsured-deep",
     "countryCode": "YE",
     "kind": "end-of-service",
     "title": {
@@ -1212,7 +1212,7 @@ const SEEDS: ArabTaskSeed[] = [
     "sourceSectionId": "PS-vat"
   },
   {
-    "id": "country-ps-end-of-service",
+    "id": "country-ps-eos-resignation-deep",
     "countryCode": "PS",
     "kind": "end-of-service",
     "title": {
