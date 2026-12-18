@@ -98,6 +98,29 @@ describe("IR-07 ledger-event evidence + independent verifier", () => {
     expect(g.hardFailures.join(" ")).toMatch(/vat-account|extra-account/);
   });
 
+  it("F-A: impossible calendar day rejected (2026-02-30 must not roll to March)", () => {
+    expect(() => normalizeLedgerEvents([{ ...egVendor, date: "2026-02-30", period: "2026-02" }])).toThrow();
+    expect(() => normalizeLedgerEvents([{ ...egVendor, date: "2026-04-31", period: "2026-04" }])).toThrow();
+    expect(() => normalizeLedgerEvents([{ ...egVendor, date: "2026-13-01", period: "2026-13" }])).toThrow();
+    // Leap day in a leap year stays valid.
+    expect(normalizeLedgerEvents([{ ...egVendor, date: "2028-02-29", period: "2028-02" }])).toHaveLength(1);
+    expect(() => normalizeLedgerEvents([{ ...egVendor, date: "2026-02-29", period: "2026-02" }])).toThrow();
+  });
+
+  it("F-B: free expense/revenue line may never be a control account", () => {
+    const expenseOnOutputVat = { ...egVendor, lines: egVendor.lines.map((l) =>
+      l.account === "6020" ? { ...l, account: "2050" } : l) };
+    const g = reproduceGrade([expenseOnOutputVat]);
+    expect(g.passed).toBe(false);
+    expect(g.hardFailures.join(" ")).toContain("extra-account");
+    const revenueOnInputVat = { ...aeCustomer, lines: aeCustomer.lines.map((l) =>
+      l.account === "4011" ? { ...l, account: "1150" } : l) };
+    expect(reproduceGrade([revenueOnInputVat]).passed).toBe(false);
+    const expenseOnAr = { ...egVendor, lines: egVendor.lines.map((l) =>
+      l.account === "6020" ? { ...l, account: "1100" } : l) };
+    expect(reproduceGrade([expenseOnAr]).passed).toBe(false);
+  });
+
   it("normalisation rejects malformed events (period mismatch, two-sided line, bad account)", () => {
     expect(() => normalizeLedgerEvents([{ ...egVendor, period: "2026-02" }])).toThrow();
     expect(() => normalizeLedgerEvents([{ ...egVendor, lines: [{ account: "6020", debitCents: 1, creditCents: 1 }] }])).toThrow();
