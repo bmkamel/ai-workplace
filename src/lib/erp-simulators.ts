@@ -8,6 +8,8 @@
  * Country VAT is injected by the caller via erp-vat.withCountryTaxRate /
  * getCountrySimulationProfile; an explicit rate always wins.
  */
+import { isCalendarDate } from "./ledger-evidence";
+
 export type SimSystemId = "oracle" | "netsuite" | "odoo" | "dynamics" | "workday" | "quickbooks" | "sage";
 export type SimKind = "vendor-invoice" | "customer-invoice" | "payment-out" | "payment-in"
   | "journal" | "bank-rec" | "period-close" | "vat-return" | "depreciation" | "report";
@@ -339,7 +341,7 @@ export type SimResult = { ok: true; state: SimState; doc: SimDoc } | { ok: false
 
 const NEEDS_PARTY: SimKind[] = ["vendor-invoice", "customer-invoice", "payment-out", "payment-in"];
 const TAXED: SimKind[] = ["vendor-invoice", "customer-invoice"];
-const CONTROL = new Set(["1100", "2010", "1150", "2050", "2100"]);
+const CONTROL = new Set(["1100", "2010", "1150", "2050", "2051", "2100"]);
 
 export function journalFor(kind: SimKind, account: string, net: number, taxC: number, gross: number): SimLine[] {
   const L = (a: string, d: number, c: number, label: string): SimLine => ({ account: a, debitCents: d, creditCents: c, label });
@@ -365,7 +367,8 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
   const fail = (error: string, errorAr: string): SimResult => ({ ok: false, error, errorAr });
   if (!screen) return fail("Unknown screen for this system", "شاشة غير معروفة لهذا النظام");
   if (!input.ref?.trim()) return fail(`${screen.errors[0] ?? "Reference required"}`, "المرجع/رقم المستند مطلوب");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return fail("Valid date required (YYYY-MM-DD)", "تاريخ صحيح مطلوب");
+  if (!isCalendarDate(input.date)) return fail("Valid date required (YYYY-MM-DD)", "تاريخ صحيح مطلوب");
+  if (input.dueDate && !isCalendarDate(input.dueDate)) return fail("Valid due date required (YYYY-MM-DD)", "تاريخ استحقاق صحيح مطلوب");
   const period = periodOf(input.date);
   if (screen.kind !== "report" && state.closedPeriods.includes(`${input.system}:${period}`))
     return fail(`Period ${period} is closed — posting blocked`, `الفترة ${period} مغلقة — الترحيل محظور`);
@@ -373,13 +376,18 @@ export function postSimDocument(state: SimState, input: SimInput): SimResult {
     return fail(`${input.system === "odoo" ? "Partner" : "Party"} is required before posting`, "الطرف (مورد/عميل) مطلوب قبل الترحيل");
   const account = (input.account || "").trim();
   if (account === "2100") return fail("Account 2100 is short-term bank loans — never post tax/expense there", "حساب 2100 قروض بنكية — لا ترحّل ضريبة/مصروفاً إليه");
-  if ((screen.kind === "journal") && CONTROL.has(account))
+  // F-B: the user-chosen expense/revenue/journal account may never be a
+  // control account, on any screen (was journal-only).
+  if (CONTROL.has(account))
     return fail("Posting directly to a control account is not allowed", "الترحيل المباشر لحساب مراقبة غير مسموح");
   const dup = state.docs.some((d) => d.system === input.system && d.kind === screen.kind
     && d.ref.trim().toLowerCase() === input.ref.trim().toLowerCase()
     && (d.party || "").trim().toLowerCase() === (input.party || "").trim().toLowerCase());
-  if (dup && NEEDS_PARTY.includes(screen.kind))
-    return fail(`Duplicate document ${input.ref} for this party`, `مستند مكرر ${input.ref} لنفس الطرف`);
+  // F-C: duplicate-reference guard applies to every posting kind, not
+  // only party documents (a journal ref accepted twice teaches a false
+  // control). Reports post nothing, so they stay exempt.
+  if (dup && screen.kind !== "report")
+    return fail(`Duplicate document ${input.ref}${NEEDS_PARTY.includes(screen.kind) ? " for this party" : ""}`, `مستند مكرر ${input.ref}`);
 
   let net = toCents(input.amount || 0);
   const taxRate = TAXED.includes(screen.kind) ? (input.taxRate ?? 0) : 0;

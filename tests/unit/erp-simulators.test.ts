@@ -81,6 +81,21 @@ describe("balanced postings in every system", () => {
     expect(post(s, "odoo", "vendor-bill", { ref: "B-3", party: "" }).ok).toBe(false);
     expect(post(s, "odoo", "vendor-bill", { ref: "B-4", amount: 0 }).ok).toBe(false);
   });
+  it("F-A/F-B/F-C: impossible date, control free account and duplicate journal ref rejected locally", () => {
+    // F-A: 2026-02-30 / 2026-13-01 / 2026-00-00 are not calendar dates.
+    for (const date of ["2026-02-30", "2026-13-01", "2026-00-00", "2026-04-31"])
+      expect(post(emptySimState(), "odoo", "vendor-bill", { ref: `D-${date}`, date }).ok, date).toBe(false);
+    expect(post(emptySimState(), "odoo", "vendor-bill", { ref: "D-LEAP", date: "2028-02-29" }).ok).toBe(true);
+    expect(post(emptySimState(), "odoo", "vendor-bill", { ref: "D-DUE", dueDate: "2026-02-30" }).ok).toBe(false);
+    // F-B: expense/revenue leg on a control account, any screen.
+    expect(post(emptySimState(), "odoo", "vendor-bill", { ref: "B-2050", account: "2050" }).ok).toBe(false);
+    expect(post(emptySimState(), "odoo", "customer-invoice", { ref: "C-1150", account: "1150" }).ok).toBe(false);
+    expect(post(emptySimState(), "odoo", "journal", { ref: "JE-2051", account: "2051" }).ok).toBe(false);
+    // F-C: same journal reference twice (no party on the screen).
+    const s1 = ok(post(emptySimState(), "odoo", "journal", { ref: "J-1", party: "" })).state;
+    expect(post(s1, "odoo", "journal", { ref: "J-1", party: "" }).ok).toBe(false);
+    expect(post(s1, "odoo", "journal", { ref: "J-2", party: "" }).ok).toBe(true);
+  });
   it("VAT return settles net VAT (Odoo/QuickBooks/Sage) and Dynamics depreciation posts 6030/1501", () => {
     let s = emptySimState();
     s = ok(post(s, "sage", "sales-invoice", { amount: 1000 })).state;

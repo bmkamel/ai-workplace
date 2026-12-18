@@ -82,6 +82,21 @@ const EXPECTED_ACCOUNTS: Record<LedgerDocumentType, Set<string> | null> = {
 };
 const CONTROL_ACCOUNTS = new Set(["1100", "2010", "1150", "2050", "2051"]);
 
+/**
+ * Strict calendar-date check (F-A, independent review 2026-12-19):
+ * Date.parse("2026-02-30") silently rolls over to 2 March in JS, so a
+ * regex + Date.parse pair accepts impossible days. Round-trip the
+ * components through Date.UTC and require an exact match instead.
+ */
+export function isCalendarDate(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
 function isIntCents(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && Math.abs(v) <= 100_000_000_00;
 }
@@ -101,7 +116,7 @@ export function normalizeLedgerEvents(raw: unknown): LedgerEvent[] {
       return v;
     };
     const date = text("date", 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw bad("date");
+    if (!isCalendarDate(date)) throw bad("date");
     const period = text("period", 7);
     if (period !== date.slice(0, 7)) throw bad("period (must match date)");
     const countryPackId = text("countryPackId", 8).toUpperCase();
@@ -205,9 +220,13 @@ export function reproduceGrade(events: LedgerEvent[]): LedgerGrade {
       // Vendor/customer invoices also carry exactly one free expense/revenue line.
       const freeAllowance = taxed ? 1 : 0;
       const free = ev.lines.filter((l) => !expected.has(l.account));
-      extras = free.slice(freeAllowance)
+      // F-B (independent review 2026-12-19): the one free expense/revenue
+      // line may never be a control account (e.g. expense leg on 2050);
+      // control accounts only move through their own document roles.
+      extras = free.filter((l) => CONTROL_ACCOUNTS.has(l.account)).map((l) => l.account);
+      extras.push(...free.slice(freeAllowance)
         .filter((l) => material(Math.max(l.debitCents, l.creditCents)) || l.account === "2100")
-        .map((l) => l.account);
+        .map((l) => l.account));
       if (ev.lines.some((l) => l.account === "2100")) extras.push("2100");
     }
     add(i, "extra-account", extras.length === 0, true,
