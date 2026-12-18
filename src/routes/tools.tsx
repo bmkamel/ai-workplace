@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { straightLine, decliningBalance, vat, loanPayment } from "@/lib/calculators";
+import { budgetVariance, computePayroll } from "@/lib/payroll-budget";
 
 const T = "حاسبات محاسبية مجانية: الإهلاك والضريبة والقروض | BMK";
 const D = "أدوات محاسبية مجانية بالعربية والإنجليزية: جدول إهلاك القسط الثابت والمتناقص، حاسبة ضريبة القيمة المضافة، وحاسبة قسط القرض — بدون تسجيل.";
@@ -65,6 +66,29 @@ function ToolsPage() {
   const [ir, setIr] = useState(8);
   const [mo, setMo] = useState(36);
   const l = loanPayment(pr, ir, mo);
+
+  const [gross, setGross] = useState(15000);
+  const [empRate, setEmpRate] = useState(15);
+  const [eeRate, setEeRate] = useState(11);
+  const [taxW, setTaxW] = useState(0);
+  const pay = useMemo(() => {
+    try {
+      return computePayroll({ gross, employerRatePct: empRate, employeeRatePct: eeRate, taxWithheld: taxW });
+    } catch { return null; }
+  }, [gross, empRate, eeRate, taxW]);
+
+  const [revB, setRevB] = useState(500000);
+  const [revA, setRevA] = useState(460000);
+  const [expB, setExpB] = useState(300000);
+  const [expA, setExpA] = useState(285000);
+  const bud = useMemo(() => {
+    try {
+      return budgetVariance([
+        { account: "4011", kind: "revenue", budget: revB, actual: revA },
+        { account: "6010", kind: "expense", budget: expB, actual: expA },
+      ]);
+    } catch { return null; }
+  }, [revB, revA, expB, expA]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 lg:px-8 py-12 space-y-6" dir={ar ? "rtl" : "ltr"}>
@@ -135,6 +159,45 @@ function ToolsPage() {
             <div className="flex justify-between text-gold"><dt>{ar ? "القسط الشهري" : "Monthly payment"}</dt><dd>{fmt(l.payment)}</dd></div>
             <div className="flex justify-between"><dt>{ar ? "إجمالي الفائدة" : "Total interest"}</dt><dd>{fmt(l.totalInterest)}</dd></div>
           </dl>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title={ar ? "قيد الرواتب والتأمينات الاجتماعية" : "Payroll and social-insurance journal"}>
+          <div className="grid gap-3 grid-cols-2">
+            <Num label={ar ? "إجمالي الراتب" : "Gross pay"} value={gross} onChange={setGross} />
+            <Num label={ar ? "حصة صاحب العمل %" : "Employer share %"} value={empRate} onChange={setEmpRate} />
+            <Num label={ar ? "حصة الموظف %" : "Employee share %"} value={eeRate} onChange={setEeRate} />
+            <Num label={ar ? "ضريبة مستقطعة" : "Tax withheld"} value={taxW} onChange={setTaxW} />
+          </div>
+          {pay ? (
+            <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+              <div className="flex justify-between"><dt>{ar ? "صافي الراتب المستحق (2070)" : "Net pay payable (2070)"}</dt><dd>{fmt(pay.netPayCents / 100)}</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "تأمينات مستحقة (2071)" : "Social insurance payable (2071)"}</dt><dd>{fmt(pay.socialPayableCents / 100)}</dd></div>
+              <div className="flex justify-between text-gold"><dt>{ar ? "إجمالي تكلفة صاحب العمل" : "Total employer cost"}</dt><dd>{fmt(pay.totalEmployerCostCents / 100)}</dd></div>
+            </dl>
+          ) : (
+            <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات: لا تتجاوز الاستقطاعات إجمالي الراتب." : "Check your inputs: deductions must not exceed gross pay."}</p>
+          )}
+          <p className="text-xs text-cream/50 mt-3">{ar ? "النسب مدخلات تضعها وفق نظام بلدك، مثل NOSI في مصر أو GPSSA في الإمارات، ولا تُحتسب هنا ضريبة دخل." : "Rates are inputs you set under your country's scheme, such as NOSI in Egypt or GPSSA in the UAE; no income tax is computed here."}</p>
+        </Card>
+        <Card title={ar ? "انحرافات الموازنة" : "Budget variances"}>
+          <div className="grid gap-3 grid-cols-2">
+            <Num label={ar ? "إيراد موازني" : "Budgeted revenue"} value={revB} onChange={setRevB} />
+            <Num label={ar ? "إيراد فعلي" : "Actual revenue"} value={revA} onChange={setRevA} />
+            <Num label={ar ? "مصروف موازني" : "Budgeted expense"} value={expB} onChange={setExpB} />
+            <Num label={ar ? "مصروف فعلي" : "Actual expense"} value={expA} onChange={setExpA} />
+          </div>
+          {bud ? (
+            <dl className="mt-4 space-y-1 text-cream/80 text-sm">
+              <div className="flex justify-between"><dt>{ar ? "انحراف الإيراد" : "Revenue variance"}</dt><dd>{fmt(bud.lines[0].varianceCents / 100)} ({bud.lines[0].favourable ? (ar ? "ملائم" : "favourable") : (ar ? "غير ملائم" : "adverse")})</dd></div>
+              <div className="flex justify-between"><dt>{ar ? "انحراف المصروف" : "Expense variance"}</dt><dd>{fmt(bud.lines[1].varianceCents / 100)} ({bud.lines[1].favourable ? (ar ? "ملائم" : "favourable") : (ar ? "غير ملائم" : "adverse")})</dd></div>
+              <div className="flex justify-between text-gold"><dt>{ar ? "انحراف الربح" : "Profit variance"}</dt><dd>{fmt(bud.profitVarianceCents / 100)}</dd></div>
+            </dl>
+          ) : (
+            <p className="text-sm text-cream/60 mt-4">{ar ? "تحقق من المدخلات." : "Check your inputs."}</p>
+          )}
+          <p className="text-xs text-cream/50 mt-3">{ar ? "إشارة الانحراف وحدها لا تحدد الملاءمة: نقص الإيراد غير ملائم، ونقص المصروف ملائم." : "The sign alone does not decide favourability: a revenue shortfall is adverse, an expense saving is favourable."}</p>
         </Card>
       </div>
 
