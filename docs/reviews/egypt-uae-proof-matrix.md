@@ -238,3 +238,54 @@ Owner order: complete the remaining Arab countries in one mega batch at equal de
 | `country-sd-excise-exempt-portion` | SD | 400000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-sd-withholding-services` | SD | 200000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
 | `country-sd-credit-note-vat-return` | SD | 936000 SDG | `country-tasks.test.ts` matrix linkage + MCQ uniqueness | PENDING |
+
+Base tasks (pre-existing 4 per pack) also matrix-linked:
+
+| `country-bh-payroll-social` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-invoice-tax` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-end-of-service` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-bh-filing-deadline` | BH | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-payroll-social` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-invoice-tax` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-end-of-service` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-jo-filing-deadline` | JO | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-payroll-social` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-invoice-tax` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-end-of-service` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-lb-filing-deadline` | LB | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-payroll-social` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-invoice-tax` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-end-of-service` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-sy-filing-deadline` | SY | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-payroll-social` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-invoice-tax` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-end-of-service` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-iq-filing-deadline` | IQ | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-payroll-social` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-invoice-tax` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-end-of-service` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ye-filing-deadline` | YE | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-payroll-social` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-invoice-tax` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-end-of-service` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ps-filing-deadline` | PS | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-payroll-social` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-invoice-tax` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-end-of-service` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-ly-filing-deadline` | LY | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-payroll-social` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-invoice-tax` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-end-of-service` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-tn-filing-deadline` | TN | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-payroll-social` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-invoice-tax` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-end-of-service` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-dz-filing-deadline` | DZ | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-payroll-social` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-invoice-tax` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-end-of-service` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-ma-filing-deadline` | MA | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-payroll-social` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-invoice-tax` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-end-of-service` | SD | base task | `country-tasks.test.ts` | PENDING |
+| `country-sd-filing-deadline` | SD | base task | `country-tasks.test.ts` | PENDING |
