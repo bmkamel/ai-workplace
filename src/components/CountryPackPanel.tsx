@@ -4,8 +4,9 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { countryAccess, countryAccessLabel, countryLocaleDefaults, entitlementFromPrimary, type CountryEntitlement } from "@/lib/country-entitlement";
-import { getCountryTasks } from "@/data/country-tasks";
-import { getCountryVideoLessonPlans, COUNTRY_VIDEO_STATUS_NOTE } from "@/data/country-video-lessons";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getCountryPackTraining } from "@/lib/practice-evidence.functions";
 
 /**
  * `entitlement` defaults to "this pack is the learner's primary country"
@@ -17,6 +18,15 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
   const ar = lang === "ar";
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
   const entitlement = given ?? entitlementFromPrimary(pack.code);
+  const fetchTraining = useServerFn(getCountryPackTraining);
+  const { data: training } = useQuery({
+    queryKey: ["country-pack-training", pack.code],
+    queryFn: () => fetchTraining({ data: { countryCode: pack.code } }),
+    enabled: countryAccess(entitlement, pack.code).allowed,
+  });
+  const countryTasks = training?.tasks ?? [];
+  const videoPlans = training?.videoPlans ?? [];
+  const videoStatusNote = training?.videoStatusNote;
   if (!countryAccess(entitlement, pack.code).allowed) {
     return (
       <section className="mt-4 rounded-2xl border border-border/50 bg-card/30 p-5 text-start" data-testid="country-pack-locked">
@@ -75,7 +85,7 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
           {ar ? "مهام محاكاة خاصة بهذه الدولة" : "Simulation tasks unique to this country"}
         </h4>
         <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
-          {getCountryTasks(pack.code).map((t) => (
+          {countryTasks.map((t) => (
             <li key={t.id}>
               <strong className="text-cream">{L(t.title)}</strong> — {L(t.scenario)} ({t.xp} XP)
             </li>
@@ -92,18 +102,18 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
           {ar ? "خطة دروس الفيديو لكل قسم" : "Video lesson plan per section"}
         </h4>
         <ul className="space-y-1.5 text-xs text-cream/75 leading-relaxed list-disc ps-4">
-          {getCountryVideoLessonPlans(pack.code).map((v) => (
+          {videoPlans.map((v) => (
             <li key={v.id}>
               <strong className="text-cream">{L(v.title)}</strong> — {v.targetDurationMinutes} {ar ? "دقيقة مستهدفة" : "target minutes"} · {ar ? "مخطط، غير منشور بعد" : "planned, not yet published"} ·{" "}
               {v.closingTaskIds.length > 0
-                ? `${ar ? "مهمة ختامية مقيّمة" : "graded closing task"}: ${getCountryTasks(pack.code).filter((t) => v.closingTaskIds.includes(t.id)).map((t) => L(t.title)).join("، ")}`
+                ? `${ar ? "مهمة ختامية مقيّمة" : "graded closing task"}: ${countryTasks.filter((t) => v.closingTaskIds.includes(t.id)).map((t) => L(t.title)).join("، ")}`
                 : ar
                   ? "المهمة الختامية قيد الإعداد"
                   : "closing task in preparation"}
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-cream/50">{L(COUNTRY_VIDEO_STATUS_NOTE)}</p>
+        {videoStatusNote && <p className="mt-2 text-[11px] text-cream/50">{L(videoStatusNote)}</p>}
       </div>
       <p className="mt-3 text-[11px] text-cream/50">
         {L(COUNTRY_PACK_DISCLAIMER)}{" "}

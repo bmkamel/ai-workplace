@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Globe2, Lock } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { COUNTRY_PACKS } from "@/data/country-packs";
-import { COUNTRY_TASKS } from "@/data/country-tasks";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getCountryTaskCount } from "@/lib/practice-evidence.functions";
 import { countryAccess, countryAccessLabel } from "@/lib/country-entitlement";
 import { useCountryEntitlement } from "@/hooks/use-country-entitlement";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
@@ -25,6 +27,12 @@ function CountryPacksPage() {
     if (entitlement.primaryCountryCode && !picked.current) setCode(entitlement.primaryCountryCode);
   }, [entitlement.primaryCountryCode]);
   const pack = COUNTRY_PACKS.find((p) => p.code === code) ?? COUNTRY_PACKS[0];
+  const fetchTaskCount = useServerFn(getCountryTaskCount);
+  const { data: taskCount } = useQuery({
+    queryKey: ["country-task-count"],
+    queryFn: () => fetchTaskCount(),
+  });
+  const countryTaskCount = taskCount?.count ?? 0;
   const allowed = countryAccess(entitlement, pack.code).allowed;
 
   return (
@@ -35,8 +43,8 @@ function CountryPacksPage() {
       </div>
       <p className="text-cream/60 text-sm mb-6">
         {ar
-          ? `${COUNTRY_PACKS.length} دولة و${COUNTRY_TASKS.length} مهمة مُقيَّمة: الضرائب، الرواتب والتأمينات، العمل ونهاية الخدمة، دليل الحسابات وتقويم الإقرارات. محتوى تدريبي مرجعي مؤرَّخ — تحقق دائماً من المصدر الرسمي قبل أي تطبيق فعلي. كل الحزم متاحة مجاناً خلال الإطلاق.`
-          : `${COUNTRY_PACKS.length} countries and ${COUNTRY_TASKS.length} assessed tasks: tax, payroll and social insurance, labour and end-of-service, chart of accounts and filing calendar. Dated training reference — always verify against the official source before real use. Every pack is free during launch.`}
+          ? `${COUNTRY_PACKS.length} دولة و${countryTaskCount} مهمة مُقيَّمة: الضرائب، الرواتب والتأمينات، العمل ونهاية الخدمة، دليل الحسابات وتقويم الإقرارات. محتوى تدريبي مرجعي مؤرَّخ — تحقق دائماً من المصدر الرسمي قبل أي تطبيق فعلي. كل الحزم متاحة مجاناً خلال الإطلاق.`
+          : `${COUNTRY_PACKS.length} countries and ${countryTaskCount} assessed tasks: tax, payroll and social insurance, labour and end-of-service, chart of accounts and filing calendar. Dated training reference — always verify against the official source before real use. Every pack is free during launch.`}
       </p>
       <div className="flex flex-wrap gap-2 mb-2" role="group" aria-label={ar ? "اختر الدولة" : "Choose a country"}>
         {COUNTRY_PACKS.map((p) => {

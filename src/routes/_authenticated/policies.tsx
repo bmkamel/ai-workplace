@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Shield, ScrollText, AlertTriangle, ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
-import { POLICIES } from "@/data/company-policies";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getPoliciesPublic, type PublicPolicy } from "@/lib/quests.functions";
 
 export const Route = createFileRoute("/_authenticated/policies")({
   component: PoliciesIndex,
@@ -11,8 +13,14 @@ function PoliciesIndex() {
   const { lang } = useLang();
   const ar = lang === "ar";
 
+  const fetchPolicies = useServerFn(getPoliciesPublic);
+  const { data: policiesData } = useQuery({
+    queryKey: ["policies-public"],
+    queryFn: () => fetchPolicies(),
+  });
+  const POLICIES = policiesData ?? [];
   // Group by category
-  const groups = POLICIES.reduce<Record<string, typeof POLICIES>>((acc, p) => {
+  const groups = POLICIES.reduce<Record<string, PublicPolicy[]>>((acc, p) => {
     (acc[p.category] ||= []).push(p);
     return acc;
   }, {});
