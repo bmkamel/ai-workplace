@@ -19,10 +19,12 @@ describe("contact / dev-studio / job-details / training answers", () => {
     expect(s).toContain('context.supabase.rpc("am_i_admin")');
   });
 
-  test("dev-studio AI surfaces check am_i_admin inline", () => {
+  test("dev-studio AI surfaces require the exact admin role row", () => {
     const s = readFileSync("src/lib/dev-studio.functions.ts", "utf8");
-    const inline = s.split('context.supabase.rpc("am_i_admin")').length - 1;
-    expect(inline).toBeGreaterThanOrEqual(3);
+    expect(s).not.toContain("am_i_admin");
+    expect(s).toContain('.eq("user_id", context.userId)');
+    expect(s).toContain('.eq("role", "admin")');
+    expect(s.split("await requireStudioAdmin").length - 1).toBeGreaterThanOrEqual(17);
   });
 
   test("paid job detail token binds the issued id and expires", async () => {
