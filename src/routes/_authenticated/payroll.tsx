@@ -5,6 +5,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { Wallet, Plus, Trash2 } from "lucide-react";
 import { approvePayrollRun } from "@/lib/approvals.functions";
+import { addPayrollItem, createPayrollRun, removePayrollItem } from "@/lib/payroll.functions";
 
 export const Route = createFileRoute("/_authenticated/payroll")({
   head: () => ({ meta: [{ title: "محرك الرواتب — BMK" }] }),
@@ -36,50 +37,51 @@ function PayrollPage() {
 
   async function createRun(e: React.FormEvent) {
     e.preventDefault();
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user || !newPeriod) return;
-    const { data, error } = await supabase.from("payroll_runs").insert({ user_id: u.user.id, period: newPeriod }).select().single();
-    if (error) return toast.error(error.message);
-    setNewPeriod("");
-    loadRuns();
-    setActive(data as Run);
+    if (!newPeriod) return;
+    try {
+      const run = await createPayrollRun({ data: { period: newPeriod } });
+      setNewPeriod("");
+      await loadRuns();
+      setActive(run as Run);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : ar ? "تعذر إنشاء الكشف" : "Could not create run");
+    }
   }
 
   async function addEmployee(e: React.FormEvent) {
     e.preventDefault();
-    if (!active) return;
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
-    const basic = Number(emp.basic_salary) || 0;
-    const allow = Number(emp.allowances) || 0;
-    const ded = Number(emp.deductions) || 0;
-    const tax = Number(emp.tax) || 0;
-    const net = +(basic + allow - ded - tax).toFixed(2);
-    const { error } = await supabase.from("payroll_items").insert({
-      run_id: active.id, user_id: u.user.id,
-      employee_name: emp.employee_name, job_title: emp.job_title || null,
-      basic_salary: basic, allowances: allow, deductions: ded, tax, net_pay: net,
-    });
-    if (error) return toast.error(error.message);
-    setEmp({ employee_name: "", job_title: "", basic_salary: "", allowances: "0", deductions: "0", tax: "0" });
-    await loadItems(active.id);
-    await recompute(active.id);
+    if (!active || active.status !== "draft") return;
+    try {
+      const totals = await addPayrollItem({
+        data: {
+          runId: active.id,
+          employee_name: emp.employee_name,
+          job_title: emp.job_title || null,
+          basic_salary: Number(emp.basic_salary) || 0,
+          allowances: Number(emp.allowances) || 0,
+          deductions: Number(emp.deductions) || 0,
+          tax: Number(emp.tax) || 0,
+        },
+      });
+      setEmp({ employee_name: "", job_title: "", basic_salary: "", allowances: "0", deductions: "0", tax: "0" });
+      setActive((a) => (a ? { ...a, ...totals } : a));
+      await loadItems(active.id);
+      loadRuns();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : ar ? "تعذرت إضافة الموظف" : "Could not add employee");
+    }
   }
 
   async function removeItem(id: string) {
-    await supabase.from("payroll_items").delete().eq("id", id);
-    if (active) { await loadItems(active.id); await recompute(active.id); }
-  }
-
-  async function recompute(runId: string) {
-    const { data } = await supabase.from("payroll_items").select("*").eq("run_id", runId);
-    const list = (data ?? []) as Item[];
-    const gross = list.reduce((s, i) => s + Number(i.basic_salary) + Number(i.allowances), 0);
-    const ded = list.reduce((s, i) => s + Number(i.deductions) + Number(i.tax), 0);
-    const net = list.reduce((s, i) => s + Number(i.net_pay), 0);
-    await supabase.from("payroll_runs").update({ gross_total: gross, deductions_total: ded, net_total: net }).eq("id", runId);
-    loadRuns();
-    setActive((a) => a ? { ...a, gross_total: gross, deductions_total: ded, net_total: net } : a);
+    if (!active || active.status !== "draft") return;
+    try {
+      const totals = await removePayrollItem({ data: { runId: active.id, itemId: id } });
+      setActive((a) => (a ? { ...a, ...totals } : a));
+      await loadItems(active.id);
+      loadRuns();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : ar ? "تعذر حذف الموظف" : "Could not remove employee");
+    }
   }
 
   async function approve() {
@@ -133,7 +135,7 @@ function PayrollPage() {
                 <Stat label={ar ? "صافي" : "Net"} value={Number(active.net_total).toLocaleString()} />
               </div>
 
-              <form onSubmit={addEmployee} className="grid grid-cols-2 md:grid-cols-6 gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
+              {active.status === "draft" && (<form onSubmit={addEmployee} className="grid grid-cols-2 md:grid-cols-6 gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
                 <input required placeholder={ar ? "الاسم" : "Name"} value={emp.employee_name}
                   onChange={(e) => setEmp({ ...emp, employee_name: e.target.value })} className="col-span-2 rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <input placeholder={ar ? "المسمى" : "Title"} value={emp.job_title}
@@ -150,7 +152,7 @@ function PayrollPage() {
                 {active.status === "draft" && (
                   <button type="button" onClick={approve} className="col-span-2 md:col-span-3 rounded border border-gold/60 px-3 py-1.5 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "اعتماد الكشف" : "Approve run"}</button>
                 )}
-              </form>
+              </form>)}
 
               <div className="rounded-xl border border-border/40 overflow-hidden">
                 <table className="w-full text-sm">
@@ -174,7 +176,7 @@ function PayrollPage() {
                         <td className="p-2 text-end">{Number(i.deductions).toLocaleString()}</td>
                         <td className="p-2 text-end">{Number(i.tax).toLocaleString()}</td>
                         <td className="p-2 text-end text-gold font-semibold">{Number(i.net_pay).toLocaleString()}</td>
-                        <td className="p-2"><button onClick={() => removeItem(i.id)} className="text-red-400 hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></td>
+                        <td className="p-2">{active.status === "draft" && (<button onClick={() => removeItem(i.id)} className="text-red-400 hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>)}</td>
                       </tr>
                     ))}
                     {items.length === 0 && <tr><td colSpan={7} className="p-4 text-center text-cream/50">{ar ? "لا يوجد موظفون" : "No employees"}</td></tr>}
