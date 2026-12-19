@@ -217,17 +217,19 @@ export const flAddProduct = createServerFn({ method: "POST" })
     z.object({
       companyId: z.string().uuid(),
       name: z.string().trim().min(2).max(60),
-      cost: z.number().min(0).max(1_000_000),
-      price: z.number().min(0).max(1_000_000),
-      stock: z.number().int().min(0).max(1_000_000).default(0),
+      cost: z.number().min(0).max(10_000),
+      price: z.number().min(0).max(10_000),
+      stock: z.number().int().min(0).max(1_000).default(0),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertFlMoneyAccess(supabase, data.companyId, userId, "product");
-    const { data: row, error } = await supabase
+    // Initial stock is always zero: inventory must be bought with company
+    // cash before it can be sold, so sales cannot mint cash from free stock.
+    const { data: row, error } = await (await flAdmin())
       .from("fl_products")
-      .insert({ company_id: data.companyId, name: data.name, cost: data.cost, price: data.price, stock: data.stock })
+      .insert({ company_id: data.companyId, name: data.name, cost: data.cost, price: data.price, stock: 0 })
       .select("id")
       .single();
     if (error || !row) throw new Error(error?.message ?? "Failed to add product");
@@ -254,7 +256,7 @@ async function completeMissionIfOpen(
     .eq("mission_key", key)
     .maybeSingle();
   if (!m || m.status === "completed") return;
-  await sb.from("fl_missions").update({ status: "completed", completed_at: new Date().toISOString(), completed_by: userId ?? null }).eq("id", m.id);
+  await (await flAdmin()).from("fl_missions").update({ status: "completed", completed_at: new Date().toISOString(), completed_by: userId ?? null }).eq("id", m.id);
   // Reward amounts come from the fixed catalog, never from the stored mission row.
   const reward = FL_MISSION_REWARDS[key];
   if (reward && (reward.xp || reward.cash)) {
@@ -280,7 +282,7 @@ export const flRecordSale = createServerFn({ method: "POST" })
     if (p.stock < data.quantity) throw new Error("Not enough stock");
 
     const revenue = Number(p.price) * data.quantity;
-    await supabase.from("fl_products").update({ stock: p.stock - data.quantity }).eq("id", data.productId);
+    await (await flAdmin()).from("fl_products").update({ stock: p.stock - data.quantity }).eq("id", data.productId).eq("company_id", data.companyId);
 
     const { data: co } = await supabase.from("fl_companies").select("cash,reputation").eq("id", data.companyId).maybeSingle();
     if (co) {
@@ -290,7 +292,7 @@ export const flRecordSale = createServerFn({ method: "POST" })
       }).eq("id", data.companyId);
     }
 
-    await supabase.from("fl_transactions").insert({
+    await (await flAdmin()).from("fl_transactions").insert({
       company_id: data.companyId, user_id: userId, txn_type: "sale", product_id: data.productId,
       quantity: data.quantity, cash_delta: revenue, reputation_delta: 1,
       note: `Sold ${data.quantity} × ${p.name}`,
@@ -315,9 +317,9 @@ export const flRecordPurchase = createServerFn({ method: "POST" })
     if (!co) throw new Error("Company missing");
     if (Number(co.cash) < spend) throw new Error("Not enough cash");
 
-    await supabase.from("fl_products").update({ stock: p.stock + data.quantity }).eq("id", data.productId);
+    await (await flAdmin()).from("fl_products").update({ stock: p.stock + data.quantity }).eq("id", data.productId).eq("company_id", data.companyId);
     await (await flAdmin()).from("fl_companies").update({ cash: Number(co.cash) - spend }).eq("id", data.companyId);
-    await supabase.from("fl_transactions").insert({
+    await (await flAdmin()).from("fl_transactions").insert({
       company_id: data.companyId, user_id: userId, txn_type: "purchase", product_id: data.productId,
       quantity: data.quantity, cash_delta: -spend, reputation_delta: 0,
       note: `Bought ${data.quantity} × ${p.name}`,
@@ -344,7 +346,7 @@ export const flRunMarketing = createServerFn({ method: "POST" })
       cash: Number(co.cash) - data.budget,
       reputation: newRep,
     }).eq("id", data.companyId);
-    await supabase.from("fl_transactions").insert({
+    await (await flAdmin()).from("fl_transactions").insert({
       company_id: data.companyId, user_id: userId, txn_type: "marketing",
       cash_delta: -data.budget, reputation_delta: repGain,
       note: `Marketing campaign — +${repGain} reputation`,

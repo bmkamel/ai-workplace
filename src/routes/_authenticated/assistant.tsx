@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/assistant")({
   component: AssistantPage,
 });
 
-type Agent = { id: string; slug: string; name_en: string; name_ar: string; description: string | null; persona: string | null };
+type Agent = { id: string; slug: string; name_en: string; name_ar: string; description: string | null };
 type Conv = { id: string; title: string; agent_id: string | null; updated_at: string };
 type Msg = { id: string; role: "user" | "assistant" | "system"; content: string; created_at?: string; model?: string | null };
 
@@ -306,8 +306,8 @@ function AssistantPage() {
                   {activeAgent ? (ar ? activeAgent.name_ar : activeAgent.name_en) : (ar ? "اختر وكيلاً" : "Pick an agent")}
                 </div>
               </div>
-              {activeAgent?.persona && (
-                <div className="text-xs text-muted-foreground hidden md:block max-w-md truncate">{activeAgent.persona}</div>
+              {activeAgent?.description && (
+                <div className="text-xs text-muted-foreground hidden md:block max-w-md truncate">{activeAgent.description}</div>
               )}
               <button
                 type="button"

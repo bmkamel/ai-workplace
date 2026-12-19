@@ -205,6 +205,9 @@ export function createGithubAdapter(cfg: GithubConfig, fetcher: Fetcher = fetch)
 
     /** Post an admin review comment on a PR (body is validated server-side). */
     async addPrComment(prNumber: number, body: string): Promise<string> {
+      // Comments, like close/merge, belong only to Studio PRs (studio/* head).
+      const pr = await call<{ head: { ref: string } | null }>(`/pulls/${prNumber}`);
+      assertStudioBranch(String(pr.body?.head?.ref ?? ""));
       const r = await call<{ html_url: string }>(`/issues/${prNumber}/comments`, { method: "POST", body: JSON.stringify({ body: body.slice(0, 2000) }) });
       return r.body.html_url;
     },
