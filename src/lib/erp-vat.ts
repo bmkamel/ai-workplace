@@ -1,4 +1,4 @@
-import { getCountrySimulationProfile } from "../data/country-packs";
+import { getCountrySimulationProfile } from "../data/country-pack-meta";
 // Vendor-invoice VAT math shared by the FB60 UI validation and the server
 // posting, so what the learner sees balanced is what gets posted.
 // A manual Input VAT line (account 1150) overrides the auto-computed tax

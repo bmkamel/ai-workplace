@@ -12,7 +12,7 @@
 // state on success, so a failed posting can never leave a partial document
 // behind — the same all-or-nothing guarantee a database transaction gives.
 // The historical *Cents fields store integer minor units (including fils/baisa).
-import { COUNTRY_PACKS, getCountryPack } from "../data/country-packs";
+import { COUNTRY_PACK_META, getCountryPackMeta } from "../data/country-pack-meta";
 import { journalTotals } from "./journal-validation";
 
 export const COMPANY_CODE = "1000";
@@ -66,7 +66,7 @@ export const TAX_CODES: Record<string, TaxCode> = {
   V0: { code: "V0", direction: "input", ratePct: 0, account: "1150", label: "Input 0%" },
   A0: { code: "A0", direction: "output", ratePct: 0, account: "2050", label: "Output 0%" },
 };
-for (const pack of COUNTRY_PACKS) {
+for (const pack of COUNTRY_PACK_META) {
   const profile = pack.simulation;
   if (!profile?.vatInForce) continue;
   for (const direction of ["input", "output"] as const) {
@@ -83,7 +83,7 @@ for (const pack of COUNTRY_PACKS) {
 }
 
 export function settings(state: Pick<SapState, "country">) {
-  const pack = getCountryPack(state.country ?? "AE");
+  const pack = getCountryPackMeta(state.country ?? "AE");
   if (!pack?.simulation) throw new PostingError("Unknown simulation country");
   const { currencyDecimals: decimals, vatInForce, vatRatePercent } = pack.simulation;
   const id = vatInForce ? suffix[pack.code] : "0";

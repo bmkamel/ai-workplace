@@ -31,17 +31,17 @@ export interface AiAccessAllowance {
 /** Public visitor limits: strict, per IP and per browser session, plus burst. */
 export const PUBLIC_AI_LIMITS = {
   /** Questions per IP per day. */
-  perIpPerDay: 10,
+  perIpPerDay: 5,
   /** Questions per browser session per day (rotating sessions cannot beat the IP cap). */
-  perSessionPerDay: 5,
+  perSessionPerDay: 3,
   /** Burst guard per IP. */
-  burstPerIp: 3,
+  burstPerIp: 2,
   burstWindowMs: 10 * 60 * 1000,
-  /** Whole-instance daily ceiling so a public flood cannot drain provider quota. */
-  globalPerDayPerInstance: 300,
+  /** Shared daily ceiling (ai_usage_daily CAS, all instances) so a public flood cannot drain provider quota. */
+  globalPerDayPerInstance: 100,
   /** Single general question, no history, no attachments, no personal data. */
-  maxMessageChars: 1000,
-  maxAnswerChars: 4000,
+  maxMessageChars: 600,
+  maxAnswerChars: 2000,
 } as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

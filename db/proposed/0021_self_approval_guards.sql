@@ -1,6 +1,6 @@
--- PROPOSED ONLY — not applied. Requires explicit owner approval for
--- production DDL. Do not copy into Drizzle migrations (Lovable would
--- re-run it); apply via the managed database path once approved.
+-- APPLIED to production 2026-12-19 (owner order: execute Group 1 complete)
+-- via Lovable database tool in one transaction with 0016+0022, zero credits.
+-- Not recorded in Drizzle migrations; do not copy there (Lovable would re-run).
 --
 -- Defence in depth behind src/lib/approvals.functions.ts: even a direct
 -- PostgREST write cannot move a workflow request or payroll run to a

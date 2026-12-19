@@ -12,7 +12,7 @@
  * Persistence lives in meeting-memory.functions.ts and reuses the existing
  * mini_challenge_attempts table — no new schema / live DDL.
  */
-import type { Bilingual } from "@/data/country-packs";
+import type { Bilingual } from "@/data/country-pack-meta";
 import { VIRTUAL_COLLEAGUES } from "@/data/virtual-colleagues";
 
 export type MeetingKind = "standup" | "weekly" | "month-end" | "audit-review";
