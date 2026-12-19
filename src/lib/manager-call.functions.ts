@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat } from "@/lib/ai-gateway.server";
+import { promptField, untrustedBlock, UNTRUSTED_DATA_RULE, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
 
 /**
  * Records the outcome of a manager voice call and auto-creates a workspace task
@@ -35,7 +36,7 @@ export const finishManagerCall = createServerFn({ method: "POST" })
     let task: { title: string; description: string; difficulty: string };
     try {
       const { content } = await aiChat({
-        messages: [{ role: "system", content: sys }, { role: "user", content: data.transcript.slice(0, 8000) }],
+        messages: [{ role: "system", content: sys + " " + UNTRUSTED_DATA_RULE }, { role: "user", content: untrustedBlock("call_transcript", data.transcript, 8000) }],
         jsonMode: true,
       });
       task = JSON.parse(content);
@@ -91,11 +92,11 @@ export const buildManagerCallInstructions = createServerFn({ method: "POST" })
     const ar = data.language === "ar";
     type Named = { name_ar: string; name_en: string } | null;
     const company = (sess?.virtual_companies as unknown as Named);
-    const companyName = company ? (ar ? company.name_ar : company.name_en) : "the company";
-    const jobTitle = sess?.job_title ?? "employee";
+    const companyName = promptField(company ? (ar ? company.name_ar : company.name_en) : "the company", 80);
+    const jobTitle = promptField(sess?.job_title ?? "employee", 80);
 
     const instructions = ar
       ? `أنت "خالد المنصور"، المدير المباشر في ${companyName}. الموظف الحالي يعمل بصفة ${jobTitle}. أنت الآن تجري مكالمة صوتية قصيرة معه. ابدأ بترحيب مهني موجز، ثم كلّفه بمهمة عمل واحدة محددة (مثال: تجهيز تسوية بنكية لحساب معين، أو مراجعة قيد يومي مشتبه به) واذكر البيانات والتواريخ اللازمة. استمع لأي استفسار وأجب باختصار. أنهِ المكالمة بتلخيص المطلوب والموعد النهائي. تحدّث بالعربية الفصحى المهنية.`
       : `You are "Khaled Al-Mansour", direct manager at ${companyName}. The employee works as ${jobTitle}. You are on a short voice call with them. Open with a brief professional greeting, then assign ONE specific work task (e.g. prepare a bank reconciliation for a named account, or review a suspicious journal entry) including any numbers/dates needed. Listen to questions and answer concisely. Close by summarizing the task and its deadline. Speak in professional English.`;
-    return { instructions };
+    return { instructions: instructions + " " + UNTRUSTED_FIELDS_RULE };
   });

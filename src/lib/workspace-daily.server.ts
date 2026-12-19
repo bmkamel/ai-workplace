@@ -4,6 +4,7 @@
  * daily pg_cron hook that runs across all active sessions.
  */
 import { aiChat } from "@/lib/ai-gateway.server";
+import { promptField, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
 
 // Loose supabase type — works with both authenticated client and admin client.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,13 +28,15 @@ async function aiGenerateTask(opts: {
   variantSeed: number;
 }): Promise<{ title: string; description: string; category: string; difficulty: string }> {
   const ar = opts.language === "ar";
+  const jobTitle = promptField(opts.jobTitle, 80);
+  const companyName = promptField(opts.companyName, 80);
   const sys =
-    "You design realistic on-the-job accounting/finance tasks for an employee at a virtual company. Output STRICT JSON only.";
+    "You design realistic on-the-job accounting/finance tasks for an employee at a virtual company. Output STRICT JSON only. " + UNTRUSTED_FIELDS_RULE;
   const variantHint = ar
     ? `صنّف هذه المهمة كرقم #${opts.variantSeed} ضمن مهام اليوم — اجعلها مختلفة في النوع عن المهام الأخرى.`
     : `This is task #${opts.variantSeed} of today's set — make it different in category from the others.`;
   const user = ar
-    ? `الموظف: ${opts.jobTitle} في ${opts.companyName}.
+    ? `الموظف: ${jobTitle} في ${companyName}.
 ${variantHint}
 أنشئ مهمة عمل واقعية واحدة بصيغة JSON بالحقول:
 {
@@ -43,7 +46,7 @@ ${variantHint}
   "difficulty": "easy|medium|hard"
 }
 لا تضف أي نص خارج JSON.`
-    : `Employee: ${opts.jobTitle} at ${opts.companyName}.
+    : `Employee: ${jobTitle} at ${companyName}.
 ${variantHint}
 Design ONE realistic work task as JSON:
 { "title": "...", "description": "Detailed brief with numbers, account names, dates so the employee can submit a text answer.", "category": "journal|reconciliation|report|analysis|communication", "difficulty": "easy|medium|hard" }

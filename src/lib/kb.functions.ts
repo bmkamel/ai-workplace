@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat } from "@/lib/ai-gateway.server";
 import { DIRECT_AI_TIMEOUT_MS, classifyProviderStatus, directAiFailureMessage, isTimeoutError, redactPii } from "@/lib/ai-guard";
+import { untrustedBlock, UNTRUSTED_DATA_RULE } from "@/lib/prompt-safety";
 
 const EMBED_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
 const CHAT_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -94,13 +95,13 @@ export const kbAsk = createServerFn({ method: "POST" })
       `[Source ${i + 1}: ${m.title} — ${m.framework}]\n${m.content}`).join("\n\n---\n\n");
 
     const sys = data.lang === "ar"
-      ? "أنت خبير محاسبي ومدقق محترف. أجب فقط بناءً على المصادر المرفقة. اذكر [Source N] بعد كل ادعاء. إذا لم تجد إجابة قل بصراحة."
-      : "You are an expert IFRS/IPSAS accountant and auditor. Answer ONLY from the provided sources. Cite [Source N] after each claim. If sources do not cover the question, say so honestly.";
+      ? "أنت خبير محاسبي ومدقق محترف. أجب فقط بناءً على المصادر المرفقة. اذكر [Source N] بعد كل ادعاء. إذا لم تجد إجابة قل بصراحة. " + UNTRUSTED_DATA_RULE
+      : "You are an expert IFRS/IPSAS accountant and auditor. Answer ONLY from the provided sources. Cite [Source N] after each claim. If sources do not cover the question, say so honestly. " + UNTRUSTED_DATA_RULE;
 
     const chat = await aiChat({
       messages: [
         { role: "system", content: sys },
-        { role: "user", content: `Question: ${data.question}\n\nSources:\n${ctx || "(no matches)"}` },
+        { role: "user", content: `${untrustedBlock("question", data.question, 4000)}\n\n${untrustedBlock("sources", ctx || "(no matches)", 12000)}` },
       ],
       operation: "kb_ask",
       userId: context.userId,

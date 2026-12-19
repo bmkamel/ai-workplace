@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat } from "@/lib/ai-gateway.server";
 import { onboardingSelectionComplete } from "@/lib/graduate-journey";
 import { firstNameOnly } from "@/lib/preferred-name";
+import { untrustedBlock, UNTRUSTED_DATA_RULE } from "@/lib/prompt-safety";
 
 const AnalyzeInput = z.object({
   fileName: z.string().optional(),
@@ -27,8 +28,8 @@ export const analyzeCv = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const sys =
       data.language === "ar"
-        ? "أنت محلل سير ذاتية متخصص في المحاسبة والمالية. حلّل السيرة وأخرج JSON فقط بالحقول المطلوبة. اللغة العربية."
-        : "You are a CV analyst specialized in accounting and finance. Analyze and return JSON only with required fields.";
+        ? "أنت محلل سير ذاتية متخصص في المحاسبة والمالية. حلّل السيرة وأخرج JSON فقط بالحقول المطلوبة. اللغة العربية. " + UNTRUSTED_DATA_RULE
+        : "You are a CV analyst specialized in accounting and finance. Analyze and return JSON only with required fields. " + UNTRUSTED_DATA_RULE;
 
     const { content } = await aiChat({
       jsonMode: true,
@@ -36,7 +37,7 @@ export const analyzeCv = createServerFn({ method: "POST" })
         { role: "system", content: sys },
         {
           role: "user",
-          content: `Analyze this CV. Return ONLY a JSON object with keys: summary (string, 2-3 sentences), skills (string[]), years_experience (number), fields (string[] of accounting/finance domains), recommended_level (one of: non-accountants, fresh-graduate, accounting-basics, assistant-accountant, accountant, senior-accountant, chief-accountant, finance-manager), ai_score (0-100 readiness for accounting work), ai_feedback (2-3 sentences ${data.language === "ar" ? "بالعربية" : "in English"}).\n\nCV:\n${data.rawText}`,
+          content: `Analyze this CV. Return ONLY a JSON object with keys: summary (string, 2-3 sentences), skills (string[]), years_experience (number), fields (string[] of accounting/finance domains), recommended_level (one of: non-accountants, fresh-graduate, accounting-basics, assistant-accountant, accountant, senior-accountant, chief-accountant, finance-manager), ai_score (0-100 readiness for accounting work), ai_feedback (2-3 sentences ${data.language === "ar" ? "بالعربية" : "in English"}).\n\n${untrustedBlock("cv_text", data.rawText, 20000)}`,
         },
       ],
     });
