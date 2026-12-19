@@ -134,7 +134,8 @@ export const sendMessage = createServerFn({ method: "POST" })
     });
 
     // Persist assistant message
-    const { data: saved, error: se } = await supabase
+    // Assistant turns are server writes (0024: clients may insert only own user turns).
+    const { data: saved, error: se } = await supabaseAdmin
       .from("assistant_messages")
       .insert({
         conversation_id: conversationId,
