@@ -85,3 +85,4 @@
 - Mega batch 1 PR #159.
 
 - 2026-12-19: Official-source SME verification for D1–D3 recorded in docs/career-simulation-217/ws1-sme-source-register.md (GPSSA D2/D3 official; GOSI and SPF official pages unavailable, pending). No rule change; SME sign-off PENDING.
+- 2026-12-19 Group 4 (staged): pure rules src/lib/living-workplace.ts (consequence carry-over, maker/checker/approver separation); migration db/proposed/0033_living_workplace.sql NOT APPLIED; DB constraint test tests/db/run_living_workplace.sh PASS on isolated local Postgres 16; no production DB change. Group 5: existing ai-quota/rate-limit tests pass; no paid key. Group 6: 0 published video; blocked (no named reviewer, no Pages host configured).
