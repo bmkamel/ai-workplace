@@ -351,7 +351,14 @@ export function parties(state: SapState, kind: "vendor" | "customer") {
   // Unknown-country parties (legacy DB rows merged without country, stale
   // localStorage ledgers) must not leak into every country once local
   // master data exists; they appear only as a last-resort fallback.
-  return local.length ? local : all.filter((p) => !p.country).length ? all.filter((p) => !p.country) : all;
+  if (local.length) return local;
+  // Stale merged ledgers: DB rows overwrote seed parties with country=null,
+  // so no local party remains and unknown-country fallback leaked foreign
+  // vendors under Egypt before reset. Seed master data for the simulation
+  // country is the honest fallback; unknown rows never leak when it exists.
+  const seed = (kind === "vendor" ? SEED_VENDORS : SEED_CUSTOMERS).filter((p) => p.country === country);
+  if (seed.length) return seed;
+  return all.filter((p) => !p.country).length ? all.filter((p) => !p.country) : all;
 }
 export function partyFor(state: SapState, kind: "vendor" | "customer", id?: string) {
   const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);

@@ -95,10 +95,10 @@ function TaskFirstPage() {
 
   const stageMutation = useMutation({
     mutationFn: () => submitStage({ data: { stage, lines, sheet, approval: approval as ApprovalDecision } }),
-    onSuccess: (r) => {
+    onSuccess: async (r) => {
       setResult(r);
       setError("");
-      void invalidate();
+      await invalidate();
     },
     onError: (e) => setError(e instanceof Error ? e.message : String(e)),
   });
@@ -147,7 +147,12 @@ function TaskFirstPage() {
     transfer: t("حالة النقل دون مساعدة", "Unaided transfer case"),
     review: t("مراجعة FSRS المستحقة", "Due FSRS review"),
   };
-  const canTransfer = state.guided.passed || (result?.stage === "guided" && result.passed);
+  // Evidence panel must not lag the just-graded result (stale 85 after 100
+  // while the state query refetches): show the best of server state + result.
+  const guidedBest = Math.max(state.guided.best, result?.stage === "guided" ? result.score : 0);
+  const transferBest = Math.max(state.transfer.best, result?.stage === "transfer" ? result.score : 0);
+  const guidedPassed = state.guided.passed || (result?.stage === "guided" && result.passed);
+  const canTransfer = guidedPassed;
   const transferPassed = state.transfer.passed || (result?.stage === "transfer" && result.passed);
   const dueDate = state.fsrs
     ? new Date(state.fsrs.dueAt).toLocaleDateString(ar ? "ar-AE" : "en-GB", {
@@ -517,12 +522,12 @@ function TaskFirstPage() {
         </h2>
         <ul className="space-y-1 text-sm">
           <li>
-            {t("المهمة الموجهة:", "Guided task:")} {state.guided.best}/100
-            {state.guided.passed ? t(" — ناجحة", " — passed") : ""}
+            {t("المهمة الموجهة:", "Guided task:")} {guidedBest}/100
+            {guidedPassed ? t(" — ناجحة", " — passed") : ""}
           </li>
           <li>
-            {t("حالة النقل دون مساعدة:", "Unaided transfer:")} {state.transfer.best}/100
-            {state.transfer.passed ? t(" — ناجحة", " — passed") : ""}
+            {t("حالة النقل دون مساعدة:", "Unaided transfer:")} {transferBest}/100
+            {transferPassed ? t(" — ناجحة", " — passed") : ""}
           </li>
           <li>
             {t("التلميحات المستخدمة:", "Hints used:")} {state.hintsUsed}/4
