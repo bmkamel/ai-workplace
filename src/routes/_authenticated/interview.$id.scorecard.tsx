@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { plainAnswerText } from "@/lib/plain-answer";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -89,14 +90,14 @@ function ScorecardPage() {
           {sc.strengths && sc.strengths.length > 0 && (
             <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
               <h3 className="font-display text-emerald-300 mb-2">{ar ? "نقاط القوة" : "Strengths"}</h3>
-              <ul className="list-disc list-inside text-sm text-cream/80 space-y-1">{sc.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
+              <ul className="list-disc list-inside text-sm text-cream/80 space-y-1">{sc.strengths.map((s, i) => <li key={i}>{plainAnswerText(s)}</li>)}</ul>
             </div>
           )}
 
           {sc.weaknesses && sc.weaknesses.length > 0 && (
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
               <h3 className="font-display text-amber-300 mb-2">{ar ? "نقاط للتحسين" : "Areas to Improve"}</h3>
-              <ul className="list-disc list-inside text-sm text-cream/80 space-y-1">{sc.weaknesses.map((s, i) => <li key={i}>{s}</li>)}</ul>
+              <ul className="list-disc list-inside text-sm text-cream/80 space-y-1">{sc.weaknesses.map((s, i) => <li key={i}>{plainAnswerText(s)}</li>)}</ul>
             </div>
           )}
         </div>

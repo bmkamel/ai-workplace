@@ -100,24 +100,24 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
         .limit(500),
     ]);
     const { summarizePracticeEvidence } = await import("@/lib/practice-evidence");
+    const practiceSummary = summarizePracticeEvidence((practice.data ?? []) as never);
+    const practicePassed = practiceSummary.items.filter((i) => i.passed).length;
     return {
       summary: {
-        completed_tasks: tasks.data?.filter((t) => t.status === "completed").length ?? 0,
+        completed_tasks: (tasks.data?.filter((t) => t.status === "completed").length ?? 0) + practicePassed,
         journal_entries: journals.data?.length ?? 0,
         invoices: invoices.data?.length ?? 0,
         emails: emails.data?.length ?? 0,
         meetings: meetings.data?.length ?? 0,
         reviews: reviews.data?.length ?? 0,
         certificates: certs.data?.length ?? 0,
-        work_hours: ((tasks.data?.length ?? 0) * 0.5).toFixed(1),
+        work_hours: (((tasks.data?.length ?? 0) + practiceSummary.items.length) * 0.5).toFixed(1),
       },
       progression: progression.data ?? [],
       reviews: reviews.data ?? [],
       certificates: certs.data ?? [],
       competencies: scores.data ?? [],
-      practiceEvidence: summarizePracticeEvidence(
-        (practice.data ?? []) as never,
-      ),
+      practiceEvidence: practiceSummary,
     };
   });
 

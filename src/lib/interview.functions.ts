@@ -4,6 +4,7 @@ import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware"
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 import { deriveRequirements, type LevelLike } from "@/lib/job-requirements";
 import { candidateDataMessage } from "@/lib/security-warnings-6";
+import { getCountryPackMeta } from "@/data/country-pack-meta";
 
 const MAX_USER_TURNS = 8;
 const POINTS_INTERVIEW_COMPLETE = 150;
@@ -350,6 +351,14 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
           .select("name_en,name_ar")
           .eq("id", interview.job_level_id!)
           .maybeSingle();
+        // Offer currency follows the learner's onboarding country
+        // (live defect: Egypt onboarding produced a USD offer).
+        const { data: ob } = await supabase
+          .from("user_onboarding").select("country_id").eq("user_id", userId).maybeSingle();
+        const { data: countryRow } = ob?.country_id
+          ? await supabase.from("countries").select("code").eq("id", ob.country_id).maybeSingle()
+          : { data: null };
+        const offerCurrency = getCountryPackMeta(countryRow?.code ?? "")?.currency.code ?? "USD";
         const jobTitle = lvl ? (ar ? lvl.name_ar : lvl.name_en) : "Virtual Role";
         const start = new Date();
         start.setDate(start.getDate() + 7);
@@ -360,7 +369,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
           job_level_id: interview.job_level_id,
           job_title: jobTitle,
           virtual_salary: 1500 + evalObj.overall_score * 20,
-          currency: "USD",
+          currency: offerCurrency,
           start_date: start.toISOString().slice(0, 10),
           status: "pending",
           contract_text: evalObj.summary,

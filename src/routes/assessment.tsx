@@ -63,7 +63,8 @@ function AssessmentPage() {
                 : "Four smart steps that turn your experience into a verifiable career path."}
             </p>
             <Link
-              to={user ? "/onboarding" : "/auth"}
+              to={user ? "/practice/$slug" : "/auth"}
+              params={user ? { slug: "general-accountant" } : undefined}
               search={user ? undefined : { redirect: "/onboarding" }}
               className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
             >

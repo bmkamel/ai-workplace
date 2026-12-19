@@ -10,7 +10,7 @@ import {
   Loader2, Sparkles, Table as TableIcon, FileText, Presentation,
   GraduationCap, Dumbbell, Keyboard, CheckCircle2, XCircle, ArrowLeft, Clock,
 } from "lucide-react";
-import { getOfficeCatalogue, gradeOfficeQuizAnswer, type OfficeApp, type OfficeCatalogue, type SafeLesson } from "@/lib/office-lessons.functions";
+import { getOfficeCatalogue, gradeOfficeQuizAnswer, submitOfficeLessonQuiz, type OfficeApp, type OfficeCatalogue, type SafeLesson } from "@/lib/office-lessons.functions";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
 import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
@@ -127,6 +127,9 @@ function LearnTab({ ar, appFilter, catalogue }: { ar: boolean; appFilter: AppFil
                   <div className="mt-1 flex items-center gap-3 text-xs text-cream/60">
                     <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {l.minutes} {ar ? "دقيقة" : "min"}</span>
                     <span>{APP_LABEL[l.app]}</span>
+                    {catalogue?.progress?.[l.id] && (
+                      <span className="text-gold font-semibold">{ar ? "أفضل نتيجة" : "Best"} {catalogue.progress[l.id].bestScore}%{catalogue.progress[l.id].passed ? (ar ? " · ناجح" : " · passed") : ""}</span>
+                    )}
                   </div>
                   <ul className="mt-2 text-xs text-cream/70 list-disc pr-4 ps-4 space-y-0.5">
                     {(ar ? l.objectives_ar : (catalogue?.english[l.id]?.objectives ?? l.objectives_ar)).slice(0, 2).map((o, i) => <li key={i}>{o}</li>)}
@@ -152,11 +155,14 @@ function LessonModal({ lesson, ar, english, onClose }: { lesson: SafeLesson; ar:
 
   const q = lesson.quiz[quizIdx];
   const grade = useServerFn(gradeOfficeQuizAnswer);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const submitQuiz = useServerFn(submitOfficeLessonQuiz);
   const [review, setReview] = useState<{ correctIndex: number; explain_ar: string; explain_en: string | null } | null>(null);
 
   async function answer(i: number) {
     if (picked !== null) return;
     setPicked(i);
+    setAnswers((a) => { const next = [...a]; next[quizIdx] = i; return next; });
     try {
       const r = await grade({ data: { lessonId: lesson.id, index: quizIdx, picked: i } });
       setReview(r);
@@ -170,6 +176,9 @@ function LessonModal({ lesson, ar, english, onClose }: { lesson: SafeLesson; ar:
       setReview(null);
     } else {
       setDone(true);
+      submitQuiz({ data: { lessonId: lesson.id, answers } })
+        .then(() => toast.success(ar ? "حُفظ تقدمك في سجل الأدلة" : "Progress saved to your evidence record"))
+        .catch(() => toast.error(ar ? "تعذر حفظ التقدم" : "Could not save progress"));
     }
   }
 

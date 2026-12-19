@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { plainAnswerText } from "@/lib/plain-answer";
 import windowsBg from "@/assets/windows-bg.jpg.asset.json";
 import folderInbox from "@/assets/folder-inbox.png.asset.json";
 import folderTasks from "@/assets/folder-tasks.png.asset.json";
@@ -198,13 +199,13 @@ function WorkspacePage() {
               onClick={(e) => { e.stopPropagation(); }}
               className="group flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-cream/10 focus:bg-cream/15 focus:outline-none transition"
             >
-              <div className="relative h-14 w-14">
+              <div className="relative grid h-14 w-14 place-items-center rounded-xl bg-navy-deep/70 ring-1 ring-gold/40">
                 {ic.icon}
                 {!!ic.badge && (
                   <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center bg-gold text-navy-deep">{ic.badge}</span>
                 )}
               </div>
-              <span className="text-[11px] font-semibold text-cream text-center leading-tight drop-shadow px-1 py-0.5 rounded group-hover:bg-navy-deep/60">{ic.label}</span>
+              <span className="rounded bg-navy-deep/75 px-1.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-white drop-shadow">{ic.label}</span>
             </button>
           ))}
         </div>
@@ -583,7 +584,7 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
                         <h3 className="font-display text-cream">{task.title}</h3>
                         <span className="text-[10px] uppercase rounded px-1.5 py-0.5 bg-background/40 border border-border/40 text-cream/60">{task.difficulty}</span>
                       </div>
-                      {!isOpen && <p className="text-xs text-cream/60 line-clamp-2">{task.description}</p>}
+                      {!isOpen && <p className="text-xs text-cream/60 line-clamp-2">{plainAnswerText(task.description ?? "")}</p>}
                     </div>
                     {isDone && task.score !== null && (
                       <div className="text-end">
@@ -595,11 +596,11 @@ function TasksPanel({ sessionId, tasks, onChange, t, ar }: { sessionId: string; 
                 </button>
                 {isOpen && (
                   <div className="mt-3 border-t border-border/30 pt-3 space-y-3">
-                    <p className="text-sm text-cream/80 whitespace-pre-wrap leading-relaxed">{task.description}</p>
+                    <p className="text-sm text-cream/80 whitespace-pre-wrap leading-relaxed">{plainAnswerText(task.description ?? "")}</p>
                     {isDone ? (
                       <div className="rounded-md border border-gold/30 bg-gold/5 p-3">
                         <div className="text-[11px] uppercase text-gold mb-1">{t.review}</div>
-                        <p className="text-sm text-cream/80 whitespace-pre-wrap">{task.ai_feedback}</p>
+                        <p className="text-sm text-cream/80 whitespace-pre-wrap">{plainAnswerText(task.ai_feedback ?? "")}</p>
                       </div>
                     ) : (
                       <>
@@ -655,7 +656,7 @@ function InboxPanel({ emails, onRead, t, ar }: { emails: Email[]; onRead: () => 
               </div>
             </button>
             {isOpen && (
-              <div className="px-4 pb-4 pt-1 text-sm text-cream/80 whitespace-pre-wrap leading-relaxed">{e.body}</div>
+              <div className="px-4 pb-4 pt-1 text-sm text-cream/80 whitespace-pre-wrap leading-relaxed">{plainAnswerText(e.body ?? "")}</div>
             )}
           </div>
         );
@@ -699,7 +700,7 @@ function ManagerChat({ sessionId, messages, onChange, t, ar }: { sessionId: stri
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap leading-relaxed ${m.role === "user" ? "bg-gold text-navy-deep" : "bg-navy-deep border border-gold/30 text-cream"}`}>
               <div className="text-[10px] uppercase tracking-wider opacity-60 mb-0.5">{m.role === "user" ? t.you : ar ? "خالد · مدير" : "Khaled · Manager"}</div>
-              {m.content}
+              {plainAnswerText(m.content ?? "")}
             </div>
           </div>
         ))}
