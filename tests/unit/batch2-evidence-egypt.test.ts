@@ -145,6 +145,21 @@ describe("practice evidence summary", () => {
     expect(comps.map((c) => c.kind)).toEqual(["email", "excel", "pressure"]);
     expect(comps.find((c) => c.kind === "pressure")?.selfReported).toBe(true);
   });
+  it("surfaces task-first stages as one competency item per unit", () => {
+    const s = summarizePracticeEvidence([
+      row("task-first:uae-supplier-vat-v1:guided", 80, "2026-12-10T09:00:00Z", { title_en: "Guided" }),
+      row("task-first:uae-supplier-vat-v1:transfer", 90, "2026-12-11T09:00:00Z", { title_en: "Transfer" }),
+      row("task-first:uae-supplier-vat-v1:review", 95, "2026-12-12T09:00:00Z", { title_en: "Review" }),
+      row("task-first:uae-supplier-vat-v1:explanation", 85, "2026-12-13T09:00:00Z", { title_en: "Explanation" }),
+      row("task-first:uae-supplier-vat-v1:hint", 100, "2026-12-13T08:00:00Z"),
+    ]);
+    expect(s.totalAttempts).toBe(4);
+    expect(s.itemsAttempted).toBe(1);
+    expect(s.itemsPassed).toBe(1);
+    expect(s.items[0]).toMatchObject({ kind: "interactive", itemId: "uae-supplier-vat-v1", attempts: 4, bestScore: 95, passed: true });
+    expect(practiceCompetencyRows(s)).toHaveLength(1);
+    expect(parsePracticeKey("task-first:uae-supplier-vat-v1:hint")).toBeNull();
+  });
   it("certificate includes practice competencies, scores and dates honestly", () => {
     const practiceEvidence = summarizePracticeEvidence([
       row("practice:excel:payroll-net", 80, "2026-12-10T09:00:00Z", {
