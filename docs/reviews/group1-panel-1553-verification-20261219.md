@@ -29,7 +29,13 @@ closed by migrations 0021–0026 and code (not re-claimed here).
   and role write policies revoked/dropped. Apply after publish via the
   Lovable database tool (zero credits), never copied into Drizzle.
 
-## After apply (to record)
-- anon career_levels must deny (42501); authenticated read still works;
-  self-role insert still denied; admin role change via server function.
-- Panel re-run required; zero not claimed before it.
+## After apply (recorded 2026-12-19)
+- PR #212 merged 5a885e8 (qa clean on head d111b46), published free
+  (deployment f71db1e0), site 200. Migration 0027 APPLIED live via
+  Lovable database tool, zero credits; Lovable warning: not recorded in
+  Drizzle migrations, do not copy there; if a later Lovable migration
+  fails on existing objects, contact Lovable support.
+- Negative re-tests (rolled back): anon career_levels denied 42501
+  permission denied; authenticated career_levels read = 11 rows;
+  authenticated self-role insert denied 42501 permission denied.
+- Panel re-run still required by parent browser; zero not claimed.
