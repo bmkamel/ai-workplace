@@ -10,8 +10,7 @@ import {
   Loader2, Sparkles, Table as TableIcon, FileText, Presentation,
   GraduationCap, Dumbbell, Keyboard, CheckCircle2, XCircle, ArrowLeft, Clock,
 } from "lucide-react";
-import { OFFICE_LESSONS, OFFICE_CHEATS, type Lesson, type OfficeApp } from "@/data/office-lessons";
-import { OFFICE_LESSONS_EN } from "@/data/office-lessons-en";
+import { getOfficeCatalogue, gradeOfficeQuizAnswer, type OfficeApp, type OfficeCatalogue, type SafeLesson } from "@/lib/office-lessons.functions";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
 import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
@@ -36,6 +35,9 @@ function OfficeSkillsPage() {
   const ar = lang === "ar";
   const [tab, setTab] = useState<Tab>("learn");
   const [activeApp, setActiveApp] = useState<AppFilter>("all");
+  const fetchCatalogue = useServerFn(getOfficeCatalogue);
+  const [catalogue, setCatalogue] = useState<OfficeCatalogue | null>(null);
+  useEffect(() => { fetchCatalogue().then(setCatalogue).catch(() => toast.error(ar ? "تعذر تحميل الدروس" : "Could not load lessons")); }, []);
 
   return (
     <div className="mx-auto max-w-6xl px-4 lg:px-8 py-10">
@@ -85,9 +87,9 @@ function OfficeSkillsPage() {
         ))}
       </div>
 
-      {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} />}
+      {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} catalogue={catalogue} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
-      {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} />}
+      {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} catalogue={catalogue} />}
       {tab === "practice" && (<><ExcelSheetPracticePanel ar={ar} /><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
     </div>
   );
@@ -95,11 +97,11 @@ function OfficeSkillsPage() {
 
 /* =========================== LEARN =========================== */
 
-function LearnTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
-  const [open, setOpen] = useState<Lesson | null>(null);
+function LearnTab({ ar, appFilter, catalogue }: { ar: boolean; appFilter: AppFilter; catalogue: OfficeCatalogue | null }) {
+  const [open, setOpen] = useState<SafeLesson | null>(null);
   const lessons = useMemo(
-    () => OFFICE_LESSONS.filter((l) => appFilter === "all" || l.app === appFilter),
-    [appFilter]
+    () => (catalogue?.lessons ?? []).filter((l) => appFilter === "all" || l.app === appFilter),
+    [appFilter, catalogue]
   );
 
   return (
@@ -127,7 +129,7 @@ function LearnTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
                     <span>{APP_LABEL[l.app]}</span>
                   </div>
                   <ul className="mt-2 text-xs text-cream/70 list-disc pr-4 ps-4 space-y-0.5">
-                    {(ar ? l.objectives_ar : (OFFICE_LESSONS_EN[l.id]?.objectives ?? l.objectives_ar)).slice(0, 2).map((o, i) => <li key={i}>{o}</li>)}
+                    {(ar ? l.objectives_ar : (catalogue?.english[l.id]?.objectives ?? l.objectives_ar)).slice(0, 2).map((o, i) => <li key={i}>{o}</li>)}
                   </ul>
                 </div>
               </div>
@@ -136,12 +138,12 @@ function LearnTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
         })}
       </div>
 
-      {open && <LessonModal lesson={open} ar={ar} onClose={() => setOpen(null)} />}
+      {open && <LessonModal lesson={open} ar={ar} english={catalogue?.english[open.id]} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onClose: () => void }) {
+function LessonModal({ lesson, ar, english, onClose }: { lesson: SafeLesson; ar: boolean; english?: OfficeCatalogue["english"][string]; onClose: () => void }) {
   const [quizIdx, setQuizIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -149,16 +151,23 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
   const [showQuiz, setShowQuiz] = useState(false);
 
   const q = lesson.quiz[quizIdx];
+  const grade = useServerFn(gradeOfficeQuizAnswer);
+  const [review, setReview] = useState<{ correctIndex: number; explain_ar: string; explain_en: string | null } | null>(null);
 
-  function answer(i: number) {
+  async function answer(i: number) {
     if (picked !== null) return;
     setPicked(i);
-    if (i === q.correct) setScore((s) => s + 1);
+    try {
+      const r = await grade({ data: { lessonId: lesson.id, index: quizIdx, picked: i } });
+      setReview(r);
+      if (r.correct) setScore((s) => s + 1);
+    } catch { toast.error(ar ? "تعذر تصحيح الإجابة" : "Could not grade the answer"); }
   }
   function next() {
     if (quizIdx + 1 < lesson.quiz.length) {
       setQuizIdx((n) => n + 1);
       setPicked(null);
+      setReview(null);
     } else {
       setDone(true);
     }
@@ -183,28 +192,28 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
             <div className="rounded-lg bg-navy-deep/40 border border-border/30 p-3 mb-4">
               <div className="text-xs text-gold font-semibold mb-1">{ar ? "أهداف الدرس" : "Objectives"}</div>
               <ul className="text-sm text-cream/80 list-disc pr-5 ps-5 space-y-1">
-                {(ar ? lesson.objectives_ar : (OFFICE_LESSONS_EN[lesson.id]?.objectives ?? lesson.objectives_ar)).map((o, i) => <li key={i}>{o}</li>)}
+                {(ar ? lesson.objectives_ar : (english?.objectives ?? lesson.objectives_ar)).map((o, i) => <li key={i}>{o}</li>)}
               </ul>
             </div>
 
             <div className="prose prose-invert prose-sm max-w-none prose-headings:text-gold prose-strong:text-cream prose-code:text-gold prose-table:text-cream prose-th:text-gold">
-              <ReactMarkdown>{ar ? lesson.body_ar : (OFFICE_LESSONS_EN[lesson.id]?.body ?? lesson.body_ar)}</ReactMarkdown>
+              <ReactMarkdown>{ar ? lesson.body_ar : (english?.body ?? lesson.body_ar)}</ReactMarkdown>
             </div>
 
-            {(ar ? lesson.example_ar : OFFICE_LESSONS_EN[lesson.id]?.example) && (
+            {(ar ? lesson.example_ar : english?.example) && (
               <div className="mt-4 rounded-lg border border-gold/30 bg-gold/5 p-3">
                 <div className="text-xs text-gold font-semibold mb-1">{ar ? "مثال عملي" : "Example"}</div>
                 <div className="prose prose-invert prose-sm max-w-none">
-                  <ReactMarkdown>{ar ? lesson.example_ar : OFFICE_LESSONS_EN[lesson.id]?.example}</ReactMarkdown>
+                  <ReactMarkdown>{ar ? lesson.example_ar : english?.example}</ReactMarkdown>
                 </div>
               </div>
             )}
 
-            {(ar ? lesson.pitfalls_ar : OFFICE_LESSONS_EN[lesson.id]?.pitfalls)?.length ? (
+            {(ar ? lesson.pitfalls_ar : english?.pitfalls)?.length ? (
               <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/5 p-3">
                 <div className="text-xs text-red-300 font-semibold mb-1">{ar ? "أخطاء شائعة" : "Common pitfalls"}</div>
                 <ul className="text-sm text-cream/80 list-disc pr-5 ps-5 space-y-1">
-                  {(ar ? lesson.pitfalls_ar : OFFICE_LESSONS_EN[lesson.id]?.pitfalls)?.map((p, i) => <li key={i}>{p}</li>)}
+                  {(ar ? lesson.pitfalls_ar : english?.pitfalls)?.map((p, i) => <li key={i}>{p}</li>)}
                 </ul>
               </div>
             ) : null}
@@ -238,8 +247,8 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
             <div className="text-cream font-semibold mb-4">{ar ? q.q_ar : q.q_en}</div>
             <div className="space-y-2">
               {(ar ? q.options_ar : q.options_en).map((opt, i) => {
-                const isCorrect = picked !== null && i === q.correct;
-                const isWrong = picked === i && i !== q.correct;
+                const isCorrect = picked !== null && review !== null && i === review.correctIndex;
+                const isWrong = picked === i && review !== null && i !== review.correctIndex;
                 return (
                   <button
                     key={i}
@@ -260,8 +269,8 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
                 );
               })}
             </div>
-            {picked !== null && (
-              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{ar ? q.explain_ar : q.explain_en}</div>
+            {picked !== null && review && (
+              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{ar ? review.explain_ar : (review.explain_en ?? `Correct answer: ${q.options_en[review.correctIndex]}`)}</div>
             )}
             <div className="mt-4 flex justify-end">
               <button
@@ -281,8 +290,8 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
 
 /* =========================== CHEATS =========================== */
 
-function CheatsTab({ ar, appFilter }: { ar: boolean; appFilter: AppFilter }) {
-  const sheets = OFFICE_CHEATS.filter((c) => appFilter === "all" || c.app === appFilter);
+function CheatsTab({ ar, appFilter, catalogue }: { ar: boolean; appFilter: AppFilter; catalogue: OfficeCatalogue | null }) {
+  const sheets = (catalogue?.cheats ?? []).filter((c) => appFilter === "all" || c.app === appFilter);
   return (
     <div className="grid md:grid-cols-3 gap-3">
       {sheets.map((s) => {

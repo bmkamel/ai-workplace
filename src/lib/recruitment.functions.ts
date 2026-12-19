@@ -10,6 +10,30 @@ async function callAIJson(prompt: string, system: string): Promise<unknown> {
   return data ?? {};
 }
 
+/** Apply server-side: status/ai_score are never caller-supplied. */
+export const applyToVacancy = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    vacancy_id: z.string().uuid(),
+    resume_text: z.string().trim().min(10).max(20000),
+    cover_letter: z.string().trim().max(5000).optional().nullable(),
+  }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: vacancy } = await supabaseAdmin.from("job_vacancies").select("id,status").eq("id", data.vacancy_id).maybeSingle();
+    if (!vacancy || vacancy.status !== "open") throw new Error("Vacancy is not open");
+    const { data: existing } = await supabaseAdmin.from("job_applications").select("id")
+      .eq("vacancy_id", data.vacancy_id).eq("user_id", context.userId).maybeSingle();
+    if (existing) return { id: existing.id, duplicate: true };
+    const { data: app, error } = await supabaseAdmin.from("job_applications").insert({
+      vacancy_id: data.vacancy_id, user_id: context.userId,
+      resume_text: data.resume_text, cover_letter: data.cover_letter ?? null,
+      status: "submitted", ai_score: null, ai_analysis: null,
+    }).select("id").single();
+    if (error || !app) throw new Error(error?.message ?? "Could not apply");
+    return { id: app.id, duplicate: false };
+  });
+
 export const analyzeResume = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ application_id: z.string().uuid() }).parse(d))
@@ -18,7 +42,7 @@ export const analyzeResume = createServerFn({ method: "POST" })
     const { data: app } = await supabase
       .from("job_applications")
       .select("id, resume_text, cover_letter, vacancy_id, job_vacancies(title_en, requirements, responsibilities)")
-      .eq("id", data.application_id).maybeSingle();
+      .eq("id", data.application_id).eq("user_id", context.userId).maybeSingle();
     if (!app) throw new Error("Application not found");
 
     const v = app.job_vacancies as unknown as { title_en: string; requirements: string[] | null; responsibilities: string[] | null } | null;
@@ -28,10 +52,12 @@ export const analyzeResume = createServerFn({ method: "POST" })
     const analysis = (await callAIJson(prompt, system)) as { ai_score?: number };
     const score = Math.max(0, Math.min(100, Math.round(Number(analysis.ai_score ?? 0))));
 
-    await supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: saveError } = await supabaseAdmin
       .from("job_applications")
       .update({ ai_score: score, ai_analysis: analysis as never, status: "analyzed" })
-      .eq("id", data.application_id);
+      .eq("id", data.application_id).eq("user_id", context.userId);
+    if (saveError) throw new Error("Could not save analysis");
 
     return { ok: true, score, analysis };
   });
@@ -41,6 +67,8 @@ export const scoreInterview = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ interview_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { data: interview } = await supabase.from("interviews").select("id").eq("id", data.interview_id).eq("user_id", userId).maybeSingle();
+    if (!interview) throw new Error("Interview not found");
     const { data: msgs } = await supabase
       .from("interview_messages")
       .select("role, content")
@@ -70,7 +98,9 @@ export const scoreInterview = createServerFn({ method: "POST" })
       recommended_path: (result.recommended_path as never) ?? null,
     };
 
-    await supabase.from("interview_scorecards").upsert(sc, { onConflict: "interview_id" });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: saveError } = await supabaseAdmin.from("interview_scorecards").upsert(sc, { onConflict: "interview_id" });
+    if (saveError) throw new Error("Could not save scorecard");
     return { ok: true, scorecard: sc };
   });
 
@@ -91,7 +121,7 @@ export const issueOffer = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (rerr) throw new Error(rerr.message);
     const allowed = (roles ?? []).some((r: { role: string }) =>
-      ["admin", "organization", "accountant"].includes(r.role),
+      ["admin", "organization"].includes(r.role),
     );
     if (!allowed) throw new Error("Forbidden: only recruiters or admins may issue offers");
 
@@ -99,15 +129,16 @@ export const issueOffer = createServerFn({ method: "POST" })
     if (!app) throw new Error("Application not found");
     if (app.user_id === userId) throw new Error("Recruiters cannot issue offers to themselves");
     const ref = `OFFER-${Math.floor(100000 + Math.random() * 900000)}`;
-    const { data: offer, error } = await supabase.from("offer_letters").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: offer, error } = await supabaseAdmin.from("offer_letters").insert({
       application_id: data.application_id, user_id: app.user_id,
       reference_no: ref, salary: data.salary, currency: data.currency,
       start_date: data.start_date, status: "pending",
     }).select().single();
     if (error) throw error;
-    await supabase.from("job_applications").update({ status: "offer_extended" }).eq("id", data.application_id);
+    await supabaseAdmin.from("job_applications").update({ status: "offer_extended" }).eq("id", data.application_id);
 
-    await supabase.from("notifications").insert({
+    await supabaseAdmin.from("notifications").insert({
       user_id: app.user_id, kind: "offer",
       title_en: "Job offer received", title_ar: "تلقيت عرض عمل",
       body_en: `Reference ${ref} • ${data.salary} ${data.currency}`,
@@ -120,10 +151,13 @@ export const acceptOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ offer_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { error } = await supabase.from("offer_letters")
+    const { userId } = context;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: updated, error } = await supabaseAdmin.from("offer_letters")
       .update({ status: "accepted", signed_at: new Date().toISOString() })
-      .eq("id", data.offer_id).eq("user_id", userId);
+      .eq("id", data.offer_id).eq("user_id", userId).eq("status", "pending")
+      .select("id").maybeSingle();
     if (error) throw error;
+    if (!updated) throw new Error("Offer is not pending");
     return { ok: true };
   });
