@@ -134,14 +134,20 @@ export function useAdminStatus() {
   const { data, isPending } = useQuery({
     queryKey: ["am-i-admin"],
     queryFn: async () => {
+      // Session first, locally: am_i_admin() is SECURITY INVOKER over
+      // user_roles, and anon holds no grant there since 0025, so calling
+      // the RPC as a visitor returns 401 on every public page (and broke
+      // the qa smoke check). A visitor is never an admin; no network call
+      // is needed to know that. getSession reads local storage only,
+      // unlike getUser which also 401s without a token.
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session) return false;
       const { data: isAdmin } = await supabase.rpc("am_i_admin");
       if (isAdmin) return true;
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return false;
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", auth.user.id);
+        .eq("user_id", sess.session.user.id);
       return (roles ?? []).some((r) => r.role === "admin");
     },
     staleTime: 5 * 60 * 1000,
