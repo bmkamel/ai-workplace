@@ -9,7 +9,7 @@ import { awardQuestXP } from "@/lib/quests.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveOnboardingStep, type OnboardingSelection } from "@/lib/onboarding-navigation";
-import { getCountryPack, sortByCountryPackOrder } from "@/data/country-packs";
+import { getCountryPackMeta, sortByCountryPackOrder } from "@/data/country-pack-meta";
 import { CountryPackPanel } from "@/components/CountryPackPanel";
 import { entitlementFromPrimary } from "@/lib/country-entitlement";
 import { loadPreferredAddress, savePreferredAddress, syncPreferredAddressFromMetadata, type AddressTitle } from "@/lib/preferred-name";
@@ -408,7 +408,7 @@ function OnboardingPage() {
                   }`}
                 >
                   <div className="text-cream font-semibold">{ar ? c.name_ar : c.name_en}</div>
-                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}{getCountryPack(c.code) ? (ar ? " · حزمة دولة عميقة متاحة" : " · deep country pack available") : ""}</div>
+                  <div className="text-cream/60 text-xs mt-1">{c.code} · {c.currency_symbol}{getCountryPackMeta(c.code) ? (ar ? " · حزمة دولة عميقة متاحة" : " · deep country pack available") : ""}</div>
                 </Button>
               ))}
             </div>
@@ -417,7 +417,7 @@ function OnboardingPage() {
 
         {step === 1 && (
           <div>
-            {(() => { const pack = getCountryPack(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel pack={pack} entitlement={entitlementFromPrimary(pack.code)} /></div> : null; })()}
+            {(() => { const pack = getCountryPackMeta(countries.find((c) => c.id === countryId)?.code); return pack ? <div className="mb-6"><CountryPackPanel code={pack.code} entitlement={entitlementFromPrimary(pack.code)} /></div> : null; })()}
             <div className="flex items-center gap-2 text-gold mb-2"><Upload className="h-5 w-5" /><h2 className="font-display text-xl">{t.cvTitle}</h2></div>
             <p className="text-cream/65 text-sm mb-4">{t.cvHint}</p>
             <div className="flex flex-wrap items-center gap-3 mb-3">
