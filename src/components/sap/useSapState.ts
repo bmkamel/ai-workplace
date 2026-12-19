@@ -19,7 +19,9 @@ function mergeParties(
       code: row.code,
       name: row.name,
       paymentTermsDays: Number(row.payment_terms?.match(/^NET(\d+)$/)?.[1] ?? 30),
-      country: row.country?.trim().toUpperCase() || undefined,
+      // Preserve seed country when the DB row has none, else merging erases
+      // locality and foreign parties leak into the simulation country.
+      country: row.country?.trim().toUpperCase() || merged.get(row.code)?.country,
     });
   return [...merged.values()];
 }
