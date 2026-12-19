@@ -30,7 +30,7 @@ export function LearnerNextStep() {
     <div className="mt-3">
       {data.step === "task" && data.task?.session_id ? <Button asChild><Link to="/workspace/$id" params={{ id: data.task.session_id }}>{ar ? "افتح المهمة" : "Open task"}<Arrow /></Link></Button>
         : data.step === "practice" || data.step === "assessment" ? <Button asChild><Link to="/practice/$slug" params={{ slug: "general-accountant" }}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>
-        : data.step !== "task" && data.step !== "practice" && data.step !== "assessment" && <Button asChild><Link to={target[data.step]}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>}
+        : data.step !== "task" && <Button asChild><Link to={target[data.step]}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>}
     </div>
     <dl className="mt-5 grid grid-cols-3 gap-3 text-sm">
       {[[ar ? "مهام منجزة" : "Completed tasks", data.tasksDone], [ar ? "دروس ناجحة" : "Passed lessons", data.lessonsPassed], [ar ? "شهادات" : "Certificates", data.certificates]].map(([name, count]) => <div key={name}><dt className="break-words text-muted-foreground">{name}</dt><dd className="mt-1 text-xl font-bold text-foreground">{count}</dd></div>)}
