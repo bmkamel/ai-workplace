@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Store, Download, Star, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { acquireMarketplaceListing } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/_authenticated/marketplace")({
   head: () => ({ meta: [{ title: "BMK Marketplace" }] }),
@@ -31,7 +32,7 @@ function MarketplacePage() {
   useEffect(() => {
     void (async () => {
       setLoading(true);
-      let q = supabase.from("marketplace_listings").select("*").eq("is_published", true).order("downloads", { ascending: false });
+      let q = supabase.from("marketplace_listings").select("id,title,description,kind,price_credits,rating,downloads,owner_id").eq("is_published", true).order("downloads", { ascending: false });
       if (filter !== "all") q = q.eq("kind", filter);
       const { data } = await q;
       setItems((data ?? []) as Listing[]);
@@ -40,15 +41,14 @@ function MarketplacePage() {
   }, [filter]);
 
   async function buy(l: Listing) {
-    const { data: user } = await supabase.auth.getUser();
-    if (!user.user) return;
-    const { error } = await supabase.from("marketplace_purchases").insert({
-      listing_id: l.id,
-      buyer_id: user.user.id,
-      price_credits: l.price_credits,
-    });
-    if (error) toast.error(ar ? "لم يُكمل الشراء" : "Purchase failed");
-    else toast.success(ar ? "تم الحصول على المحتوى" : "Acquired successfully");
+    try {
+      await acquireMarketplaceListing({ data: { listingId: l.id } });
+      toast.success(ar ? "تم الحصول على المحتوى" : "Acquired successfully");
+    } catch {
+      toast.error(l.price_credits > 0
+        ? (ar ? "الشراء المدفوع غير مفعّل بعد" : "Paid purchases are not enabled yet")
+        : (ar ? "لم يُكمل الشراء" : "Purchase failed"));
+    }
   }
 
   const kinds = [
