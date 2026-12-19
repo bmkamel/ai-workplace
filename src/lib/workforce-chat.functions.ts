@@ -77,14 +77,14 @@ export const sendWorkforceMessage = createServerFn({ method: "POST" })
     // the persona. Ownership was proven by the RLS read above.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (existing) {
-      const { error } = await supabaseAdmin.from("workforce_chats").update({ messages: newMessages }).eq("id", existing.id).eq("user_id", userId);
+      const { error } = await supabaseAdmin.from("workforce_chats").update({ messages: newMessages as never }).eq("id", existing.id).eq("user_id", userId);
       if (error) throw new Error(error.message);
     } else {
       const { error } = await supabaseAdmin.from("workforce_chats").insert({
         user_id: userId,
         role_code: role,
         persona_name: persona?.display_name ?? role,
-        messages: newMessages,
+        messages: newMessages as never,
       });
       if (error) throw new Error(error.message);
     }
