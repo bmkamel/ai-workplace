@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Table as TableIcon, XCircle } from "lucide-react";
-import { EXCEL_CURRICULUM, excelLevelProgress } from "@/data/excel-curriculum";
-import { EXCEL_COURSE_PREFIX, gradeExcelModule, type ExcelCourseGrade } from "@/lib/excel-course";
+import { CatalogueState, usePracticeCatalogue } from "@/components/PracticePanels";
+import type { PracticeResultDetail } from "@/lib/practice-catalogue";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
 import { useSubmissionId } from "@/components/use-submission-id";
 import { supabase } from "@/integrations/supabase/client";
+
+// Must match EXCEL_COURSE_PREFIX on the server (practice-evidence).
+const EXCEL_COURSE_PREFIX = "course:";
 
 const LEVEL_LABEL: Record<string, { ar: string; en: string }> = {
   beginner: { ar: "مبتدئ", en: "Beginner" }, intermediate: { ar: "متوسط", en: "Intermediate" },
@@ -18,15 +21,17 @@ const LEVEL_LABEL: Record<string, { ar: string; en: string }> = {
  * re-scored and saved on the server, and passed modules feed the transcript.
  */
 export function ExcelCoursePanel({ ar }: { ar: boolean }) {
-  const [id, setId] = useState(EXCEL_CURRICULUM[0].id);
+  const [id, setId] = useState("");
   const [values, setValues] = useState("");
   const [formula, setFormula] = useState("");
-  const [result, setResult] = useState<ExcelCourseGrade | null>(null);
+  const [result, setResult] = useState<{ score: number; passed: boolean; detail: PracticeResultDetail | null } | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [done, setDone] = useState<string[]>([]);
   const saveEvidence = useServerFn(submitPracticeEvidence);
   const submission = useSubmissionId();
-  const mod = EXCEL_CURRICULUM.find((m) => m.id === id) ?? EXCEL_CURRICULUM[0];
+  const { data: catalogue, isError } = usePracticeCatalogue();
+  const modules = catalogue?.excelModules ?? [];
+  const mod = modules.find((m) => m.id === id) ?? modules[0];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
 
   const loadDone = () => {
@@ -37,15 +42,21 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
       });
   };
   useEffect(loadDone, []);
-  const progress = useMemo(() => excelLevelProgress(done), [done]);
+  const progress = useMemo(
+    () => (["beginner", "intermediate", "advanced", "professional"] as const).map((level) => {
+      const mods = modules.filter((m) => m.level === level);
+      return { level, done: mods.filter((m) => done.includes(m.id)).length, total: mods.length };
+    }),
+    [done, modules],
+  );
 
   function pick(next: string) { setId(next); setValues(""); setFormula(""); setResult(null); setSaved("idle"); }
   function check() {
-    setResult(gradeExcelModule(mod, values, formula));
+    if (!mod) return;
     setSaved("saving");
     const payload = { kind: "excel" as const, taskId: `${EXCEL_COURSE_PREFIX}${mod.id}`, input: values || "-", formula };
     saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
-      .then(() => { submission.reset(); setSaved("saved"); loadDone(); })
+      .then((r) => { submission.reset(); setResult({ score: r.score, passed: r.passed, detail: r.detail }); setSaved("saved"); loadDone(); })
       .catch(() => setSaved("failed"));
   }
 
@@ -68,21 +79,22 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2 mb-4">
-        {EXCEL_CURRICULUM.map((m) => (
+        {modules.map((m) => (
           <button key={m.id} type="button" onClick={() => pick(m.id)} aria-pressed={m.id === id}
-            className={`text-xs rounded-full px-3 py-1 border ${m.id === id ? "bg-gold/15 border-gold/50 text-gold" : "border-border/40 text-cream/70"}`}>
+            className={`text-xs rounded-full px-3 py-1 border ${mod && m.id === mod.id ? "bg-gold/15 border-gold/50 text-gold" : "border-border/40 text-cream/70"}`}>
             {done.includes(m.id) ? "✓ " : ""}{L(m.title)}
           </button>
         ))}
       </div>
-      <p className="text-sm text-cream/85">{L(mod.task.brief)}</p>
+      {!mod ? <CatalogueState ar={ar} isError={isError} /> : (<>
+      <p className="text-sm text-cream/85">{L(mod.brief)}</p>
       <p className="mt-2 text-xs text-cream/60" dir="ltr">{mod.skills.join(" · ")}</p>
       <p className="mt-1 text-xs text-cream/50">{ar ? "المقابل في Google Sheets: " : "Google Sheets equivalent: "}<span dir="ltr">{mod.sheetsEquivalent}</span></p>
       <label className="mt-3 block text-xs text-cream/60">
         {ar ? "القيم (كل قيمة في سطر بصيغة key,value) — المطلوب: " : "Values (one per line as key,value) — required: "}
-        <span dir="ltr">{mod.task.expected.map((e) => e.key).join(", ")}</span>
+        <span dir="ltr">{mod.requiredKeys.join(", ")}</span>
         <textarea dir="ltr" value={values} onChange={(e) => setValues(e.target.value)} rows={3}
-          placeholder={mod.task.expected.map((e) => `${e.key},`).join("\n")}
+          placeholder={mod.requiredKeys.map((k) => `${k},`).join("\n")}
           className="mt-1 w-full rounded-lg border border-border/40 bg-card/40 p-3 text-sm text-cream" />
       </label>
       <label className="mt-2 block text-xs text-cream/60">
@@ -97,7 +109,7 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
         <p className="mt-2 text-xs text-cream/60">
           {saved === "saving" ? (ar ? "جاري حفظ الدليل..." : "Saving evidence...")
             : saved === "saved" ? (ar ? "حُفظ الدليل — يظهر في سجل كفاءاتك." : "Evidence saved — it appears on your competency transcript.")
-            : (ar ? "تعذّر حفظ الدليل؛ النتيجة أدناه صحيحة لكنها غير محفوظة. أعد المحاولة." : "Could not save the evidence; the result below is valid but not saved. Try again.")}
+            : (ar ? "تعذّر التصحيح والحفظ. أعد المحاولة." : "Checking and saving failed. Try again.")}
         </p>
       )}
       {result && (
@@ -106,20 +118,21 @@ export function ExcelCoursePanel({ ar }: { ar: boolean }) {
             {ar ? `الدرجة: ${result.score}/100 — ${result.passed ? "ناجح" : "لم تنجح بعد"}` : `Score: ${result.score}/100 — ${result.passed ? "passed" : "not passed yet"}`}
           </p>
           <ul className="mt-2 space-y-1 text-xs text-cream/75">
-            {result.values.map((v) => (
+            {(result.detail?.values ?? []).map((v) => (
               <li key={v.key} className="flex items-center gap-1.5" dir="ltr">
                 {v.passed ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> : <XCircle className="h-3.5 w-3.5 text-red-400" />}
                 {v.key}: {v.submitted ?? "—"}
               </li>
             ))}
             <li className="flex items-center gap-1.5">
-              {result.formulaOk ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> : <XCircle className="h-3.5 w-3.5 text-red-400" />}
+              {result.detail?.formulaOk ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> : <XCircle className="h-3.5 w-3.5 text-red-400" />}
               {ar ? "الصيغة" : "Formula"}
             </li>
           </ul>
-          <ul className="mt-2 list-disc ps-5 text-xs text-cream/70 space-y-1">{result.feedback.map((f, i) => <li key={i}>{L(f)}</li>)}</ul>
+          <ul className="mt-2 list-disc ps-5 text-xs text-cream/70 space-y-1">{(result.detail?.feedback ?? []).map((f, i) => <li key={i}>{L(f)}</li>)}</ul>
         </div>
       )}
+      </>)}
     </section>
   );
 }

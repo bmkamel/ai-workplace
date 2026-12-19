@@ -4,11 +4,18 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { EMAIL_SCENARIOS, scoreEmailReply } from "@/data/email-training";
 import { EXCEL_TASKS, checkExcelTask, parseSubmittedValues } from "@/data/excel-tasks";
 import { buildPressureEvent, pressureFeedback } from "@/lib/pressure-mechanics";
-import { microsoftTaskById } from "@/data/microsoft-suite";
+import { MICROSOFT_APPS, MICROSOFT_TASKS, microsoftTaskById } from "@/data/microsoft-suite";
 import { COUNTRY_TASKS, getCountryTasks, gradeCountryTask, type CountryTask } from "@/data/country-tasks";
 import { getCountryVideoLessonPlans, COUNTRY_VIDEO_STATUS_NOTE } from "@/data/country-video-lessons";
 import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
 import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
+import { EXCEL_SHEET_TASKS } from "@/data/excel-sheet-tasks";
+import { tutorCheck } from "@/lib/spreadsheet-engine";
+import {
+  toPublicEmailScenario, toPublicExcelModule, toPublicExcelTask,
+  toPublicMicrosoftTask, toPublicSheetTask,
+  type PracticeCatalogue, type PracticeResultDetail,
+} from "@/lib/practice-catalogue";
 import { EXCEL_COURSE_PREFIX, gradeExcelModule } from "@/lib/excel-course";
 import {
   PRACTICE_PASS_THRESHOLD,
@@ -127,6 +134,8 @@ type Graded = {
   weakAreas: string[];
   feedback: string;
   feedback_ar?: string;
+  /** Bilingual grading detail for the panel, returned only after an attempt. */
+  resultDetail?: PracticeResultDetail;
   payload: Record<string, unknown>;
   passedOverride?: boolean;
   ledgerEvents?: LedgerEvent[];
@@ -147,6 +156,11 @@ function grade(data: z.infer<typeof Input>): Graded {
       strengths: result.checks.filter((c) => c.passed).map((c) => c.label.en),
       weakAreas: result.checks.filter((c) => !c.passed).map((c) => c.label.en),
       feedback: result.feedback.map((f) => f.en).join(" "),
+      resultDetail: {
+        checks: result.checks.map((c) => ({ id: c.id, label: c.label, passed: c.passed })),
+        feedback: result.feedback,
+        modelOutline: scenario.modelOutline,
+      },
       // Evidence metadata only — the email body itself is not stored.
       payload: {
         detail: scenario.level,
@@ -172,6 +186,7 @@ function grade(data: z.infer<typeof Input>): Graded {
       strengths: [...result.values.filter((v) => v.passed).map((v) => v.key), ...(result.formulaOk ? ["formula"] : [])],
       weakAreas: [...result.values.filter((v) => !v.passed).map((v) => v.key), ...(result.formulaOk ? [] : ["formula"])],
       feedback: result.feedback.map((f) => f.en).join(" "),
+      resultDetail: { values: result.values, formulaOk: result.formulaOk, feedback: result.feedback },
       payload: {
         detail: `Excel/Sheets course · ${mod.level}`,
         level: mod.level,
@@ -196,6 +211,10 @@ function grade(data: z.infer<typeof Input>): Graded {
       strengths: result.results.filter((r) => r.passed).map((r) => r.label.en),
       weakAreas: result.results.filter((r) => !r.passed).map((r) => r.label.en),
       feedback: result.feedback.map((f) => f.en).join(" "),
+      resultDetail: {
+        results: result.results.map((r) => ({ key: r.key, label: r.label, submitted: r.submitted, passed: r.passed })),
+        feedback: result.feedback,
+      },
       payload: {
         detail: `${task.app} · ${task.level}`,
         level: task.level,
@@ -220,6 +239,10 @@ function grade(data: z.infer<typeof Input>): Graded {
       strengths: result.checks.filter((c) => c.passed).map((c) => c.label.en),
       weakAreas: result.checks.filter((c) => !c.passed).map((c) => c.label.en),
       feedback: result.feedback.map((f) => f.en).join(" "),
+      resultDetail: {
+        checks: result.checks.map((c) => ({ id: c.id, label: c.label, passed: c.passed })),
+        feedback: result.feedback,
+      },
       // Metadata only; submitted file content is not stored.
       payload: { detail: `${task.app} · ${task.level}`, level: task.level, app: task.app,
         file_name: (data.fileName ?? "").slice(0, 200), chars: data.text.length,
@@ -351,6 +374,41 @@ export const getCountryPackTraining = createServerFn({ method: "POST" })
     videoStatusNote: COUNTRY_VIDEO_STATUS_NOTE,
   }));
 
+/**
+ * Authenticated practice catalogue: prompts and starter data only.
+ * Expected values, rubric terms, model outlines and solutions never leave
+ * the server before an attempt (see practice-catalogue.ts).
+ */
+export const getPracticeCatalogue = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async (): Promise<PracticeCatalogue> => ({
+    emailScenarios: EMAIL_SCENARIOS.map(toPublicEmailScenario),
+    excelTasks: EXCEL_TASKS.map(toPublicExcelTask),
+    microsoftApps: MICROSOFT_APPS,
+    microsoftTasks: MICROSOFT_TASKS.map(toPublicMicrosoftTask),
+    excelModules: EXCEL_CURRICULUM.map(toPublicExcelModule),
+    sheetTasks: EXCEL_SHEET_TASKS.map(toPublicSheetTask),
+  }));
+
+/**
+ * Embedded-sheet check: the expected value stays on the server; the learner
+ * receives only the tutor feedback (which never states the expected value).
+ */
+export const checkExcelSheetTask = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      moduleId: z.string().min(1).max(80),
+      sheet: z.record(z.string().max(8), z.string().max(500))
+        .refine((v) => Object.keys(v).length <= 64, "sheet too large"),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const task = EXCEL_SHEET_TASKS.find((t) => t.module.id === data.moduleId);
+    if (!task) throw new Error("Unknown Excel sheet task");
+    return tutorCheck(data.sheet, task.targetRef, task.expected, task.formulaPattern);
+  });
+
 export const submitPracticeEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
@@ -446,6 +504,7 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
           submissionHash: envelope.submissionHash,
           feedback: existing.feedback,
           feedbackAr: graded.feedback_ar ?? "",
+          detail: graded.resultDetail ?? null,
         };
       }
       return null;
@@ -503,5 +562,6 @@ export const submitPracticeEvidence = createServerFn({ method: "POST" })
       submissionHash: envelope.submissionHash,
       feedback: graded.feedback,
       feedbackAr: graded.feedback_ar ?? "",
+      detail: graded.resultDetail ?? null,
     };
   });

@@ -136,9 +136,11 @@ export function checkExcelTask(task: ExcelTask, submittedInput: string): ExcelCh
     return { key: e.key, label: e.label, expected: e.value, submitted: value, passed: value !== null && Math.abs(value - e.value) <= e.tolerance };
   });
   const score = Math.round((results.filter((r) => r.passed).length / results.length) * 100);
+  // Feedback never states the expected value: the learner must recompute
+  // it, not copy it into the next attempt.
   const feedback: Bilingual[] = results.filter((r) => !r.passed).map((r) => ({
-    ar: `${r.label.ar}: المتوقع ${r.expected.toLocaleString("en-US")} — راجع الصيغة لا الرقم فقط.`,
-    en: `${r.label.en}: expected ${r.expected.toLocaleString("en-US")} — review the formula, not just the number.`,
+    ar: `${r.label.ar}: القيمة غير صحيحة — راجع الصيغة ونطاقها ثم أعد الحساب.`,
+    en: `${r.label.en}: value is not correct — review the formula and its range, then recompute.`,
   }));
   if (!feedback.length) feedback.push({ ar: "كل القيم صحيحة. احفظ الملف بصيغ حية لا قيم ثابتة.", en: "All values correct. Keep live formulas in the file, not hard-coded values." });
   return { score, results, feedback };
