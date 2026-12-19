@@ -133,7 +133,7 @@ function PayrollPage() {
                 <Stat label={ar ? "صافي" : "Net"} value={Number(active.net_total).toLocaleString()} />
               </div>
 
-              <form onSubmit={addEmployee} className="grid grid-cols-2 md:grid-cols-6 gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
+              {active.status === "draft" ? (<form onSubmit={addEmployee} className="grid grid-cols-2 md:grid-cols-6 gap-2 rounded-xl border border-border/40 bg-card/40 p-3">
                 <input required placeholder={ar ? "الاسم" : "Name"} value={emp.employee_name}
                   onChange={(e) => setEmp({ ...emp, employee_name: e.target.value })} className="col-span-2 rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <input placeholder={ar ? "المسمى" : "Title"} value={emp.job_title}
@@ -147,10 +147,10 @@ function PayrollPage() {
                 <input type="number" step="0.01" placeholder={ar ? "ضريبة" : "Tax"} value={emp.tax}
                   onChange={(e) => setEmp({ ...emp, tax: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <button className="col-span-2 md:col-span-3 rounded bg-gold px-3 py-1.5 text-sm font-semibold text-navy-deep hover:bg-gold-soft">{ar ? "إضافة موظف" : "Add employee"}</button>
-                {active.status === "draft" && (
-                  <button type="button" onClick={approve} className="col-span-2 md:col-span-3 rounded border border-gold/60 px-3 py-1.5 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "اعتماد الكشف" : "Approve run"}</button>
-                )}
-              </form>
+                <button type="button" onClick={approve} className="col-span-2 md:col-span-3 rounded border border-gold/60 px-3 py-1.5 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "اعتماد الكشف" : "Approve run"}</button>
+              </form>) : (
+                <div className="rounded-xl border border-border/40 bg-card/40 p-3 text-sm text-cream/70">{ar ? "كشف معتمد: لا يمكن تعديل بنوده أو إجمالياته." : "Approved run: its items and totals are immutable."}</div>
+              )}
 
               <div className="rounded-xl border border-border/40 overflow-hidden">
                 <table className="w-full text-sm">
@@ -174,7 +174,7 @@ function PayrollPage() {
                         <td className="p-2 text-end">{Number(i.deductions).toLocaleString()}</td>
                         <td className="p-2 text-end">{Number(i.tax).toLocaleString()}</td>
                         <td className="p-2 text-end text-gold font-semibold">{Number(i.net_pay).toLocaleString()}</td>
-                        <td className="p-2"><button onClick={() => removeItem(i.id)} className="text-red-400 hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button></td>
+                        <td className="p-2">{active.status === "draft" && (<button onClick={() => removeItem(i.id)} className="text-red-400 hover:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>)}</td>
                       </tr>
                     ))}
                     {items.length === 0 && <tr><td colSpan={7} className="p-4 text-center text-cream/50">{ar ? "لا يوجد موظفون" : "No employees"}</td></tr>}
