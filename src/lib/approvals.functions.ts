@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertDistinctApprover, assertNotSelfApproval } from "@/lib/security-warnings-6";
+import { computePayrollTotals } from "@/lib/payroll-guard";
 
 /**
  * Approval decisions are server-only and admin-only. The browser can create
@@ -104,20 +105,18 @@ export const approvePayrollRun = createServerFn({ method: "POST" })
     assertNotSelfApproval(run.user_id, context.userId);
     if (run.status !== "draft") throw new Error("Run already decided / سبق البت في الكشف");
 
-    // Totals are recomputed server-side from items; client totals are ignored.
+    // Totals are recomputed server-side from item components; the stored
+    // net_pay column and any client totals are never trusted (17:06 panel).
     const { data: items, error: itemsError } = await supabaseAdmin
       .from("payroll_items")
-      .select("basic_salary,allowances,deductions,tax,net_pay")
+      .select("basic_salary,allowances,deductions,tax")
       .eq("run_id", run.id);
     if (itemsError || !items?.length) throw new Error("Run has no employees / لا يوجد موظفون في الكشف");
-    const gross = items.reduce((s, i) => s + Number(i.basic_salary) + Number(i.allowances), 0);
-    const ded = items.reduce((s, i) => s + Number(i.deductions) + Number(i.tax), 0);
-    const net = items.reduce((s, i) => s + Number(i.net_pay), 0);
-    if (![gross, ded, net].every(Number.isFinite)) throw new Error("Invalid payroll totals");
+    const totals = computePayrollTotals(items);
 
     const { data: updated, error: updateError } = await supabaseAdmin
       .from("payroll_runs")
-      .update({ status: "approved", gross_total: gross, deductions_total: ded, net_total: net })
+      .update({ status: "approved", ...totals })
       .eq("id", run.id)
       .eq("status", "draft")
       .select("id,status")
