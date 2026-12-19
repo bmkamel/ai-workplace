@@ -11,7 +11,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * security panel ("Users can award themselves a role, money, or a
  * win", 2026-12-19 15:39 Dubai, the one non-outdated warning).
  * The matching grant revoke (authenticated INSERT/DELETE) is staged
- * in db/proposed/0026 and needs the owner's named DDL approval.
+ * in db/proposed/0027 and needs the owner's named DDL approval.
  */
 
 const SetUserRoleInput = z
