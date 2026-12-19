@@ -95,7 +95,7 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
       supabase.from("mini_challenge_attempts")
         .select("challenge_key, challenge_type, score, max_score, passed, payload, created_at")
         .eq("user_id", userId)
-        .like("challenge_key", "practice:%")
+        .or("challenge_key.like.practice:%,challenge_key.like.interactive:%,challenge_key.like.task-first:%")
         .order("created_at", { ascending: false })
         .limit(500),
     ]);
@@ -105,8 +105,8 @@ export const getExperienceTranscript = createServerFn({ method: "POST" })
     return {
       summary: {
         completed_tasks: (tasks.data?.filter((t) => t.status === "completed").length ?? 0) + practicePassed,
-        journal_entries: journals.data?.length ?? 0,
-        invoices: invoices.data?.length ?? 0,
+        journal_entries: (journals.data?.length ?? 0) + practiceSummary.ledgerJournalEntries,
+        invoices: (invoices.data?.length ?? 0) + practiceSummary.ledgerInvoices,
         emails: emails.data?.length ?? 0,
         meetings: meetings.data?.length ?? 0,
         reviews: reviews.data?.length ?? 0,

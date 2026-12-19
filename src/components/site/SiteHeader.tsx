@@ -12,7 +12,7 @@ import { usePageVisibility, useIsAdmin } from "@/hooks/use-page-visibility";
 
 export function SiteHeader() {
   const { t, lang, toggle } = useLang();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -99,7 +99,9 @@ export function SiteHeader() {
             {lang === "ar" ? "EN" : "عربي"}
           </button>
           <ThemeSwitcher />
-          {user ? (
+          {loading ? (
+            <span aria-busy="true" className="inline-flex items-center rounded-md border border-border/60 px-3 py-1.5 text-xs text-cream/60">…</span>
+          ) : user ? (
             <>
               <NotificationsBell />
               <Link

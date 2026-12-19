@@ -78,6 +78,15 @@ export function buildExperienceCertificate(input: {
       trackReadinessGatesPassed: (input.trackEvidence ?? []).filter((t) => t.readinessGatePassed).length,
     },
     testedCompetencies: tested,
+    // Legacy competency scores have no writer; passed non-self-reported
+    // practice competencies are tested evidence and count honestly.
+    testedCompetencyCount:
+      tested.length +
+      (input.practiceEvidence
+        ? practiceCompetencyRows(input.practiceEvidence).filter(
+            (r) => r.itemsPassed > 0 && !r.selfReported,
+          ).length
+        : 0),
     practiceCompetencies: input.practiceEvidence
       ? practiceCompetencyRows(input.practiceEvidence)
       : [],
@@ -95,6 +104,11 @@ export function buildExperienceCertificate(input: {
       issued_at: c.issued_at ?? null,
       verifyPath: `/verify/${c.reference_no}`,
     })),
-    readyForEmployerReview: tested.length > 0 && input.summary.completed_tasks >= 3,
+    readyForEmployerReview:
+      (tested.length > 0 ||
+        (input.practiceEvidence
+          ? practiceCompetencyRows(input.practiceEvidence).some((r) => r.itemsPassed > 0 && !r.selfReported)
+          : false)) &&
+      input.summary.completed_tasks >= 3,
   };
 }

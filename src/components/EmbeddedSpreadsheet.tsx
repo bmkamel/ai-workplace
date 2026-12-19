@@ -2,8 +2,10 @@ import { useMemo, useState } from "react";
 import { cellValue, type Sheet, type TutorFeedback } from "@/lib/spreadsheet-engine";
 /** Embedded Excel/Sheets workspace inside platform + AI colleague tutor beside learner.
  * Video per lesson: AR/EN, dialect by country, medium pace, BMK watermark (docs/excel-sheets-curriculum.md). */
-export function EmbeddedSpreadsheet({ ar, starter, targetRef, formulaPattern, videoTitle, onVerify, onCheck }: {
+export function EmbeddedSpreadsheet({ ar, starter, targetRef, formulaPattern, videoTitle, onVerify, onCheck, onChange }: {
   ar: boolean; starter: Sheet; targetRef: string; formulaPattern: string; videoTitle: string;
+  /** Live grid sync so a parent submit never grades a stale/empty sheet. */
+  onChange?: (sheet: Sheet) => void;
   /** Server-side check: the expected value never ships to the browser. */
   onVerify: (sheet: Sheet) => Promise<TutorFeedback>;
   onCheck?: (ok: boolean) => void;
@@ -20,7 +22,7 @@ export function EmbeddedSpreadsheet({ ar, starter, targetRef, formulaPattern, vi
         {rows.map(r => <tr key={r}>{cols.map(c => { const ref = c+r; return (
           <td key={ref} className="border p-0"><input aria-label={ref} className="w-full bg-transparent p-2"
             value={sheet[ref] ?? ""} placeholder={ref}
-            onChange={e => setSheet(s => ({...s, [ref]: e.target.value}))} />
+            onChange={e => { const next = {...sheet, [ref]: e.target.value}; setSheet(next); onChange?.(next); }} />
             {sheet[ref]?.startsWith("=") && <div className="px-2 text-xs opacity-70">= {display[ref]}</div>}</td>);})}</tr>)}
       </tbody></table>
       <button className="mt-3 rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-40" disabled={checking}

@@ -162,7 +162,7 @@ function WorkspacePage() {
   }, []);
 
   if (loading || !session) {
-    return <div className="fixed inset-0 grid place-items-center bg-navy-deep text-cream/60"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+    return <div className="fixed inset-0 z-[55] grid place-items-center bg-navy-deep text-cream/60"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   }
 
   const companyName = session.virtual_companies ? (ar ? session.virtual_companies.name_ar : session.virtual_companies.name_en) : "—";
@@ -181,7 +181,7 @@ function WorkspacePage() {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden select-none"
+      className="fixed inset-0 z-[55] overflow-hidden select-none"
       style={{
         backgroundImage: `url(${windowsBg.url})`,
         backgroundSize: "cover",
@@ -199,13 +199,13 @@ function WorkspacePage() {
               onClick={(e) => { e.stopPropagation(); }}
               className="group flex flex-col items-center gap-1 rounded-lg p-2 hover:bg-cream/10 focus:bg-cream/15 focus:outline-none transition"
             >
-              <div className="relative grid h-14 w-14 place-items-center rounded-xl bg-navy-deep/70 ring-1 ring-gold/40">
+              <div className="relative grid h-14 w-14 place-items-center rounded-xl bg-[#0A234E]/80 ring-1 ring-gold/40">
                 {ic.icon}
                 {!!ic.badge && (
                   <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center bg-gold text-navy-deep">{ic.badge}</span>
                 )}
               </div>
-              <span className="rounded bg-navy-deep/75 px-1.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-white drop-shadow">{ic.label}</span>
+              <span className="rounded bg-[#0A234E]/85 px-1.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-white drop-shadow">{ic.label}</span>
             </button>
           ))}
         </div>

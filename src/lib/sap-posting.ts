@@ -346,8 +346,12 @@ export function parties(state: SapState, kind: "vendor" | "customer") {
   const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);
   // Master data follows the simulation country (live defect: Egypt
   // onboarding still offered UAE vendors in FB60).
-  const local = all.filter((p) => !p.country || p.country === (state.country ?? "AE"));
-  return local.length ? local : all;
+  const country = state.country ?? "AE";
+  const local = all.filter((p) => p.country === country);
+  // Unknown-country parties (legacy DB rows merged without country, stale
+  // localStorage ledgers) must not leak into every country once local
+  // master data exists; they appear only as a last-resort fallback.
+  return local.length ? local : all.filter((p) => !p.country).length ? all.filter((p) => !p.country) : all;
 }
 export function partyFor(state: SapState, kind: "vendor" | "customer", id?: string) {
   const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);

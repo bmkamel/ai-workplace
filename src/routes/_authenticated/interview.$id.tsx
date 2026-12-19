@@ -536,7 +536,7 @@ function InterviewChatPage() {
                 onClick={toggleTts}
                 title={ttsOn ? (ar ? "كتم صوت المُحاور" : "Mute interviewer") : (ar ? "تشغيل صوت المُحاور" : "Unmute interviewer")}
                 className={`ms-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition ${
-                  ttsOn ? "border-emerald-400/40 text-emerald-300 bg-emerald-400/10" : "border-cream/20 text-cream/60 hover:text-cream"
+                  ttsOn ? "border-emerald-700 text-emerald-50 bg-emerald-950" : "border-cream/20 text-cream/60 hover:text-cream"
                 } ${speaking ? "animate-pulse" : ""}`}
               >
                 {ttsOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -616,7 +616,7 @@ function InterviewChatPage() {
               </div>
               {expl && (
                 <div className={`mt-1 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className="max-w-[80%] rounded-xl border border-emerald-400/30 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-100/90 leading-relaxed">
+                  <div className="max-w-[80%] rounded-xl border border-emerald-700 bg-emerald-950 px-3 py-2 text-xs text-emerald-50 leading-relaxed">
                     <span className="font-semibold text-emerald-300">{ar ? "شرح المُقيِّم: " : "Evaluator note: "}</span>
                     {plainAnswerText(expl)}
                   </div>
@@ -768,8 +768,8 @@ function Evaluation({ interview, t }: { interview: Interview; t: Record<string, 
       {interview.summary && <p className="text-sm text-cream/80 leading-relaxed mb-4">{interview.summary}</p>}
 
       <div className="grid sm:grid-cols-3 gap-3 text-sm">
-        <Box title={t.strengths} items={strengths} color="text-emerald-400" />
-        <Box title={t.weaknesses} items={weaknesses} color="text-amber-400" />
+        <Box title={t.strengths} items={strengths} color="text-emerald-700" />
+        <Box title={t.weaknesses} items={weaknesses} color="text-amber-700" />
         <Box title={t.plan} items={plan} color="text-gold" />
       </div>
 

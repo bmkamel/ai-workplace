@@ -274,6 +274,49 @@ function InteractiveLabPage() {
     },
   });
 
+  // Replay offline-queued attempts once back online; until the server
+  // accepts them they are not evidence (mastery must not count them).
+  const replayingRef = useRef(false);
+  useEffect(() => {
+    if (!online || queue.length === 0 || replayingRef.current) return;
+    replayingRef.current = true;
+    void (async () => {
+      const remaining: QueuedAttempt[] = [];
+      for (const item of queue) {
+        try {
+          if (item.kind === "adaptive") {
+            await adaptiveMutation.mutateAsync(item.payload as { itemId: string; optionIndex: number });
+          } else if (item.kind === "branching") {
+            await scenarioMutation.mutateAsync((item.payload as { choiceIds: string[] }).choiceIds);
+          } else if (item.kind === "video") {
+            const answers = (item.payload as { answers: Record<string, number> }).answers ?? {};
+            await submitCheckpoints({
+              data: { answers: Object.entries(answers).map(([checkpointId, optionIndex]) => ({ checkpointId, optionIndex })) },
+            });
+          } else if (item.kind === "voice") {
+            await submitVoice({ data: item.payload as { text: string; inputMode: "voice" | "typed" } });
+          } else if (item.kind === "collaboration") {
+            const a = (item.payload as { actors: { maker: string; checker: string; approver: string } }).actors;
+            await submitWorkflow({
+              data: { actions: [
+                { role: "maker" as const, actorId: a.maker, action: "prepare" as const },
+                { role: "checker" as const, actorId: a.checker, action: "check" as const },
+                { role: "approver" as const, actorId: a.approver, action: "approve" as const },
+              ] },
+            });
+          }
+        } catch {
+          remaining.push(item);
+        }
+      }
+      setQueue(remaining);
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining)); } catch { /* ignore */ }
+      if (remaining.length < queue.length) void invalidate();
+      replayingRef.current = false;
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online, queue]);
+
   const downloadXapi = () => {
     const blob = new Blob([state?.xapiExportJson ?? "[]"], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -339,6 +382,14 @@ function InteractiveLabPage() {
           <p className="mt-3 text-sm" role="status">
             {t("النشاط التالي المقترح من محرك التعلم", "Next activity from the learning engine")}:{" "}
             <strong>{state.next.kind}</strong> ({state.next.reason})
+            {state.next.kind === "task_first" && (
+              <>
+                {" "}
+                <a className="font-semibold text-gold underline" href="/task-first">
+                  {t("افتح مراجعة FSRS المستحقة", "Open the due FSRS review")}
+                </a>
+              </>
+            )}
           </p>
         )}
       </header>

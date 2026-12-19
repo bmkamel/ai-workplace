@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Inbox, Calculator, Lightbulb, ShieldCheck, CalendarClock, Award } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Card } from "@/components/ui/card";
@@ -68,7 +68,7 @@ function TaskFirstPage() {
   const [stageTouched, setStageTouched] = useState(false);
   const [lines, setLines] = useState<JournalLine[]>(emptyLines());
   const [sheet, setSheet] = useState<Record<string, string>>({});
-  const [approval, setApproval] = useState<ApprovalDecision>("route_to_manager");
+  const [approval, setApproval] = useState<ApprovalDecision | null>(null);
   const [result, setResult] = useState<StageResult | null>(null);
   const [hints, setHints] = useState<Array<{ level: number; text: string; aiUsed: boolean }>>([]);
   const [explanation, setExplanation] = useState("");
@@ -79,8 +79,14 @@ function TaskFirstPage() {
   } | null>(null);
   const [error, setError] = useState("");
 
+  const stageInitialized = useRef(false);
   useEffect(() => {
-    if (!state || stageTouched) return;
+    // Auto-advance only on first load. An in-session guided pass must keep
+    // its result and Continue button; flipping stage here would carry the
+    // guided journal/sheet into the unaided case (prefilled answers and a
+    // stale sheet graded against the transfer case).
+    if (!state || stageTouched || stageInitialized.current) return;
+    stageInitialized.current = true;
     if (state.reviewDue && state.transfer.passed) setStage("review");
     else if (state.guided.passed && !state.transfer.passed) setStage("transfer");
   }, [state, stageTouched]);
@@ -88,7 +94,7 @@ function TaskFirstPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["task-first-state"] });
 
   const stageMutation = useMutation({
-    mutationFn: () => submitStage({ data: { stage, lines, sheet, approval } }),
+    mutationFn: () => submitStage({ data: { stage, lines, sheet, approval: approval as ApprovalDecision } }),
     onSuccess: (r) => {
       setResult(r);
       setError("");
@@ -156,6 +162,7 @@ function TaskFirstPage() {
     setStageTouched(true);
     setLines(emptyLines());
     setSheet({});
+    setApproval(null);
     setResult(null);
     setError("");
   };
@@ -312,13 +319,14 @@ function TaskFirstPage() {
           key={stage}
           ar={ar}
           starter={{
-            A1: ar ? "الصافي" : "Net",
+            A2: ar ? "الصافي" : "Net",
             B2: String(invoice.net),
             A3: ar ? "الضريبة" : "VAT",
           }}
           targetRef="B3"
-          formulaPattern="=B2*5%"
+          formulaPattern={stage === "guided" ? "=B2*5%" : ar ? "صيغة تحسب الضريبة من الصافي" : "a formula computing VAT from the net"}
           videoTitle={t("وحدة المهمة أولاً", "Task-first unit")}
+          onChange={setSheet}
           onVerify={async (grid) => {
             setSheet(grid);
             const cell = evaluateVatCell(grid, "B3", "B2");
@@ -418,7 +426,7 @@ function TaskFirstPage() {
 
         <Button
           className="min-h-11"
-          disabled={stageMutation.isPending}
+          disabled={stageMutation.isPending || !approval}
           onClick={() => stageMutation.mutate()}
         >
           {t("صحّح الإجابة وسلّم المهمة", "Grade and submit the task")}
@@ -529,8 +537,8 @@ function TaskFirstPage() {
             {state.reviewDue
               ? t("مراجعة FSRS مستحقة الآن.", "Your FSRS review is due now.")
               : t(
-                  `المراجعة التالية بمنهج FSRS في ${dueDate} (بعد ${state.fsrs.intervalDays} يوم).`,
-                  `Next FSRS review on ${dueDate} (in ${state.fsrs.intervalDays} days).`,
+                  `المراجعة التالية بمنهج FSRS في ${dueDate} (بعد ${Math.max(1, Math.ceil((new Date(state.fsrs.dueAt).getTime() - Date.now()) / 86_400_000))} يوم).`,
+                  `Next FSRS review on ${dueDate} (in ${Math.max(1, Math.ceil((new Date(state.fsrs.dueAt).getTime() - Date.now()) / 86_400_000))} days).`,
                 )}
           </p>
         )}

@@ -15,7 +15,9 @@
  * evidence is a learner-attested checklist completion (labelled as such on
  * the transcript), not an independently verified close/audit.
  */
-export type PracticeKind = "email" | "excel" | "pressure" | "microsoft" | "country" | "erp";
+import { parseLedgerEvidencePayload, reproduceGrade } from "@/lib/ledger-evidence";
+
+export type PracticeKind = "email" | "excel" | "pressure" | "microsoft" | "country" | "erp" | "interactive";
 export type Bilingual = { ar: string; en: string };
 
 export const PRACTICE_PASS_THRESHOLD = 70;
@@ -29,8 +31,14 @@ export function parsePracticeKey(
   key: string,
 ): { kind: PracticeKind; itemId: string } | null {
   const m = /^practice:(email|excel|pressure|microsoft|country|erp):(.+)$/.exec(key);
-  if (!m) return null;
-  return { kind: m[1] as PracticeKind, itemId: m[2] };
+  if (m) return { kind: m[1] as PracticeKind, itemId: m[2] };
+  // Interactive-lab and task-first evidence are tested practice too; hint
+  // rows are assistance records, never attempts.
+  const lab = /^interactive:(.+)$/.exec(key);
+  if (lab) return { kind: "interactive", itemId: lab[1] };
+  const tf = /^task-first:(.+):(guided|transfer|review|explanation)$/.exec(key);
+  if (tf) return { kind: "interactive", itemId: `${tf[1]}:${tf[2]}` };
+  return null;
 }
 
 export type PracticeAttemptRow = {
@@ -78,6 +86,7 @@ export const PRACTICE_KIND_LABELS: Record<PracticeKind, Bilingual> = {
   microsoft: { ar: "حزمة Microsoft 365 العملية", en: "Microsoft 365 practical suite" },
   country: { ar: "مهام الدولة المُقيَّمة", en: "Assessed country tasks" },
   erp: { ar: "محاكيات ERP ودفتر التدريب", en: "ERP simulators & training ledger" },
+  interactive: { ar: "التعلم التفاعلي الذكي والمهمة أولاً", en: "Smart interactive learning & task-first" },
 };
 
 /** Competency each practice kind evidences on the transcript. */
@@ -117,6 +126,13 @@ export const PRACTICE_COMPETENCIES: Record<
       en: "ERP document posting with balanced journals and correct VAT accounts",
     },
     category: { ar: "أنظمة ERP", en: "ERP systems" },
+  },
+  interactive: {
+    name: {
+      ar: "إتقان تفاعلي: مهام موجهة ونقل دون مساعدة ومراجعة مجدولة",
+      en: "Interactive mastery: guided tasks, unaided transfer and scheduled review",
+    },
+    category: { ar: "جاهزية وظيفية", en: "Job readiness" },
   },
 };
 
@@ -198,12 +214,34 @@ export function summarizePracticeEvidence(rows: PracticeAttemptRow[]) {
     };
   });
 
+  // Ledger journals/invoices derived from stored ERP evidence events,
+  // re-graded here (stored score/passed never trusted) and deduped across
+  // resubmissions, which resend the recent document window each time.
+  const seenEvents = new Set<string>();
+  let ledgerJournalEntries = 0;
+  let ledgerInvoices = 0;
+  for (const row of sorted) {
+    if (parsePracticeKey(row.challenge_key)?.kind !== "erp") continue;
+    const events = parseLedgerEvidencePayload(row.payload);
+    if (!events || !reproduceGrade(events).passed) continue;
+    for (const e of events) {
+      const identity = [e.system, e.documentType, e.ref, e.date, e.grossCents,
+        e.lines.map((l) => `${l.account}:${l.debitCents}:${l.creditCents}`).join(",")].join("|");
+      if (seenEvents.has(identity)) continue;
+      seenEvents.add(identity);
+      ledgerJournalEntries += 1;
+      if (e.documentType === "vendor-invoice" || e.documentType === "customer-invoice") ledgerInvoices += 1;
+    }
+  }
+
   return {
     items,
     byKind,
     totalAttempts: items.reduce((s, i) => s + i.attempts, 0),
     itemsPassed: items.filter((i) => i.passed).length,
     itemsAttempted: items.length,
+    ledgerJournalEntries,
+    ledgerInvoices,
   };
 }
 
