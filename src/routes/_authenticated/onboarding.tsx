@@ -179,7 +179,7 @@ function OnboardingPage() {
           setCountryId(u.country_id);
           setIndustryId(u.industry_id);
           setLevelId(u.job_level_id);
-          if (u.completed && u.country_id && u.industry_id && u.job_level_id) {
+          if (u.completed && u.country_id && u.industry_id && u.job_level_id && !new URLSearchParams(window.location.search).has("edit")) {
             navigate({ to: "/journey", replace: true });
             return;
           }

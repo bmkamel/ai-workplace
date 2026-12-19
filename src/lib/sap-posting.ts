@@ -168,16 +168,22 @@ export const ACCOUNTS: Record<string, AccountInfo> = {
   "6200": { code: "6200", name: "Other Expenses", type: "expense", costCenterRequired: true },
 };
 
-export type Party = { id: string; code: string; name: string; paymentTermsDays: number };
+export type Party = { id: string; code: string; name: string; paymentTermsDays: number; country?: string };
 // Fictional seed master data — never real companies.
 export const SEED_VENDORS: Party[] = [
-  { id: "V100001", code: "V100001", name: "Desert Falcon Trading LLC", paymentTermsDays: 30 },
-  { id: "V100002", code: "V100002", name: "Palm Oasis Supplies LLC", paymentTermsDays: 45 },
-  { id: "V100003", code: "V100003", name: "North Dune Logistics LLC", paymentTermsDays: 30 },
+  { id: "V100001", code: "V100001", name: "Desert Falcon Trading LLC", paymentTermsDays: 30, country: "AE" },
+  { id: "V100002", code: "V100002", name: "Palm Oasis Supplies LLC", paymentTermsDays: 45, country: "AE" },
+  { id: "V100003", code: "V100003", name: "North Dune Logistics LLC", paymentTermsDays: 30, country: "AE" },
+  { id: "V100011", code: "V100011", name: "Nile Delta Trading Co.", paymentTermsDays: 30, country: "EG" },
+  { id: "V100012", code: "V100012", name: "Cairo Office Supplies Co.", paymentTermsDays: 45, country: "EG" },
+  { id: "V100021", code: "V100021", name: "Riyadh Falcon Trading Co.", paymentTermsDays: 30, country: "SA" },
+  { id: "V100022", code: "V100022", name: "Jeddah Oasis Supplies Co.", paymentTermsDays: 45, country: "SA" },
 ];
 export const SEED_CUSTOMERS: Party[] = [
-  { id: "C200001", code: "C200001", name: "Coral Bay Retail LLC", paymentTermsDays: 30 },
-  { id: "C200002", code: "C200002", name: "Sahara Gate Hotels LLC", paymentTermsDays: 45 },
+  { id: "C200001", code: "C200001", name: "Coral Bay Retail LLC", paymentTermsDays: 30, country: "AE" },
+  { id: "C200002", code: "C200002", name: "Sahara Gate Hotels LLC", paymentTermsDays: 45, country: "AE" },
+  { id: "C200011", code: "C200011", name: "Alexandria Retail Co.", paymentTermsDays: 30, country: "EG" },
+  { id: "C200021", code: "C200021", name: "Dammam Retail Co.", paymentTermsDays: 30, country: "SA" },
 ];
 
 export type LineKind = "gl" | "vendor" | "customer" | "asset";
@@ -337,10 +343,15 @@ export const fmt = (amount: number, decimals = 2): string =>
   });
 
 export function parties(state: SapState, kind: "vendor" | "customer") {
-  return kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);
+  const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);
+  // Master data follows the simulation country (live defect: Egypt
+  // onboarding still offered UAE vendors in FB60).
+  const local = all.filter((p) => !p.country || p.country === (state.country ?? "AE"));
+  return local.length ? local : all;
 }
 export function partyFor(state: SapState, kind: "vendor" | "customer", id?: string) {
-  const party = parties(state, kind).find((p) => p.id === id);
+  const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);
+  const party = all.find((p) => p.id === id);
   if (!party) throw new PostingError("Unknown " + kind + " " + (id ?? ""));
   return party;
 }
@@ -1189,10 +1200,13 @@ export function createSeedState(
     counters: {},
   };
   const { factor, input, output, vatRatePercent } = settings(state);
+  const seedVendor = parties(state, "vendor")[0]?.id ?? "V100001";
+  const seedVendor2 = parties(state, "vendor")[1]?.id ?? seedVendor;
+  const seedCustomer = parties(state, "customer")[0]?.id ?? "C200001";
   const gross = (net: number) => net * factor + percent(net * factor, vatRatePercent);
   // ME21N: PO 100 units @ 50.00 in company currency.
   const r = createPurchaseOrder(state, {
-    vendorId: "V100001",
+    vendorId: seedVendor,
     poDate: addDays(today, -7),
     material: "Training laptops (fictional)",
     quantity: 100,
@@ -1229,7 +1243,7 @@ export function createSeedState(
         account: "2010",
         dc: "C",
         amountCents: gross(5000),
-        vendorId: "V100002",
+        vendorId: seedVendor2,
         dueDate: addDays(today, -1),
         text: "Vendor invoice INV-RENT-001",
       },
@@ -1249,7 +1263,7 @@ export function createSeedState(
         account: "1100",
         dc: "D",
         amountCents: gross(10000),
-        customerId: "C200001",
+        customerId: seedCustomer,
         dueDate: addDays(today, 28),
         text: "Customer invoice",
       },

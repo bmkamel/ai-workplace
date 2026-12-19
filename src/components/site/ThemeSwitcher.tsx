@@ -38,7 +38,7 @@ export function ThemeSwitcher() {
 
       {open && (
         <div
-          className="absolute end-0 z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border border-border/60 bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
+          className="fixed inset-x-3 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border border-border/60 bg-card/95 p-2 shadow-2xl backdrop-blur-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-auto sm:mt-2 sm:w-72"
         >
           <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream/60">
             {ar ? "اختر الثيم" : "Pick a theme"}

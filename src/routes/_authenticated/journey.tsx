@@ -236,8 +236,8 @@ function JourneyPage() {
 
       <p className="mb-4 text-sm text-muted-foreground">
         {ar
-          ? "تعكس هذه المراحل سجلات مهنية موجودة، مثل المقابلات والشهادات. وهي منفصلة عن قائمة المهام الثلاثين أدناه."
-          : "These stages reflect existing career records such as interviews and certificates. They are independent of the 30-task checklist below."}
+          ? "تعكس هذه المراحل سجلات مهنية موجودة، مثل المقابلات والشهادات، وتُحتسب منها مهام قائمة لوحة المعلومات نفسها."
+          : "These stages reflect existing career records such as interviews and certificates, and the dashboard checklist counts tasks from the same evidence."}
       </p>
       <div className="grid lg:grid-cols-[280px_1fr] gap-6">
         {/* Stage list */}

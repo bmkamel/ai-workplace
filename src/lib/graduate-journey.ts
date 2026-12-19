@@ -144,3 +144,24 @@ export type OnboardingSelectionInput = {
 export function onboardingSelectionComplete(selection: OnboardingSelectionInput): boolean {
   return !!selection.countryId && !!selection.industryId && !!selection.levelId;
 }
+
+/** Quest tasks logically implied by the same server evidence that flips a
+ * journey stage, so dashboard checklist and journey page never contradict
+ * (live defect 2026-12-19: journey 7/7 while dashboard showed 0/30).
+ * Only implied tasks are credited; browsing/reading tasks stay manual. */
+export function deriveQuestTasks(evidence: JourneyEvidence): Record<string, string[]> {
+  const progress = deriveJourneyProgress(evidence);
+  const onboardingComplete = evidence.onboarding?.completed === true && !!evidence.onboarding.countryId && !!evidence.onboarding.industryId && !!evidence.onboarding.jobLevelId;
+  return {
+    discover: [
+      ...(onboardingComplete ? ["fill_country", "pick_level"] : []),
+      ...(evidence.cvAnalysisCount > 0 ? ["upload_cv", "ai_analysis"] : []),
+    ],
+    jobs: progress.jobs ? ["shortlist", "apply"] : [],
+    interview: progress.interview ? ["pick_mode", "review_score"] : [],
+    training: progress.training ? ["generate_plan"] : [],
+    contract: progress.contract ? ["review_offer", "review_terms", "review_training", "sign"] : [],
+    workspace: progress.workspace ? ["open_workspace", "complete_task"] : [],
+    certificate: progress.certificate ? ["finish_path", "pass_assessment", "generate_certificate"] : [],
+  };
+}

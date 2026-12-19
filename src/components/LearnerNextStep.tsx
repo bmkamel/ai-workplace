@@ -22,14 +22,14 @@ export function LearnerNextStep() {
     practice: ar ? "تابع تدريب المحاسب العام" : "Continue general accountant practice",
     portfolio: ar ? "راجع إنجازاتك وشهاداتك" : "Review your achievements and certificates",
   }[data.step];
-  const target = { onboarding: "/onboarding", assessment: "/assessment", plan: "/virtual-offers", practice: "/practice/$slug", portfolio: "/certificates" } as const;
+  const target = { onboarding: "/onboarding", plan: "/virtual-offers", portfolio: "/certificates" } as const;
   return <section className="mb-6 border-y border-border py-6" dir={ar ? "rtl" : "ltr"}>
     <div className="flex items-center gap-2 text-primary"><Target className="h-5 w-5" /><h2 className="text-lg font-semibold">{ar ? "خطوتك التالية" : "Your next step"}</h2></div>
     <p className="mt-2 text-sm text-muted-foreground">{ar ? "الوظيفة المستهدفة: " : "Career target: "}{data.target || (ar ? "لم تحدد بعد" : "Not selected yet")}</p>
     <p className="mt-2 break-words font-semibold text-foreground">{label}</p>
     <div className="mt-3">
       {data.step === "task" && data.task?.session_id ? <Button asChild><Link to="/workspace/$id" params={{ id: data.task.session_id }}>{ar ? "افتح المهمة" : "Open task"}<Arrow /></Link></Button>
-        : data.step === "practice" ? <Button asChild><Link to="/practice/$slug" params={{ slug: "general-accountant" }}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>
+        : data.step === "practice" || data.step === "assessment" ? <Button asChild><Link to="/practice/$slug" params={{ slug: "general-accountant" }}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>
         : data.step !== "task" && <Button asChild><Link to={target[data.step]}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>}
     </div>
     <dl className="mt-5 grid grid-cols-3 gap-3 text-sm">

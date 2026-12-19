@@ -94,7 +94,7 @@ export function PublicAssistant() {
         value={message}
         onChange={(e) => setMessage(e.target.value.slice(0, PUBLIC_AI_LIMITS.maxMessageChars))}
         rows={3}
-        className="w-full rounded-md border border-border bg-background p-2 text-sm"
+        className="min-h-24 w-full resize-y rounded-md border border-border bg-background px-3 py-2.5 text-base leading-6 text-foreground placeholder:text-muted-foreground sm:text-sm"
         placeholder={ar ? "اكتب سؤالك العام…" : "Write your general question…"}
       />
       <button

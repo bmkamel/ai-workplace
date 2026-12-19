@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { deriveJourneyProgress, nextJourneyStage, type JourneyStageKey as PureJourneyStageKey } from "@/lib/graduate-journey";
+import { deriveJourneyProgress, deriveQuestTasks, nextJourneyStage, type JourneyStageKey as PureJourneyStageKey } from "@/lib/graduate-journey";
 
 export type JourneyStageKey = PureJourneyStageKey;
 
 export type JourneyProgress = Record<JourneyStageKey, boolean> & {
   activeInterviewId: string | null;
   nextStage: JourneyStageKey | null;
+  questTasks: Record<string, string[]>;
 };
 
 export const getJourneyProgress = createServerFn({ method: "GET" })
@@ -44,7 +45,7 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
     const ivRows = interviews.data ?? [];
     const ctRows = contracts.data ?? [];
     const offRows = offers.data ?? [];
-    const progress = deriveJourneyProgress({
+    const evidence = {
       onboarding: onboarding.data
         ? {
             completed: onboarding.data.completed === true,
@@ -69,11 +70,13 @@ export const getJourneyProgress = createServerFn({ method: "GET" })
         tasksCompleted: r.tasks_completed ?? null,
       })),
       certificateCount: certs.data?.length ?? 0,
-    });
+    };
+    const progress = deriveJourneyProgress(evidence);
 
     return {
       ...progress,
       activeInterviewId: ivRows.find((row) => row.status === "in_progress")?.id ?? null,
       nextStage: nextJourneyStage(progress),
+      questTasks: deriveQuestTasks(evidence),
     };
   });

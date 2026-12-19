@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Progress } from "@/components/ui/progress";
 import { useServerFn } from "@tanstack/react-start";
 import { cvAiAssist } from "@/lib/cv-ai.functions";
+import { getExperienceTranscript } from "@/lib/progression.functions";
 import { PageHeader, Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -353,6 +354,7 @@ function CVBuilderPage() {
 
   // Auto-save state
   const [userId, setUserId] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState<string>(s.defaultDraftName);
   const [drafts, setDrafts] = useState<DraftRow[]>([]);
@@ -363,9 +365,10 @@ function CVBuilderPage() {
   // Load user + latest draft on mount
   useEffect(() => {
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      const uid = auth.user?.id ?? null;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const uid = sessionData.session?.user?.id ?? null;
       setUserId(uid);
+      setAuthLoading(false);
       if (!uid) {
         setSaveStatus("offline");
         hydratedRef.current = true;
@@ -388,6 +391,11 @@ function CVBuilderPage() {
       }
       hydratedRef.current = true;
     })();
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUserId(session?.user?.id ?? null);
+      setAuthLoading(false);
+    });
+    return () => sub.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -945,6 +953,48 @@ function CVBuilderPage() {
     }
   }
 
+  const fetchTranscript = useServerFn(getExperienceTranscript);
+  async function importEvidence() {
+    if (!userId) { toast.error(s.loginForAI); return; }
+    try {
+      const d = await fetchTranscript({} as never) as unknown as {
+        competencies: Array<{ competencies?: { name_ar?: string; name_en?: string } | null }>;
+        certificates: Array<{ title_ar?: string; title_en?: string }>;
+        practiceEvidence?: { items?: Array<{ title: { ar: string; en: string }; passed: boolean }> };
+        summary: { completed_tasks: number };
+      };
+      const ar = lang === "ar";
+      const skills = [
+        ...d.competencies.map((c) => (ar ? c.competencies?.name_ar : c.competencies?.name_en) ?? ""),
+        ...(d.practiceEvidence?.items ?? []).filter((i) => i.passed).map((i) => (ar ? i.title.ar : i.title.en)),
+      ].filter(Boolean);
+      const certs = d.certificates.map((c) => (ar ? c.title_ar : c.title_en) ?? "").filter(Boolean);
+      if (!skills.length && !certs.length && !d.summary.completed_tasks) {
+        toast.error(ar ? "لا توجد أدلة محفوظة بعد لاستيرادها" : "No saved evidence to import yet");
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        skills: Array.from(new Set([...prev.skills.split(",").map((x) => x.trim()).filter(Boolean), ...skills])).join(", "),
+        experience: [
+          ...prev.experience.filter((e) => e.title || e.company),
+          {
+            id: uid(),
+            title: ar ? "تدريب محاكاة موثّق على منصة BMK" : "Documented simulation training on BMK",
+            company: "BMK Career Simulation",
+            period: "",
+            desc: [
+              ar ? `مهام منجزة: ${d.summary.completed_tasks}` : `Completed tasks: ${d.summary.completed_tasks}`,
+              ...certs.map((c) => (ar ? `شهادة: ${c}` : `Certificate: ${c}`)),
+            ].join(" · "),
+          },
+        ],
+      }));
+      toast.success(ar ? "تم استيراد أدلتك المحفوظة" : "Your saved evidence was imported");
+    } catch {
+      toast.error(lang === "ar" ? "تعذر استيراد الأدلة" : "Could not import evidence");
+    }
+  }
   const dateLocale = lang === "ar" ? "ar" : "en";
   const memoStrings = useMemo(() => s, [s]);
 
@@ -963,7 +1013,9 @@ function CVBuilderPage() {
                   {saveStatus === "offline" && <CloudOff className="h-4 w-4 text-muted-foreground" />}
                   {saveStatus === "error" && <CloudOff className="h-4 w-4 text-destructive" />}
                   <span className="text-sm text-muted-foreground">
-                    {!userId
+                    {authLoading
+                      ? (lang === "ar" ? "جارٍ التحقق من تسجيل الدخول…" : "Checking sign-in…")
+                      : !userId
                       ? s.loginToSave
                       : saveStatus === "saving"
                       ? s.saving
@@ -977,6 +1029,9 @@ function CVBuilderPage() {
                 <div className="flex gap-2">
                   <Button asChild size="sm" variant="ghost" className="text-xs">
                     <Link to="/cv-builder/manage">{s.manageDrafts}</Link>
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={importEvidence} disabled={!userId || authLoading}>
+                    {lang === "ar" ? "استيراد أدلتي" : "Import my evidence"}
                   </Button>
                   <Button size="sm" variant="outline" onClick={newDraft} disabled={!userId}>
                     <FilePlus2 className="h-4 w-4 me-1" /> {s.newDraft}
@@ -1419,7 +1474,7 @@ function CVBuilderPage() {
             <div className="flex items-center gap-2 mb-2 text-sm text-muted-foreground">
               <Eye className="h-4 w-4" /> {s.livePreview}
             </div>
-            <div className="bg-muted/30 rounded-lg p-3 overflow-auto max-h-[85vh]">
+            <div className="bg-muted/30 rounded-lg p-2 sm:p-3 overflow-x-hidden overflow-y-auto max-h-[85vh]">
               <div ref={previewRef}>
                 <CVPreview data={data} template={template} lang={lang} dir={dir} />
               </div>
@@ -1447,9 +1502,9 @@ function CVPreview({
   const baseStyle: React.CSSProperties = {
     background: "#fff",
     color: "#111",
-    width: "210mm",
-    minHeight: "297mm",
-    padding: "18mm",
+    width: "min(210mm, 100%)",
+    minHeight: "auto",
+    padding: "clamp(12px, 5vw, 18mm)",
     fontFamily: "Arial, sans-serif",
     direction: dir,
     fontSize: "13px",

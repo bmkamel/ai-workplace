@@ -5,6 +5,7 @@ import { JOURNEY_QUESTS } from "@/data/journey-quests";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Button } from "@/components/ui/button";
+import { useJourneyProgress } from "@/hooks/use-journey-progress";
 
 type StageStat = {
   key: string;
@@ -24,6 +25,7 @@ export function JourneyProgressPanel() {
   const [stats, setStats] = useState<StageStat[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const { data: liveProgress } = useJourneyProgress();
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +49,10 @@ export function JourneyProgressPanel() {
         if (!done.has(r.stage_key)) done.set(r.stage_key, new Set());
         done.get(r.stage_key)?.add(r.task_key);
       });
+      for (const [stage, tasks] of Object.entries(liveProgress?.questTasks ?? {})) {
+        if (!done.has(stage)) done.set(stage, new Set());
+        tasks.forEach((t) => done.get(stage)?.add(t));
+      }
       const bonusSet = new Set((bonuses ?? []).map((b) => b.reason.split(".")[1]));
       const computed: StageStat[] = JOURNEY_QUESTS.map((s) => {
         const doneKeys = done.get(s.key) ?? new Set<string>();
@@ -70,7 +76,7 @@ export function JourneyProgressPanel() {
     return () => {
       cancelled = true;
     };
-  }, [retry]);
+  }, [retry, liveProgress]);
 
   const totalDone = stats.reduce((s, x) => s + x.done, 0);
   const totalTasks = stats.reduce((s, x) => s + x.total, 0);
@@ -102,7 +108,7 @@ export function JourneyProgressPanel() {
                 : `${totalDone} of ${totalTasks} tasks done across ${JOURNEY_QUESTS.length} stages`}
             </p>
             <p className="text-xs text-cream/60">
-              {ar ? "سجلات صفحة الرحلة منفصلة عن مهام القائمة الثلاثين." : "Career records on the journey page are separate from these 30 checklist tasks."}
+              {ar ? "تُحتسب المهام المنجزة من نفس أدلة صفحة الرحلة، فلا تتناقض الحالتان." : "Completed tasks are counted from the same evidence as the journey page, so both views agree."}
             </p>
           </div>
         </div>

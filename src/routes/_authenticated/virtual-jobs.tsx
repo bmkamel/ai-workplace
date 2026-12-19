@@ -182,6 +182,12 @@ function VirtualJobsPage() {
         <p className="text-cream/70 mt-2">{t.subtitle}</p>
         {level && (
           <div className="mt-4 space-y-3">
+            {(level.rank ?? 0) >= 6 && (
+              <p role="alert" className="rounded-xl border border-amber-400/50 bg-amber-400/10 p-3 text-sm text-cream">
+                {ar ? "تنبيه: المستوى المختار قيادي ويتطلب خبرة طويلة. إن كنت خريجاً حديثاً فغيّر المستوى قبل التقديم حتى تطابقك الوظائف والمقابلة." : "Note: the selected level is a leadership level requiring long experience. If you are a recent graduate, change the level before applying so jobs and the interview match you."}{" "}
+                <a className="font-semibold text-gold underline" href="/onboarding?edit=1">{ar ? "تغيير المستوى" : "Change level"}</a>
+              </p>
+            )}
             <p className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">
               <Briefcase className="h-3.5 w-3.5" /> {t.targetLevel}: {ar ? level.name_ar : level.name_en}
             </p>

@@ -124,7 +124,11 @@ export function Guide({
       </div>
       {guided && instructions[tcode] && (
         <p className="bg-teal-50 border-s-4 border-teal-700 px-3 py-2">
-          {instructions[tcode][ar ? 0 : 1]}
+          {tcode === "FB60"
+            ? ar
+              ? `سجّل إيجار 1000 ${cfg.currency} في 6020 مع مركز تكلفة لدى مورد من دولة المحاكاة. أدخل الإجمالي شاملاً ضريبة القيمة المضافة ${cfg.vatRatePercent}%، وتحقق من 1150 و2010 في المحاكاة.`
+              : `Enter 1,000 ${cfg.currency} rent on 6020 with a cost center from a vendor in the simulation country. Enter gross including ${cfg.vatRatePercent}% VAT and verify 1150 and 2010 in simulation.`
+            : instructions[tcode][ar ? 0 : 1]}
         </p>
       )}
       {guided && instructions[tcode] && (

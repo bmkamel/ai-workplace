@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { plainAnswerText } from "@/lib/plain-answer";
 import { AiQuotaBadge } from "@/components/AiQuotaBadge";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -610,14 +611,14 @@ function InterviewChatPage() {
                   <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1">
                     {m.role === "user" ? t.you : persona?.name ?? t.panel}
                   </div>
-                  {m.content}
+                  {plainAnswerText(m.content ?? "")}
                 </div>
               </div>
               {expl && (
                 <div className={`mt-1 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className="max-w-[80%] rounded-xl border border-emerald-400/30 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-100/90 leading-relaxed">
                     <span className="font-semibold text-emerald-300">{ar ? "شرح المُقيِّم: " : "Evaluator note: "}</span>
-                    {expl}
+                    {plainAnswerText(expl)}
                   </div>
                 </div>
               )}
@@ -799,7 +800,7 @@ function Box({ title, items, color }: { title: string; items: string[]; color: s
       <div className={`text-xs font-semibold mb-2 ${color}`}>{title}</div>
       <ul className="space-y-1 text-cream/75 text-xs leading-relaxed list-disc ps-4">
         {items.map((s, i) => (
-          <li key={i}>{s}</li>
+          <li key={i}>{plainAnswerText(s)}</li>
         ))}
       </ul>
     </div>

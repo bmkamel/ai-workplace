@@ -62,15 +62,19 @@ function AssessmentPage() {
                 ? "أربع خطوات ذكية تحوّل خبرتك إلى مسار مهني موثّق."
                 : "Four smart steps that turn your experience into a verifiable career path."}
             </p>
-            <Link
-              to={user ? "/onboarding" : "/auth"}
-              search={user ? undefined : { redirect: "/onboarding" }}
-              className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors"
-            >
+            {user ? (
+              <Link to="/practice/$slug" params={{ slug: "general-accountant" }} className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors">
               <Gauge className="h-4 w-4" />
               {isAr ? "قيّم مهاراتي الآن" : "Assess my skills now"}
               <Arrow className="h-4 w-4" />
-            </Link>
+                          </Link>
+            ) : (
+              <Link to="/auth" search={{ redirect: "/onboarding" }} className="inline-flex items-center gap-2 rounded-md bg-gold px-6 py-3 text-sm font-semibold text-navy-deep hover:bg-gold-soft transition-colors">
+              <Gauge className="h-4 w-4" />
+              {isAr ? "قيّم مهاراتي الآن" : "Assess my skills now"}
+              <Arrow className="h-4 w-4" />
+                          </Link>
+            )}
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
