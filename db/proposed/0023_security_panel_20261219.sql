@@ -1,7 +1,8 @@
--- PROPOSED ONLY — not applied. Requires explicit owner approval for
--- production DDL. Do not copy into Drizzle migrations (Lovable would
--- re-run it); apply via the managed database path once approved, then
--- re-run the Lovable security panel and confirm the count falls.
+-- APPLIED to production 2026-12-19 (owner order: complete Group 1) via
+-- Lovable database tool, zero credits. Pre-flight live catalog: profiles
+-- SELECT already own/admin, reward functions absent, certificates_public
+-- already security_invoker; 115 functions lacked pinned search_path.
+-- Not recorded in Drizzle migrations; do not copy there (would re-run).
 --
 -- Source: Lovable security panel re-run 2026-12-19 13:46 Dubai on main
 -- 85161a8 (PR #196 published free): 9 findings = 1 critical + 8 warnings.
@@ -74,18 +75,21 @@ DO $$ DECLARE v record; BEGIN
   END LOOP; END $$;
 
 -- 4) Pin search_path on public functions that lack one ---------------------
--- search_path = public (not empty) so existing unqualified references keep
+-- Extension-owned functions excluded (cannot ALTER, not ours).
+-- search_path pinned wide (public, extensions, auth, bmk_internal) so
+-- existing unqualified references keep
 -- resolving exactly as today while the mutable-path warning closes.
 DO $$ DECLARE fn record; BEGIN
   FOR fn IN
     SELECT p.oid::regprocedure AS sig
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public' AND p.prokind IN ('f', 'p')
+      AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
       AND NOT EXISTS (
         SELECT 1 FROM unnest(COALESCE(p.proconfig, '{}')) AS cfg
         WHERE cfg LIKE 'search_path=%')
   LOOP
-    EXECUTE format('ALTER FUNCTION %s SET search_path = public', fn.sig);
+    EXECUTE format('ALTER FUNCTION %s SET search_path = public, extensions, auth, bmk_internal', fn.sig);
   END LOOP; END $$;
 
 -- Verification after applying (expect: profiles policy own/admin only;

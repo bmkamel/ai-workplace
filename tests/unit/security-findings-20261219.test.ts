@@ -53,9 +53,9 @@ describe("Lovable security findings 2026-12-19", () => {
     expect(comment).toContain("assertStudioBranch");
   });
 
-  test("direct-write guards are proposed, not silently applied", () => {
+  test("direct-write guards applied 2026-12-19 with owner approval", () => {
     const sql = read("db/proposed/0022_security_findings_20261219.sql");
-    expect(sql).toContain("PROPOSED ONLY");
+    expect(sql).toContain("APPLIED to production 2026-12-19");
     expect(sql).toContain("user_id <> auth.uid()");
   });
 });

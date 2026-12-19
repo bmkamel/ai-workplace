@@ -192,9 +192,9 @@ describe("practice-evidence server wiring (source contract)", () => {
     expect(src).toContain("attemptEvidencePayload(envelope)");
   });
 
-  it("proposed migration stays proposed: no live migration file carries 0016", () => {
+  it("0016 applied 2026-12-19: no Drizzle migration file carries it", () => {
     const proposed = readFileSync("db/proposed/0016_graded_attempt_evidence.sql", "utf8");
-    expect(proposed).toContain("PROPOSED ONLY");
+    expect(proposed).toContain("APPLIED to production 2026-12-19");
     expect(proposed).toContain("mini_attempts_user_submission_uidx");
     expect(proposed).toContain("mini_attempts_credential_gate_check");
   });

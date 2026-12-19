@@ -1,4 +1,6 @@
--- PROPOSED ONLY. Do not apply to the shared database without owner approval.
+-- APPLIED to production 2026-12-19 (owner order: execute Group 1 complete)
+-- via Lovable database tool in one transaction with 0021+0022, zero credits.
+-- Not recorded in Drizzle migrations; do not copy there (Lovable would re-run).
 -- IR-07: promote the attempt-evidence envelope (src/lib/attempt-evidence.ts,
 -- currently stored in mini_challenge_attempts.payload) to typed columns and
 -- close the idempotency race with a unique index.

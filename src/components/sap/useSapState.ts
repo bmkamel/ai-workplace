@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { getCountryPack } from "@/data/country-packs";
+import { getCountryPackMeta } from "@/data/country-pack-meta";
 import { accessibleCountryPacks } from "@/lib/country-entitlement";
 import { createSeedState, parties, type Party, type SapState } from "@/lib/sap-posting";
 import { saveLedger } from "@/lib/sap-storage";
@@ -44,7 +44,7 @@ export function useSapState() {
         supabase.from("erp_customers").select("code,name").eq("user_id", user.id),
       ]);
       if (cancelled) return;
-      const primaryCountryCode = getCountryPack(onboarding.data?.countries?.code)?.code ?? null;
+      const primaryCountryCode = getCountryPackMeta(onboarding.data?.countries?.code)?.code ?? null;
       setPrimary(primaryCountryCode);
       const available = accessibleCountryPacks({ primaryCountryCode, addonCountryCodes: [] });
       const country =

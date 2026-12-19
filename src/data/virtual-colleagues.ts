@@ -4,7 +4,7 @@
  * never impersonating real people. The manager daily brief is deterministic
  * from the learner's own progress: no new paid AI call by default.
  */
-import type { Bilingual } from "@/data/country-packs";
+import type { Bilingual } from "@/data/country-pack-meta";
 
 export type VirtualColleague = {
   id: string;
