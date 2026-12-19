@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat, aiJSON } from "@/lib/ai-gateway.server";
 import { validateAiGrade } from "@/lib/ai-guard";
+import { untrustedBlock } from "@/lib/prompt-safety";
 
 /** Analyze a pasted document (invoice / contract / policy) — extract structured fields + risks. */
 export const analyzeDocument = createServerFn({ method: "POST" })
@@ -19,7 +20,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
       userId, operation: "document_analysis", agentCode: "intelligence",
       messages: [
         { role: "system", content: system },
-        { role: "user", content: `Doc type: ${data.docType}\nTitle: ${data.title ?? "—"}\n---\n${data.sourceText}` },
+        { role: "user", content: `Doc type: ${data.docType}\n${untrustedBlock("document_title", data.title ?? "—", 200)}\n${untrustedBlock("document_text", data.sourceText, 20000)}` },
       ],
     });
     const { data: row, error } = await supabase.from("document_analyses").insert({
@@ -78,7 +79,7 @@ export const runFraudScan = createServerFn({ method: "POST" })
       userId, operation: "fraud_scan", agentCode: "intelligence",
       messages: [
         { role: "system", content: "You are a forensic accountant. From a list of journal entries, return JSON {alerts:[{severity,rule,finding}]} only when something is suspicious (duplicates, weekend posting, vague descriptions, just-below-threshold splits)." },
-        { role: "user", content: text },
+        { role: "user", content: untrustedBlock("journal_entries", text) },
       ],
       jsonMode: true,
     });
@@ -114,7 +115,7 @@ export const submitOfficeExercise = createServerFn({ method: "POST" })
       userId, operation: "office_exercise_grade", agentCode: "intelligence",
       messages: [
         { role: "system", content: system },
-        { role: "user", content: `Brief: ${ex.brief_en}\n---\nSubmission:\n${data.submission}` },
+        { role: "user", content: `${untrustedBlock("exercise_brief", ex.brief_en)}\n${untrustedBlock("submission", data.submission, 10000)}` },
       ],
     });
 

@@ -337,7 +337,12 @@ export async function aiChat(opts: AIChatOptions): Promise<AIChatResult> {
   if (opts.userId) await checkAndIncrementUsage(opts.userId);
   // IR-12: learner PII (email/phone/IBAN/card/keys) never leaves the platform.
   const { redactPii } = await import("./ai-guard");
-  opts = { ...opts, messages: opts.messages.map((m) => m.role === "user" ? { ...m, content: redactPii(m.content) } : m) };
+  const { sanitizeAIHistory, UNTRUSTED_DATA_RULE } = await import("./prompt-safety");
+  const history = sanitizeAIHistory(opts.messages).map((m) => m.role === "user" ? { ...m, content: redactPii(m.content) } : m);
+  // Append the delimiter rule to the single server system turn (or add one).
+  if (history[0]?.role === "system") history[0] = { ...history[0], content: `${history[0].content}\n${UNTRUSTED_DATA_RULE}` };
+  else history.unshift({ role: "system", content: UNTRUSTED_DATA_RULE });
+  opts = { ...opts, messages: history };
 
   // Explicit provider — no fallback
   if (opts.provider) {
