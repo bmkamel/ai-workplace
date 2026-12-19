@@ -15,31 +15,23 @@ export type PageVisibilityRow = {
   updated_at: string;
 };
 
-function publicClient() {
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-  return import("@supabase/supabase-js").then(({ createClient }) =>
-    createClient(process.env.SUPABASE_URL!, key, {
-      auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
-      global: {
-        fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    }),
-  );
-}
 
-/** Public read: visibility state for every registered page. */
+/**
+ * Visibility state scoped to the caller: anonymous visitors only receive
+ * public routes; signed-in learners also receive app/ERP gated routes.
+ * The database policy enforces the same boundary for direct reads (0036).
+ */
 export const listPageVisibility = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = await publicClient();
-  const { data, error } = await supabase
+  const { getSignedInUserId } = await import("@/lib/signed-in-caller.server");
+  const signedInUserId = await getSignedInUserId();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let query = supabaseAdmin
     .from("page_visibility")
     .select("id, path, label_ar, label_en, category, is_visible, maintenance_mode, message_ar, message_en, available_at, updated_at")
     .order("category", { ascending: true })
     .order("path", { ascending: true });
+  if (!signedInUserId) query = query.eq("category", "public");
+  const { data, error } = await query;
   if (error) throw error;
   return (data ?? []) as PageVisibilityRow[];
 });

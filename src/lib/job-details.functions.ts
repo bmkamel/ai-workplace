@@ -39,6 +39,7 @@ export const getJobDetails = createServerFn({ method: "GET" })
           "id,title_en,title_ar,description,requirements,responsibilities,posted_at,created_at,status,virtual_companies(name_en,name_ar)",
         )
         .eq("id", data.id)
+        .eq("status", "open")
         .maybeSingle();
 
       if (error || !row) return { job: null, configured: true };
