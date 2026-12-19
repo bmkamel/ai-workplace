@@ -61,14 +61,42 @@ export type TaxCode = {
 };
 // Keep the existing V1/A1 and V2/A2 training codes. Rates and accounts
 // come from the pack, including the distinction between zero and no VAT.
-const suffix: Record<string, string> = { AE: "1", SA: "2", EG: "3", OM: "4", BH: "5" };
+// EVERY VAT pack needs a suffix: packs missing here used to collapse onto
+// one shared "Vundefined" code carrying the last pack's rate, so their seed
+// ledger threw "Balance ... is not zero" and FB60 dead-ended on
+// "ledger could not be loaded" (MA/GB/DE/TN and 10 more, 2026-12-19).
+// Legacy 1-5 are preserved (stored documents/drafts reference them); the
+// rest are assigned once and must never be renumbered. A guard test asserts
+// every VAT pack has a unique suffix.
+const suffix: Record<string, string> = {
+  AE: "1",
+  SA: "2",
+  EG: "3",
+  OM: "4",
+  BH: "5",
+  JO: "6",
+  LB: "7",
+  YE: "8",
+  PS: "9",
+  TN: "A",
+  DZ: "B",
+  MA: "C",
+  SD: "D",
+  DE: "E",
+  GB: "F",
+  FR: "G",
+  NL: "H",
+  ES: "J",
+  IT: "K",
+  IE: "L",
+};
 export const TAX_CODES: Record<string, TaxCode> = {
   V0: { code: "V0", direction: "input", ratePct: 0, account: "1150", label: "Input 0%" },
   A0: { code: "A0", direction: "output", ratePct: 0, account: "2050", label: "Output 0%" },
 };
 for (const pack of COUNTRY_PACK_META) {
   const profile = pack.simulation;
-  if (!profile?.vatInForce) continue;
+  if (!profile?.vatInForce || !suffix[pack.code]) continue;
   for (const direction of ["input", "output"] as const) {
     const code = (direction === "input" ? "V" : "A") + suffix[pack.code];
     const account = direction === "input" ? profile.inputVatAccount : profile.outputVatAccount;
@@ -86,6 +114,8 @@ export function settings(state: Pick<SapState, "country">) {
   const pack = getCountryPackMeta(state.country ?? "AE");
   if (!pack?.simulation) throw new PostingError("Unknown simulation country");
   const { currencyDecimals: decimals, vatInForce, vatRatePercent } = pack.simulation;
+  if (vatInForce && !suffix[pack.code])
+    throw new PostingError("No tax code assigned for simulation country " + pack.code);
   const id = vatInForce ? suffix[pack.code] : "0";
   return {
     country: pack.code,
@@ -185,6 +215,47 @@ export const SEED_CUSTOMERS: Party[] = [
   { id: "C200011", code: "C200011", name: "Alexandria Retail Co.", paymentTermsDays: 30, country: "EG" },
   { id: "C200021", code: "C200021", name: "Dammam Retail Co.", paymentTermsDays: 30, country: "SA" },
 ];
+// Every other pack gets fictional local master data too. Without it,
+// parties() fell back to foreign AE/EG/SA parties under e.g. MA/GB/DE/TN
+// (and the seed scenario posted against another country's vendor).
+for (const pack of COUNTRY_PACK_META) {
+  if (!SEED_VENDORS.some((p) => p.country === pack.code)) {
+    SEED_VENDORS.push(
+      {
+        id: `V${pack.code}001`,
+        code: `V${pack.code}001`,
+        name: `${pack.code} Training Supplies Co. (fictional)`,
+        paymentTermsDays: 30,
+        country: pack.code,
+      },
+      {
+        id: `V${pack.code}002`,
+        code: `V${pack.code}002`,
+        name: `${pack.code} Training Logistics Co. (fictional)`,
+        paymentTermsDays: 45,
+        country: pack.code,
+      },
+    );
+  }
+  if (!SEED_CUSTOMERS.some((p) => p.country === pack.code)) {
+    SEED_CUSTOMERS.push(
+      {
+        id: `C${pack.code}001`,
+        code: `C${pack.code}001`,
+        name: `${pack.code} Training Retail Co. (fictional)`,
+        paymentTermsDays: 30,
+        country: pack.code,
+      },
+      {
+        id: `C${pack.code}002`,
+        code: `C${pack.code}002`,
+        name: `${pack.code} Training Services Co. (fictional)`,
+        paymentTermsDays: 45,
+        country: pack.code,
+      },
+    );
+  }
+}
 
 export type LineKind = "gl" | "vendor" | "customer" | "asset";
 export type PostingLineInput = {
