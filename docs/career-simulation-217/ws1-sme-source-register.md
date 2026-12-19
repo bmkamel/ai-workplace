@@ -1,0 +1,50 @@
+# WS1 — SME rule source register: Egypt / Saudi Arabia / UAE
+
+Issue #217 · Workstream 1 · Date: 2026-12-19 · SME sign-off status: **PENDING** (no SME approval is claimed) · Scope: research only, no pack, task or payroll change.
+
+## Method and limits
+- Sources: secondary publishers and official-publication excerpts returned by search on 2026-12-19. Official portals (NOSI, GOSI, GPSSA, FTA, ETA, ZATCA) were **not fetched page by page** in this run; each row carries a confidence level and must be confirmed against the official page before SME sign-off.
+- Rows not re-checked in this run are marked **not re-verified**; they are not claimed as current.
+- Recalculated values use the arithmetic shown; no rounding beyond fils/halalas.
+
+## Source register
+
+| # | Rule | Pack value (file) | Evidence found 2026-12-19 | Status |
+|---|---|---|---|---|
+| EG-1 | NOSI insurable wage 2026: min 2,700 / max 16,700 EGP | `country-packs.ts` EG payroll; `country-tasks.ts` NOSI floor/ceiling | Multiple publishers agree for 1 Jan 2026 (Zawya/Arab Finance, Enterprise, Amwal Al Ghad, Andersen) | Consistent; confidence medium-high; official NOSI page PENDING |
+| EG-2 | NOSI rates: employer 18.75%, employee 11% (Law 148/2019) | `employerSocialPercent 18.75`, `employeeSocialPercent 11` | Several 2026 payroll guides agree (total 29.75%) | Consistent; confidence medium-high |
+| EG-3 | VAT 14%; CT 22.5% | pack `vatRatePercent 14`, `corporateTaxRatePercent 22.5` | not re-verified | Not re-verified |
+| SA-1 | GOSI contributory wage floor 1,500 / ceiling 45,000 SAR | pack SA text; task band | Oracle docs and several publishers agree | Consistent; confidence high |
+| SA-2 | Legacy cohort (Saudis registered before 3 Jul 2024): employee 9.75%, employer 11.75% (incl. 2% hazard) | pack SA text (correct); **simulator task uses 11.75 / 9.75 without naming the cohort** | Multiple publishers agree | **DISCREPANCY D1** (see below) |
+| SA-3 | New cohort (registered from 3 Jul 2024): employee 10.75%, employer 12.75% from 1 Jul 2026, rising to 11.75% employee in Jul 2028 | pack SA text states this | Sabbar, Atlas HXM, Qoyod, PayPace-type publishers agree; PwC GCC 2026 note confirms a 1 Jul 2026 step-up | Consistent; confidence medium-high; GOSI page PENDING |
+| SA-4 | Non-Saudi: employer 2% occupational hazards only, employee 0% | pack SA text | Several publishers agree | Consistent; confidence high |
+| SA-5 | VAT 15%; zakat 2.5%; ZATCA e-invoicing waves | pack SA | not re-verified | Not re-verified |
+| AE-1 | GPSSA (Decree-Law 57/2023), Emirati joining on/after 31 Oct 2023: employee 11%, employer 15% (12.5% effective where contribution salary < AED 20,000 with 2.5% government share) | pack AE text states this | GPSSA media release and PwC/WTW agree on 11/15 and government 2.5%; WTW states employer 12.5% for pay below AED 20,000 | Consistent; confidence medium; **DISCREPANCY D2 (wording)** |
+| AE-2 | Contribution salary band: AED 3,000–70,000 (2023 regime); AED 1,000–50,000 (1999 regime) | pack AE text | Chambers and GPSSA-linked sources agree on 50,000→70,000 | Consistent; confidence medium |
+| AE-3 | Prior joiners (Law 7/1999): employee 5%, employer | pack says employer 15% with 2.5% government (total 20%) | WTW states employer rate "remains 12.5% for all prior joiners" | **DISCREPANCY D3** |
+| AE-4 | VAT 5%; CT 9% above AED 375,000; VAT return 28 days | pack AE | not re-verified | Not re-verified |
+
+## Discrepancy list (precise correction candidates; not injected)
+
+**D1 — Saudi task uses legacy rates without a cohort.** `country-tasks.ts` Saudi task sets `employerSocialPercent: 11.75`, `employeeSocialPercent: 9.75`. These are correct only for Saudis registered before 3 Jul 2024. Correction candidate: state the cohort in the scenario text, and add a second vector for a post-3 Jul-2024 hire using 12.75 / 10.75 from 1 Jul 2026.
+
+**D2 — UAE employer-rate wording.** Pack text merges the 15% employer rate, the 2.5% government share and a "12.5% effective" result into one sentence. Correction candidate: separate the three figures and cite the GPSSA page that states the AED 20,000 threshold.
+
+**D3 — UAE prior-joiner employer rate.** Pack states 15% employer (with 2.5% government support, total 20%). WTW states the employer rate for prior joiners remains 12.5%. These conflict. Owner action: SME must confirm from the GPSSA law text before any change. No change made in this run.
+
+## Test vectors (deterministic, for Claude/BMK injection)
+
+| Vector | Input | Expected | Recalc |
+|---|---|---|---|
+| V-EG-1 | EG salary 2,000 EGP, 2026 | insurable 2,700; employer 506.25; employee 297.00 | 2,700×0.1875; 2,700×0.11 |
+| V-EG-2 | EG salary 20,000 EGP, 2026 | insurable 16,700; employer 3,131.25; employee 1,837.00 | 16,700×0.1875; 16,700×0.11 |
+| V-SA-1 | SA legacy Saudi, wage 10,000 SAR | employer 1,175.00; employee 975.00 | 10,000×0.1175; ×0.0975 |
+| V-SA-2 | SA legacy Saudi, wage 50,000 SAR | employer 5,287.50; employee 4,387.50 | ceiling 45,000×0.1175; ×0.0975 |
+| V-SA-3 | SA new cohort, wage 10,000 SAR, from 1 Jul 2026 | employer 1,275.00; employee 1,075.00 | 10,000×0.1275; ×0.1075 |
+| V-SA-4 | SA new cohort, wage 50,000 SAR, from 1 Jul 2026 | employer 5,737.50; employee 4,837.50 | 45,000×0.1275; ×0.1075 |
+| V-SA-5 | Non-Saudi, wage 10,000 SAR | employer 200.00; employee 0.00 | 10,000×0.02 |
+
+## Decision needed from SME/Bassem
+1. Confirm D2/D3 against the GPSSA law text (owner: SME).
+2. Confirm GOSI cohort rule and 1 Jul 2026 step-up against the GOSI publication (owner: SME).
+3. Approve D1 correction for Claude's scope (simulator task change).
