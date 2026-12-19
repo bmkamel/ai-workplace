@@ -13,6 +13,7 @@ import {
 import { getOfficeCatalogue, gradeOfficeQuizAnswer, submitOfficeLessonQuiz, type OfficeApp, type OfficeCatalogue, type SafeLesson } from "@/lib/office-lessons.functions";
 import { EmailTrainingPanel, ExcelTasksPanel } from "@/components/PracticePanels";
 import { MicrosoftSuitePanel } from "@/components/MicrosoftSuitePanel";
+import { PowerBiPowerQueryLab } from "@/components/PowerBiPowerQueryLab";
 import { ExcelCoursePanel } from "@/components/ExcelCoursePanel";
 import { ExcelSheetPracticePanel } from "@/components/ExcelSheetPracticePanel";
 
@@ -90,7 +91,7 @@ function OfficeSkillsPage() {
       {tab === "learn" && <LearnTab ar={ar} appFilter={activeApp} catalogue={catalogue} />}
       {tab === "drills" && <DrillsTab ar={ar} appFilter={activeApp} />}
       {tab === "cheats" && <CheatsTab ar={ar} appFilter={activeApp} catalogue={catalogue} />}
-      {tab === "practice" && (<><ExcelSheetPracticePanel ar={ar} /><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
+      {tab === "practice" && (<><ExcelSheetPracticePanel ar={ar} /><EmailTrainingPanel ar={ar} /><ExcelTasksPanel ar={ar} /><ExcelCoursePanel ar={ar} /><PowerBiPowerQueryLab ar={ar} /><MicrosoftSuitePanel ar={ar} /></>)}
     </div>
   );
 }

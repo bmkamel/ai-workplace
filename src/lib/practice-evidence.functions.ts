@@ -8,6 +8,7 @@ import { MICROSOFT_APPS, MICROSOFT_TASKS, microsoftTaskById } from "@/data/micro
 import { COUNTRY_TASKS, getCountryTasks, gradeCountryTask, type CountryTask } from "@/data/country-tasks";
 import { getCountryVideoLessonPlans, COUNTRY_VIDEO_STATUS_NOTE } from "@/data/country-video-lessons";
 import { gradeMicrosoftTask } from "@/lib/microsoft-suite";
+import { gradePowerBiLab } from "@/lib/powerbi-lab-grader";
 import { EXCEL_CURRICULUM } from "@/data/excel-curriculum";
 import { EXCEL_SHEET_TASKS } from "@/data/excel-sheet-tasks";
 import { tutorCheck } from "@/lib/spreadsheet-engine";
@@ -93,6 +94,19 @@ const Input = z.discriminatedUnion("kind", [
     // A clientScore may be sent by old clients and is ignored by design.
     events: z.array(z.unknown()).min(1).max(50),
     clientScore: z.number().optional(),
+    submissionId: z.string().uuid().optional(),
+  }),
+  z.object({
+    kind: z.literal("powerbi-lab"),
+    answers: z.object({
+      querySteps: z.array(z.string().max(40)).max(12),
+      factTable: z.string().max(40), relationship: z.string().max(40), dateTable: z.string().max(40),
+      daxSales: z.string().max(300), daxMargin: z.string().max(300), daxYoy: z.string().max(300),
+      totalSales: z.number().finite(), marginPct: z.number().finite(),
+      visuals: z.array(z.string().max(40)).max(12), slicers: z.array(z.string().max(40)).max(12),
+      governance: z.array(z.string().max(40)).max(12),
+      transferTotal: z.number().finite(), transferStep: z.string().max(40),
+    }),
     submissionId: z.string().uuid().optional(),
   }),
   z.object({
@@ -247,6 +261,21 @@ function grade(data: z.infer<typeof Input>): Graded {
       // Metadata only; submitted file content is not stored.
       payload: { detail: `${task.app} · ${task.level}`, level: task.level, app: task.app,
         file_name: (data.fileName ?? "").slice(0, 200), chars: data.text.length,
+        checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })) },
+    };
+  }
+  if (data.kind === "powerbi-lab") {
+    const result = gradePowerBiLab(data.answers);
+    return {
+      kind: "interactive", itemId: "powerbi-powerquery-lab", score: result.score,
+      title_ar: "مختبر Power BI وPower Query التفاعلي", title_en: "Interactive Power BI & Power Query lab",
+      detail: "Power Query ETL · star schema · DAX · dashboard · governance",
+      strengths: result.checks.filter((c) => c.passed).map((c) => c.label.en),
+      weakAreas: result.checks.filter((c) => !c.passed).map((c) => c.label.en),
+      feedback: result.passed ? "Power BI/Power Query lab passed." : "Review the failed checks and retry.",
+      feedback_ar: result.passed ? "نجحت في مختبر Power BI وPower Query." : "راجع العناصر غير الناجحة ثم أعد المحاولة.",
+      resultDetail: { checks: result.checks, feedback: [{ ar: "تصحيح حتمي على الخادم.", en: "Deterministic server grading." }] },
+      payload: { detail: "powerbi-powerquery-lab", level: "advanced", app: "powerbi",
         checks: result.checks.map((c) => ({ id: c.id, passed: c.passed })) },
     };
   }

@@ -85,7 +85,7 @@ const COPY = {
     ],
     softwareEyebrow: "أنظمة المؤسسات",
     softwareTitle: "تدرّب على محاكيات على نمط بيئات الأنظمة التي تستخدمها الشركات",
-    softwareNote: "SAP وOracle وNetSuite وOdoo وMicrosoft Dynamics 365 وWorkday وQuickBooks وSage علامات تجارية لأصحابها. محاكيات BMK تدريبية تعليمية على نمط بيئات هذه الأنظمة، وليست برامج هذه الشركات، وBMK غير تابعة لها وغير معتمدة منها. Power BI وERPNext دروس تعليمية فقط حالياً، وليسا محاكيين داخل المنصة.",
+    softwareNote: "SAP وOracle وNetSuite وOdoo وMicrosoft Dynamics 365 وWorkday وQuickBooks وSage علامات تجارية لأصحابها. محاكيات BMK تدريبية تعليمية على نمط بيئات هذه الأنظمة، وليست برامج هذه الشركات، وBMK غير تابعة لها وغير معتمدة منها. Power BI مختبر تدريبي تفاعلي داخل المنصة على نمط بيئته، وERPNext دروس تعليمية فقط حالياً.",
     dayEyebrow: "يوم افتراضي داخل الشركة",
     dayTitle: "عِش يوم عمل كامل قبل التسجيل",
     dayHint: "اضغط على أي مرحلة لاكتشاف ما ستفعله",
@@ -132,7 +132,7 @@ const COPY = {
     ],
     softwareEyebrow: "Enterprise systems",
     softwareTitle: "Train on simulators modelled on the system environments companies use",
-    softwareNote: "SAP, Oracle, NetSuite, Odoo, Microsoft Dynamics 365, Workday, QuickBooks and Sage are trademarks of their owners. BMK simulators are educational training simulations modelled on environments like these systems — not those companies' software — and BMK is not affiliated with or endorsed by them. Power BI and ERPNext are lessons only for now, not in-platform simulators.",
+    softwareNote: "SAP, Oracle, NetSuite, Odoo, Microsoft Dynamics 365, Workday, QuickBooks and Sage are trademarks of their owners. BMK simulators are educational training simulations modelled on environments like these systems — not those companies' software — and BMK is not affiliated with or endorsed by them. Power BI is an in-platform interactive training lab modelled on its environment; ERPNext is lessons only for now.",
     dayEyebrow: "A virtual day inside the company",
     dayTitle: "Experience a full workday before you sign up",
     dayHint: "Click any stage to see what you'll do",
@@ -157,7 +157,7 @@ const COPY = {
 };
 
 
-// In-platform simulators only. Power BI / ERPNext are lessons-only (see softwareNote), not simulators.
+// In-platform simulators only. Power BI is an interactive lab; ERPNext is lessons-only (see softwareNote).
 const SOFTWARE = ["SAP S/4HANA", "Oracle Fusion", "Microsoft Dynamics 365", "QuickBooks", "Odoo", "NetSuite", "Workday", "Sage"];
 
 const JOURNEY_ICONS = [

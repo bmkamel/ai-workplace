@@ -30,7 +30,7 @@ export function practiceChallengeKey(kind: PracticeKind, itemId: string): string
 export function parsePracticeKey(
   key: string,
 ): { kind: PracticeKind; itemId: string } | null {
-  const m = /^practice:(email|excel|pressure|microsoft|country|erp):(.+)$/.exec(key);
+  const m = /^practice:(email|excel|pressure|microsoft|country|erp|interactive):(.+)$/.exec(key);
   if (m) return { kind: m[1] as PracticeKind, itemId: m[2] };
   // Interactive-lab and task-first evidence are tested practice too; hint
   // rows are assistance records, never attempts.
