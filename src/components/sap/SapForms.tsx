@@ -27,6 +27,7 @@ import {
   stock,
   undelivered,
 } from "@/lib/sap-transactions";
+import { sanitizeInvoiceDraftItems } from "@/lib/sap-draft";
 import { LinesTable } from "./LinesTable";
 import { SapBtn, SapPanel, SapStatusStrip, sapSelect } from "./SapUi";
 import type { LedgerProps } from "./useSapState";
@@ -172,9 +173,11 @@ function Transaction({
           try {
             await saveSapEvidence(r.state, r.document, tcode);
           } catch {
-            setError(ar
-              ? "رُحّل المستند محلياً لكن تعذر حفظ دليله على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً."
-              : "Document posted locally but server evidence could not be saved; the browser ledger is not official evidence.");
+            setError(
+              ar
+                ? "رُحّل المستند محلياً لكن تعذر حفظ دليله على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً."
+                : "Document posted locally but server evidence could not be saved; the browser ledger is not official evidence.",
+            );
           }
         }
       }
@@ -221,7 +224,12 @@ function Transaction({
       </div>
       {error && (
         <div role="alert">
-          <SapStatusStrip tone="error">{error} — {ar ? "النموذج محفوظ أعلاه؛ صحّح القيم ثم أعد المحاكاة." : "Your form is kept above; correct the values and simulate again."}</SapStatusStrip>
+          <SapStatusStrip tone="error">
+            {error} —{" "}
+            {ar
+              ? "النموذج محفوظ أعلاه؛ صحّح القيم ثم أعد المحاكاة."
+              : "Your form is kept above; correct the values and simulate again."}
+          </SapStatusStrip>
         </div>
       )}
       {result && (
@@ -260,10 +268,16 @@ function Invoice(props: Props) {
   // Draft survives pack switch/reload (per tcode+country); cleared on post.
   const draftKey = `sap-draft:${tcode}:${state.country}`;
   const [draft] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(draftKey) ?? "null"); } catch { return null; }
+    try {
+      return JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
+    } catch {
+      return null;
+    }
   });
   const partyOptions = parties(state, kind);
-  const [partyId, setParty] = useState(partyOptions.some((x) => x.id === draft?.partyId) ? draft.partyId : partyOptions[0].id);
+  const [partyId, setParty] = useState(
+    partyOptions.some((x) => x.id === draft?.partyId) ? draft.partyId : partyOptions[0].id,
+  );
   const [postingDate, setDate] = useState(draft?.postingDate || today);
   const [invoiceDate, setInvoice] = useState(draft?.invoiceDate || today);
   const [reference, setReference] = useState(draft?.reference ?? "");
@@ -279,9 +293,37 @@ function Invoice(props: Props) {
     taxCode: sale ? cfg.output : cfg.input,
     costCenter: sale ? "" : "1000",
   };
-  const [items, setItems] = useState<typeof blank[]>(Array.isArray(draft?.items) && draft.items.length ? draft.items : [blank]);
+  const [items, setItems] = useState<(typeof blank)[]>(() =>
+    sanitizeInvoiceDraftItems(draft?.items, {
+      validAccounts: Object.keys(ACCOUNTS),
+      validTaxCodes: taxChoices(state, sale ? "output" : "input").map((t) => t.code),
+      blank,
+    }),
+  );
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(draftKey);
+    } catch {
+      /* ignore */
+    }
+    setParty(partyOptions[0].id);
+    setDate(today);
+    setInvoice(today);
+    setReference("");
+    setGross("");
+    setDue("");
+    setText("");
+    setItems([blank]);
+  }
   useEffect(() => {
-    try { sessionStorage.setItem(draftKey, JSON.stringify({ partyId, postingDate, invoiceDate, reference, gross, due, text, items })); } catch { /* best-effort */ }
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ partyId, postingDate, invoiceDate, reference, gross, due, text, items }),
+      );
+    } catch {
+      /* best-effort */
+    }
   }, [draftKey, partyId, postingDate, invoiceDate, reference, gross, due, text, items]);
   const manual = items.some((i) => i.account === vat);
   const accounts = Object.values(ACCOUNTS).filter((a) =>
@@ -308,7 +350,17 @@ function Invoice(props: Props) {
     });
   }
   return (
-    <Transaction {...props} run={run} onPosted={() => { try { sessionStorage.removeItem(draftKey); } catch { /* ignore */ } }}>
+    <Transaction
+      {...props}
+      run={run}
+      onPosted={() => {
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch {
+          /* ignore */
+        }
+      }}
+    >
       <SapPanel title={sale ? "DR · 1100" : "KR · 2010"}>
         <div className={grid}>
           <Partner {...{ state, kind }} value={partyId} set={setParty} />
@@ -389,6 +441,9 @@ function Invoice(props: Props) {
           );
         })}
         <SapBtn onClick={() => setItems([...items, blank])}>{ar ? "+ بند" : "+ Line item"}</SapBtn>
+        <span className="ms-3">
+          <SapBtn onClick={clearDraft}>{ar ? "مسح المسودة فقط" : "Clear draft only"}</SapBtn>
+        </span>
         {manual && (
           <span className="ms-3">
             {ar

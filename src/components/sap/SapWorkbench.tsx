@@ -240,9 +240,11 @@ function Fb50({ state, update }: { state: SapState; update: LedgerProps["update"
         try {
           await saveSapEvidence(r.state, r.document, "FB50");
         } catch {
-          toast.error(ar
-            ? "تعذر حفظ دليل المستند على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً"
-            : "Could not save server evidence; the browser ledger is not official evidence");
+          toast.error(
+            ar
+              ? "تعذر حفظ دليل المستند على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً"
+              : "Could not save server evidence; the browser ledger is not official evidence",
+          );
         }
       }
       setSaved(true);
@@ -875,7 +877,7 @@ export function SapWorkbench({ tcode, initialDoc }: { tcode: string; initialDoc?
   const [ar, en] = titles[tcode] ?? [tcode, tcode];
   return (
     <Shell
-      key={ledger.generation}
+      key={(ledger.country ?? "") + "-" + ledger.generation}
       ledger={ledger}
       tcode={tcode}
       titleAr={ar}
@@ -888,13 +890,35 @@ export function SapWorkbench({ tcode, initialDoc }: { tcode: string; initialDoc?
       {error && !state ? (
         <div role="alert" className="bg-white border border-red-300 rounded p-4 space-y-3">
           <p className="text-red-800">{error}</p>
-          <p className="text-sm">تعذر تحميل دفتر التدريب لهذه الدولة؛ أعد المحاولة أو أعد تعيين دفتر هذه الدولة فقط. / This country training ledger could not be loaded; retry or reset only this country ledger.</p>
+          <p className="text-sm">
+            تعذر تحميل دفتر التدريب لهذه الدولة؛ بدّل الدولة أو استرد الدفتر مع حفظ المستندات
+            الصالحة، دون إعادة تعيين. / This country training ledger could not be loaded; switch
+            country or recover it keeping valid documents, without resetting.
+          </p>
           <div className="flex gap-2 flex-wrap">
-            <button className={btnCls} onClick={() => window.location.reload()}>إعادة المحاولة / Retry</button>
-            <button className={primaryCls} onClick={() => ledger.recoverLedger()}>إعادة تعيين دفتر الدولة / Reset country ledger</button>
+            <select
+              aria-label="Country pack"
+              className="bg-white border rounded px-2 py-1"
+              value={ledger.country ?? ""}
+              onChange={(e) => ledger.switchCountry(e.target.value)}
+            >
+              {ledger.packs.map((pack) => (
+                <option key={pack.code} value={pack.code}>
+                  {pack.name.en} · {pack.currency.code}
+                </option>
+              ))}
+            </select>
+            <button className={btnCls} onClick={() => ledger.recoverLedger()}>
+              إعادة المحاولة / Retry
+            </button>
+            <button className={primaryCls} onClick={() => ledger.recoverLedger()}>
+              استرداد الدفتر دون إعادة تعيين / Recover ledger without reset
+            </button>
           </div>
         </div>
-      ) : error ? <p role="alert">{error}</p> : null}
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : null}
       {!state && !error ? (
         <p className="text-sm">…</p>
       ) : !state ? null : tcode === "FB50" ? (
