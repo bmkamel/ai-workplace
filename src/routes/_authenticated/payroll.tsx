@@ -153,6 +153,9 @@ function PayrollPage() {
                   <button type="button" onClick={approve} className="col-span-2 md:col-span-3 rounded border border-gold/60 px-3 py-1.5 text-sm font-semibold text-gold hover:bg-gold/10">{ar ? "اعتماد الكشف" : "Approve run"}</button>
                 )}
               </form>)}
+              {active.status !== "draft" && (
+                <div className="rounded-xl border border-border/40 bg-card/40 p-3 text-sm text-cream/70">{ar ? "كشف معتمد: لا يمكن تعديل بنوده أو إجمالياته." : "Approved run: its items and totals are immutable."}</div>
+              )}
 
               <div className="rounded-xl border border-border/40 overflow-hidden">
                 <table className="w-full text-sm">
