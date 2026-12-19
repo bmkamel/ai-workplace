@@ -44,7 +44,19 @@ export const startWorkspaceSession = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing) return { sessionId: existing.id, resumed: true };
 
-    const { data: session, error } = await supabase
+    // A virtual job starts only from an accepted offer's signed/active
+    // contract for this company — never by picking a company directly.
+    const { data: contract } = await supabase
+      .from("employment_contracts")
+      .select("id,status")
+      .eq("user_id", userId)
+      .eq("virtual_company_id", data.virtualCompanyId)
+      .in("status", ["signed", "active"])
+      .maybeSingle();
+    if (!contract) throw new Error(ar ? "يلزم قبول عرض وتوقيع العقد قبل بدء الوظيفة الافتراضية" : "Accept an offer and sign the contract before starting the virtual job");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: session, error } = await supabaseAdmin
       .from("workspace_sessions")
       .insert({
         user_id: userId,
@@ -236,7 +248,8 @@ export const submitTask = createServerFn({ method: "POST" })
     const diffMul = task.difficulty === "hard" ? 1.5 : task.difficulty === "easy" ? 0.8 : 1;
     const points = Math.round(POINTS_TASK_BASE * diffMul * (score / 100));
 
-    const { data: savedTask, error: saveError } = await supabase.from("work_tasks").update({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: savedTask, error: saveError } = await supabaseAdmin.from("work_tasks").update({
       submission: data.submission,
       ai_feedback: parsed.feedback,
       score,
@@ -259,7 +272,7 @@ export const submitTask = createServerFn({ method: "POST" })
     const newAvg = sess?.performance_score
       ? Math.round(((Number(sess.performance_score) * (completed - 1)) + score) / completed)
       : score;
-    await supabase.from("workspace_sessions").update({
+    await supabaseAdmin.from("workspace_sessions").update({
       tasks_completed: completed,
       performance_score: newAvg,
     }).eq("id", task.session_id).eq("user_id", userId);

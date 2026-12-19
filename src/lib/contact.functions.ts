@@ -29,7 +29,7 @@ export const submitContact = createServerFn({ method: "POST" })
       if (e instanceof Error && e.message.startsWith("Too many")) throw e;
     }
     // Silent bot rejection.
-    if (data.website && data.website.trim().length > 0) return { ok: true as const, id: null, emailNotification: "skipped" as const };
+    if (data.website && data.website.trim().length > 0) return { ok: true as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -53,7 +53,9 @@ export const submitContact = createServerFn({ method: "POST" })
     ]);
     const counts = { sameEmail24h: sameEmail24h ?? 0, global1h: global1h ?? 0 };
     if (!contactSubmissionAllowed(counts)) {
-      throw new Error("Too many submissions. Please try again later.");
+      // Uniform response: whether caps/alert thresholds were crossed is not
+      // observable by the caller (contact-activity probing).
+      return { ok: true as const };
     }
     const emailAlertAllowed = contactEmailAlertAllowed(counts);
 
@@ -118,7 +120,8 @@ export const submitContact = createServerFn({ method: "POST" })
         locale: data.locale,
       });
 
-    return { ok: true as const, id: row.id, emailNotification };
+    void emailNotification;
+    return { ok: true as const };
   });
 
 /** Admin diagnostic: verify the Resend connector credentials via the gateway. */

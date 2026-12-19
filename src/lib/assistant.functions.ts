@@ -157,14 +157,14 @@ export const sendMessage = createServerFn({ method: "POST" })
     };
   });
 
-/** Public list of enabled agents (slim) for the assistant picker. */
+/** Signed-in list of enabled agents (slim, no persona/system prompt) for the picker. */
 export const listAgents = createServerFn({ method: "POST" })
   .middleware([requireAuthOrTest])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("ai_agents")
-      .select("id,slug,name_en,name_ar,description,persona")
+      .select("id,slug,name_en,name_ar,description")
       .eq("enabled", true)
       .order("name_en", { ascending: true });
     if (error) throw new Error(error.message);

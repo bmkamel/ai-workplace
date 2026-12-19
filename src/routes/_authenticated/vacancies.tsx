@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { analyzeResume } from "@/lib/recruitment.functions";
+import { analyzeResume, applyToVacancy } from "@/lib/recruitment.functions";
 import { Briefcase, Send, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/vacancies")({
@@ -24,6 +24,7 @@ function VacanciesPage() {
   const [form, setForm] = useState({ resume_text: "", cover_letter: "" });
   const [busy, setBusy] = useState(false);
   const analyze = useServerFn(analyzeResume);
+  const applyFn = useServerFn(applyToVacancy);
 
   async function load() {
     const { data: v } = await supabase
@@ -41,13 +42,7 @@ function VacanciesPage() {
     if (!active) return;
     setBusy(true);
     try {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Not authenticated");
-      const { data: app, error } = await supabase.from("job_applications").insert({
-        vacancy_id: active.id, user_id: u.user.id,
-        resume_text: form.resume_text, cover_letter: form.cover_letter,
-      }).select().single();
-      if (error) throw error;
+      const app = await applyFn({ data: { vacancy_id: active.id, resume_text: form.resume_text, cover_letter: form.cover_letter } });
       toast.success(ar ? "تم التقديم — جاري تحليل سيرتك" : "Applied — analyzing resume");
       await analyze({ data: { application_id: app.id } });
       toast.success(ar ? "اكتمل التحليل" : "Analysis complete");
