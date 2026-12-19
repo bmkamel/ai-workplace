@@ -121,7 +121,10 @@ export const submitOfficeExercise = createServerFn({ method: "POST" })
     // IR-12: an invalid/missing AI grade is NOT_GRADED — no invented score,
     // no "evaluated" status, and no achievement for an ungraded submission.
     const grade = validateAiGrade(parsed);
-    const { data: row, error } = await supabase.from("office_submissions").insert({
+    // office_submissions is server-write-only (0032): ai_score/status come
+    // from the validated grade above, never from a client-writable row.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("office_submissions").insert({
       user_id: userId,
       exercise_id: data.exerciseId,
       submission: data.submission,
@@ -134,7 +137,6 @@ export const submitOfficeExercise = createServerFn({ method: "POST" })
 
     // Log achievement via privileged client (client-side INSERT is revoked for safety)
     const code = ex.app === "excel" ? "excel_tasks" : ex.app === "word" ? "word_docs" : "ppt_decks";
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("user_achievements").insert({ user_id: userId, achievement_code: code, amount: 1, evidence_type: "office_submission", evidence_ref: row.id });
 
     return { ok: true, submission: row, graded: true };
