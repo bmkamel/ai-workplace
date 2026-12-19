@@ -78,3 +78,5 @@ the vendor's official page before any purchase. No purchase was made.
 - Group 8: licence register, voice/privacy terms, AI cost in pricing.
 - Group 9: LTI 1.3, xAPI LRS, cohort analytics, pre/post/delayed pilot
   measurement before any learning-speed marketing claim.
+
+CI note: qa rerun requested after local tsc/unit/build all passed; smoke step is the only unreproduced step.
