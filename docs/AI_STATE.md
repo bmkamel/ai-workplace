@@ -88,3 +88,5 @@
 - Mega batch 1 PR #159.
 
 - 2026-12-19: Official-source SME verification for D1–D3 recorded in docs/career-simulation-217/ws1-sme-source-register.md (GPSSA D2/D3 official; GOSI and SPF official pages unavailable, pending). No rule change; SME sign-off PENDING.
+
+- Power BI + Power Query interactive lab (2026-12-19, owner question, zero credits, no DDL): before this, Power BI was 3 Microsoft-suite text tasks + lessons-only homepage wording and Power Query was 1 office lesson + 1 Excel module. Added five-stage PowerBiPowerQueryLab (Power Query ETL live preview, star schema, DAX, dashboard live slicer, RLS/refresh governance, unaided transfer) in Office Skills practice, server-side deterministic grading, evidence practice:interactive:powerbi-powerquery-lab credential_eligible false, homepage note updated. Not Microsoft software/certification. Subscriptions OFF, SME PENDING, ACCEPTED 0.
