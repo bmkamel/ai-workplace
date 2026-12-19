@@ -1,17 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { getCountryPackMeta } from "@/data/country-pack-meta";
 import { accessibleCountryPacks } from "@/lib/country-entitlement";
 import { createSeedState, parties, type Party, type SapState } from "@/lib/sap-posting";
+import { parseSapLedger, resolveSapCountry } from "@/lib/sap-ledger";
 import { saveLedger } from "@/lib/sap-storage";
 
 export type LedgerProps = { state: SapState; update: (s: SapState) => Promise<void> };
 type Ledger = { key: string; raw: string | null; state: SapState };
-function mergeParties(
-  known: Party[],
-  rows: { code: string; name: string; payment_terms?: string | null; country?: string | null }[],
-) {
+type MasterRow = {
+  code: string;
+  name: string;
+  payment_terms?: string | null;
+  country?: string | null;
+};
+function mergeParties(known: Party[], rows: MasterRow[]) {
   const merged = new Map(known.map((p) => [p.id, p]));
   for (const row of rows)
     merged.set(row.code, {
@@ -31,10 +35,45 @@ export function useSapState() {
   const prefix = "bmk-sap-training-v2:" + user.id + ":";
   const [ledger, setLedger] = useState<Ledger>();
   const [error, setError] = useState("");
-  const [failedKey, setFailedKey] = useState<string | null>(null);
   const [primary, setPrimary] = useState<string | null>(null);
+  const [country, setCountry] = useState<string | null>(null);
   const [generation, setGeneration] = useState(0);
+  const master = useRef<{ vendors: MasterRow[]; customers: MasterRow[] }>({
+    vendors: [],
+    customers: [],
+  });
   const packs = accessibleCountryPacks({ primaryCountryCode: primary, addonCountryCodes: [] });
+
+  // Load (and if needed repair) one country's ledger in place. Switching
+  // country must never reload the page: a reload raced the session choice
+  // and could land on a different pack, and a load error then hid the
+  // country selector on every tcode (FB60/FB50/ME21N alike).
+  const loadCountry = useCallback(
+    async (code: string) => {
+      setCountry(code);
+      setError("");
+      setLedger(undefined);
+      const key = prefix + code;
+      const raw = localStorage.getItem(key);
+      const { state, repaired } = parseSapLedger(raw, code);
+      state.vendors = mergeParties(parties(state, "vendor"), master.current.vendors);
+      state.customers = mergeParties(parties(state, "customer"), master.current.customers);
+      let storedRaw = raw;
+      if (repaired) {
+        // Persist the repair so the error does not return on the next tcode;
+        // valid documents/orders were preserved by parseSapLedger.
+        try {
+          storedRaw = await saveLedger(key, raw, state);
+        } catch {
+          storedRaw = raw;
+        }
+      }
+      setLedger({ key, raw: storedRaw, state });
+      setGeneration((g) => g + 1);
+    },
+    [prefix],
+  );
+
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -44,31 +83,24 @@ export function useSapState() {
           .select("countries(code)")
           .eq("user_id", user.id)
           .maybeSingle(),
-        supabase.from("erp_vendors").select("code,name,payment_terms,country").eq("user_id", user.id),
+        supabase
+          .from("erp_vendors")
+          .select("code,name,payment_terms,country")
+          .eq("user_id", user.id),
         supabase.from("erp_customers").select("code,name,country").eq("user_id", user.id),
       ]);
       if (cancelled) return;
+      master.current = { vendors: vendors.data ?? [], customers: customers.data ?? [] };
       const primaryCountryCode = getCountryPackMeta(onboarding.data?.countries?.code)?.code ?? null;
       setPrimary(primaryCountryCode);
       const available = accessibleCountryPacks({ primaryCountryCode, addonCountryCodes: [] });
-      const country =
-        available.find((p) => p.code === sessionStorage.getItem(prefix + "country"))?.code ??
-        primaryCountryCode ??
-        available[0]?.code;
-      if (!country) throw new Error("No country pack available");
-      const key = prefix + country;
-      setFailedKey(key);
-      const raw = localStorage.getItem(key);
-      const state: SapState = raw === null ? createSeedState(undefined, country) : JSON.parse(raw);
-      if (
-        state.country !== country ||
-        !Array.isArray(state.documents) ||
-        !Array.isArray(state.purchaseOrders)
-      )
-        throw new Error("Invalid training ledger");
-      state.vendors = mergeParties(parties(state, "vendor"), vendors.data ?? []);
-      state.customers = mergeParties(parties(state, "customer"), customers.data ?? []);
-      setLedger({ key, raw, state });
+      const resolved = resolveSapCountry(
+        sessionStorage.getItem(prefix + "country"),
+        primaryCountryCode,
+        available.map((p) => p.code),
+      );
+      if (!resolved) throw new Error("No country pack available");
+      await loadCountry(resolved);
     }
     load().catch((e) => {
       if (!cancelled) setError(e.message);
@@ -76,7 +108,8 @@ export function useSapState() {
     return () => {
       cancelled = true;
     };
-  }, [prefix, user.id]);
+  }, [loadCountry, prefix, user.id]);
+
   async function update(state: SapState) {
     if (!ledger || ledger.key !== prefix + state.country) throw new Error("Reload training ledger");
     const raw = await saveLedger(ledger.key, ledger.raw, state);
@@ -91,14 +124,27 @@ export function useSapState() {
     });
     setGeneration((g) => g + 1);
   }
+  // Recovery without reset: re-parse/repair the current country's ledger,
+  // preserving every valid document. Never deletes the stored ledger.
   function recoverLedger() {
-    if (failedKey) localStorage.removeItem(failedKey);
-    sessionStorage.removeItem(prefix + "country");
-    window.location.reload();
+    const code = country ?? ledger?.state.country;
+    if (code) loadCountry(code).catch((e) => setError(e.message));
   }
   function switchCountry(code: string) {
-    sessionStorage.setItem(prefix + "country", code);
-    window.location.reload();
+    const target = getCountryPackMeta(code)?.code;
+    if (!target || target === country) return;
+    sessionStorage.setItem(prefix + "country", target);
+    loadCountry(target).catch((e) => setError(e.message));
   }
-  return { state: ledger?.state, update, reset, error, packs, switchCountry, generation, recoverLedger };
+  return {
+    state: ledger?.state,
+    country: country ?? ledger?.state.country ?? null,
+    update,
+    reset,
+    error,
+    packs,
+    switchCountry,
+    generation,
+    recoverLedger,
+  };
 }
