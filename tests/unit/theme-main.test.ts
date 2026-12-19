@@ -79,7 +79,8 @@ describe("theme switcher on every device + personal settings", () => {
   });
   it("panel fits a phone viewport with touch targets", () => {
     const sw = readFileSync(new URL("../../src/components/site/ThemeSwitcher.tsx", import.meta.url), "utf8");
-    expect(sw).toContain("w-[min(18rem,calc(100vw-1.5rem))]");
+    expect(sw).toContain("fixed inset-x-3");
+    expect(sw).toContain("sm:w-72");
     expect(sw).toContain("min-h-11");
     expect(sw).toContain("end-0");
   });
