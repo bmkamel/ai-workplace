@@ -93,11 +93,28 @@ export type PageState = {
   label: { ar: string; en: string } | null;
 };
 
-/** Public visibility settings for every registered page (cached 5 minutes). */
+/** Caller-scoped visibility settings (cached 5 minutes per auth state). */
 export function usePageVisibility() {
+  // The server returns public routes to visitors and gated app/ERP routes
+  // only to signed-in learners, so the cache must be keyed by auth state.
+  const [authKey, setAuthKey] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (alive) setAuthKey(data.session?.user.id ?? "anon");
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthKey(session?.user.id ?? "anon");
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
   const { data, isLoading } = useQuery({
-    queryKey: ["page-visibility"],
+    queryKey: ["page-visibility", authKey],
     queryFn: () => listPageVisibility(),
+    enabled: authKey !== null,
     staleTime: 5 * 60 * 1000,
   });
 
