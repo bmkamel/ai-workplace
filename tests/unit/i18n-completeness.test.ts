@@ -24,6 +24,8 @@ describe("Arabic/English completeness", () => {
       for (const q of lesson.quiz) {
         expect(q.q_en.length).toBeGreaterThan(3);
         expect(q.options_en.length).toBe(q.options_ar.length);
+        expect(q.explain_en.length).toBeGreaterThan(10);
+        expect(q.explain_ar.length).toBeGreaterThan(3);
       }
     }
   });
