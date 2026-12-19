@@ -68,7 +68,7 @@ STAGES = {
 }
 BLOCKED_REASONS = {
     "signup-consent": "Real signup creates an account: run only on isolated staging or one owner-approved named production test account; consent-version read-back needs server evidence.",
-    "ai-interview-observed": "AI grading is observed-only, never credential evidence (Group 5 live-provider proof).",
+    "ai-interview-observed": "AI grading is observed-only and not proven by this run, never credential evidence (Group 5 live-provider proof).",
 }
 
 
