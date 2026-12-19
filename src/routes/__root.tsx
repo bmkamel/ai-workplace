@@ -26,6 +26,8 @@ import { SelectionReader } from "@/components/tts/SelectionReader";
 import { PageGate } from "@/components/site/PageGate";
 import { PreviewModeBanner } from "@/components/site/PreviewModeBanner";
 import { AnalyticsConsentBanner } from "@/components/site/AnalyticsConsentBanner";
+import { safeInternalPath } from "@/lib/graduate-journey";
+import { LEGAL_VERSION } from "@/data/legal";
 
 
 function NotFoundComponent() {
@@ -195,10 +197,36 @@ function RootComponent() {
     // of dying in this effect with a console error on every route.
     let sub: { subscription: { unsubscribe: () => void } } | undefined;
     try {
-      sub = supabase.auth.onAuthStateChange((event) => {
+      sub = supabase.auth.onAuthStateChange((event, session) => {
         if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
         router.invalidate();
         if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+        // OAuth signup returns to the origin: record the consent versions
+        // the learner accepted before redirecting, and continue to the
+        // intended first journey step instead of stranding them at home.
+        if (event === "SIGNED_IN" && session?.user) {
+          try {
+            const consentRaw = localStorage.getItem("bmk_terms_consent");
+            const pending = safeInternalPath(localStorage.getItem("bmk_post_auth_redirect"));
+            if (consentRaw && !session.user.user_metadata?.terms_version) {
+              const consent = JSON.parse(consentRaw) as { version?: string; accepted_at?: string };
+              if (consent.version === LEGAL_VERSION) {
+                void supabase.auth.updateUser({
+                  data: {
+                    terms_version: LEGAL_VERSION,
+                    privacy_version: LEGAL_VERSION,
+                    refund_policy_version: LEGAL_VERSION,
+                    terms_accepted_at: consent.accepted_at ?? new Date().toISOString(),
+                  },
+                });
+              }
+            }
+            if (pending && window.location.pathname === "/") {
+              localStorage.removeItem("bmk_post_auth_redirect");
+              void router.navigate({ to: pending, replace: true });
+            }
+          } catch { /* pending-auth recovery is best effort */ }
+        }
       }).data;
     } catch { /* Supabase not configured in this environment */ }
     if ("serviceWorker" in navigator) {

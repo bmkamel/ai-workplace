@@ -1,6 +1,7 @@
 /** Preferred form of address: first name or formal title only.
- * Stored locally until profiles.preferred_name migration is applied live;
- * never address the learner colloquially. */
+ * Persisted in auth user metadata (preferred_name/address_title) by the
+ * onboarding server function so it follows the learner across devices,
+ * with localStorage as an offline cache. Never address colloquially. */
 export type AddressTitle = "ustadh" | "ustadha" | "none";
 export type PreferredAddress = { preferredName: string; title: AddressTitle };
 const KEY = "bmk-preferred-address";
@@ -41,4 +42,26 @@ export function hasPreferredAddress(): boolean {
     const p = JSON.parse(raw);
     return !!(p && typeof p.preferredName === "string" && p.preferredName.trim());
   } catch { return false; }
+}
+
+/** Read the cross-device copy from auth user metadata, if present. */
+export function preferredAddressFromMetadata(
+  metadata: Record<string, unknown> | null | undefined,
+): PreferredAddress | null {
+  if (!metadata) return null;
+  const name = typeof metadata.preferred_name === "string" ? firstNameOnly(metadata.preferred_name) : "";
+  if (!name) return null;
+  const title: AddressTitle =
+    metadata.address_title === "ustadha" ? "ustadha" : metadata.address_title === "none" ? "none" : "ustadh";
+  return { preferredName: name, title };
+}
+
+/** Adopt the account copy into the local cache; returns what to display. */
+export function syncPreferredAddressFromMetadata(
+  metadata: Record<string, unknown> | null | undefined,
+  fullName?: string | null,
+): PreferredAddress {
+  const fromAccount = preferredAddressFromMetadata(metadata);
+  if (fromAccount) return savePreferredAddress(fromAccount);
+  return loadPreferredAddress(fullName);
 }
