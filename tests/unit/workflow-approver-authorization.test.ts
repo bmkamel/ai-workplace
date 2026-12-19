@@ -7,7 +7,7 @@ describe("workflow approver authorization (critical finding 2026-12-19)", () => 
   test("deciding requires an explicit admin role row, fail-closed", () => {
     // Exact caller row, read through the caller's RLS-bound client.
     expect(s).toContain('.from("user_roles")');
-    expect(s).toContain('.eq("user_id", userId)');
+    expect(s).toContain('.eq("user_id", context.userId)');
     expect(s).toContain('.eq("role", "admin")');
     expect(s).toContain("approverRole?.role !== \"admin\"");
     // Both decision surfaces check before any service-role write.
