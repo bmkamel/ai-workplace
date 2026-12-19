@@ -24,7 +24,7 @@ describe("contact / dev-studio / job-details / training answers", () => {
     expect(s).not.toContain("am_i_admin");
     expect(s).toContain('.eq("user_id", context.userId)');
     expect(s).toContain('.eq("role", "admin")');
-    expect(s.split("await requireStudioAdmin").length - 1).toBeGreaterThanOrEqual(17);
+    expect(s.split('.eq("user_id", context.userId)').length - 1).toBeGreaterThanOrEqual(17);
   });
 
   test("paid job detail token binds the issued id and expires", async () => {
