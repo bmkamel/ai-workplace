@@ -140,6 +140,7 @@ async def check_page(ctx, path, label, needles, viewport, expect_not_found=False
             errors.append(f"console errors: {len(console_errors)}")
             for msg in console_errors[:3]:
                 print(f"    console-error: {msg[:300]}")
+                print(f"::error title=console {viewport} {path}::{msg[:300]}")
         if net_errors:
             errors.append(f"5xx: {len(net_errors)}")
             for msg in net_errors[:3]:
