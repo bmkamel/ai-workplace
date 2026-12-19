@@ -27,10 +27,10 @@ describe("workflow approver authorization (critical finding 2026-12-19)", () => 
     expect(s).not.toContain('"Manager", "Finance", "CEO"');
   });
 
-  test("proposed DB guard also requires admin for direct writes", () => {
+  test("applied DB guard also requires admin for direct writes", () => {
     const sql = readFileSync("db/proposed/0021_self_approval_guards.sql", "utf8");
     expect(sql).toContain("prevent_workflow_approval_unauthorised");
     expect(sql).toContain("role = 'admin'");
-    expect(sql).toContain("PROPOSED ONLY");
+    expect(sql).toContain("APPLIED to production 2026-12-19");
   });
 });
