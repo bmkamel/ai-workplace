@@ -37,7 +37,12 @@ export function parsePracticeKey(
   const lab = /^interactive:(.+)$/.exec(key);
   if (lab) return { kind: "interactive", itemId: lab[1] };
   const tf = /^task-first:(.+):(guided|transfer|review|explanation)$/.exec(key);
-  if (tf) return { kind: "interactive", itemId: `${tf[1]}:${tf[2]}` };
+  if (tf) {
+    // Task-first stores guided, unaided transfer, review and explanation as
+    // separate records. Fold them into one unit competency to avoid counting
+    // the same unit four times on a CV/transcript.
+    return { kind: "interactive", itemId: tf[1] };
+  }
   return null;
 }
 
@@ -151,6 +156,10 @@ function payloadString(
  */
 export function summarizePracticeEvidence(rows: PracticeAttemptRow[]) {
   const byItem = new Map<string, PracticeItemSummary>();
+  const taskFirstItemKey = (key: string) => {
+    const match = /^task-first:(.+):(guided|transfer|review|explanation)$/.exec(key);
+    return match ? `task-first:${match[1]}` : key;
+  };
   const sorted = [...rows]
     .filter((r) => parsePracticeKey(r.challenge_key))
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -158,11 +167,12 @@ export function summarizePracticeEvidence(rows: PracticeAttemptRow[]) {
   for (const row of sorted) {
     const parsed = parsePracticeKey(row.challenge_key)!;
     const score = Math.max(0, Math.min(100, Math.round(Number(row.score) || 0)));
-    const existing = byItem.get(row.challenge_key);
+    const aggregateKey = taskFirstItemKey(row.challenge_key);
+    const existing = byItem.get(aggregateKey);
     const titleAr = payloadString(row.payload, "title_ar");
     const titleEn = payloadString(row.payload, "title_en");
     if (!existing) {
-      byItem.set(row.challenge_key, {
+      byItem.set(aggregateKey, {
         kind: parsed.kind,
         itemId: parsed.itemId,
         title: {
