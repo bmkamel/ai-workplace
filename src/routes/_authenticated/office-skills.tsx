@@ -261,7 +261,7 @@ function LessonModal({ lesson, ar, onClose }: { lesson: Lesson; ar: boolean; onC
               })}
             </div>
             {picked !== null && (
-              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{ar ? q.explain_ar : (q.explain_en ?? `Correct answer: ${q.options_en[q.correct]}`)}</div>
+              <div className="mt-3 text-xs text-cream/70 rounded bg-card/60 p-2">{ar ? q.explain_ar : q.explain_en}</div>
             )}
             <div className="mt-4 flex justify-end">
               <button
