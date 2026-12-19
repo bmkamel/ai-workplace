@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { ArrowLeft, Shield, Search, Loader2, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { setUserRole } from "@/lib/admin-users.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 
@@ -144,18 +145,15 @@ function AdminUsersPage() {
 
   async function setRole(userId: string, role: AppRole) {
     setSavingId(userId);
-    const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
-    if (delErr) {
+    try {
+      // Server-only: the browser never writes user_roles directly.
+      await setUserRole({ data: { userId, role } });
+    } catch {
       toast.error(t.failed);
       setSavingId(null);
       return;
     }
-    const { error: insErr } = await supabase.from("user_roles").insert({ user_id: userId, role });
     setSavingId(null);
-    if (insErr) {
-      toast.error(t.failed);
-      return;
-    }
     toast.success(t.saved);
     setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, roles: [role] } : u)));
   }
