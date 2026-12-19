@@ -57,8 +57,8 @@ function CompetenciesPage() {
       </div>
 
       <form onSubmit={add} className="grid sm:grid-cols-6 gap-2 mb-6 rounded-xl border border-border/40 bg-card/40 p-3">
-        <input required placeholder="CODE" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-        <input required placeholder="Name EN" value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "الرمز" : "CODE"} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "الاسم بالإنجليزية" : "Name EN"} value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <input required placeholder="الاسم" value={form.name_ar} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">{CATS.map(c => <option key={c}>{c}</option>)}</select>
         <input placeholder={ar ? "وصف" : "Description"} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
@@ -67,7 +67,7 @@ function CompetenciesPage() {
 
       <div className="rounded-xl border border-border/40 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-card/60 text-cream/70"><tr><th className="p-2 text-start">Code</th><th className="p-2 text-start">{ar ? "الاسم" : "Name"}</th><th className="p-2 text-start">{ar ? "الفئة" : "Category"}</th><th></th></tr></thead>
+          <thead className="bg-card/60 text-cream/70"><tr><th className="p-2 text-start">{ar ? "الرمز" : "Code"}</th><th className="p-2 text-start">{ar ? "الاسم" : "Name"}</th><th className="p-2 text-start">{ar ? "الفئة" : "Category"}</th><th></th></tr></thead>
           <tbody>
             {filtered.map((r) => (
               <tr key={r.id} className="border-t border-border/30 text-cream">

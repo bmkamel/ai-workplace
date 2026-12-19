@@ -219,12 +219,12 @@ function AdminProviders() {
           <thead className="bg-card/60 text-cream/70">
             <tr>
               <th className="text-center p-3 w-20">#</th>
-              <th className="text-start p-3">Code</th>
-              <th className="text-start p-3">Name</th>
+              <th className="text-start p-3">{ar ? "الرمز" : "Code"}</th>
+              <th className="text-start p-3">{ar ? "الاسم" : "Name"}</th>
               <th className="text-start p-3">{ar ? "النموذج الافتراضي" : "Default Model"}</th>
               <th className="text-start p-3 min-w-[320px]">{ar ? "مفتاح API" : "API Key"}</th>
               <th className="text-start p-3">{ar ? "الحالة الصحية" : "Health"}</th>
-              <th className="text-start p-3">Status</th>
+              <th className="text-start p-3">{ar ? "الحالة" : "Status"}</th>
               <th className="p-3" />
             </tr>
           </thead>

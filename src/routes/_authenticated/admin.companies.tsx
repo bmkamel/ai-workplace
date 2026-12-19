@@ -65,7 +65,7 @@ function AdminCompanies() {
 
       <form onSubmit={add} className="grid sm:grid-cols-6 gap-2 mb-6 rounded-xl border border-border/40 bg-card/40 p-3">
         <input required placeholder="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-        <input required placeholder="Name (EN)" value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "الاسم (بالإنجليزية)" : "Name (EN)"} value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <input required placeholder="الاسم" value={form.name_ar} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <select value={form.framework} onChange={(e) => setForm({ ...form, framework: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
           <option>IFRS</option><option>IPSAS</option><option>GAAP</option><option>IFRS for SMEs</option>
@@ -91,12 +91,12 @@ function AdminCompanies() {
           {edit && (
             <div className="rounded-xl border border-border/40 bg-card/40 p-4 space-y-3">
               <div className="grid sm:grid-cols-2 gap-2">
-                <input value={edit.name_en} onChange={(e) => setEdit({ ...edit, name_en: e.target.value })} placeholder="Name EN" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+                <input value={edit.name_en} onChange={(e) => setEdit({ ...edit, name_en: e.target.value })} placeholder={ar ? "الاسم بالإنجليزية" : "Name EN"} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <input value={edit.name_ar} onChange={(e) => setEdit({ ...edit, name_ar: e.target.value })} placeholder="الاسم" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <select value={edit.framework} onChange={(e) => setEdit({ ...edit, framework: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
                   <option>IFRS</option><option>IPSAS</option><option>GAAP</option><option>IFRS for SMEs</option>
                 </select>
-                <input value={edit.currency} onChange={(e) => setEdit({ ...edit, currency: e.target.value.toUpperCase() })} placeholder="Currency" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+                <input value={edit.currency} onChange={(e) => setEdit({ ...edit, currency: e.target.value.toUpperCase() })} placeholder={ar ? "العملة" : "Currency"} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <input value={edit.fiscal_year_start} onChange={(e) => setEdit({ ...edit, fiscal_year_start: e.target.value })} placeholder="01-01" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <div className="flex gap-2">
                   <input type="time" value={edit.working_hours?.start ?? "09:00"} onChange={(e) => setEdit({ ...edit, working_hours: { ...edit.working_hours, start: e.target.value } })} className="flex-1 rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
@@ -121,7 +121,7 @@ function AdminCompanies() {
               <div className="grid sm:grid-cols-3 gap-2">
                 <input value={edit.branding?.primary ?? "#D4AF37"} onChange={(e) => setEdit({ ...edit, branding: { ...edit.branding, primary: e.target.value } })} placeholder="#D4AF37" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
                 <input value={edit.branding?.secondary ?? "#07182f"} onChange={(e) => setEdit({ ...edit, branding: { ...edit.branding, secondary: e.target.value } })} placeholder="#07182f" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-                <input value={edit.branding?.slogan ?? ""} onChange={(e) => setEdit({ ...edit, branding: { ...edit.branding, slogan: e.target.value } })} placeholder="Slogan" className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+                <input value={edit.branding?.slogan ?? ""} onChange={(e) => setEdit({ ...edit, branding: { ...edit.branding, slogan: e.target.value } })} placeholder={ar ? "الشعار النصي" : "Slogan"} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
               </div>
 
               <div className="text-sm text-cream/70 mt-3">{ar ? "السياسات (JSON)" : "Policies (JSON)"}</div>

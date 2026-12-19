@@ -49,8 +49,8 @@ function AdminScenariosPage() {
       <div className="flex items-center gap-3"><Settings className="h-6 w-6 text-gold" /><h1 className="font-display text-2xl text-cream">{ar ? "سيناريوهات المحاكاة" : "Simulation Scenarios"}</h1></div>
 
       <div className="rounded-xl border border-border/40 bg-card/40 p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <input className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder="code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
-        <input className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder="Title (EN)" value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} />
+        <input className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder={ar ? "الرمز" : "code"} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+        <input className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder={ar ? "العنوان (بالإنجليزية)" : "Title (EN)"} value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} />
         <input className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder="العنوان (AR)" value={form.title_ar} onChange={(e) => setForm({ ...form, title_ar: e.target.value })} />
         <select className="bg-background border border-border/40 rounded px-3 py-2 text-cream" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
           {["accounting","audit","tax","payroll","procurement","treasury","reporting","closing"].map((c) => <option key={c}>{c}</option>)}
@@ -58,8 +58,8 @@ function AdminScenariosPage() {
         <select className="bg-background border border-border/40 rounded px-3 py-2 text-cream" value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value })}>
           {["easy","medium","hard","expert"].map((d) => <option key={d}>{d}</option>)}
         </select>
-        <input type="number" className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder="Duration (min)" value={form.duration_minutes} onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) })} />
-        <textarea className="sm:col-span-2 lg:col-span-3 bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <input type="number" className="bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder={ar ? "المدة (بالدقائق)" : "Duration (min)"} value={form.duration_minutes} onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) })} />
+        <textarea className="sm:col-span-2 lg:col-span-3 bg-background border border-border/40 rounded px-3 py-2 text-cream" placeholder={ar ? "الوصف" : "Description"} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <button onClick={create} className="bg-gold text-bmk-blue rounded px-4 py-2 font-semibold flex items-center gap-2 justify-center"><Plus className="h-4 w-4" />{ar ? "إنشاء" : "Create"}</button>
       </div>
 

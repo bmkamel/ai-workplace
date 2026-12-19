@@ -39,12 +39,12 @@ function BrandingAdmin() {
 
       <div className="grid grid-cols-2 gap-3 mb-6">
         <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="tenant-slug" value={form.tenant_slug} onChange={(e) => setForm({ ...form, tenant_slug: e.target.value })} />
-        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="Display name" value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
+        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder={ar ? "اسم العرض" : "Display name"} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
         <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="#D4AF37" value={form.primary_color ?? ""} onChange={(e) => setForm({ ...form, primary_color: e.target.value })} />
-        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="Logo URL" value={form.logo_url ?? ""} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} />
-        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm col-span-2" placeholder="Custom domain" value={form.custom_domain ?? ""} onChange={(e) => setForm({ ...form, custom_domain: e.target.value })} />
-        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="EN tagline" value={form.hero_tagline ?? ""} onChange={(e) => setForm({ ...form, hero_tagline: e.target.value })} />
-        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder="AR tagline" value={form.hero_tagline_ar ?? ""} onChange={(e) => setForm({ ...form, hero_tagline_ar: e.target.value })} />
+        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder={ar ? "رابط الشعار" : "Logo URL"} value={form.logo_url ?? ""} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} />
+        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm col-span-2" placeholder={ar ? "النطاق المخصص" : "Custom domain"} value={form.custom_domain ?? ""} onChange={(e) => setForm({ ...form, custom_domain: e.target.value })} />
+        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder={ar ? "الشعار النصي بالإنجليزية" : "EN tagline"} value={form.hero_tagline ?? ""} onChange={(e) => setForm({ ...form, hero_tagline: e.target.value })} />
+        <input className="p-2 bg-navy/40 border border-cream/15 rounded text-cream text-sm" placeholder={ar ? "الشعار النصي بالعربية" : "AR tagline"} value={form.hero_tagline_ar ?? ""} onChange={(e) => setForm({ ...form, hero_tagline_ar: e.target.value })} />
       </div>
       <button onClick={save} className="px-4 py-2 bg-gold text-navy rounded font-semibold">{ar ? "حفظ" : "Save"}</button>
 
