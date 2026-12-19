@@ -148,7 +148,12 @@ export const flGetCompany = createServerFn({ method: "POST" })
     const memberIds = (members.data ?? []).map((m) => m.user_id);
     let profiles: Record<string, { full_name: string | null; avatar_url: string | null }> = {};
     if (memberIds.length) {
-      const { data: ps } = await supabase
+      // Access to this company was already proven through the caller's RLS
+      // client above. Member display names/avatars are read server-side with
+      // safe columns only, so profiles RLS can be own-row/admin-only
+      // (proposed 0023) without breaking team rosters or exposing emails.
+      const admin = await flAdmin();
+      const { data: ps } = await admin
         .from("profiles")
         .select("id,full_name,avatar_url")
         .in("id", memberIds);

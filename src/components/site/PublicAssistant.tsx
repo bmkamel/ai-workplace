@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/i18n/LanguageProvider";
 import { askPublicAssistant } from "@/lib/public-assistant.functions";
 import { PUBLIC_AI_LIMITS } from "@/lib/ai-access-policy";
+import { plainAnswerText } from "@/lib/plain-answer";
 
 /**
  * Public «مساعدك الذكي» for general inquiries before registration.
@@ -106,7 +107,7 @@ export function PublicAssistant() {
       </button>
       {answer ? (
         <div className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm" role="status">
-          {answer}
+          {plainAnswerText(answer)}
         </div>
       ) : null}
       <p className="text-xs text-muted-foreground">
