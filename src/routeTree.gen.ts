@@ -114,6 +114,7 @@ import { Route as AuthenticatedReadinessRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
+import { Route as AuthenticatedTaskFirstRouteImport } from './routes/_authenticated/task-first'
 import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
 import { Route as AuthenticatedTranscriptRouteImport } from './routes/_authenticated/transcript'
 import { Route as AuthenticatedTreasuryRouteImport } from './routes/_authenticated/treasury'
@@ -781,6 +782,11 @@ const AuthenticatedSalesRoute = AuthenticatedSalesRouteImport.update({
 const AuthenticatedSecurityRoute = AuthenticatedSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTaskFirstRoute = AuthenticatedTaskFirstRouteImport.update({
+  id: '/task-first',
+  path: '/task-first',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
@@ -1484,6 +1490,7 @@ export interface FileRoutesByFullPath {
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
+  '/task-first': typeof AuthenticatedTaskFirstRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/transcript': typeof AuthenticatedTranscriptRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
@@ -1692,6 +1699,7 @@ export interface FileRoutesByTo {
   '/risk': typeof AuthenticatedRiskRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/security': typeof AuthenticatedSecurityRoute
+  '/task-first': typeof AuthenticatedTaskFirstRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/transcript': typeof AuthenticatedTranscriptRoute
   '/treasury': typeof AuthenticatedTreasuryRoute
@@ -1906,6 +1914,7 @@ export interface FileRoutesById {
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
+  '/_authenticated/task-first': typeof AuthenticatedTaskFirstRoute
   '/_authenticated/tax': typeof AuthenticatedTaxRoute
   '/_authenticated/transcript': typeof AuthenticatedTranscriptRoute
   '/_authenticated/treasury': typeof AuthenticatedTreasuryRoute
@@ -2120,6 +2129,7 @@ export interface FileRouteTypes {
     | '/risk'
     | '/sales'
     | '/security'
+    | '/task-first'
     | '/tax'
     | '/transcript'
     | '/treasury'
@@ -2328,6 +2338,7 @@ export interface FileRouteTypes {
     | '/risk'
     | '/sales'
     | '/security'
+    | '/task-first'
     | '/tax'
     | '/transcript'
     | '/treasury'
@@ -2541,6 +2552,7 @@ export interface FileRouteTypes {
     | '/_authenticated/risk'
     | '/_authenticated/sales'
     | '/_authenticated/security'
+    | '/_authenticated/task-first'
     | '/_authenticated/tax'
     | '/_authenticated/transcript'
     | '/_authenticated/treasury'
@@ -3427,6 +3439,13 @@ declare module '@tanstack/react-router' {
       path: '/security'
       fullPath: '/security'
       preLoaderRoute: typeof AuthenticatedSecurityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/task-first': {
+      id: '/_authenticated/task-first'
+      path: '/task-first'
+      fullPath: '/task-first'
+      preLoaderRoute: typeof AuthenticatedTaskFirstRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tax': {
@@ -4492,6 +4511,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
+  AuthenticatedTaskFirstRoute: typeof AuthenticatedTaskFirstRoute
   AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
   AuthenticatedTranscriptRoute: typeof AuthenticatedTranscriptRoute
   AuthenticatedTreasuryRoute: typeof AuthenticatedTreasuryRoute
@@ -4625,6 +4645,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
+  AuthenticatedTaskFirstRoute: AuthenticatedTaskFirstRoute,
   AuthenticatedTaxRoute: AuthenticatedTaxRoute,
   AuthenticatedTranscriptRoute: AuthenticatedTranscriptRoute,
   AuthenticatedTreasuryRoute: AuthenticatedTreasuryRoute,

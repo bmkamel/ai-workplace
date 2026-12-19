@@ -187,6 +187,13 @@ function JourneyPage() {
             {ar ? "تحديات مصغرة فورية (IFRS · قيود · مقابلات)" : "Instant Mini Challenges (IFRS · JE · Interviews)"}
           </Link>
           <Link
+            to="/task-first"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-gold hover:bg-gold/10 transition text-sm"
+          >
+            <Sparkles className="w-4 h-4" />
+            {ar ? "المهمة أولاً: وحدة تعلم كاملة (ERP + Excel + FSRS)" : "Task-first: complete learning unit (ERP + Excel + FSRS)"}
+          </Link>
+          <Link
             to="/policies"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gold/40 text-gold hover:bg-gold/10 transition text-sm"
           >
