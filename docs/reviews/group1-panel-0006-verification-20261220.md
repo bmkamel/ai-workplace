@@ -1,8 +1,9 @@
 # Group 1 panel 00:06 verification — 2026-12-20 (zero Lovable credits)
 
-Panel: 14 findings with a new gated-route Critical. Every class was checked
-against live code/database; zero is NOT claimed until a fresh panel rerun
-after this publish.
+Panel: 14 findings, same titles as 23:51 (see the 00:09 rerun record).
+Every class was checked against live code/database; the gated-content
+class audit found the residual below. Zero is NOT claimed until a fresh
+panel rerun after this publish.
 
 ## Real gap fixed
 
