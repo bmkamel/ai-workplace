@@ -4,13 +4,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertDistinctApprover, assertNotSelfApproval } from "@/lib/security-warnings-6";
 
 /**
- * Approval decisions are server-only. The browser can create its own
- * requests/runs, but it can never approve them: segregation of duties is
- * enforced here (requester/creator != decider, one decision per person),
- * and writes use the service role only after those checks.
+ * Approval decisions are server-only and admin-only. The browser can create
+ * its own requests/runs, but deciding another person's request requires an
+ * explicit admin role row: being merely signed in, or merely not being the
+ * requester, is never enough. Segregation of duties is also enforced here
+ * (requester/creator != decider, one decision per person), and writes use
+ * the service role only after every check passes.
  */
-
-const ROLES = ["Manager", "Finance", "CEO"];
 
 const DecideInput = z
   .object({
@@ -23,6 +23,15 @@ export const decideWorkflowRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => DecideInput.parse(i))
   .handler(async ({ data, context }) => {
+    const { data: approverRole, error: approverRoleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (approverRoleError || approverRole?.role !== "admin") {
+      throw new Error("Only an authorised approver may decide / البت مقصور على معتمِد مخوَّل");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: req, error } = await supabaseAdmin
       .from("workflow_requests")
@@ -43,12 +52,11 @@ export const decideWorkflowRequest = createServerFn({ method: "POST" })
       throw new Error("Step already decided / سبق البت في هذه الخطوة");
     }
 
-    const role = ROLES[req.current_step - 1] ?? "Approver";
     const { error: insertError } = await supabaseAdmin.from("workflow_approvals").insert({
       request_id: req.id,
       user_id: context.userId,
       step: req.current_step,
-      approver_role: role,
+      approver_role: "admin",
       decision: data.decision,
     });
     if (insertError) throw new Error("Decision could not be recorded");
@@ -77,6 +85,15 @@ export const approvePayrollRun = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => ApprovePayrollInput.parse(i))
   .handler(async ({ data, context }) => {
+    const { data: approverRole, error: approverRoleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (approverRoleError || approverRole?.role !== "admin") {
+      throw new Error("Only an authorised approver may decide / البت مقصور على معتمِد مخوَّل");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: run, error } = await supabaseAdmin
       .from("payroll_runs")
