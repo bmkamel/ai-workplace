@@ -15,6 +15,7 @@ import { getActiveWorkspace } from "@/lib/active-workspace";
 import { JourneyProgressPanel } from "@/components/JourneyProgressPanel";
 import { LearnerNextStep } from "@/components/LearnerNextStep";
 import { DailyFocusCard } from "@/components/DailyFocusCard";
+import { InteractiveDueCard } from "@/components/InteractiveDueCard";
 import { ManagerDailyBrief } from "@/components/ManagerDailyBrief";
 import { MeetingsPanel } from "@/components/MeetingsPanel";
 import { PressurePanel } from "@/components/PressurePanel";
@@ -166,6 +167,9 @@ function Dashboard() {
       )}
 
       <LearnerNextStep />
+      <div className="mb-6">
+        <InteractiveDueCard />
+      </div>
 
       <ManagerDailyBrief hasWorkspace={!!activeWorkspaceId} />
       <MeetingsPanel />
