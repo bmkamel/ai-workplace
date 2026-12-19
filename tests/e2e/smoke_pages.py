@@ -140,6 +140,7 @@ async def check_page(ctx, path, label, needles, viewport, expect_not_found=False
             errors.append(f"console errors: {len(console_errors)}")
             for msg in console_errors[:3]:
                 print(f"    console-error: {msg[:300]}")
+                print(f"::error title=console {viewport} {path}::{msg[:300]}")
         if net_errors:
             errors.append(f"5xx: {len(net_errors)}")
             for msg in net_errors[:3]:
@@ -178,6 +179,8 @@ async def main():
         await browser.close()
 
     failures = [r for r in summary if r["error"]]
+    for r in failures:
+        print(f"::error title=smoke {r['viewport']} {r['path']}::{r['error']}")
     (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"\nTotal: {len(summary)}  Pass: {len(summary)-len(failures)}  Fail: {len(failures)}")
     print("Scope: public routes only, unauthenticated. Authenticated E2E NOT RUN "

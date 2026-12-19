@@ -80,6 +80,7 @@ import { Route as AuthenticatedFutureLeadersRouteImport } from './routes/_authen
 import { Route as AuthenticatedGfsCoaBrowserRouteImport } from './routes/_authenticated/gfs-coa-browser'
 import { Route as AuthenticatedGovEntitiesRouteImport } from './routes/_authenticated/gov-entities'
 import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
+import { Route as AuthenticatedInteractiveLabRouteImport } from './routes/_authenticated/interactive-lab'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedInventoryValuationRouteImport } from './routes/_authenticated/inventory-valuation'
 import { Route as AuthenticatedInvestmentsRouteImport } from './routes/_authenticated/investments'
@@ -600,6 +601,12 @@ const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInteractiveLabRoute =
+  AuthenticatedInteractiveLabRouteImport.update({
+    id: '/interactive-lab',
+    path: '/interactive-lab',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
@@ -1456,6 +1463,7 @@ export interface FileRoutesByFullPath {
   '/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
   '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
+  '/interactive-lab': typeof AuthenticatedInteractiveLabRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
@@ -1665,6 +1673,7 @@ export interface FileRoutesByTo {
   '/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
   '/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/insights': typeof AuthenticatedInsightsRoute
+  '/interactive-lab': typeof AuthenticatedInteractiveLabRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/investments': typeof AuthenticatedInvestmentsRoute
@@ -1880,6 +1889,7 @@ export interface FileRoutesById {
   '/_authenticated/gfs-coa-browser': typeof AuthenticatedGfsCoaBrowserRoute
   '/_authenticated/gov-entities': typeof AuthenticatedGovEntitiesRoute
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
+  '/_authenticated/interactive-lab': typeof AuthenticatedInteractiveLabRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/inventory-valuation': typeof AuthenticatedInventoryValuationRoute
   '/_authenticated/investments': typeof AuthenticatedInvestmentsRoute
@@ -2095,6 +2105,7 @@ export interface FileRouteTypes {
     | '/gfs-coa-browser'
     | '/gov-entities'
     | '/insights'
+    | '/interactive-lab'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
@@ -2304,6 +2315,7 @@ export interface FileRouteTypes {
     | '/gfs-coa-browser'
     | '/gov-entities'
     | '/insights'
+    | '/interactive-lab'
     | '/inventory'
     | '/inventory-valuation'
     | '/investments'
@@ -2518,6 +2530,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gfs-coa-browser'
     | '/_authenticated/gov-entities'
     | '/_authenticated/insights'
+    | '/_authenticated/interactive-lab'
     | '/_authenticated/inventory'
     | '/_authenticated/inventory-valuation'
     | '/_authenticated/investments'
@@ -3201,6 +3214,13 @@ declare module '@tanstack/react-router' {
       path: '/insights'
       fullPath: '/insights'
       preLoaderRoute: typeof AuthenticatedInsightsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/interactive-lab': {
+      id: '/_authenticated/interactive-lab'
+      path: '/interactive-lab'
+      fullPath: '/interactive-lab'
+      preLoaderRoute: typeof AuthenticatedInteractiveLabRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory': {
@@ -4477,6 +4497,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGfsCoaBrowserRoute: typeof AuthenticatedGfsCoaBrowserRoute
   AuthenticatedGovEntitiesRoute: typeof AuthenticatedGovEntitiesRoute
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
+  AuthenticatedInteractiveLabRoute: typeof AuthenticatedInteractiveLabRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedInventoryValuationRoute: typeof AuthenticatedInventoryValuationRoute
   AuthenticatedInvestmentsRoute: typeof AuthenticatedInvestmentsRoute
@@ -4611,6 +4632,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGfsCoaBrowserRoute: AuthenticatedGfsCoaBrowserRoute,
   AuthenticatedGovEntitiesRoute: AuthenticatedGovEntitiesRoute,
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
+  AuthenticatedInteractiveLabRoute: AuthenticatedInteractiveLabRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedInventoryValuationRoute: AuthenticatedInventoryValuationRoute,
   AuthenticatedInvestmentsRoute: AuthenticatedInvestmentsRoute,
