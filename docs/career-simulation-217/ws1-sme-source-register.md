@@ -48,3 +48,21 @@ Issue #217 · Workstream 1 · Date: 2026-12-19 · SME sign-off status: **PENDING
 1. Confirm D2/D3 against the GPSSA law text (owner: SME).
 2. Confirm GOSI cohort rule and 1 Jul 2026 step-up against the GOSI publication (owner: SME).
 3. Approve D1 correction for Claude's scope (simulator task change).
+
+## Official-source verification (2026-12-19, access date)
+
+Scope: docs only. No rule, pack, task or code change. SME sign-off remains **PENDING**; nothing here is SME-approved.
+Note: `docs/sme-rule-sources-registry.md` does not exist in this repo; this register is the SME source file updated instead.
+
+| Rule | Official URL checked | Official evidence (quoted) | Result | Status |
+|---|---|---|---|---|
+| D1 Saudi legacy 9.75% employee / 11.75% employer | gosi.gov.sa (homepage, JS-only; no rate tables readable) | Not readable from official page | Secondary only: PwC GCC 2026 PDF and Sabbar state legacy 9.75/11.75 and new 10.75/12.75 from 1 Jul 2026 | **UNVERIFIED (official GOSI page needed)** |
+| D2 Oman 6.5 / 7.5 / 1 + ceiling | spf.gov.om (homepage; no rates) | Official homepage has no rate figures; "6.5%" absent | Secondary (Zoho, Middle East Briefing, PwC tax summaries) support 7.5% employee, 11% employer old-age, 1% work injury, OMR 3,000 ceiling, 0.5% employment security; no source found for 6.5% | **Pack wording needs owner review; 6.5% unsupported** |
+| D3 UAE prior joiners employer rate | gpssa.gov.ae/pages/en/media-center/news/gpssa-provides-breakouts-and-explanation-uae-federal-laws-regarding-pension-and | Law 7/1999 private sector: "the insured contributes 5% and ... a private sector employee contributes 5% and the private sector pays 12.5%" | Official GPSSA news (updated 27/01/2025) gives employer **12.5%** and employee **5%** for prior joiners; pack's "employer 15% + 2.5% government" is not the prior-joiner rule | **Conflict resolved in favour of 12.5% / 5%; pack correction candidate; SME to confirm law text** |
+| D2 (UAE new scheme, Decree-Law 57/2023) | gpssa.gov.ae/en/Pages/NewsDetail.aspx?newsId=549 | "the insured contributes 11% and the private sector pays 15%, unless the employees contribution account salary is less than AED 20,000 ... the UAE government supports ... by paying a 2.5% share" | Official. Pack wording must separate 15% employer, 2.5% government share, and 12.5% effective below AED 20,000 | **Official-confirmed (wording fix pending)** |
+
+Other items:
+- GOSI annuity rates for legacy and new cohorts remain unverified on an official page; the GOSI page needs a rendered (JavaScript) fetch.
+- Official page fetches for GPSSA homepage and SPF homepage returned no rate tables; the rate figures above come from official GPSSA news releases (gpssa.gov.ae) or secondary publishers.
+
+Owner decisions (unchanged): (1) SME to confirm D3 against the Law 7/1999 text; (2) SME to confirm the GOSI cohort rule and 1 Jul 2026 step-up on the rendered GOSI page; (3) SME to confirm the Oman SPF rate table on spf.gov.om, including whether any 6.5% rate exists; (4) approve any simulator/pack text change.
