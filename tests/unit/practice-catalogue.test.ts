@@ -45,7 +45,7 @@ describe("practice catalogue public shapes", () => {
       "mustIncludeNumber",
       "formulaHints",
       "formulaPatterns",
-      "solution",
+      "\"solution\":",
       "\"checks\"",
       "\"terms\"",
       "\"expected\"",
