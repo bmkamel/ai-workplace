@@ -63,8 +63,8 @@ function DepartmentsPage() {
       </select>
 
       <form onSubmit={add} className="grid sm:grid-cols-6 gap-2 mb-6 rounded-xl border border-border/40 bg-card/40 p-3">
-        <input required placeholder="Code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-        <input required placeholder="Name EN" value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "الرمز" : "Code"} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "الاسم بالإنجليزية" : "Name EN"} value={form.name_en} onChange={(e) => setForm({ ...form, name_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <input required placeholder="الاسم" value={form.name_ar} onChange={(e) => setForm({ ...form, name_ar: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <input placeholder={ar ? "المدير" : "Manager"} value={form.manager_name} onChange={(e) => setForm({ ...form, manager_name: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <select value={form.parent_id} onChange={(e) => setForm({ ...form, parent_id: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
@@ -77,7 +77,7 @@ function DepartmentsPage() {
       <div className="rounded-xl border border-border/40 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-card/60 text-cream/70">
-            <tr><th className="p-2 text-start">Code</th><th className="p-2 text-start">{ar ? "الاسم" : "Name"}</th><th className="p-2 text-start">{ar ? "المدير" : "Manager"}</th><th className="p-2 text-start">{ar ? "تابع لـ" : "Parent"}</th><th></th></tr>
+            <tr><th className="p-2 text-start">{ar ? "الرمز" : "Code"}</th><th className="p-2 text-start">{ar ? "الاسم" : "Name"}</th><th className="p-2 text-start">{ar ? "المدير" : "Manager"}</th><th className="p-2 text-start">{ar ? "تابع لـ" : "Parent"}</th><th></th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (

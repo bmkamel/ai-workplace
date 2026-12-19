@@ -278,7 +278,7 @@ function IndustryCoAPage() {
             />
             <div className="grid grid-cols-2 gap-2">
               <input
-                placeholder="Name (EN)"
+                placeholder={ar ? "الاسم (بالإنجليزية)" : "Name (EN)"}
                 value={tplDraft.name_en}
                 onChange={(e) => setTplDraft({ ...tplDraft, name_en: e.target.value })}
                 className="bg-card/30 border border-border/40 rounded px-2 py-1 text-sm text-cream"
@@ -314,7 +314,7 @@ function IndustryCoAPage() {
               className="w-full bg-card/30 border border-border/40 rounded px-2 py-1 text-sm text-cream"
             />
             <textarea
-              placeholder="Scenario (EN)"
+              placeholder={ar ? "السيناريو (بالإنجليزية)" : "Scenario (EN)"}
               rows={2}
               value={tplDraft.scenario_en}
               onChange={(e) => setTplDraft({ ...tplDraft, scenario_en: e.target.value })}

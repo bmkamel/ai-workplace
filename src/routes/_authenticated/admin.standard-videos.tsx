@@ -223,7 +223,7 @@ function AdminStandardVideosPage() {
             />
             <input
               type="number"
-              placeholder="Order"
+              placeholder={ar ? "الترتيب" : "Order"}
               value={draft.sort_order}
               onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })}
               className="bg-card/30 border border-border/40 rounded px-2 py-1 text-sm text-cream"

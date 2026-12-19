@@ -198,7 +198,7 @@ function ProviderEditor({
       </div>
 
       <div>
-        <label className="block text-xs text-cream/60 mb-1">Config (JSON)</label>
+        <label className="block text-xs text-cream/60 mb-1">{ar ? "الإعدادات (JSON)" : "Config (JSON)"}</label>
         <textarea
           value={configText}
           onChange={(e) => setConfigText(e.target.value)}

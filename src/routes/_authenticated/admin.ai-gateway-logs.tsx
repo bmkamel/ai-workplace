@@ -41,7 +41,7 @@ function AIGatewayLogsPage() {
       <div className="grid sm:grid-cols-4 gap-3 mb-4 text-sm">
         <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">{ar ? "الطلبات" : "Requests"}</div><div className="text-cream font-bold text-xl">{stats.total}</div></div>
         <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">{ar ? "الأخطاء" : "Errors"}</div><div className="text-red-400 font-bold text-xl">{stats.errors}</div></div>
-        <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">Tokens</div><div className="text-cream font-bold text-xl">{stats.tokens.toLocaleString()}</div></div>
+        <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">{ar ? "الرموز" : "Tokens"}</div><div className="text-cream font-bold text-xl">{stats.tokens.toLocaleString()}</div></div>
         <div className="rounded-lg border border-border/40 p-3 bg-card/40"><div className="text-cream/60">{ar ? "التكلفة (credits)" : "Cost (credits)"}</div><div className="text-gold font-bold text-xl">{stats.cost.toFixed(2)}</div></div>
       </div>
 
@@ -50,13 +50,13 @@ function AIGatewayLogsPage() {
           <thead className="bg-card/60 text-cream/70">
             <tr>
               <th className="p-2 text-start">{ar ? "الوقت" : "Time"}</th>
-              <th className="p-2 text-start">Provider</th>
-              <th className="p-2 text-start">Model</th>
-              <th className="p-2 text-start">Agent</th>
-              <th className="p-2 text-end">Tokens</th>
+              <th className="p-2 text-start">{ar ? "المزوّد" : "Provider"}</th>
+              <th className="p-2 text-start">{ar ? "النموذج" : "Model"}</th>
+              <th className="p-2 text-start">{ar ? "الوكيل" : "Agent"}</th>
+              <th className="p-2 text-end">{ar ? "الرموز" : "Tokens"}</th>
               <th className="p-2 text-end">ms</th>
-              <th className="p-2 text-end">Cost</th>
-              <th className="p-2">Status</th>
+              <th className="p-2 text-end">{ar ? "التكلفة" : "Cost"}</th>
+              <th className="p-2">{ar ? "الحالة" : "Status"}</th>
             </tr>
           </thead>
           <tbody>

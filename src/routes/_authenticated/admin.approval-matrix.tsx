@@ -45,14 +45,14 @@ function ApprovalMatrixPage() {
 
       <form onSubmit={add} className="grid sm:grid-cols-6 gap-2 mb-4 rounded-xl border border-border/40 p-3 bg-card/40">
         <select value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
-          <option value="procurement">Procurement</option>
-          <option value="payroll">Payroll</option>
-          <option value="sales_discount">Sales Discount</option>
-          <option value="expense">Expense</option>
+          <option value="procurement">{ar ? "المشتريات" : "Procurement"}</option>
+          <option value="payroll">{ar ? "الرواتب" : "Payroll"}</option>
+          <option value="sales_discount">{ar ? "خصم المبيعات" : "Sales Discount"}</option>
+          <option value="expense">{ar ? "المصروفات" : "Expense"}</option>
         </select>
-        <input type="number" placeholder="Min" value={form.min_amount} onChange={(e) => setForm({ ...form, min_amount: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-        <input type="number" placeholder="Max (∞)" value={form.max_amount} onChange={(e) => setForm({ ...form, max_amount: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
-        <input type="number" placeholder="Level" value={form.approval_level} onChange={(e) => setForm({ ...form, approval_level: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input type="number" placeholder={ar ? "الحد الأدنى" : "Min"} value={form.min_amount} onChange={(e) => setForm({ ...form, min_amount: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input type="number" placeholder={ar ? "الحد الأقصى (∞)" : "Max (∞)"} value={form.max_amount} onChange={(e) => setForm({ ...form, max_amount: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input type="number" placeholder={ar ? "المستوى" : "Level"} value={form.approval_level} onChange={(e) => setForm({ ...form, approval_level: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <select value={form.approver_role} onChange={(e) => setForm({ ...form, approver_role: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream">
           <option value="admin">admin</option>
           <option value="accountant">accountant</option>
@@ -64,7 +64,7 @@ function ApprovalMatrixPage() {
       <div className="rounded-xl border border-border/40 overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-card/60 text-cream/70">
-            <tr><th className="p-2 text-start">Module</th><th className="p-2 text-end">Min</th><th className="p-2 text-end">Max</th><th className="p-2 text-center">Level</th><th className="p-2 text-center">Approver</th><th /></tr>
+            <tr><th className="p-2 text-start">{ar ? "الوحدة" : "Module"}</th><th className="p-2 text-end">{ar ? "الحد الأدنى" : "Min"}</th><th className="p-2 text-end">{ar ? "الحد الأقصى" : "Max"}</th><th className="p-2 text-center">{ar ? "المستوى" : "Level"}</th><th className="p-2 text-center">{ar ? "المُعتمِد" : "Approver"}</th><th /></tr>
           </thead>
           <tbody>
             {rows.map((r) => (

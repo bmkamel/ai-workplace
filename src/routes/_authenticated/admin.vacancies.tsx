@@ -59,7 +59,7 @@ function AdminVacancies() {
           {companies.map((c) => <option key={c.id} value={c.id}>{ar ? c.name_ar : c.name_en}</option>)}
         </select>
         <div />
-        <input required placeholder="Title EN" value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
+        <input required placeholder={ar ? "المسمى بالإنجليزية" : "Title EN"} value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <input required placeholder="المسمى" value={form.title_ar} onChange={(e) => setForm({ ...form, title_ar: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <textarea rows={2} placeholder={ar ? "وصف الوظيفة" : "Description"} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="sm:col-span-2 rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
         <textarea rows={3} placeholder={ar ? "المتطلبات (سطر لكل عنصر)" : "Requirements (one per line)"} value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} className="rounded bg-background border border-border/60 px-2 py-1.5 text-sm text-cream" />
