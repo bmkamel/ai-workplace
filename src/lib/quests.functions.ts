@@ -245,3 +245,29 @@ export const awardQuestXP = createServerFn({ method: "POST" })
 
     return { awarded: true, alreadyAwarded: false, amount: resolved.amount };
   });
+
+/** Journey checklist writes are server-only: stage/task must exist in the
+ * fixed catalog; the row is self-attested progress, never XP evidence. */
+export const setJourneyQuestProgress = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    stageKey: z.string().min(1).max(64),
+    taskKey: z.string().min(1).max(64),
+    completed: z.boolean(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const stage = JOURNEY_QUESTS.find((s) => s.key === data.stageKey);
+    if (!stage?.tasks.some((t) => t.key === data.taskKey)) throw new Error("Unknown journey task");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.completed) {
+      const { error } = await supabaseAdmin.from("journey_quest_progress")
+        .upsert({ user_id: context.userId, stage_key: data.stageKey, task_key: data.taskKey },
+          { onConflict: "user_id,stage_key,task_key" });
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await supabaseAdmin.from("journey_quest_progress").delete()
+        .eq("user_id", context.userId).eq("stage_key", data.stageKey).eq("task_key", data.taskKey);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });

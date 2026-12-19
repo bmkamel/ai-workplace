@@ -236,8 +236,9 @@ export const resignFromJob = createServerFn({ method: "POST" })
         .in("status", ["pending_signature", "signed", "active"]);
     }
 
-    // 3) Close current career history row (best-effort)
-    await supabase
+    // 3) Close current career history row (best-effort, server-only table)
+    const { supabaseAdmin: admin2 } = await import("@/integrations/supabase/client.server");
+    await admin2
       .from("user_career_history")
       .update({ end_date: lastDay })
       .eq("user_id", userId)
