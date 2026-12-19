@@ -31,6 +31,7 @@ export function useSapState() {
   const prefix = "bmk-sap-training-v2:" + user.id + ":";
   const [ledger, setLedger] = useState<Ledger>();
   const [error, setError] = useState("");
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   const [primary, setPrimary] = useState<string | null>(null);
   const [generation, setGeneration] = useState(0);
   const packs = accessibleCountryPacks({ primaryCountryCode: primary, addonCountryCodes: [] });
@@ -56,6 +57,7 @@ export function useSapState() {
         available[0]?.code;
       if (!country) throw new Error("No country pack available");
       const key = prefix + country;
+      setFailedKey(key);
       const raw = localStorage.getItem(key);
       const state: SapState = raw === null ? createSeedState(undefined, country) : JSON.parse(raw);
       if (
@@ -89,9 +91,14 @@ export function useSapState() {
     });
     setGeneration((g) => g + 1);
   }
+  function recoverLedger() {
+    if (failedKey) localStorage.removeItem(failedKey);
+    sessionStorage.removeItem(prefix + "country");
+    window.location.reload();
+  }
   function switchCountry(code: string) {
     sessionStorage.setItem(prefix + "country", code);
     window.location.reload();
   }
-  return { state: ledger?.state, update, reset, error, packs, switchCountry, generation };
+  return { state: ledger?.state, update, reset, error, packs, switchCountry, generation, recoverLedger };
 }

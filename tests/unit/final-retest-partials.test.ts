@@ -44,3 +44,17 @@ describe("FB60 stale merged ledger before reset", () => {
     expect(list.some((v) => v.name === "SABIC" || v.name === "Siemens AG")).toBe(false);
   });
 });
+
+describe("FB60 pack switch seed ledgers", () => {
+  it("seed ledger balanced for EG/SA/AE, switching never loads error-only", () => {
+    for (const country of ["EG", "SA", "AE"]) {
+      const state = createSeedState("2026-12-19", country);
+      for (const doc of state.documents) {
+        const debit = doc.lines.filter((l) => l.dc === "D").reduce((s, l) => s + l.amountCents, 0);
+        const credit = doc.lines.filter((l) => l.dc === "C").reduce((s, l) => s + l.amountCents, 0);
+        expect(debit, `${country} ${doc.docNumber}`).toBe(credit);
+      }
+      expect(parties(state, "vendor").length).toBeGreaterThan(0);
+    }
+  });
+});

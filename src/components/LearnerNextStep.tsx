@@ -33,8 +33,9 @@ export function LearnerNextStep() {
         : data.step !== "task" && <Button asChild><Link to={target[data.step]}>{ar ? "متابعة" : "Continue"}<Arrow /></Link></Button>}
     </div>
     <dl className="mt-5 grid grid-cols-3 gap-3 text-sm">
-      {[[ar ? "مهام منجزة" : "Completed tasks", data.tasksDone], [ar ? "دروس ناجحة" : "Passed lessons", data.lessonsPassed], [ar ? "شهادات" : "Certificates", data.certificates]].map(([name, count]) => <div key={name}><dt className="break-words text-muted-foreground">{name}</dt><dd className="mt-1 text-xl font-bold text-foreground">{count}</dd></div>)}
+      {[[ar ? "مهام قائمة الرحلة" : "Journey checklist tasks", data.tasksDone], [ar ? "دروس وتدريب مكتبي ناجح" : "Passed lessons & office practice", data.lessonsPassed], [ar ? "شهادات" : "Certificates", data.certificates]].map(([name, count]) => <div key={name}><dt className="break-words text-muted-foreground">{name}</dt><dd className="mt-1 text-xl font-bold text-foreground">{count}</dd></div>)}
     </dl>
+    <p className="mt-2 text-xs text-muted-foreground">{ar ? "عدّاد قائمة الرحلة يشمل خطوات الإعداد والمقابلة والعقد؛ أما السجل المهني فيعدّ مهام العمل والتدريب الموثقة فقط، لذلك قد يختلف الرقمان." : "The journey checklist includes setup, interview and contract steps; the transcript counts documented work and practice tasks only, so the two numbers can differ."}</p>
     <div className="mt-5">
       <h3 className="text-sm font-semibold text-foreground">{ar ? "المهارات المقاسة" : "Assessed skills"}</h3>
       {data.skills.length ? <ul className="mt-2 grid gap-2 sm:grid-cols-2">{data.skills.slice(0, 6).map((skill, i) => <li key={i} className="flex flex-wrap justify-between gap-2 border-b border-border py-2 text-sm"><span className="text-foreground">{(ar ? skill.competencies?.name_ar : skill.competencies?.name_en) || (ar ? "مهارة" : "Skill")}</span><span className="text-muted-foreground">{ar ? "المستوى" : "Level"} {skill.current_level} · {ar ? "أدلة" : "Evidence"} {skill.evidence_count}</span></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">{ar ? "لا توجد مهارات مقاسة في حسابك بعد." : "No assessed skills recorded yet."}</p>}
