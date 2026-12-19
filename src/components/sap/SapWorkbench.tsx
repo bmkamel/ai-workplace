@@ -885,10 +885,19 @@ export function SapWorkbench({ tcode, initialDoc }: { tcode: string; initialDoc?
           reset().catch((e) => toast.error(e.message));
       }}
     >
-      {error && <p role="alert">{error}</p>}
-      {!state ? (
+      {error && !state ? (
+        <div role="alert" className="bg-white border border-red-300 rounded p-4 space-y-3">
+          <p className="text-red-800">{error}</p>
+          <p className="text-sm">تعذر تحميل دفتر التدريب لهذه الدولة؛ أعد المحاولة أو أعد تعيين دفتر هذه الدولة فقط. / This country training ledger could not be loaded; retry or reset only this country ledger.</p>
+          <div className="flex gap-2 flex-wrap">
+            <button className={btnCls} onClick={() => window.location.reload()}>إعادة المحاولة / Retry</button>
+            <button className={primaryCls} onClick={() => ledger.recoverLedger()}>إعادة تعيين دفتر الدولة / Reset country ledger</button>
+          </div>
+        </div>
+      ) : error ? <p role="alert">{error}</p> : null}
+      {!state && !error ? (
         <p className="text-sm">…</p>
-      ) : tcode === "FB50" ? (
+      ) : !state ? null : tcode === "FB50" ? (
         <Fb50 state={state} update={update} />
       ) : tcode === "F.01" || tcode === "FS10N" ? (
         <SapReports state={state} tcode={tcode} />

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/i18n/LanguageProvider";
 import { SAP_MATERIALS } from "@/data/sap-materials";
@@ -147,7 +147,8 @@ function Transaction({
   state,
   update,
   tcode,
-}: Props & { children: ReactNode; run: () => Result }) {
+  onPosted,
+}: Props & { children: ReactNode; run: () => Result; onPosted?: () => void }) {
   const ar = useLang().lang === "ar";
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState("");
@@ -179,6 +180,7 @@ function Transaction({
       }
       setResult(r);
       setSaved(post);
+      if (post) onPosted?.();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -219,7 +221,7 @@ function Transaction({
       </div>
       {error && (
         <div role="alert">
-          <SapStatusStrip tone="error">{error}</SapStatusStrip>
+          <SapStatusStrip tone="error">{error} — {ar ? "النموذج محفوظ أعلاه؛ صحّح القيم ثم أعد المحاكاة." : "Your form is kept above; correct the values and simulate again."}</SapStatusStrip>
         </div>
       )}
       {result && (
@@ -255,13 +257,19 @@ function Invoice(props: Props) {
   const sale = tcode === "FB70";
   const kind = sale ? "customer" : "vendor";
   const ar = useLang().lang === "ar";
-  const [partyId, setParty] = useState(parties(state, kind)[0].id);
-  const [postingDate, setDate] = useState(today);
-  const [invoiceDate, setInvoice] = useState(today);
-  const [reference, setReference] = useState("");
-  const [gross, setGross] = useState("");
-  const [due, setDue] = useState("");
-  const [text, setText] = useState("");
+  // Draft survives pack switch/reload (per tcode+country); cleared on post.
+  const draftKey = `sap-draft:${tcode}:${state.country}`;
+  const [draft] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(draftKey) ?? "null"); } catch { return null; }
+  });
+  const partyOptions = parties(state, kind);
+  const [partyId, setParty] = useState(partyOptions.some((x) => x.id === draft?.partyId) ? draft.partyId : partyOptions[0].id);
+  const [postingDate, setDate] = useState(draft?.postingDate || today);
+  const [invoiceDate, setInvoice] = useState(draft?.invoiceDate || today);
+  const [reference, setReference] = useState(draft?.reference ?? "");
+  const [gross, setGross] = useState(draft?.gross ?? "");
+  const [due, setDue] = useState(draft?.due ?? "");
+  const [text, setText] = useState(draft?.text ?? "");
   const vat = sale ? "2050" : "1150";
   const cfg = settings(state);
   const blank = {
@@ -271,7 +279,10 @@ function Invoice(props: Props) {
     taxCode: sale ? cfg.output : cfg.input,
     costCenter: sale ? "" : "1000",
   };
-  const [items, setItems] = useState([blank]);
+  const [items, setItems] = useState<typeof blank[]>(Array.isArray(draft?.items) && draft.items.length ? draft.items : [blank]);
+  useEffect(() => {
+    try { sessionStorage.setItem(draftKey, JSON.stringify({ partyId, postingDate, invoiceDate, reference, gross, due, text, items })); } catch { /* best-effort */ }
+  }, [draftKey, partyId, postingDate, invoiceDate, reference, gross, due, text, items]);
   const manual = items.some((i) => i.account === vat);
   const accounts = Object.values(ACCOUNTS).filter((a) =>
     a.code === vat
@@ -297,7 +308,7 @@ function Invoice(props: Props) {
     });
   }
   return (
-    <Transaction {...props} run={run}>
+    <Transaction {...props} run={run} onPosted={() => { try { sessionStorage.removeItem(draftKey); } catch { /* ignore */ } }}>
       <SapPanel title={sale ? "DR · 1100" : "KR · 2010"}>
         <div className={grid}>
           <Partner {...{ state, kind }} value={partyId} set={setParty} />

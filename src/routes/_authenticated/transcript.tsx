@@ -36,7 +36,7 @@ function TranscriptPage() {
   });
 
   const stats = [
-    { label: ar ? "المهام المنجزة" : "Tasks Completed", value: data.summary.completed_tasks },
+    { label: ar ? "مهام عمل وتدريب موثقة" : "Documented work & practice tasks", value: data.summary.completed_tasks },
     { label: ar ? "قيود اليومية" : "Journal Entries", value: data.summary.journal_entries },
     { label: ar ? "الفواتير" : "Invoices Issued", value: data.summary.invoices },
     { label: ar ? "البريد الداخلي" : "Internal Emails", value: data.summary.emails },
@@ -73,6 +73,7 @@ function TranscriptPage() {
 
       <section>
         <h2 className="font-display text-lg text-gold mb-3 flex items-center gap-2"><Briefcase className="h-4 w-4" />{ar ? "ملخص النشاط" : "Activity Summary"}</h2>
+        <p className="text-xs text-cream/60 mb-3">{ar ? "لا تشمل خطوات قائمة الرحلة (الإعداد والمقابلة والعقد) الظاهرة في لوحة التحكم، لذلك قد يختلف الرقمان." : "Excludes journey-checklist steps (setup, interview, contract) shown on the dashboard, so the two numbers can differ."}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {stats.map((s) => (
             <div key={s.label} className="rounded-lg border border-border/40 bg-card/40 p-4">
