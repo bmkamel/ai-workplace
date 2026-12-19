@@ -1,7 +1,7 @@
 import { practiceChecks } from "@/lib/sap-practice";
 import { useState } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
-import type { CountryPack } from "@/data/country-packs";
+import type { CountryPackMeta } from "@/data/country-pack-meta";
 import { settings, type SapState } from "@/lib/sap-posting";
 
 const instructions: Record<string, [string, string]> = {
@@ -74,7 +74,7 @@ export function Guide({
 }: {
   state: SapState;
   tcode: string;
-  packs: CountryPack[];
+  packs: CountryPackMeta[];
   switchCountry: (code: string) => void;
 }) {
   const { lang } = useLang();

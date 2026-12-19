@@ -1,5 +1,6 @@
 import { Globe2 } from "lucide-react";
-import { COUNTRY_PACK_DISCLAIMER, type CountryPack } from "@/data/country-packs";
+import { COUNTRY_PACK_DISCLAIMER, getCountryPackMeta } from "@/data/country-pack-meta";
+import { getCountryPackContent } from "@/lib/country-packs.functions";
 import { useLang } from "@/i18n/LanguageProvider";
 import { Lock } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -13,26 +14,35 @@ import { getCountryPackTraining } from "@/lib/practice-evidence.functions";
  * (the onboarding choice). Pass the learner's real entitlement elsewhere so
  * a non-entitled pack shows the locked state instead of its content.
  */
-export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPack; entitlement?: CountryEntitlement }) {
+export function CountryPackPanel({ code, entitlement: given }: { code: string; entitlement?: CountryEntitlement }) {
+  const meta = getCountryPackMeta(code);
   const { lang } = useLang();
   const ar = lang === "ar";
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
-  const entitlement = given ?? entitlementFromPrimary(pack.code);
+  const entitlement = given ?? entitlementFromPrimary(code);
+  const allowed = countryAccess(entitlement, code).allowed;
+  const fetchPack = useServerFn(getCountryPackContent);
+  const { data: packData, isLoading: packLoading } = useQuery({
+    queryKey: ["country-pack-content", code],
+    queryFn: () => fetchPack({ data: { countryCode: code } }),
+    enabled: allowed,
+  });
+  const pack = packData?.pack ?? null;
   const fetchTraining = useServerFn(getCountryPackTraining);
   const { data: training } = useQuery({
-    queryKey: ["country-pack-training", pack.code],
-    queryFn: () => fetchTraining({ data: { countryCode: pack.code } }),
-    enabled: countryAccess(entitlement, pack.code).allowed,
+    queryKey: ["country-pack-training", code],
+    queryFn: () => fetchTraining({ data: { countryCode: code } }),
+    enabled: allowed,
   });
   const countryTasks = training?.tasks ?? [];
   const videoPlans = training?.videoPlans ?? [];
   const videoStatusNote = training?.videoStatusNote;
-  if (!countryAccess(entitlement, pack.code).allowed) {
+  if (!allowed) {
     return (
       <section className="mt-4 rounded-2xl border border-border/50 bg-card/30 p-5 text-start" data-testid="country-pack-locked">
         <div className="flex items-center gap-2 text-cream mb-2">
           <Lock className="h-5 w-5 text-gold" />
-          <h3 className="font-display text-lg">{ar ? `حزمة ${pack.name.ar} غير مضمّنة في اشتراكك` : `The ${pack.name.en} pack is not included in your plan`}</h3>
+          <h3 className="font-display text-lg">{ar ? `حزمة ${meta?.name.ar ?? code} غير مضمّنة في اشتراكك` : `The ${meta?.name.en ?? code} pack is not included in your plan`}</h3>
         </div>
         <p className="text-sm text-cream/70 leading-relaxed">
           {ar
@@ -43,12 +53,19 @@ export function CountryPackPanel({ pack, entitlement: given }: { pack: CountryPa
       </section>
     );
   }
+  if (!pack) {
+    return (
+      <section className="mt-4 rounded-2xl border border-border/50 bg-card/30 p-5 text-start">
+        <p className="text-sm text-cream/70">{packLoading ? (ar ? "جارٍ تحميل حزمة الدولة…" : "Loading country pack…") : (ar ? "تعذر تحميل حزمة الدولة. حدّث الصفحة للمحاولة مجدداً." : "Could not load the country pack. Refresh to retry.")}</p>
+      </section>
+    );
+  }
   return (
     <section className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-5 text-start">
       <div className="flex items-center gap-2 text-gold mb-1">
         <Globe2 className="h-5 w-5" />
         <h3 className="font-display text-lg text-cream">
-          {ar ? `حزمة دولة: ${pack.name.ar}` : `Country pack: ${pack.name.en}`}
+          {ar ? `حزمة دولة: ${meta?.name.ar ?? code}` : `Country pack: ${meta?.name.en ?? code}`}
         </h3>
       </div>
       <p className="text-xs text-cream/60 mb-4">

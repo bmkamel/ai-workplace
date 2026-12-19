@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
 import { useSubmissionId } from "@/components/use-submission-id";
-import { COUNTRY_PACKS, getCountryPack } from "@/data/country-packs";
+import { COUNTRY_PACK_META, getCountryPackMeta } from "@/data/country-pack-meta";
 import { countryAccess, entitledSimulationProfile } from "@/lib/country-entitlement";
 import { useCountryEntitlement } from "@/hooks/use-country-entitlement";
 import {
@@ -11,7 +11,7 @@ import {
   trialBalance, vatPosition, type SimState, type SimSystemId,
 } from "@/lib/erp-simulators";
 
-const COUNTRIES = COUNTRY_PACKS.map((p) => p.code);
+const COUNTRIES = COUNTRY_PACK_META.map((p) => p.code);
 const money = (cents: number) => (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
@@ -57,7 +57,7 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
       system, screenId: screen.id, party: form.party, ref: form.ref ?? "", date: form.date ?? "",
       dueDate: form.dueDate || undefined, dimension: form.dimension || undefined,
       amount: parseFloat(form.amount || "0"), taxRate: explicit ?? countryRate, account: form.account || undefined,
-      countryPackId: country, countryPackVersion: getCountryPack(country)?.reviewedAt ?? "unversioned",
+      countryPackId: country, countryPackVersion: getCountryPackMeta(country)?.reviewedAt ?? "unversioned",
     });
     if (!result.ok) { toast.error(ar ? result.errorAr : result.error); return; }
     persist(result.state);
@@ -66,7 +66,7 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
   }
 
   function submitEvidence() {
-    const packVersion = getCountryPack(country)?.reviewedAt ?? "unversioned";
+    const packVersion = getCountryPackMeta(country)?.reviewedAt ?? "unversioned";
     const events = state.docs.filter((d) => d.system === system).slice(-50).map((d) => ({
       documentType: d.kind, system: d.system, screenId: d.screenId, ref: d.ref,
       date: d.date, period: d.period,
@@ -102,7 +102,7 @@ export function ErpSimulatorWorkbench({ system, ar }: { system: SimSystemId; ar:
             <select value={country} onChange={(e) => { countryPicked.current = true; setCountry(e.target.value); }} className={`${inputCls} mt-1`}>
               {COUNTRIES.map((c) => {
                 const allowed = countryAccess(entitlement, c).allowed;
-                return <option key={c} value={c} disabled={!allowed}>{c} — VAT {getCountryPack(c)?.simulation?.vatRatePercent ?? 0}% {getCountryPack(c)?.currency.code ?? ""}{allowed ? "" : ar ? " — دولة إضافية (مقفلة)" : " — add-on country (locked)"}</option>;
+                return <option key={c} value={c} disabled={!allowed}>{c} — VAT {getCountryPackMeta(c)?.simulation?.vatRatePercent ?? 0}% {getCountryPackMeta(c)?.currency.code ?? ""}{allowed ? "" : ar ? " — دولة إضافية (مقفلة)" : " — add-on country (locked)"}</option>;
               })}
             </select>
           </label>

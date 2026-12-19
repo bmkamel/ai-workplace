@@ -7,7 +7,7 @@
  * A pack drives tax/zakat/VAT, social insurance/pensions, labour, COA,
  * filing calendar, dialect/language defaults and simulator defaults.
  */
-import { COUNTRY_PACKS, getCountryPack, type CountryPack } from "@/data/country-packs";
+import { COUNTRY_PACK_META, getCountryPackMeta, type CountryPackMeta, type CountrySimulationProfile } from "@/data/country-pack-meta";
 import { PAID_SUBSCRIPTIONS_ENABLED } from "@/lib/subscription-launch";
 
 /** Indicative add-on pricing model — documented, NOT charged while launch is free. */
@@ -55,7 +55,7 @@ export const COUNTRY_LOCALE_DEFAULTS: Record<string, { dialect: { ar: string; en
 };
 
 export function countryLocaleDefaults(code: string | null | undefined) {
-  const pack = getCountryPack(code);
+  const pack = getCountryPackMeta(code);
   return pack ? COUNTRY_LOCALE_DEFAULTS[pack.code] ?? null : null;
 }
 
@@ -69,10 +69,10 @@ export function countryAccess(
   codeOrName: string | null | undefined,
   paidEnabled: boolean = PAID_SUBSCRIPTIONS_ENABLED,
 ): CountryAccess {
-  const pack = getCountryPack(codeOrName);
+  const pack = getCountryPackMeta(codeOrName);
   if (!pack) return { allowed: false, reason: "unknown_pack" };
   if (!paidEnabled) return { allowed: true, reason: "launch_free" };
-  const norm = (c: string | null) => getCountryPack(c)?.code ?? null;
+  const norm = (c: string | null) => getCountryPackMeta(c)?.code ?? null;
   if (norm(entitlement.primaryCountryCode) === pack.code) return { allowed: true, reason: "primary" };
   if (entitlement.addonCountryCodes.some((c) => norm(c) === pack.code)) return { allowed: true, reason: "addon" };
   return { allowed: false, reason: "addon_required" };
@@ -82,8 +82,8 @@ export function countryAccess(
 export function accessibleCountryPacks(
   entitlement: CountryEntitlement,
   paidEnabled: boolean = PAID_SUBSCRIPTIONS_ENABLED,
-): CountryPack[] {
-  return COUNTRY_PACKS.filter((p) => countryAccess(entitlement, p.code, paidEnabled).allowed);
+): CountryPackMeta[] {
+  return COUNTRY_PACK_META.filter((p) => countryAccess(entitlement, p.code, paidEnabled).allowed);
 }
 
 /** Honest bilingual label for UI; never implies a charge during launch. */
@@ -101,7 +101,7 @@ export function countryAccessLabel(
 
 /** Entitlement of a learner whose only pack is their onboarding country (no add-on purchases exist yet). */
 export function entitlementFromPrimary(primaryCountryCode: string | null | undefined): CountryEntitlement {
-  return { primaryCountryCode: getCountryPack(primaryCountryCode)?.code ?? null, addonCountryCodes: [] };
+  return { primaryCountryCode: getCountryPackMeta(primaryCountryCode)?.code ?? null, addonCountryCodes: [] };
 }
 
 /**
@@ -113,8 +113,8 @@ export function entitledSimulationProfile(
   entitlement: CountryEntitlement,
   codeOrName: string | null | undefined,
   paidEnabled: boolean = PAID_SUBSCRIPTIONS_ENABLED,
-): { locked: false; profile: NonNullable<CountryPack["simulation"]> | null } | { locked: true; profile: null } {
+): { locked: false; profile: CountrySimulationProfile | null } | { locked: true; profile: null } {
   const access = countryAccess(entitlement, codeOrName, paidEnabled);
   if (!access.allowed) return { locked: true, profile: null };
-  return { locked: false, profile: getCountryPack(codeOrName)?.simulation ?? null };
+  return { locked: false, profile: getCountryPackMeta(codeOrName)?.simulation ?? null };
 }
