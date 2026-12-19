@@ -350,7 +350,8 @@ export function parties(state: SapState, kind: "vendor" | "customer") {
   return local.length ? local : all;
 }
 export function partyFor(state: SapState, kind: "vendor" | "customer", id?: string) {
-  const party = parties(state, kind).find((p) => p.id === id);
+  const all = kind === "vendor" ? (state.vendors ?? SEED_VENDORS) : (state.customers ?? SEED_CUSTOMERS);
+  const party = all.find((p) => p.id === id);
   if (!party) throw new PostingError("Unknown " + kind + " " + (id ?? ""));
   return party;
 }
@@ -1199,10 +1200,13 @@ export function createSeedState(
     counters: {},
   };
   const { factor, input, output, vatRatePercent } = settings(state);
+  const seedVendor = parties(state, "vendor")[0]?.id ?? "V100001";
+  const seedVendor2 = parties(state, "vendor")[1]?.id ?? seedVendor;
+  const seedCustomer = parties(state, "customer")[0]?.id ?? "C200001";
   const gross = (net: number) => net * factor + percent(net * factor, vatRatePercent);
   // ME21N: PO 100 units @ 50.00 in company currency.
   const r = createPurchaseOrder(state, {
-    vendorId: "V100001",
+    vendorId: seedVendor,
     poDate: addDays(today, -7),
     material: "Training laptops (fictional)",
     quantity: 100,
@@ -1239,7 +1243,7 @@ export function createSeedState(
         account: "2010",
         dc: "C",
         amountCents: gross(5000),
-        vendorId: "V100002",
+        vendorId: seedVendor2,
         dueDate: addDays(today, -1),
         text: "Vendor invoice INV-RENT-001",
       },
@@ -1259,7 +1263,7 @@ export function createSeedState(
         account: "1100",
         dc: "D",
         amountCents: gross(10000),
-        customerId: "C200001",
+        customerId: seedCustomer,
         dueDate: addDays(today, 28),
         text: "Customer invoice",
       },
