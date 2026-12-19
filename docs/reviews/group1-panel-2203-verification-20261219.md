@@ -26,3 +26,13 @@ score server-graded, workforce/manager fake assistant turns denied
 cap. Zero findings NOT claimed until a fresh panel re-run after publish.
 SME PENDING, video published 0, subscriptions OFF, Europe gated,
 ACCEPTED 0.
+
+## Panel re-run 22:32 Dubai (after 0032 live)
+15 findings: 3 Critical, 12 Warning. Zero NOT claimed.
+- Critical self role/money/win (old migrations): superseded by 0021/0022/0025-0032 live denials verified earlier today; panel still cites historical migration paths.
+- Critical fake promotion via transactions (progression.functions.ts): REAL residual — gate counted all own journal rows and completed tasks. Fixed this batch: only POSTED journals total>0 and server-graded (score not null) completed tasks count, in both evaluatePromotion and requestPromotion.
+- Critical roadmap readable (journey-quests.ts): public curriculum catalogue (stage/task titles + XP, no answers, no user data); accepted as marketing-visible content, not a data leak.
+- Warnings AI steering (forecasting/interview/FL/workforce/manager): hardened this batch (above).
+- Warnings fake assessment/job score, FL cash mint, contact suppression, workflow/payroll self-approval: already denied live (0025-0032 negative tests).
+- Warnings public AI allowance / paid AI use: owner policy 2026-12-19 — AI available to public visitors with general-inquiry limits and atomic daily cap; not removed.
+Next: green qa -> merge -> free publish -> panel re-run; staging + backup/restore remain Group 1 open items.
