@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Briefcase, Download, TrendingUp } from "lucide-react";
-import { MICROSOFT_APPS, MICROSOFT_TASKS, type MicrosoftApp } from "@/data/microsoft-suite";
-import { gradeMicrosoftTask, type MicrosoftGrade } from "@/lib/microsoft-suite";
+import { CatalogueState, usePracticeCatalogue } from "@/components/PracticePanels";
+import type { PracticeResultDetail } from "@/lib/practice-catalogue";
 import { buildRetentionLoop } from "@/lib/retention-loop";
 import { summarizePracticeEvidence, type PracticeAttemptRow } from "@/lib/practice-evidence";
 import { submitPracticeEvidence } from "@/lib/practice-evidence.functions";
@@ -14,11 +14,11 @@ import { supabase } from "@/integrations/supabase/client";
  * Text/CSV files are read as-is; XLSX is extracted in-browser; for DOCX/PPTX
  * the learner pastes the document outline (labelled in UI). */
 export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
-  const [app, setApp] = useState<MicrosoftApp>("excel");
-  const [taskId, setTaskId] = useState(MICROSOFT_TASKS[0].id);
+  const [app, setApp] = useState<string>("excel");
+  const [taskId, setTaskId] = useState("");
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
-  const [result, setResult] = useState<MicrosoftGrade | null>(null);
+  const [result, setResult] = useState<{ score: number; passed: boolean; detail: PracticeResultDetail | null } | null>(null);
   const [saved, setSaved] = useState<"idle"|"saving"|"saved"|"failed">("idle");
   const [rows, setRows] = useState<PracticeAttemptRow[]>([]);
   const [country, setCountry] = useState("UAE");
@@ -26,7 +26,10 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
   const [hourly, setHourly] = useState("");
   const saveEvidence = useServerFn(submitPracticeEvidence);
   const submission = useSubmissionId();
-  const task = MICROSOFT_TASKS.find((t) => t.id === taskId) ?? MICROSOFT_TASKS[0];
+  const { data: catalogue, isError } = usePracticeCatalogue();
+  const apps = catalogue?.microsoftApps ?? [];
+  const tasks = catalogue?.microsoftTasks ?? [];
+  const task = tasks.find((t) => t.id === taskId) ?? tasks.find((t) => t.app === app) ?? tasks[0];
   const L = (b: { ar: string; en: string }) => (ar ? b.ar : b.en);
 
   const loadRows = () => {
@@ -48,9 +51,10 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
       const { readXlsxToCsv } = await import("@/lib/xlsx-lite");
       setText(await readXlsxToCsv(await f.arrayBuffer()));
     } else if (/\.(csv|txt|md|tsv)$/i.test(f.name)) setText(await f.text());
-    else setText((t) => t || task.starter);
+    else setText((t) => t || task?.starter || "");
   }
   function downloadStarter() {
+    if (!task) return;
     const ext = task.starter.includes(",") ? "csv" : "md";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([task.starter], { type: "text/plain" }));
@@ -64,18 +68,19 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
         ? "24 مهمة عملية (8 تطبيقات × 3 مستويات) بمخرجات ملفات مقيّمة بمعايير شفافة وتُحفظ أدلة في شهادتك. مهام BMK أصلية — ليست شهادة Microsoft ولا اعتماداً خارجياً. ملفات CSV/نص/XLSX تُقرأ مباشرة؛ لـDOCX/PPTX الصق مخطط المستند."
         : "24 practical tasks (8 apps × 3 levels) with transparently graded file deliverables saved as certificate evidence. Original BMK tasks — not Microsoft certification or external accreditation. CSV/text/XLSX are read directly; for DOCX/PPTX paste the document outline."}</p>
       <div className="flex flex-wrap gap-2 mb-3">
-        {MICROSOFT_APPS.map((a) => (
-          <button key={a.id} onClick={() => { setApp(a.id); const t = MICROSOFT_TASKS.find((x) => x.app === a.id)!; setTaskId(t.id); setResult(null); }}
+        {apps.map((a) => (
+          <button key={a.id} onClick={() => { setApp(a.id); const t = tasks.find((x) => x.app === a.id); setTaskId(t?.id ?? ""); setResult(null); }}
             className={`text-xs rounded-full px-3 py-1 border ${app === a.id ? "bg-gold/15 border-gold/50 text-gold" : "border-border/40 text-cream/60"}`}>{a.label}</button>
         ))}
       </div>
       <div className="flex flex-wrap gap-2 mb-4">
-        {MICROSOFT_TASKS.filter((t) => t.app === app).map((t) => (
+        {tasks.filter((t) => t.app === app).map((t) => (
           <button key={t.id} onClick={() => { setTaskId(t.id); setResult(null); }}
             className={`text-xs rounded-full px-3 py-1 border ${taskId === t.id ? "bg-gold/15 border-gold/50 text-gold" : "border-border/40 text-cream/60"}`}>
             {L(t.title)} · {t.level} · {t.minutes}{ar ? "د" : "m"}</button>
         ))}
       </div>
+      {!task ? <CatalogueState ar={ar} isError={isError} /> : (<>
       <div className="rounded-xl border border-border/40 bg-card/40 p-4 text-sm text-cream/85 mb-3">
         <p className="text-gold">{L(task.brief)}</p>
         <p className="text-xs text-cream/55 mt-2">{L(task.managerAsk)} {ar ? "المخرج" : "Deliverable"}: .{task.fileExt}</p>
@@ -88,20 +93,20 @@ export function MicrosoftSuitePanel({ ar }: { ar: boolean }) {
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9}
         placeholder={ar ? "محتوى ملفك / مخطط المستند: عناوين، أرقام، تغطية كل عناصر المهمة" : "Your file content / document outline: headings, numbers, every task element"}
         className="w-full rounded-lg border border-border/40 bg-card/40 px-3 py-2 text-sm text-cream" />
-      <button disabled={!text.trim()} onClick={() => {
-          setResult(gradeMicrosoftTask(task, { text, fileName }));
+      <button disabled={!text.trim() || saved === "saving"} onClick={() => {
           setSaved("saving");
           const payload = { kind: "microsoft" as const, taskId: task.id, text: text.slice(0, 20000), fileName };
           saveEvidence({ data: { ...payload, submissionId: submission.idFor(payload) } })
-            .then(() => { submission.reset(); setSaved("saved"); loadRows(); }).catch(() => setSaved("failed"));
+            .then((r) => { submission.reset(); setResult({ score: r.score, passed: r.passed, detail: r.detail }); setSaved("saved"); loadRows(); }).catch(() => setSaved("failed"));
         }} className="mt-3 rounded-lg bg-gold/15 border border-gold/50 text-gold px-4 py-2 text-sm disabled:opacity-40">
         {ar ? "قيّم الملف واحفظ الدليل" : "Grade file & save evidence"}</button>
       {saved !== "idle" && <p className="mt-2 text-xs text-cream/60">{saved === "saving" ? (ar ? "جاري الحفظ..." : "Saving...")
         : saved === "saved" ? (ar ? "حُفظ الدليل في شهادة خبرتك." : "Evidence saved to your experience certificate.")
-        : (ar ? "ظهرت النتيجة لكن تعذر الحفظ؛ أعد المحاولة." : "Score shown but saving failed; retry.")}</p>}
+        : (ar ? "تعذّر التقييم والحفظ؛ أعد المحاولة." : "Grading and saving failed; retry.")}</p>}
       {result && <div className="mt-4 text-sm"><p className="text-gold font-semibold">{result.score}% {result.passed ? "✓" : ""}</p>
-        <ul className="mt-2 space-y-1 text-cream/80">{result.checks.map((c) => <li key={c.id}>{c.passed ? "✓" : "✗"} {L(c.label)}</li>)}</ul>
-        <ul className="mt-2 space-y-1 text-cream/65">{result.feedback.map((f, i) => <li key={i}>{L(f)}</li>)}</ul></div>}
+        <ul className="mt-2 space-y-1 text-cream/80">{(result.detail?.checks ?? []).map((c) => <li key={c.id}>{c.passed ? "✓" : "✗"} {L(c.label)}</li>)}</ul>
+        <ul className="mt-2 space-y-1 text-cream/65">{(result.detail?.feedback ?? []).map((f, i) => <li key={i}>{L(f)}</li>)}</ul></div>}
+      </>)}
 
       <div className="mt-8 border-t border-border/40 pt-5">
         <div className="flex items-center gap-2 text-gold mb-2"><TrendingUp className="h-5 w-5" />
