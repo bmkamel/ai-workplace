@@ -36,6 +36,15 @@
       "narration": "Open FB60 in SAP and post a rent invoice of one thousand dirhams. VAT at five percent is fifty. Debit rent expense one thousand, debit input VAT fifty, credit the vendor one thousand fifty. The entry balances, so you can post it.",
       "note": "English variant; language follows UI, toggle overrides.",
       "vatRate": 0.05
+    },
+    {
+      "country": "AE",
+      "currency": "AED",
+      "dialect": null,
+      "language": "ar",
+      "narration": "افتح شاشة FB60 في نظام SAP وسجّل فاتورة إيجار بقيمة ألف درهم. ضريبة القيمة المضافة VAT بنسبة خمسة في المائة تساوي خمسين درهماً. سجّل ألف درهم مصروف إيجار وخمسين درهماً ضريبة مدخلات، مقابل ألف وخمسين درهماً للمورد. القيد متوازن ويمكن ترحيله.",
+      "note": "Arabic MSA variant; UAE VAT 5%, no zakat.",
+      "vatRate": 0.05
     }
   ]
 }
