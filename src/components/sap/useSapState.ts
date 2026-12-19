@@ -49,17 +49,26 @@ export function useSapState() {
   // and could land on a different pack, and a load error then hid the
   // country selector on every tcode (FB60/FB50/ME21N alike).
   const loadCountry = useCallback(
-    async (code: string) => {
+    async (code: string, forceRepair = false) => {
       setCountry(code);
       setError("");
       setLedger(undefined);
       const key = prefix + code;
       const raw = localStorage.getItem(key);
-      const { state, repaired } = parseSapLedger(raw, code);
+      // Never dead-end on a stored ledger: any parse failure falls back to
+      // a fresh seed for this country, which is then persisted over the
+      // corrupt entry so the recover button always has an effect.
+      let parsed: ReturnType<typeof parseSapLedger>;
+      try {
+        parsed = parseSapLedger(raw, code);
+      } catch {
+        parsed = { state: createSeedState(undefined, code), repaired: true, reason: "corrupt" };
+      }
+      const { state, repaired } = parsed;
       state.vendors = mergeParties(parties(state, "vendor"), master.current.vendors);
       state.customers = mergeParties(parties(state, "customer"), master.current.customers);
       let storedRaw = raw;
-      if (repaired) {
+      if (repaired || forceRepair) {
         // Persist the repair so the error does not return on the next tcode;
         // valid documents/orders were preserved by parseSapLedger.
         try {
@@ -128,7 +137,9 @@ export function useSapState() {
   // preserving every valid document. Never deletes the stored ledger.
   function recoverLedger() {
     const code = country ?? ledger?.state.country;
-    if (code) loadCountry(code).catch((e) => setError(e.message));
+    // Force: re-parse, migrate and persist even when the stored shape
+    // parses cleanly, so recovery is never a silent no-op.
+    if (code) loadCountry(code, true).catch((e) => setError(e.message));
   }
   function switchCountry(code: string) {
     const target = getCountryPackMeta(code)?.code;

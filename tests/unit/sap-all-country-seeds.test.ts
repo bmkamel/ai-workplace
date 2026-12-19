@@ -153,3 +153,195 @@ describe("SAP seed/recovery for every country pack", () => {
     }
   });
 });
+
+// Regression (live after PR #227): stored MA/GB/DE/TN ledgers still showed
+// the ledger error and Recover had no effect. Exact stored shape from the
+// broken era: seed documents whose generated VAT line used the shared
+// Vundefined/Aundefined code at 23% while the party gross used the local
+// rate — unbalanced documents that parseSapLedger dropped, leaving an
+// empty ledger with no parties that crashed FB60 on every retry.
+describe("stored unbalanced seed documents migrate instead of dropping", () => {
+  const storedBrokenSeed = (code: string) => {
+    const cfg = settings({ country: code });
+    const factor = 10 ** cfg.decimals;
+    const gross = (net: number) =>
+      net * factor + Math.round((net * factor * cfg.vatRatePercent) / 100);
+    const vat23 = (net: number) => Math.round(net * factor * 0.23);
+    return JSON.stringify({
+      companyCode: "1000",
+      country: code,
+      closedPeriods: [],
+      counters: {},
+      documents: [
+        {
+          companyCode: "1000",
+          docType: "KR",
+          docNumber: "1900000001",
+          fiscalYear: 2026,
+          postingDate: "2026-12-16",
+          documentDate: "2026-12-16",
+          reference: "INV-RENT-001",
+          currency: cfg.currency,
+          headerText: "Office rent (non-PO)",
+          status: "posted",
+          lines: [
+            {
+              account: "6020",
+              dc: "D",
+              amountCents: 5000 * factor,
+              taxCode: "Vundefined",
+              costCenter: "1000",
+              text: "Office rent",
+              kind: "gl",
+              postingKey: "40",
+              openItem: false,
+              cleared: false,
+            },
+            {
+              account: "1150",
+              dc: "D",
+              amountCents: vat23(5000),
+              text: "VAT Vundefined (23%)",
+              kind: "gl",
+              postingKey: "40",
+              taxGenerated: true,
+              openItem: false,
+              cleared: false,
+            },
+            {
+              kind: "vendor",
+              account: "2010",
+              dc: "C",
+              amountCents: gross(5000),
+              vendorId: "V100001",
+              dueDate: "2026-12-18",
+              text: "Vendor invoice INV-RENT-001",
+              postingKey: "31",
+              openItem: true,
+              cleared: false,
+            },
+          ],
+        },
+        {
+          companyCode: "1000",
+          docType: "DR",
+          docNumber: "1800000001",
+          fiscalYear: 2026,
+          postingDate: "2026-12-17",
+          documentDate: "2026-12-17",
+          reference: "INV-SALE-001",
+          currency: cfg.currency,
+          headerText: "Training services",
+          status: "posted",
+          lines: [
+            {
+              kind: "customer",
+              account: "1100",
+              dc: "D",
+              amountCents: gross(10000),
+              customerId: "C200001",
+              dueDate: "2027-01-16",
+              text: "Customer invoice",
+              postingKey: "01",
+              openItem: true,
+              cleared: false,
+            },
+            {
+              account: "4010",
+              dc: "C",
+              amountCents: 10000 * factor,
+              taxCode: "Aundefined",
+              text: "Sales revenue",
+              kind: "gl",
+              postingKey: "50",
+              openItem: false,
+              cleared: false,
+            },
+            {
+              account: "2050",
+              dc: "C",
+              amountCents: vat23(10000),
+              text: "VAT Aundefined (23%)",
+              kind: "gl",
+              postingKey: "50",
+              taxGenerated: true,
+              openItem: false,
+              cleared: false,
+            },
+          ],
+        },
+      ],
+      purchaseOrders: [{ poNumber: "4500000001", vendorId: "V100001", taxCode: "Vundefined" }],
+      vendors: [],
+      customers: [],
+    });
+  };
+
+  it("migrates the exact stored shape for MA/GB/DE/TN and every pack", () => {
+    for (const pack of COUNTRY_PACK_META) {
+      const cfg = settings({ country: pack.code });
+      const r = parseSapLedger(storedBrokenSeed(pack.code), pack.code);
+      expect(r.repaired, pack.code).toBe(true);
+      // Both seed documents preserved (not dropped), balanced, local tax.
+      expect(
+        r.state.documents.map((d) => d.reference),
+        pack.code,
+      ).toEqual(["INV-RENT-001", "INV-SALE-001"]);
+      for (const doc of r.state.documents) {
+        const debit = doc.lines.filter((l) => l.dc === "D").reduce((s, l) => s + l.amountCents, 0);
+        const credit = doc.lines.filter((l) => l.dc === "C").reduce((s, l) => s + l.amountCents, 0);
+        expect(debit, `${pack.code} ${doc.reference}`).toBe(credit);
+        for (const line of doc.lines) {
+          if (line.taxCode) expect(line.taxCode, pack.code).not.toContain("undefined");
+          if (line.account === "1150" || line.account === "2050") {
+            const base = doc.lines.find((l) => l.taxCode)?.amountCents ?? 0;
+            expect(line.amountCents, `${pack.code} VAT`).toBe(
+              Math.round((base * cfg.vatRatePercent) / 100),
+            );
+          }
+        }
+      }
+      // Local parties exist so FB60 can render its vendor/customer picker.
+      expect(parties(r.state, "vendor").length, pack.code).toBeGreaterThan(0);
+      expect(parties(r.state, "customer").length, pack.code).toBeGreaterThan(0);
+      expect(r.state.purchaseOrders[0]?.taxCode, pack.code).toBe(cfg.input);
+      // Idempotent: the persisted repaired ledger parses clean next load.
+      const again = parseSapLedger(JSON.stringify(r.state), pack.code);
+      expect(again.repaired, `${pack.code} second parse`).toBe(false);
+      expect(again.state.documents.length, pack.code).toBe(2);
+    }
+  });
+
+  it("reseeds a ledger emptied by dropping corrupt documents", () => {
+    for (const code of ["MA", "GB", "DE", "TN"]) {
+      const r = parseSapLedger(
+        JSON.stringify({
+          companyCode: "1000",
+          country: code,
+          closedPeriods: [],
+          counters: {},
+          documents: [
+            {
+              docNumber: "1900000001",
+              lines: [
+                { account: "6020", dc: "D", amountCents: 615000 },
+                { account: "2010", dc: "C", amountCents: 600000 },
+              ],
+            },
+          ],
+          purchaseOrders: [],
+          vendors: [],
+          customers: [],
+        }),
+        code,
+      );
+      expect(r.repaired, code).toBe(true);
+      expect(r.state.documents.length, code).toBeGreaterThan(0);
+      expect(r.state.purchaseOrders.length, code).toBeGreaterThan(0);
+      expect(
+        parties(r.state, "vendor").every((p) => p.country === code),
+        code,
+      ).toBe(true);
+    }
+  });
+});
