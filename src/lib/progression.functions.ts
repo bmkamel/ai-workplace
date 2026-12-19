@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiJSON } from "@/lib/ai-gateway.server";
 
+// Promotion evidence must be server-graded work and POSTED journals only:
+// raw client-created drafts/tasks never count toward a promotion (panel 22:32).
 // Evaluate user's eligibility for next career level based on competency, work hours, transactions
 export const evaluatePromotion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -13,8 +15,8 @@ export const evaluatePromotion = createServerFn({ method: "POST" })
       supabase.from("career_levels").select("*").order("rank"),
       supabase.from("user_career_progression").select("level_code, promoted_at").eq("user_id", userId).order("promoted_at", { ascending: false }).limit(1),
       supabase.from("user_competency_scores").select("current_level").eq("user_id", userId),
-      supabase.from("work_tasks").select("id, status").eq("user_id", userId).eq("status", "completed"),
-      supabase.from("erp_journal_entries").select("id").eq("user_id", userId),
+      supabase.from("work_tasks").select("id, status").eq("user_id", userId).eq("status", "completed").not("score", "is", null),
+      supabase.from("erp_journal_entries").select("id").eq("user_id", userId).eq("status", "posted").gt("total_amount", 0),
     ]);
 
     const sortedLevels = levels ?? [];
@@ -54,8 +56,8 @@ export const requestPromotion = createServerFn({ method: "POST" })
 
     const [{ data: scores }, { data: tasks }, { data: journals }] = await Promise.all([
       supabase.from("user_competency_scores").select("current_level").eq("user_id", userId),
-      supabase.from("work_tasks").select("id").eq("user_id", userId).eq("status", "completed"),
-      supabase.from("erp_journal_entries").select("id").eq("user_id", userId),
+      supabase.from("work_tasks").select("id").eq("user_id", userId).eq("status", "completed").not("score", "is", null),
+      supabase.from("erp_journal_entries").select("id").eq("user_id", userId).eq("status", "posted").gt("total_amount", 0),
     ]);
     const avgCompetency = scores && scores.length > 0 ? (scores.reduce((s, x) => s + Number(x.current_level ?? 0), 0) / scores.length) * 20 : 0;
     const workHours = (tasks?.length ?? 0) * 0.5;

@@ -7,7 +7,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 import { flCanDo, FL_FORBIDDEN_MESSAGE, FL_MISSION_REWARDS, type FlMoneyAction } from "@/lib/fl-permissions";
-import { promptField, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
+import { promptField, untrustedBlock, UNTRUSTED_FIELDS_RULE } from "@/lib/prompt-safety";
 
 /* ─────────── helpers ─────────── */
 function slugify(s: string): string {
@@ -409,7 +409,7 @@ ${UNTRUSTED_FIELDS_RULE}`;
 
     const messages: AIMessage[] = [
       { role: "system", content: sys },
-      { role: "user", content: data.message },
+      { role: "user", content: untrustedBlock("learner_message", data.message, 2000) },
     ];
     const r = await aiChat({ messages, temperature: 0.8, operation: "fl_mentor", userId: context.userId, metadata: { mentor: data.mentor, companyId: data.companyId } });
     return { reply: r.content };
