@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useLang } from "@/i18n/LanguageProvider";
 import { LEGAL_VERSION } from "@/data/legal";
+import { authConfirmationUrl, resolvePostAuthDestination, safeInternalPath } from "@/lib/graduate-journey";
 
 const searchSchema = z.object({
   track: z.enum(["pro", "teens"]).optional(),
@@ -122,7 +123,11 @@ function AuthPage() {
   // If already signed in, bounce to redirect target or dashboard.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: redirectTo ?? "/dashboard", replace: true });
+      if (!data.session) return;
+      let pending: string | null = null;
+      try { pending = safeInternalPath(localStorage.getItem("bmk_post_auth_redirect")); } catch { /* ignore */ }
+      try { localStorage.removeItem("bmk_post_auth_redirect"); } catch { /* ignore */ }
+      navigate({ to: safeInternalPath(redirectTo) ?? pending ?? "/dashboard", replace: true });
     });
   }, [navigate, redirectTo]);
 
@@ -140,7 +145,7 @@ function AuthPage() {
           email: emailV,
           password: passV,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: authConfirmationUrl(window.location.origin, resolvePostAuthDestination({ mode: "signup", track, redirect: redirectTo })),
             data: { full_name: nameV, track, terms_version: LEGAL_VERSION, privacy_version: LEGAL_VERSION, refund_policy_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() },
           },
         });
@@ -151,13 +156,10 @@ function AuthPage() {
         const { data } = await supabase.auth.getSession();
         if (data.session) {
           router.invalidate();
-          if (redirectTo) {
-            navigate({ to: redirectTo, replace: true });
-          } else if (track === "teens") {
-            navigate({ to: "/future-leaders", replace: true });
-          } else {
-            navigate({ to: "/cv-builder", search: { welcome: "1" }, replace: true });
-          }
+          navigate({
+            to: resolvePostAuthDestination({ mode: "signup", track, redirect: redirectTo }),
+            replace: true,
+          });
         }
       } else {
 
@@ -168,7 +170,7 @@ function AuthPage() {
         if (error) throw error;
         toast.success(t.signInOk);
         router.invalidate();
-        navigate({ to: redirectTo ?? "/dashboard", replace: true });
+        navigate({ to: resolvePostAuthDestination({ mode: "signin", track, redirect: redirectTo }), replace: true });
       }
     } catch (err) {
       const msg = err instanceof z.ZodError ? err.issues[0].message : (err as Error).message;
@@ -181,7 +183,11 @@ function AuthPage() {
 
   async function handleOAuth(provider: "google" | "apple") {
     if (mode === "signup" && !consent) { toast.error(t.consentRequired); return; }
-    if (mode === "signup") { try { localStorage.setItem("bmk_terms_consent", JSON.stringify({ version: LEGAL_VERSION, accepted_at: new Date().toISOString() })); } catch {} }
+    const destination = resolvePostAuthDestination({ mode, track, redirect: redirectTo });
+    try {
+      localStorage.setItem("bmk_post_auth_redirect", destination);
+      if (mode === "signup") localStorage.setItem("bmk_terms_consent", JSON.stringify({ version: LEGAL_VERSION, accepted_at: new Date().toISOString() }));
+    } catch { /* ignore */ }
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
@@ -192,8 +198,9 @@ function AuthPage() {
         return;
       }
       if (result.redirected) return;
+      try { localStorage.removeItem("bmk_post_auth_redirect"); } catch { /* ignore */ }
       router.invalidate();
-      navigate({ to: "/dashboard", replace: true });
+      navigate({ to: destination, replace: true });
     } finally {
       setBusy(false);
     }

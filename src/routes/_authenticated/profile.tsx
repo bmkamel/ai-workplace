@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Loader2, Sparkles, Upload, User } from "lucide-react";
 import { useLang } from "@/i18n/LanguageProvider";
 import { ThemeSwitcher } from "@/components/site/ThemeSwitcher";
-import { loadPreferredAddress, savePreferredAddress, formalAddress, hasPreferredAddress, firstNameOnly, type AddressTitle } from "@/lib/preferred-name";
+import { loadPreferredAddress, savePreferredAddress, formalAddress, syncPreferredAddressFromMetadata, type AddressTitle } from "@/lib/preferred-name";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -83,7 +83,14 @@ function ProfilePage() {
       const { data } = await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("id", u.user.id).maybeSingle();
       const loaded = data ?? { id: u.user.id, full_name: null, email: u.user.email ?? null, avatar_url: null };
       setProfile(loaded);
-      if (!hasPreferredAddress() && loaded.full_name) setPreferredName(firstNameOnly(loaded.full_name));
+      const synced = syncPreferredAddressFromMetadata(
+        u.user.user_metadata as Record<string, unknown>,
+        loaded.full_name,
+      );
+      if (synced.preferredName) {
+        setPreferredName(synced.preferredName);
+        setAddressTitle(synced.title);
+      }
       setLoading(false);
     })();
   }, []);
@@ -157,7 +164,17 @@ function ProfilePage() {
                   <option value="none">{lang === "ar" ? "الاسم الأول فقط" : "First name only"}</option>
                 </select></div>
             </div>
-            <Button onClick={() => { savePreferredAddress({ preferredName, title: addressTitle }); toast.success(lang === "ar" ? `تم الحفظ: ${formalAddress({ preferredName, title: addressTitle }, true)}` : "Saved"); }}>{lang === "ar" ? "حفظ" : "Save"}</Button>
+            <Button onClick={async () => {
+              const clean = savePreferredAddress({ preferredName, title: addressTitle });
+              const { error } = await supabase.auth.updateUser({
+                data: { preferred_name: clean.preferredName, address_title: clean.title },
+              });
+              if (error) {
+                toast.error(lang === "ar" ? "حُفظ على هذا الجهاز فقط؛ تعذّر الحفظ في الحساب." : "Saved on this device only; account save failed.");
+                return;
+              }
+              toast.success(lang === "ar" ? `تم الحفظ في حسابك: ${formalAddress(clean, true)}` : "Saved to your account");
+            }}>{lang === "ar" ? "حفظ" : "Save"}</Button>
           </div>
         </CardContent>
       </Card>

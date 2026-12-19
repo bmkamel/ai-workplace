@@ -34,6 +34,8 @@ function VirtualJobsPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [level, setLevel] = useState<Level | null>(null);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [starting, setStarting] = useState<string | null>(null);
   const callStart = useServerFn(startInterview);
 
@@ -84,51 +86,80 @@ function VirtualJobsPage() {
       };
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
-      const { data: ob } = await supabase
-        .from("user_onboarding")
-        .select("country_id,industry_id,job_level_id,completed")
-        .eq("user_id", u.user.id)
-        .maybeSingle();
+      setLoading(true);
+      setLoadError(false);
+      setNeedsOnboarding(false);
+      try {
+        const { data: u, error: authError } = await supabase.auth.getUser();
+        if (authError || !u.user) throw new Error("Session unavailable");
+        const { data: ob, error: onboardingError } = await supabase
+          .from("user_onboarding")
+          .select("country_id,industry_id,job_level_id,completed")
+          .eq("user_id", u.user.id)
+          .maybeSingle();
+        if (onboardingError) throw onboardingError;
 
-      if (!ob || !ob.completed) {
-        setNeedsOnboarding(true);
-        setLoading(false);
-        return;
+        if (!ob || !ob.completed || !ob.country_id || !ob.industry_id || !ob.job_level_id) {
+          if (!cancelled) {
+            setNeedsOnboarding(true);
+            setLoading(false);
+          }
+          return;
+        }
+
+        const [levelResult, companiesResult] = await Promise.all([
+          supabase.from("job_levels").select("id,name_en,name_ar,description_en,description_ar,rank,category").eq("id", ob.job_level_id).maybeSingle(),
+          supabase
+            .from("virtual_companies")
+            .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
+            .eq("is_active", true)
+            .eq("industry_id", ob.industry_id)
+            .eq("country_id", ob.country_id),
+        ]);
+        if (levelResult.error) throw levelResult.error;
+        if (companiesResult.error) throw companiesResult.error;
+        let list = (companiesResult.data ?? []) as unknown as Company[];
+        if (list.length === 0) {
+          const fallback = await supabase
+            .from("virtual_companies")
+            .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
+            .eq("is_active", true)
+            .eq("industry_id", ob.industry_id)
+            .limit(6);
+          if (fallback.error) throw fallback.error;
+          list = (fallback.data ?? []) as unknown as Company[];
+        }
+        if (!cancelled) {
+          setLevel(levelResult.data as Level | null);
+          setCompanies(list);
+        }
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
-      const [{ data: lvl }, { data: cos }] = await Promise.all([
-        ob.job_level_id
-          ? supabase.from("job_levels").select("id,name_en,name_ar,description_en,description_ar,rank,category").eq("id", ob.job_level_id).maybeSingle()
-          : Promise.resolve({ data: null }),
-        supabase
-          .from("virtual_companies")
-          .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
-          .eq("is_active", true)
-          .eq("industry_id", ob.industry_id ?? "")
-          .eq("country_id", ob.country_id ?? ""),
-      ]);
-
-      let list = (cos ?? []) as unknown as Company[];
-      if (list.length === 0) {
-        // Fallback: same industry across any country
-        const { data: fallback } = await supabase
-          .from("virtual_companies")
-          .select("id,slug,name_en,name_ar,size,description_en,description_ar,industries(name_en,name_ar,slug),countries(name_en,name_ar,code)")
-          .eq("is_active", true)
-          .eq("industry_id", ob.industry_id ?? "")
-          .limit(6);
-        list = (fallback ?? []) as unknown as Company[];
-      }
-      setLevel(lvl as Level | null);
-      setCompanies(list);
-      setLoading(false);
     })();
-  }, []);
+    return () => { cancelled = true; };
+  }, [reloadKey]);
 
   if (loading) return <div className="mx-auto max-w-5xl px-4 py-16 text-cream/60">…</div>;
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center" role="alert">
+        <h1 className="font-display text-2xl text-cream">{ar ? "تعذّر تحميل الوظائف الافتراضية" : "Virtual jobs could not be loaded"}</h1>
+        <p className="mt-3 text-sm text-cream/70">{ar ? "هذه ليست نتيجة فارغة؛ حدث خطأ أثناء التحميل. حاول مرة أخرى." : "This is not an empty result; loading failed. Please try again."}</p>
+        <button
+          onClick={() => setReloadKey((key) => key + 1)}
+          className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-navy-deep"
+        >
+          {ar ? "إعادة المحاولة" : "Retry"}
+        </button>
+      </div>
+    );
+  }
 
   if (needsOnboarding) {
     return (
