@@ -29,3 +29,5 @@ denied post-0025 by revoked INSERT grant + SELECT-only policy.
 
 Panel re-run after publish still required; zero not claimed until it shows
 it. Leaked-password Auth setting and isolated staging remain open.
+
+CI note: first qa run failed at bun install (frozen lockfile), before typecheck/tests; re-run on the same code.
