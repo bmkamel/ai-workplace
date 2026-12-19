@@ -55,7 +55,10 @@ export const analyzeCv = createServerFn({ method: "POST" })
       };
     }
 
-    const { data: row, error } = await context.supabase
+    // cv_analyses is server-write-only (0032): ai_score comes from the
+    // validated analysis above, never from a client-writable row.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
       .from("cv_analyses")
       .insert({
         user_id: context.userId,
