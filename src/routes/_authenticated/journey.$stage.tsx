@@ -18,7 +18,7 @@ import { JourneyInterviewAction } from "@/components/JourneyInterviewAction";
 import { JOURNEY_QUESTS, getStage } from "@/data/journey-quests";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
-import { awardQuestXP } from "@/lib/quests.functions";
+import { awardQuestXP, setJourneyQuestProgress } from "@/lib/quests.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/journey/$stage")({
@@ -33,6 +33,7 @@ function StageQuestPage() {
   const navigate = useNavigate();
   const stage = getStage(stageKey);
   const award = useServerFn(awardQuestXP);
+  const setProgress = useServerFn(setJourneyQuestProgress);
 
   const [completedKeys, setCompletedKeys] = useState<Set<string>>(new Set());
   const [bonusAwarded, setBonusAwarded] = useState(false);
@@ -107,23 +108,12 @@ function StageQuestPage() {
     try {
       if (isDone) {
         // Uncheck: remove from progress (XP stays awarded — XP is non-reversible)
-        const { error } = await supabase
-          .from("journey_quest_progress")
-          .delete()
-          .eq("user_id", uid)
-          .eq("stage_key", stageKey)
-          .eq("task_key", taskKey);
-        if (error) throw error;
+        await setProgress({ data: { stageKey, taskKey, completed: false } });
         const next = new Set(completedKeys);
         next.delete(taskKey);
         setCompletedKeys(next);
       } else {
-        const { error } = await supabase.from("journey_quest_progress").insert({
-          user_id: uid,
-          stage_key: stageKey,
-          task_key: taskKey,
-        });
-        if (error) throw error;
+        await setProgress({ data: { stageKey, taskKey, completed: true } });
         const next = new Set(completedKeys);
         next.add(taskKey);
         setCompletedKeys(next);
