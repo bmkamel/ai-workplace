@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { aiJSON } from "@/lib/ai-gateway.server";
+import { untrustedBlock } from "@/lib/prompt-safety";
 
 export const listRisks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -66,7 +67,7 @@ export const assessRiskAI = createServerFn({ method: "POST" })
       .from("risk_register").select("*").eq("id", data.id).single();
     if (e1) throw e1;
     const system = `You are an enterprise risk management expert (COSO ERM, ISO 31000). Analyze the risk and output JSON: { rationale: string, recommended_mitigations: string[], early_warning_indicators: string[], residual_risk_estimate: "low"|"medium"|"high", suggested_likelihood: number, suggested_impact: number }`;
-    const userMsg = `Title: ${r.title}\nCategory: ${r.category}\nDescription: ${r.description ?? "—"}\nCurrent likelihood: ${r.likelihood}/5  Impact: ${r.impact}/5  Score: ${r.risk_score}\nMitigation in place: ${r.mitigation ?? "—"}`;
+    const userMsg = `${untrustedBlock("risk_title", r.title, 200)}\nCategory: ${r.category}\n${untrustedBlock("risk_description", r.description ?? "—", 2000)}\nCurrent likelihood: ${r.likelihood}/5  Impact: ${r.impact}/5  Score: ${r.risk_score}\n${untrustedBlock("risk_mitigation", r.mitigation ?? "—", 2000)}`;
     const { data: parsed } = await aiJSON<Record<string, unknown>>({
       messages: [
         { role: "system", content: system },

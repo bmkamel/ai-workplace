@@ -4,6 +4,7 @@ import { requireAuthOrTest } from "@/integrations/supabase/test-auth-middleware"
 import { aiChat, type AIMessage } from "@/lib/ai-gateway.server";
 import { deriveRequirements, type LevelLike } from "@/lib/job-requirements";
 import { candidateDataMessage } from "@/lib/security-warnings-6";
+import { sanitizeAIHistory, untrustedBlock } from "@/lib/prompt-safety";
 import { getCountryPackMeta } from "@/data/country-pack-meta";
 
 const MAX_USER_TURNS = 8;
@@ -271,12 +272,12 @@ export const sendInterviewMessage = createServerFn({ method: "POST" })
 {"overall_score":0-100,"technical_score":0-100,"communication_score":0-100,"strengths":[3-5 نقاط بالعربية],"weaknesses":[3-5 نقاط بالعربية],"training_plan":[3-5 توصيات تدريبية بالعربية],"summary":"فقرة موجزة بالعربية","decision":"accepted|needs_training|rejected"}
 
 المقابلة:
-${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "المرشح" : "اللجنة"}: ${m.content}`).join("\n\n")}`
+${untrustedBlock("interview_transcript", all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "المرشح" : "اللجنة"}: ${m.content}`).join("\n\n"))}`
         : `Based on this interview, return JSON with exactly:
 {"overall_score":0-100,"technical_score":0-100,"communication_score":0-100,"strengths":[3-5 bullets],"weaknesses":[3-5 bullets],"training_plan":[3-5 training recommendations],"summary":"short paragraph","decision":"accepted|needs_training|rejected"}
 
 Interview:
-${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Candidate" : "Panel"}: ${m.content}`).join("\n\n")}`;
+${untrustedBlock("interview_transcript", all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Candidate" : "Panel"}: ${m.content}`).join("\n\n"))}`;
 
       const raw = await callAI(
         [
@@ -393,7 +394,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
     }
 
     // Continue interview — generate reply + inline explanation for the just-submitted answer
-    const reply = await callAI(all, false, userId);
+    const reply = await callAI(sanitizeAIHistory(all), false, userId);
 
     // Explanation of the user's LAST answer (against the last panel question).
     // Best-effort — if it fails we still store the reply without an explanation.
@@ -403,7 +404,7 @@ ${all.filter((m) => m.role !== "system").map((m) => `${m.role === "user" ? "Cand
       const explSys = ar
         ? "أنت مقيّم مقابلات محترف. قيّم إجابة المرشح مقارنةً بالسؤال المطروح وأرجع JSON فقط بالمفاتيح: {\"correct\":true|false|\"partial\",\"explanation_ar\":\"شرح موجز لماذا الإجابة صحيحة/ناقصة وما الذي كان يجب ذكره\",\"explanation_en\":\"same in English\"}"
         : "You are an expert interview evaluator. Rate the candidate's answer vs the panel's question. Return ONLY JSON: {\"correct\":true|false|\"partial\",\"explanation_ar\":\"short Arabic reason: what was right/missing and what should have been said\",\"explanation_en\":\"same in English\"}";
-      const explUser = `Question: ${priorPanelQ}\n\nAnswer: ${data.content}`;
+      const explUser = `${untrustedBlock("panel_question", priorPanelQ)}\n${untrustedBlock("candidate_answer", data.content, 4000)}`;
       const { content: raw } = await (await import("@/lib/ai-gateway.server")).aiChat({
         messages: [{ role: "system", content: explSys }, { role: "user", content: explUser }],
         jsonMode: true,
