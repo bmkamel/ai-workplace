@@ -1772,6 +1772,7 @@ export type Database = {
           name: string
           organization: string | null
           plan_code: string | null
+          sender_hash: string | null
           source_path: string | null
           status: string
           user_id: string | null
@@ -1788,6 +1789,7 @@ export type Database = {
           name: string
           organization?: string | null
           plan_code?: string | null
+          sender_hash?: string | null
           source_path?: string | null
           status?: string
           user_id?: string | null
@@ -1803,6 +1805,7 @@ export type Database = {
           name?: string
           organization?: string | null
           plan_code?: string | null
+          sender_hash?: string | null
           source_path?: string | null
           status?: string
           user_id?: string | null

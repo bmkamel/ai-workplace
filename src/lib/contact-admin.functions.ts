@@ -42,7 +42,7 @@ export const listContactSubmissions = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase as never);
     let q = context.supabase
       .from("contact_submissions")
-      .select("*")
+      .select("id,name,email,organization,message,plan_code,locale,status,source_path,user_id,created_at,handled_at,handled_by")
       .order("created_at", { ascending: false })
       .limit(500);
 

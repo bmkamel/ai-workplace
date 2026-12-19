@@ -18,52 +18,33 @@ const contactSchema = z.object({
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => contactSchema.parse(d))
   .handler(async ({ data }) => {
-    // Public endpoint: blunt spam floods (5 submissions / 10 min / IP).
+    // Sender identity for abuse caps: the authenticated user when present,
+    // otherwise the edge-observed client IP. The email typed into the form
+    // is unverified and must never key a refusal — capping by it let anyone
+    // block a victim's address by submitting it repeatedly (panel
+    // 2026-12-19 15:34).
+    let headers: Headers | null = null;
     try {
       const { getRequest } = await import("@tanstack/react-start/server");
-      const { rateLimit, clientIp } = await import("@/lib/rate-limit");
-      if (!rateLimit(`contact:${clientIp(getRequest().headers)}`, 3, 10 * 60 * 1000)) {
-        throw new Error("Too many submissions. Please try again later.");
-      }
-    } catch (e) {
-      if (e instanceof Error && e.message.startsWith("Too many")) throw e;
+      headers = getRequest().headers;
+    } catch {
+      headers = null;
+    }
+    const { rateLimit, clientIp } = await import("@/lib/rate-limit");
+    const ip = headers ? clientIp(headers) : "unknown";
+    // Public endpoint: blunt spam floods (3 submissions / 10 min / IP).
+    if (!rateLimit(`contact:${ip}`, 3, 10 * 60 * 1000)) {
+      throw new Error("Too many submissions. Please try again later.");
     }
     // Silent bot rejection.
     if (data.website && data.website.trim().length > 0) return { ok: true as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Database-backed abuse caps: the in-memory IP limiter above is
-    // per-instance and caller IPs rotate, so anonymous floods could still
-    // fill the submissions table and trigger an email per message. Counts
-    // come from the table itself; alerts are suppressed before submissions
-    // are refused, since accepted messages remain listed for admins.
-    const { contactSubmissionAllowed, contactEmailAlertAllowed } = await import("@/lib/contact-guard");
-    const nowMs = Date.now();
-    const [{ count: sameEmail24h }, { count: global1h }] = await Promise.all([
-      supabaseAdmin
-        .from("contact_submissions")
-        .select("id", { count: "exact", head: true })
-        .ilike("email", data.email.replace(/[%_\\]/g, "\\$&"))
-        .gte("created_at", new Date(nowMs - 24 * 60 * 60 * 1000).toISOString()),
-      supabaseAdmin
-        .from("contact_submissions")
-        .select("id", { count: "exact", head: true })
-        .gte("created_at", new Date(nowMs - 60 * 60 * 1000).toISOString()),
-    ]);
-    const counts = { sameEmail24h: sameEmail24h ?? 0, global1h: global1h ?? 0 };
-    if (!contactSubmissionAllowed(counts)) {
-      // Uniform response: whether caps/alert thresholds were crossed is not
-      // observable by the caller (contact-activity probing).
-      return { ok: true as const };
-    }
-    const emailAlertAllowed = contactEmailAlertAllowed(counts);
-
     // Resolve the visitor if a bearer token is present (optional).
     let userId: string | null = null;
     try {
-      const { getRequest } = await import("@tanstack/react-start/server");
-      const auth = getRequest().headers.get("authorization");
+      const auth = headers?.get("authorization");
       const token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
       if (token) {
         const { data: u } = await supabaseAdmin.auth.getUser(token);
@@ -72,6 +53,55 @@ export const submitContact = createServerFn({ method: "POST" })
     } catch {
       userId = null;
     }
+
+    // HMAC of the sender IP (keyed with the server-only service key, so
+    // the stored value cannot be reversed to an address). When no edge IP
+    // is observable, separate buckets by user-agent so unrelated visitors
+    // do not share one refusal bucket.
+    const { createHmac } = await import("node:crypto");
+    const senderMaterial =
+      ip !== "unknown" ? `ip:${ip}` : `ua:${headers?.get("user-agent") ?? ""}`;
+    const senderHash = createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "contact")
+      .update(senderMaterial)
+      .digest("hex");
+
+    // Database-backed abuse caps: the in-memory IP limiter above is
+    // per-instance, so counts come from the table itself. Refusal keys on
+    // the sender only; the typed email / global volume merely suppress the
+    // email alert, since accepted messages remain listed for admins.
+    const { contactSubmissionAllowed, contactEmailAlertAllowed } = await import("@/lib/contact-guard");
+    const nowMs = Date.now();
+    const since24h = new Date(nowMs - 24 * 60 * 60 * 1000).toISOString();
+    const senderCountQuery = supabaseAdmin
+      .from("contact_submissions")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", since24h);
+    const [{ count: sameSender24h }, { count: sameEmail24h }, { count: global1h }] =
+      await Promise.all([
+        userId
+          ? senderCountQuery.eq("user_id", userId)
+          : senderCountQuery.eq("sender_hash", senderHash),
+        supabaseAdmin
+          .from("contact_submissions")
+          .select("id", { count: "exact", head: true })
+          .ilike("email", data.email.replace(/[%_\\]/g, "\\$&"))
+          .gte("created_at", since24h),
+        supabaseAdmin
+          .from("contact_submissions")
+          .select("id", { count: "exact", head: true })
+          .gte("created_at", new Date(nowMs - 60 * 60 * 1000).toISOString()),
+      ]);
+    const counts = {
+      sameSender24h: sameSender24h ?? 0,
+      sameEmail24h: sameEmail24h ?? 0,
+      global1h: global1h ?? 0,
+    };
+    if (!contactSubmissionAllowed(counts)) {
+      // Uniform response: whether caps/alert thresholds were crossed is not
+      // observable by the caller (contact-activity probing).
+      return { ok: true as const };
+    }
+    const emailAlertAllowed = contactEmailAlertAllowed(counts);
 
     const { data: row, error } = await supabaseAdmin
       .from("contact_submissions")
@@ -84,6 +114,7 @@ export const submitContact = createServerFn({ method: "POST" })
         locale: data.locale,
         source_path: data.sourcePath ?? "/contact",
         user_id: userId,
+        sender_hash: senderHash,
       })
       .select("id")
       .single();

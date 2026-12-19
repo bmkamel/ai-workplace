@@ -23,16 +23,20 @@ describe("daily reward proof", () => {
 });
 
 describe("anonymous contact caps", () => {
-  it("refuses submissions past per-email or global caps", () => {
-    expect(contactSubmissionAllowed({ sameEmail24h: 0, global1h: 0 })).toBe(true);
-    expect(contactSubmissionAllowed({ sameEmail24h: 2, global1h: 29 })).toBe(true);
-    expect(contactSubmissionAllowed({ sameEmail24h: 3, global1h: 0 })).toBe(false);
-    expect(contactSubmissionAllowed({ sameEmail24h: 0, global1h: 30 })).toBe(false);
+  it("refuses submissions only past the sender cap", () => {
+    expect(contactSubmissionAllowed({ sameSender24h: 0, sameEmail24h: 0, global1h: 0 })).toBe(true);
+    expect(contactSubmissionAllowed({ sameSender24h: 4, sameEmail24h: 99, global1h: 99 })).toBe(true);
+    expect(contactSubmissionAllowed({ sameSender24h: 5, sameEmail24h: 0, global1h: 0 })).toBe(false);
   });
-  it("suppresses email alerts earlier than submissions", () => {
-    expect(contactEmailAlertAllowed({ sameEmail24h: 0, global1h: 9 })).toBe(true);
-    expect(contactEmailAlertAllowed({ sameEmail24h: 1, global1h: 0 })).toBe(false);
-    expect(contactEmailAlertAllowed({ sameEmail24h: 0, global1h: 10 })).toBe(false);
+  it("never lets a typed email block its owner (panel 2026-12-19 15:34)", () => {
+    // Attacker submitted the victim's address many times from other
+    // senders; the victim's own first submission still goes through.
+    expect(contactSubmissionAllowed({ sameSender24h: 0, sameEmail24h: 50, global1h: 50 })).toBe(true);
+  });
+  it("suppresses email alerts by typed email and global volume", () => {
+    expect(contactEmailAlertAllowed({ sameSender24h: 0, sameEmail24h: 0, global1h: 9 })).toBe(true);
+    expect(contactEmailAlertAllowed({ sameSender24h: 0, sameEmail24h: 1, global1h: 0 })).toBe(false);
+    expect(contactEmailAlertAllowed({ sameSender24h: 0, sameEmail24h: 0, global1h: 10 })).toBe(false);
   });
 });
 
