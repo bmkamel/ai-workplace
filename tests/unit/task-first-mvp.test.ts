@@ -5,6 +5,7 @@ import {
   fsrsSchedule,
   gradeExplanation,
   gradeTaskSubmission,
+  nextFsrsCard,
   ratingFromPerformance,
   type TaskSubmission,
 } from "@/lib/task-first-mvp";
@@ -122,5 +123,23 @@ describe("FSRS scheduling", () => {
     const lapsed = fsrsSchedule(1, later, first);
     expect(lapsed.lapses).toBe(1);
     expect(lapsed.stability).toBeLessThan(first.stability);
+  });
+});
+
+describe("FSRS advance policy (retest defects)", () => {
+  const now = new Date("2026-12-19T10:00:00Z");
+  it("evaluates the unaided transfer formula =B2*5%", () => {
+    expect(evaluateVatCell({ B2: "37500", B3: "=B2*5%" }, "B3", "B2")).toEqual({ hasFormula: true, value: 1875 });
+  });
+  it("passed transfer and guided re-pass do not move the card; failure lapses sooner", () => {
+    const card = nextFsrsCard({ stage: "guided", passed: true, rating: 3, now, previous: null })!;
+    expect(card.reps).toBe(1);
+    expect(nextFsrsCard({ stage: "transfer", passed: true, rating: 4, now, previous: card })).toBe(card);
+    expect(nextFsrsCard({ stage: "guided", passed: true, rating: 4, now, previous: card })).toBe(card);
+    const lapsed = nextFsrsCard({ stage: "transfer", passed: false, rating: 1, now, previous: card })!;
+    expect(lapsed.lapses).toBe(1);
+    expect(new Date(lapsed.dueAt).getTime()).toBeLessThan(new Date(card.dueAt).getTime() + 86_400_000);
+    const reviewed = nextFsrsCard({ stage: "review", passed: true, rating: 3, now: new Date(card.dueAt), previous: card })!;
+    expect(reviewed.reps).toBe(2);
   });
 });

@@ -61,7 +61,7 @@ function TranscriptPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-4">
           <div><div className="text-xs text-cream/55">{ar ? "المستوى الحالي" : "Current level"}</div><div className="text-gold font-semibold">{experience.evidence.currentLevel}</div></div>
           <div><div className="text-xs text-cream/55">{ar ? "ساعات عمل موثقة" : "Documented work hours"}</div><div className="text-gold font-semibold">{experience.evidence.workHours}</div></div>
-          <div><div className="text-xs text-cream/55">{ar ? "كفاءات مختبرة" : "Tested competencies"}</div><div className="text-gold font-semibold">{experience.testedCompetencies.length}</div></div>
+          <div><div className="text-xs text-cream/55">{ar ? "كفاءات مختبرة" : "Tested competencies"}</div><div className="text-gold font-semibold">{experience.testedCompetencyCount}</div></div>
           <div><div className="text-xs text-cream/55">{ar ? "جاهز لمراجعة صاحب عمل" : "Ready for employer review"}</div><div className="text-gold font-semibold">{experience.readyForEmployerReview ? (ar ? "نعم" : "Yes") : (ar ? "قيد البناء" : "Building")}</div></div>
         </div>
         {experience.certificates.map((c) => (

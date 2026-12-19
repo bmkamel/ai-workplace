@@ -10,7 +10,7 @@ export type LedgerProps = { state: SapState; update: (s: SapState) => Promise<vo
 type Ledger = { key: string; raw: string | null; state: SapState };
 function mergeParties(
   known: Party[],
-  rows: { code: string; name: string; payment_terms?: string | null }[],
+  rows: { code: string; name: string; payment_terms?: string | null; country?: string | null }[],
 ) {
   const merged = new Map(known.map((p) => [p.id, p]));
   for (const row of rows)
@@ -19,6 +19,7 @@ function mergeParties(
       code: row.code,
       name: row.name,
       paymentTermsDays: Number(row.payment_terms?.match(/^NET(\d+)$/)?.[1] ?? 30),
+      country: row.country?.trim().toUpperCase() || undefined,
     });
   return [...merged.values()];
 }
@@ -40,8 +41,8 @@ export function useSapState() {
           .select("countries(code)")
           .eq("user_id", user.id)
           .maybeSingle(),
-        supabase.from("erp_vendors").select("code,name,payment_terms").eq("user_id", user.id),
-        supabase.from("erp_customers").select("code,name").eq("user_id", user.id),
+        supabase.from("erp_vendors").select("code,name,payment_terms,country").eq("user_id", user.id),
+        supabase.from("erp_customers").select("code,name,country").eq("user_id", user.id),
       ]);
       if (cancelled) return;
       const primaryCountryCode = getCountryPackMeta(onboarding.data?.countries?.code)?.code ?? null;

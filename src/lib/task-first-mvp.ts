@@ -466,3 +466,26 @@ export function fsrsSchedule(rating: FsrsRating, now: Date, previous?: FsrsCard 
     intervalDays,
   };
 }
+
+/**
+ * Which submissions may move the FSRS card. A same-session transfer pass is
+ * not a spaced repetition, so it must not push the due date out (retries
+ * could otherwise postpone review indefinitely); a guided re-pass must not
+ * wipe reps/lapses. The card advances on first guided pass, on a due
+ * review, and on a failed transfer/review (lapse pulls review sooner).
+ */
+export function nextFsrsCard(input: {
+  stage: TaskStage;
+  passed: boolean;
+  rating: FsrsRating;
+  now: Date;
+  previous: FsrsCard | null;
+}): FsrsCard | null {
+  const { stage, passed, rating, now, previous } = input;
+  if (stage === "guided") {
+    if (!passed) return previous;
+    return previous ?? fsrsSchedule(rating, now, null);
+  }
+  if (stage === "transfer" && passed) return previous;
+  return fsrsSchedule(rating, now, previous);
+}

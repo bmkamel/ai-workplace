@@ -7,9 +7,9 @@ import {
   TASK_FIRST_CASES,
   TASK_FIRST_SKILLS,
   TASK_FIRST_UNIT_ID,
-  fsrsSchedule,
   gradeExplanation,
   gradeTaskSubmission,
+  nextFsrsCard,
   ratingFromPerformance,
   type FsrsCard,
   type TaskStage,
@@ -47,10 +47,10 @@ async function loadRows(userId: string): Promise<StoredRow[]> {
     .select("id, challenge_key, score, passed, created_at, payload")
     .eq("user_id", userId)
     .like("challenge_key", `task-first:${TASK_FIRST_UNIT_ID}:%`)
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
-  return (data ?? []) as StoredRow[];
+  return ((data ?? []) as StoredRow[]).reverse();
 }
 
 function latestFsrs(rows: StoredRow[]): FsrsCard | null {
@@ -142,10 +142,13 @@ export const submitTaskFirstStage = createServerFn({ method: "POST" })
     const rating = ratingFromPerformance(graded.score, assistance);
     // FSRS card advances on transfer/review evidence (unaided), and is
     // first scheduled when the guided task is passed.
-    const advanceCard =
-      data.stage !== "guided" || graded.passed
-        ? fsrsSchedule(rating, new Date(), data.stage === "guided" ? null : previousCard)
-        : previousCard;
+    const advanceCard = nextFsrsCard({
+      stage: data.stage,
+      passed: graded.passed,
+      rating,
+      now: new Date(),
+      previous: previousCard,
+    });
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: attempt, error } = await supabaseAdmin

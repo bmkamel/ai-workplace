@@ -348,9 +348,11 @@ function JourneyPage() {
               </Button>
               {stage.key === "interview" ? <JourneyInterviewAction /> : (
               <Button asChild size="sm" className="bg-gold text-navy hover:bg-gold/90">
-                <Link to={stage.cta.to as never}>
+                <Link to={(stage.key === "discover" && liveProgress?.discover ? "/assessment" : stage.cta.to) as never}>
                   <PlayCircle className="w-4 h-4" />
-                  {ar ? stage.cta.ar : stage.cta.en}
+                  {stage.key === "discover" && liveProgress?.discover
+                    ? ar ? "قيّم مهاراتك" : "Assess your skills"
+                    : ar ? stage.cta.ar : stage.cta.en}
                 </Link>
               </Button>
               )}

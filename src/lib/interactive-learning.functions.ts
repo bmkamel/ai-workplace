@@ -429,11 +429,11 @@ async function loadRows(userId: string): Promise<Row[]> {
     .from("mini_challenge_attempts")
     .select("challenge_key, score, passed, created_at, payload")
     .eq("user_id", userId)
-    .like("challenge_key", "interactive:%")
-    .order("created_at", { ascending: true })
+    .or("challenge_key.like.interactive:%,challenge_key.like.task-first:%")
+    .order("created_at", { ascending: false })
     .limit(300);
   if (error) throw error;
-  return (data ?? []) as Row[];
+  return ((data ?? []) as Row[]).reverse();
 }
 
 async function saveEvidence(input: {
@@ -490,12 +490,38 @@ async function saveEvidence(input: {
   return { attemptId: data?.id as string, passed, score: input.score };
 }
 
+/** Per-skill correctness for a task-first row, from its stored checks. */
+function taskFirstSkillResults(row: Row): Array<{ skillId: string; correct: boolean; assisted: boolean }> {
+  const stage = row.payload?.stage as string | undefined;
+  if (stage === "explanation") {
+    return [{ skillId: "communication", correct: row.passed, assisted: false }];
+  }
+  if (stage !== "guided" && stage !== "transfer" && stage !== "review") return []; // hint rows are assistance, not attempts
+  const checks = (row.payload?.checks as Array<{ id: string; passed: boolean }> | undefined) ?? [];
+  const ok = (id: string) => checks.find((c) => c.id === id)?.passed === true;
+  const assisted = stage === "guided" && Number(row.payload?.hints_used ?? 0) > 0;
+  return [
+    { skillId: "journal", correct: ok("inventory-net") && ok("payable-gross") && ok("balanced"), assisted },
+    { skillId: "vat", correct: ok("input-vat"), assisted },
+    { skillId: "excel", correct: ok("excel-formula"), assisted },
+    { skillId: "controls", correct: ok("approval-sod"), assisted },
+  ];
+}
+
 function skillStates(rows: Row[]) {
   return INTERACTIVE_SKILLS.map((skill) => {
     let pKnown = 0.25;
     let attempts = 0;
     let lastKind: string | null = null;
     for (const row of rows) {
+      if (row.challenge_key.startsWith("task-first:")) {
+        const hit = taskFirstSkillResults(row).find((x) => x.skillId === skill.id);
+        if (!hit) continue;
+        attempts += 1;
+        lastKind = "task_first";
+        pKnown = bktUpdate(pKnown, hit.correct, { assisted: hit.assisted });
+        continue;
+      }
       const skills = (row.payload?.skills as string[] | undefined) ?? [];
       if (!skills.includes(skill.id)) continue;
       attempts += 1;
@@ -540,6 +566,15 @@ export const getInteractiveLabState = createServerFn({ method: "GET" })
         { id: "fb60-checkpoints", skillId: "vat", kind: "video" as const, difficulty: 3 },
         { id: "explain-close", skillId: "communication", kind: "voice" as const, difficulty: 3 },
         { id: "maker-checker", skillId: "controls", kind: "collaboration" as const, difficulty: 3 },
+        // Due FSRS review from the task-first unit, when scheduled.
+        ...(() => {
+          const card = [...rows].reverse().find(
+            (r) => r.challenge_key.startsWith("task-first:") && (r.payload?.fsrs_card as { dueAt?: string } | undefined)?.dueAt,
+          )?.payload?.fsrs_card as { dueAt: string } | undefined;
+          return card
+            ? [{ id: "task-first-review", skillId: "vat", kind: "task_first" as const, difficulty: 3, dueAt: card.dueAt }]
+            : [];
+        })(),
       ],
     });
     return {
@@ -554,7 +589,7 @@ export const getInteractiveLabState = createServerFn({ method: "GET" })
         choices: n.choices.map((c) => ({ id: c.id, label: c.label, nextNodeId: c.nextNodeId })),
       })),
       checkpoints: CHECKPOINTS.map(({ correctIndex: _c, explanation: _e, ...pub }) => pub),
-      evidenceCount: rows.length,
+      evidenceCount: rows.filter((r) => !(r.challenge_key.startsWith('task-first:') && r.payload?.stage === 'hint')).length,
       xapiExportJson: JSON.stringify(
         rows
           .map((r) => r.payload?.xapi_statement)

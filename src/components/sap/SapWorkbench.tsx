@@ -35,6 +35,7 @@ import { SapForms } from "./SapForms";
 import { SapReports } from "./SapReports";
 import { LinesTable } from "./LinesTable";
 import { Guide } from "./Guide";
+import { useSapEvidence } from "./useSapEvidence";
 const TCODES: Record<string, string> = {
   "F-28": "/erp-sap/f-28",
   "F-53": "/erp-sap/f-53",
@@ -202,6 +203,7 @@ function Fb50({ state, update }: { state: SapState; update: LedgerProps["update"
     (a) => !a.reconciliation && !["1200", "2015"].includes(a.code),
   );
   const [saved, setSaved] = useState(false);
+  const saveSapEvidence = useSapEvidence();
 
   function buildInput() {
     return {
@@ -234,6 +236,15 @@ function Fb50({ state, update }: { state: SapState; update: LedgerProps["update"
       const r =
         kind === "park" ? parkDocument(state, buildInput()) : postDocument(state, buildInput());
       await update(r.state);
+      if (kind === "post") {
+        try {
+          await saveSapEvidence(r.state, r.document, "FB50");
+        } catch {
+          toast.error(ar
+            ? "تعذر حفظ دليل المستند على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً"
+            : "Could not save server evidence; the browser ledger is not official evidence");
+        }
+      }
       setSaved(true);
       setPreview(r.document.lines);
       setMsg({

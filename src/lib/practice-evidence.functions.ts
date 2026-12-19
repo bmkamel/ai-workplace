@@ -119,6 +119,7 @@ const PRACTICE_VERSIONS: Record<
   microsoft: { scenarioVersion: "microsoft-suite/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-microsoft", graderKind: "deterministic" },
   pressure: { scenarioVersion: "pressure-events/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-pressure", graderKind: "self_reported" },
   country: { scenarioVersion: "country-tasks/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-country", graderKind: "deterministic" },
+  interactive: { scenarioVersion: "interactive-learning/v1", rubricVersion: "practice-rubric/v1", graderId: "practice-interactive", graderKind: "deterministic" },
   erp: { scenarioVersion: "erp-simulators/v1", rubricVersion: LEDGER_RUBRIC_VERSION, graderId: LEDGER_GRADER_ID, graderKind: "deterministic" },
 };
 const GRADER_VERSION = "practice-grader/v1";

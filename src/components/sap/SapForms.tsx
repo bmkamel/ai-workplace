@@ -30,6 +30,7 @@ import {
 import { LinesTable } from "./LinesTable";
 import { SapBtn, SapPanel, SapStatusStrip, sapSelect } from "./SapUi";
 import type { LedgerProps } from "./useSapState";
+import { useSapEvidence } from "./useSapEvidence";
 
 type Props = LedgerProps & { tcode: string };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -152,6 +153,7 @@ function Transaction({
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const saveSapEvidence = useSapEvidence();
   const order = tcode === "VA01" || tcode === "ME21N";
   function clear() {
     setResult(undefined);
@@ -163,7 +165,18 @@ function Transaction({
     setBusy(true);
     try {
       const r = run();
-      if (post) await update(r.state);
+      if (post) {
+        await update(r.state);
+        if (r.document) {
+          try {
+            await saveSapEvidence(r.state, r.document, tcode);
+          } catch {
+            setError(ar
+              ? "رُحّل المستند محلياً لكن تعذر حفظ دليله على الخادم؛ دفتر المتصفح ليس دليلاً رسمياً."
+              : "Document posted locally but server evidence could not be saved; the browser ledger is not official evidence.");
+          }
+        }
+      }
       setResult(r);
       setSaved(post);
     } catch (e) {
