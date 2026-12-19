@@ -178,6 +178,8 @@ async def main():
         await browser.close()
 
     failures = [r for r in summary if r["error"]]
+    for r in failures:
+        print(f"::error title=smoke {r['viewport']} {r['path']}::{r['error']}")
     (OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
     print(f"\nTotal: {len(summary)}  Pass: {len(summary)-len(failures)}  Fail: {len(failures)}")
     print("Scope: public routes only, unauthenticated. Authenticated E2E NOT RUN "
